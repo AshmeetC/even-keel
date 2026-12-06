@@ -44,7 +44,7 @@ function verdictOf(c) {
   if (!c.scored) return { cls: "is-none", head: "Too few clean beats to score.", say: `No 45-second window held ${MIN_N} or more usable beats, so nothing was set against the line.` };
   if (c.over >= 2) return { cls: "is-look", head: "Worth a second look.", say: `${fmt.int(c.over)} of ${fmt.plural(c.scored, "window")} crossed the line in one sitting. That flags a candidate irregular-rhythm episode, nothing more: no alarm and no diagnosis.` };
   if (c.over === 1) return { cls: "is-one", head: "One window crossed the line.", say: `1 of ${fmt.plural(c.scored, "window")}. A single window is a candidate, not a finding, and this screen does not alert on one.` };
-  return { cls: "is-quiet", head: "Nothing that needs a second look.", say: `None of ${fmt.plural(c.scored, "window")} crossed the line. A low score is not an all-clear.` };
+  return { cls: "is-quiet", head: "Nothing above the line.", say: `None of ${fmt.plural(c.scored, "window")} crossed the line. A low score is not an all-clear.` };
 }
 
 /** state.recordings (the wearer's own band recordings) recast as sessions, for the labelled SIMULATED demo state. */

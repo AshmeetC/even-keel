@@ -9,6 +9,8 @@ extension SB {
     private static let breathFsAr = 2.0   // FS_AR: AR models are fitted on a 2 Hz decimation
     private static let breathFLo = 0.06   // F_LO, Hz
     private static let breathFHi = 0.70   // F_HI, Hz
+    /// MAX_SPAN_S (breath.js REPORT #2): longest time axis accepted, 2 h.
+    private static let breathMaxSpanS = 7200.0
 
     /// breath.js tachogram: clean the intervals, resample at 4 Hz, remove a quadratic trend. nil when fewer than
     /// 8 usable beats or they span less than 20 s.
@@ -39,8 +41,17 @@ extension SB {
             i += 1
         }
         if tg.count < 8 { return nil }
+        // breath.js REPORT #1, #2: kept times must be strictly increasing (a NaN, infinite or negative interval
+        // breaks that); REPORT #3: perfectly constant intervals have no breathing modulation.
+        var k = 1
+        while k < tg.count {
+            if !(tg[k] > tg[k - 1]) { return nil }
+            k += 1
+        }
+        if vg.allSatisfy({ $0 == vg[0] }) { return nil }
         let span = tg[tg.count - 1] - tg[0]
         if span < 20 { return nil }
+        if !(span <= breathMaxSpanS) { return nil }   // REPORT #2
         let grid = Num.arange(tg[0], tg[tg.count - 1], 1 / breathFs)
         let x = Num.interp(grid, tg, vg)
         let gm = Num.mean(grid)

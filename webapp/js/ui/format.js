@@ -3,8 +3,8 @@ const DAY = 86400000;
 
 export const fmt = {
   /** fixed decimals, with a real minus sign */
-  num(v, d = 0) { return v === null || v === undefined || Number.isNaN(v) ? "n/a" : Number(v).toFixed(d).replace("-", "−"); },
-  int(v) { return v === null || v === undefined ? "n/a" : Math.round(v).toLocaleString("en-US"); },
+  num(v, d = 0) { return v === null || v === undefined || Number.isNaN(v) ? "—" : Number(v).toFixed(d).replace("-", "−"); },
+  int(v) { return v === null || v === undefined || Number.isNaN(v) ? "—" : Math.round(v).toLocaleString("en-US"); },
   /** "0.863 [0.728, 0.987]" as printed on a receipt */
   interval(v, lo, hi, d = 3) { return `${fmt.num(v, d)} [${fmt.num(lo, d)}, ${fmt.num(hi, d)}]`; },
   /** "44 to 50" in plain words */

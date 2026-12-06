@@ -51,6 +51,13 @@ extension SB {
             i += 1
         }
         if rr.count < 6 { return pacerLow }
+        // pacer.js REPORT #4: a huge, negative or non-finite interval stays in the time axis though it is dropped
+        // from rr, leaving beat times that are not strictly increasing; no answer then. Never hit on valid input.
+        var j = 1
+        while j < t.count {
+            if !(t[j] > t[j - 1]) { return pacerLow }
+            j += 1
+        }
         let m = Num.mean(rr)
         var ss = 0.0
         for v in rr { ss += (v - m) * (v - m) }
@@ -69,13 +76,16 @@ extension SB {
 
     /// pacer.js pacer_session: one score per window, `following` when at least `minPass` windows pass.
     /// The reference default is 3; the app always passes 4.
+    /// Deliberate difference (CONTRACTS 5): for a window length with no threshold the JS answers null for
+    /// `passed`, `n_pass` and `following`; here every window is false, `nPass` 0 and `following` false (never
+    /// true, whatever `minPass` is).
     public static func pacerSession(_ windowsRrMs: [[Double]], pacerBpm: Double, windowS: Int = 30, minPass: Int = 3) -> PacerSession {
         let scores = windowsRrMs.map { pacerScore($0, pacerBpm: pacerBpm) }
-        let threshold = pacerThreshold5PctDev[windowS]
-        let passed: [Bool] = scores.map { s in
-            guard let th = threshold else { return false } // JS: s > undefined is false
-            return s > th
+        guard let th = pacerThreshold5PctDev[windowS] else {
+            return PacerSession(scores: scores, passed: [Bool](repeating: false, count: scores.count), nPass: 0,
+                                following: false)
         }
+        let passed = scores.map { $0 > th }
         let nPass = passed.filter { $0 }.count
         return PacerSession(scores: scores, passed: passed, nPass: nPass, following: nPass >= minPass)
     }

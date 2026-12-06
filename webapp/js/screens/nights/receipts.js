@@ -10,7 +10,15 @@ const row = (k, v) => h("dd", { class: "receipt__row" }, h("span", {}, k), h("sp
 const sec = (title, ...kids) => h("section", { class: "nr-sec" }, h("h3", {}, title), kids);
 const list = items => h("ul", { class: "nr-list" }, items.map(t => h("li", {}, t)));
 const signed = v => (v > 0 ? "+" : "") + fmt.num(v, 2);
-const ci = (a, d = 2) => (Array.isArray(a) ? `${signed(a[0]).replace("+", "+")} to ${signed(a[1])}` : "n/a");
+const ci = (a, d = 2) => (Array.isArray(a) ? `${signed(a[0]).replace("+", "+")} to ${signed(a[1])}` : "not available");
+/** the evidence file's sentences, without the build's working notes: no repo paths, no shuffle p-values, plain split names */
+const plain = str => String(str ?? "")
+  .replace(/;\s*shuffle p [0-9.]+/g, "")
+  .replace(/The sealed confirmation in features\/RESULTS\.md/g, "The earlier sealed study")
+  .replace(/\bopen-half\b/g, "development-set")
+  .replace(/\bon the open half only\b/g, "on the development set only")
+  .replace(/\bopen half\b/g, "development set")
+  .replace(/artefact/g, "artifact");
 
 /** A rubber stamp with words of our own (not a grade). */
 export function wordStamp(text, { xl = false, cls = "" } = {}) {
@@ -40,27 +48,27 @@ export function nightlyReceipt(ev, built) {
       h("dl", {},
         h("div", { class: "receipt__item" }, h("dt", {}, "people, nights of 4 h or more"),
           row("band wearers", fmt.int(b.people)), row("nights", fmt.int(b.nights))),
-        h("div", { class: "receipt__item" }, h("dt", {}, "band's resting figure"), h("dd", { class: "who" }, "bpm per extra hour of night, within person"),
-          row("slope", `${signed(b.slope_per_hour)} [${ci(b.ci95)}]`),
-          row("people with a falling slope", `${fmt.int(b.people_with_negative_slope)} of ${fmt.int(b.people)}`)),
+        h("div", { class: "receipt__item" }, h("dt", {}, "band's resting figure"), h("dd", { class: "who" }, "bpm change for each extra hour of sleep, within the same person"),
+          row("change per extra hour", `${signed(b.slope_per_hour)} [${ci(b.ci95)}]`),
+          row("people whose figure fell on longer nights", `${fmt.int(b.people_with_negative_slope)} of ${fmt.int(b.people)}`)),
         h("div", { class: "receipt__item" }, h("dt", {}, "fixed-window heart rate"), h("dd", { class: "who" }, "same nights, readings 0.5 to 4 h after the session begins"),
-          row("slope", `${signed(m.slope_per_hour)} [${ci(m.ci95)}]`),
-          row("people with a falling slope", `${fmt.int(m.people_with_negative_slope)} of ${fmt.int(m.people)}`)),
+          row("change per extra hour", `${signed(m.slope_per_hour)} [${ci(m.ci95)}]`),
+          row("people whose figure fell on longer nights", `${fmt.int(m.people_with_negative_slope)} of ${fmt.int(m.people)}`)),
         h("div", { class: "receipt__item" }, h("dt", {}, "difference, band minus fixed window"),
           row("bpm per hour", `${signed(d.value)} [${ci(d.ci95)}]`))),
       h("p", { class: "who", style: "margin-top:6px" }, "Value [95% interval, people resampled]. ", sm.night_length_h ? `Night lengths in the sample: median ${fmt.num(sm.night_length_h.median, 1)} h.` : "")),
     cut(),
-    sec("What it shows", list(rd.shows || [])),
-    sec("What it does not show", list(rd.does_not_show || [])),
-    rd.off_usual && sec("The off-your-usual-range rule", h("p", {}, fr.flags !== undefined ? `It fired on ${fmt.int(fr.flags)} of ${fmt.int(fr.nights_judged)} judged nights among ${fmt.int(fr.people)} band wearers. ` : "", fr.note || "")),
+    sec("What it shows", list((rd.shows || []).map(plain))),
+    sec("What it does not show", list((rd.does_not_show || []).map(plain))),
+    rd.off_usual && sec("The off-your-usual-range rule", h("p", {}, fr.flags !== undefined ? `It fired on ${fmt.int(fr.flags)} of ${fmt.int(fr.nights_judged)} judged nights among ${fmt.int(fr.people)} band wearers. ` : "", plain(fr.note || ""))),
     cut(),
-    sec("Safe to say", h("p", { class: "receipt__quote" }, rd.safe_wording)),
+    sec("Safe to say", h("p", { class: "receipt__quote" }, plain(rd.safe_wording))),
     (rd.do_not_claim || []).length > 0 && sec("We never claim", list(rd.do_not_claim)),
     cut(),
-    sec("How it was run", h("p", {}, ev.kind), h("p", { class: "who" }, ev.plan?.provenance || "")),
+    sec("How it was run", h("p", {}, plain(ev.kind)), h("p", { class: "who" }, plain(ev.plan?.provenance || ""))),
   ];
   return paper({ key: "nightly", title: "Night heart rate, fixed window", stampEl: wordStamp("Descriptive"),
-    meta: [`Among ${fmt.int(b.people)} band wearers, not you. Printed ${ev.generated_local || ""}`, built ? h("span", {}, h("br"), `Your data built ${built}`) : null],
+    meta: [`From ${fmt.int(b.people)} other band wearers (not your own nights). Printed ${ev.generated_local || ""}`, built ? h("span", {}, h("br"), `Your data built ${built}`) : null],
     body, foot: "A descriptive check, not a sealed test. The band is a wellness device." });
 }
 
@@ -74,7 +82,7 @@ export function curveReceipt(st, pos, habit) {
     sec("The study", h("p", {}, st.citation), h("p", { class: "who" }, st.population),
       h("dl", {}, h("div", { class: "receipt__item" },
         row("people", typeof st.n === "number" ? fmt.int(st.n) : String(st.n ?? "not stated")),
-        row("follow-up", st.follow_up || "n/a"),
+        row("follow-up", st.follow_up || "not stated"),
         row("outcome", st.outcome),
         row("measure", st.ratio_type)))),
     cut(),

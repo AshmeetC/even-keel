@@ -432,5 +432,5 @@ html[data-motion="reduce"] .lab-lead__stamp.stamp { opacity: 1; transform: rotat
   .lab-learned__list { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--s6); }
   .lab-learned__list li + li { padding-left: var(--s5); border-left: 3px solid var(--ink); }
 }
-.lab-rcpt .receipt-tab { height: auto; min-height: 44px; padding-top: 6px; padding-bottom: 10px; }
+.lab-rcpt .receipt-tab { height: auto; min-height: 44px; max-width: 100%; flex-wrap: wrap; justify-content: center; gap: 4px 6px; padding-top: 6px; padding-bottom: 10px; }
 .lab-rcpt .receipt-tab__grade { white-space: normal; line-height: 1.15; }

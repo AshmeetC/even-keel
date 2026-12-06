@@ -21,11 +21,11 @@ export function syncPanel(ctx) {
     const canRun = a.available || sim;
     const button = label => canRun
       ? h("button", { class: "btn syncpanel__btn", type: "button", onclick: () => a.run() }, ICON(), label)
-      : h("p", { class: "syncpanel__note" }, "No sync button here: this copy is a plain snapshot, and the sync service (server.py on the laptop) is not answering.");
+      : h("p", { class: "syncpanel__note" }, "You're viewing a saved snapshot, so syncing is off here. Everything on file is still here to browse.");
     let title, body, act;
     if (phase === "busy") {
       title = [h("span", {}, "Asking Sensor Bio "), h("span", { class: "syncpanel__secs", "data-sync-elapsed": "" }, `${secs()} s`)];
-      body = [h("p", {}, "Pulling this band's newest nights, 5-minute readings, steps and scores. Merging them with what is on file. Rebuilding the snapshot."),
+      body = [h("p", {}, "Checking for your newest nights, 5-minute readings, steps and scores, then adding anything new to what is already here."),
         h("p", { class: "syncpanel__fine" }, "The service does not report progress, so this is a clock, not a percentage.")];
       act = h("div", { class: "syncpanel__run", role: "progressbar", "aria-label": "Sync running", "aria-valuetext": "Sync running" }, h("i"));
     } else if (phase === "ok") {
@@ -33,16 +33,16 @@ export function syncPanel(ctx) {
       title = `Synced in ${fmt.num(l.took_s, 0)} s`;
       body = [h("p", {}, l.new_readings || l.new_nights
         ? [h("b", {}, `${fmt.plural(l.new_readings, "new reading")}, ${fmt.plural(l.new_nights, "new night")}.`), news.length ? ` ${news.map(d => fmt.day(d)).join(", ")}: marked NEW below.` : ""]
-        : "Nothing new has reached Sensor Bio from the band yet. This screen shows what was already on file."),
+        : `You're caught up: nothing newer has come off the band${f.heardShort ? ` since ${f.heardShort}` : ""}. If you only just took the band off or woke up, the phone may still be uploading; check back in a few minutes.`),
         h("p", { class: "syncpanel__fine" }, facts)];
       act = button("Sync again");
     } else if (phase === "fail") {
-      title = "The sync did not finish";
-      body = [h("p", { class: "syncpanel__quote" }, a.last.error), h("p", { class: "syncpanel__fine" }, `Nothing was changed. This screen still shows the last snapshot. ${facts}`)];
+      title = "Couldn't reach Sensor Bio just now";
+      body = [h("p", { class: "syncpanel__quote" }, a.last.error), h("p", { class: "syncpanel__fine" }, `Your earlier readings are untouched and still shown below. ${facts}`)];
       act = button("Try again");
     } else {
       title = f.heardMs ? `Newest reading ${f.ago}` : "No readings yet";
-      body = [h("p", {}, "A sync asks the Sensor Bio API for this band's newest nights and 5-minute readings, merges them with what is on file, and redraws every screen. It usually takes under 10 seconds; the first one after start-up can take about 25."),
+      body = [h("p", {}, "Syncing checks Sensor Bio for your newest nights and 5-minute readings and updates every screen. It usually takes under 10 seconds; the first one after start-up can take about 25."),
         h("p", {}, "Beat-to-beat readings (Rhythm, night breathing, recordings) come from a separate raw export and do not change with a sync."),
         h("p", { class: "syncpanel__fine" }, facts)];
       act = button("Sync band");
@@ -50,7 +50,7 @@ export function syncPanel(ctx) {
     el.dataset.phase = phase;
     el.replaceChildren(
       h("div", { class: "syncpanel__head" },
-        h("p", { class: "syncpanel__k" }, phase === "stale" ? "Out of date" : phase === "fresh" ? "Up to date" : "Band sync", sim && h("span", { class: "chip chip--sim" }, "Simulated")),
+        h("p", { class: "syncpanel__k" }, phase === "stale" ? "Ready to sync" : phase === "fresh" ? "Up to date" : "Band sync", sim && h("span", { class: "chip chip--sim" }, "Simulated")),
         h("h2", { class: "syncpanel__title" }, title)),
       h("div", { class: "syncpanel__body" }, body),
       h("div", { class: "syncpanel__act" }, act), say);

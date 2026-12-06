@@ -168,7 +168,7 @@ function hero(ctx, off, entries, index, beats) {
       h("h1", { tabindex: "-1" }, "Tested on strangers. Graded on paper."),
       verdict,
       h("p", { class: "lab-hero__lede" },
-        `${fmt.int(p.candidates)} competing methods, ${fmt.int(p.sealed_validation_runs)} sealed validation runs, ${fmt.int(p.one_time_final_runs)} one-time final tests. Every result kept its receipt, including the ones that failed.`,
+        `${fmt.int(p.candidates)} competing methods, ${fmt.int(p.sealed_validation_runs)} validation checks on held-back people, ${fmt.int(p.one_time_final_runs)} one-time final tests. Every result kept its receipt, including the ones that did not hold up.`,
         tally.none ? ` ${fmt.int(tally.none)} more ${tally.none === 1 ? "is a fixed rule" : "are fixed rules"} with nothing to test.` : "",
         (() => { const n = entries.filter(e => gradeFor(e.key).grade === "held" && GRADES[e.key] && GRADES[e.key].pending).length;
           return n ? ` ${fmt.int(n)} of the ${fmt.int(tally.held)} that held up ${n === 1 ? "is" : "are"} still waiting for ${n === 1 ? "its" : "their"} one-time final test.` : ""; })()),
@@ -182,7 +182,7 @@ function hero(ctx, off, entries, index, beats) {
 // the wall hangs only what the app shows; everything else stays one tap away on the hero's till roll
 const ON_SCREEN = ["pacer", "breath", "rhythm", "baseline", "arousal"];
 // the methods kept off the wall, in a few plain words each
-const REST_SAY = [["breath-learned", "the learned breathing rate (Python only)"], ["bursts", "the burst cutter (a fixed rule that cuts every reading)"]];
+const REST_SAY = [["breath-learned", "the learned breathing rate (not in this app)"], ["bursts", "the burst cutter (a fixed rule that cuts every reading)"]];
 const firstSentence = s => { const m = String(s || "").match(/^.*?[.!?](?=\s|$)/); return m ? m[0] : String(s || ""); };
 
 function wallReceipt(rec, doms, ctx, off) {
@@ -198,7 +198,7 @@ function wallReceipt(rec, doms, ctx, off) {
     const sub = nums[0] && String(nums[0].people || "").match(/^(\d+)\s+(.+?)\s+of\s+\d+/), all = cardHeadcount(rec.key, { widest: true });
     const wide = sub && (all.final > n.final || all.val > n.val);
     const F = wide ? all.final : n.final, V = wide ? all.val : n.val;
-    tested.replaceChildren(...["Never-seen people: ", F !== null ? h("b", {}, `${fmt.int(F)} final`) : null, F !== null && V !== null ? ", " : null,
+    tested.replaceChildren(...["People it had never seen: ", F !== null ? h("b", {}, `${fmt.int(F)} final`) : null, F !== null && V !== null ? ", " : null,
       V !== null ? h("b", {}, `${fmt.int(V)} validation`) : null,
       wide && n.final === n.val ? ` (${fmt.int(n.final)} of them ${sub[2]})` : wide ? ` (${fmt.int(n.final)} and ${fmt.int(n.val)} of them ${sub[2]})` : null,
       nums[0] && typeof nums[0].final === "string" ? `; final ${nums[0].final.replace(/^final /, "")}` : null].filter(x => x !== null));
@@ -416,7 +416,7 @@ function failed(ctx, off, entries, beats) {
   off.push(reveal(head, { threshold: 0.4 }));
   const lede = h("p", { class: "section__lede lab-failed__lede" });
   const say = (n, early = 0) => { lede.textContent = n + early
-    ? `${n ? `${fmt.plural(n, "tested idea")} ${n === 1 ? "was" : "were"} stopped by ${n === 1 ? "its" : "their"} own rule` : ""}${early ? `${n ? ", and " : ""}${n ? (early === 1 ? "one more" : fmt.int(early) + " more") : fmt.plural(early, "idea")} ${early === 1 ? "was" : "were"} stopped in open development, before any sealed test` : ""}. ${n + early === 1 ? "It gets" : "They get"} as much room here as the ones that did, because what a wrist band cannot tell you is part of the product.`
+    ? `${n ? `${fmt.plural(n, "tested idea")} ${n === 1 ? "was" : "were"} stopped by ${n === 1 ? "its" : "their"} own rule` : ""}${early ? `${n ? ", and " : ""}${n ? (early === 1 ? "one more" : fmt.int(early) + " more") : fmt.plural(early, "idea")} ${early === 1 ? "was" : "were"} stopped in open development, before any sealed test` : ""}. ${n + early === 1 ? "It gets" : "They get"} as much room here as the ones that did, because what a wrist band cannot tell you is part of the product. Saying "we don't know" is part of looking after the person who trusts it.`
     : "No idea has been stopped yet. When one is, it is written up here."; };
   say(cut.length);
   const list = h("ol", { class: "lab-failed__list" }, items);

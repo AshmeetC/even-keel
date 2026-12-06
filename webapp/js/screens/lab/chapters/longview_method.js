@@ -53,6 +53,8 @@ function tally(doc) {
   };
 }
 
+// brackets that carry a number go, innermost first, so nested citations like "(Lancet 2025;10(9):e731)" go whole
+const noFigures = t => { let prev; do { prev = t; t = t.replace(/\s*\([^()]*\d[^()]*\)/g, ""); } while (t !== prev); return t; };
 /** the corrections, as before -> after pairs read from each curve's verification and points */
 function corrections(doc) {
   const out = [];
@@ -110,7 +112,7 @@ export function render(section, doc, ctx) {
       line("Dropped: could not be checked", t.dropped, "is-drop")),
     h("hr", { class: "lc-tally__cut" }),
     h("dl", {},
-      line("Curves served", t.curves),
+      line("Study curves shown", t.curves),
       line("Ratios found in the source as written", t.ratios),
       line("Papers read from the abstract only", t.abstractOnly)),
     h("div", { class: "lc-tally__stamp" }, h("span", { class: "stamp stamp--xl", dataset: { grade: "held" } }, "Checked")),
@@ -136,7 +138,8 @@ export function render(section, doc, ctx) {
 
   const dropped = (doc.dropped || []).length ? h("div", { class: "lc-dropped" },
     h("h3", {}, "Dropped"),
-    h("ul", {}, doc.dropped.map(d => h("li", {}, h("b", {}, shortCite(d.citation)), h("span", {}, firstSentence(d.reason)))))) : null;
+    // SCHEMA.md 6: no figure from a dropped paper is shown, so every bracket that carries a number comes out of the reason
+    h("ul", {}, doc.dropped.map(d => h("li", {}, h("b", {}, shortCite(d.citation)), h("span", {}, noFigures(firstSentence(d.reason))))))) : null;
   const notChecked = (ic.still_not_checked || doc.not_checked || []).length ? h("div", { class: "lc-dropped" },
     h("h3", {}, "Still not checked"),
     h("ul", {}, (ic.still_not_checked || doc.not_checked).map(x => h("li", {}, h("span", {}, x))))) : null;

@@ -7,11 +7,11 @@
 .br-side { display: contents; }
 .br-side > * { padding-inline: var(--gutter); min-width: 0; }
 .br-side h1 { order: 1; padding-top: var(--s4); padding-bottom: var(--s3); font-size: clamp(2.25rem, 1rem + 5.6vw, 4.25rem); line-height: 0.86; letter-spacing: -0.02em; }
-/* phone: the choices sit right under the pacer, before the result they produce */
+/* phone: the heart line sits right under the pacer, so both are in the first view; the choices follow, then the verdict */
 .br-water { order: 2; }
-.br-controls { order: 3; }
-.br-src { order: 4; padding-bottom: var(--s3); }
-.br-tape { order: 5; }
+.br-tape { order: 3; }
+.br-controls { order: 4; }
+.br-src { order: 5; padding-bottom: var(--s3); }
 .br-verdict { order: 6; }
 .br-lede { order: 7; padding-top: var(--s5); padding-bottom: var(--s6); font-size: 1.0625rem; max-width: none; }
 
@@ -101,9 +101,11 @@
 .br-col { fill: transparent; }
 .br-col[data-s="pass"] { fill: var(--heat-yellow); }
 .br-col[data-s="miss"] { fill: var(--paper-lo); }
-.br-rib { fill: var(--paper-lo); }
+/* the pacer ribbon: translucent blue with a dashed blue crest, so the target wave reads on a projector */
+.br-rib { fill: color-mix(in srgb, var(--heat-blue) 24%, transparent); }
 .br-rib[data-s="pass"] { fill: var(--paper-hi); }
 .br-rib[data-s="miss"] { fill: var(--paper); }
+.br-crest { fill: none; stroke: var(--heat-blue); stroke-width: 2; stroke-dasharray: 6 5; stroke-linecap: round; }
 .br-rule { stroke: var(--ink); stroke-width: 2; }
 .br-frame { fill: none; stroke: var(--ink); stroke-width: 3; }
 .br-line { fill: none; stroke: var(--ink); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
@@ -113,7 +115,7 @@
 .br-wins { display: grid; grid-template-columns: repeat(var(--n, 6), minmax(0, 1fr)); margin: 6px 3px 0 var(--tl, 6px); }
 .br-win { position: relative; isolation: isolate; overflow: hidden; display: grid; align-content: end; gap: 3px; min-height: 58px; padding: 6px 5px 5px; background: var(--paper); box-shadow: inset 0 0 0 1.5px var(--ink); }
 .br-win b { font-size: 2rem; line-height: 0.8; }
-.br-win__word { min-height: 1em; font: 800 0.625rem/1 var(--font-display); font-stretch: 62%; text-transform: uppercase; letter-spacing: 0.01em; white-space: nowrap; }
+.br-win__word { min-height: 1em; font: 800 0.625rem/1 var(--font-display); font-stretch: 62%; text-transform: uppercase; letter-spacing: 0.01em; word-spacing: var(--ws-display); text-wrap: balance; }
 .br-win__score { display: none; font: 700 var(--fs-5)/1 var(--font-mono); font-style: normal; }
 .br-win__fill { position: absolute; inset: 0; z-index: -1; background: var(--paper-lo); transform: scaleX(0); transform-origin: 0 50%; will-change: transform; }
 .br-win[data-s="open"] b { color: var(--ink-3); }

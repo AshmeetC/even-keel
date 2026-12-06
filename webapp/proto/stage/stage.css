@@ -57,11 +57,21 @@ html, body { height: 100%; overflow: hidden; }
 
 .st-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--s5); padding-top: 12px; border-top: 3px solid var(--ink); }
 .st-proto { display: flex; align-items: center; gap: 16px; }
-.st-proto p { font: 800 0.9375rem/1.25 var(--font-mono); letter-spacing: 0.02em; }
+.st-proto p { max-width: 36ch; font: 800 0.9375rem/1.25 var(--font-mono); letter-spacing: 0.02em; }
 .st-proto__stamp { color: var(--ink); --stamp-bg: var(--paper); font-size: 1.125rem; transform: rotate(-4deg); }
 .st-keys { font: 700 0.8125rem/1 var(--font-mono); color: var(--ink-3); white-space: pre; }
 .st-keys kbd { display: inline-block; padding: 3px 6px 2px; font: inherit; font-weight: 800; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); }
-.st[data-done="1"] .st-keys, .st:has(.st-win[data-s="live"]) .st-side .st-keys { visibility: hidden; }
+.st[data-done="1"] .st-keys, .st:has(.st-win[data-s="live"]) .st-side .st-keys,
+.st[data-done="1"] .st-side .st-back, .st:has(.st-win[data-s="live"]) .st-side .st-back { visibility: hidden; }
+/* the way back to the app, quiet in the corner; hidden while a window is open so nothing pulls the eye during a session */
+.st-back { flex: none; display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; color: inherit; text-decoration: none;
+  font: 800 1rem/1 var(--font-display); font-stretch: 75%; letter-spacing: 0.04em; text-transform: uppercase; word-spacing: var(--ws-display); box-shadow: inset 0 0 0 2.5px currentColor; }
+.st-back:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+.st-back--phone { display: none; }
+.st-keys__back { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.st-proto p { min-width: 17ch; }
+.st-side { overflow: hidden; }
+@media (hover: hover) and (pointer: fine) { .st-back:hover { background: var(--heat-yellow); color: var(--ink); } }
 
 /* ---------- THE VERDICT: stamped across the whole screen, then the receipt prints beside it ---------- */
 .sv { position: absolute; inset: 0; z-index: 50; display: grid; grid-template-columns: minmax(0, 1fr) 470px; gap: var(--s7); padding: var(--s6) var(--s7) var(--s5); background: var(--heat-yellow); color: var(--ink); overflow: hidden; }
@@ -123,6 +133,7 @@ html, body { height: 100%; overflow: hidden; }
 /* reduced motion: everything lands settled */
 .st.is-calm .sv-stamp, .st.is-calm .sv-receipt.receipt, .st.is-calm .sv-receipt .receipt__print, .st.is-calm .sv-receipt .stamp { animation: none; }
 html[data-motion="reduce"] .sv-stamp, html[data-motion="reduce"] .sv-receipt.receipt { animation: none; }
+.st.is-calm .st-conn::before, html[data-motion="reduce"] .st-conn::before { animation: none; }
 
 /* the stamp sizes itself to its longest line and to the screen's height, so a long subject ("The simulated heartbeat")
    and a short browser window (1440x790 with the toolbar) both keep the PROTOTYPE row on screen */
@@ -141,7 +152,7 @@ html[data-motion="reduce"] .sv-stamp, html[data-motion="reduce"] .sv-receipt.rec
 @media (max-width: 899px) {
   html, body { height: auto; overflow: auto; }
   .st { height: auto; min-height: 100svh; grid-template-columns: minmax(0, 1fr); }
-  .st-water.br-water { order: 0; grid-column: 1; grid-row: auto; height: 56svh; min-height: 300px; border-right: 0; border-bottom: 3px solid var(--ink); }
+  .st-water.br-water { order: 0; grid-column: 1; grid-row: auto; height: 46svh; min-height: 300px; border-right: 0; border-bottom: 3px solid var(--ink); }
   .st-water .br-water__top { left: var(--s4); right: var(--s4); top: var(--s4); }
   .st-cue.br-cue { left: var(--s4); bottom: var(--s4); font-size: clamp(5rem, 30cqw, 9rem); }
   .st-side { padding: var(--s4) var(--gutter) var(--s5); gap: var(--s4); }
@@ -150,17 +161,24 @@ html[data-motion="reduce"] .sv-stamp, html[data-motion="reduce"] .sv-receipt.rec
   .st-say { font-size: clamp(2.5rem, 1rem + 7vw, 3.5rem); }
   .st-sub { font-size: 1rem; min-height: 0; }
   .st-clock__now { font-size: 3.5rem; }
-  .st-trace { min-height: 150px; }
-  .st-trace__key--heart { right: auto; left: 10px; }
+  /* the two labels sit in a strip above the tape, never on it */
+  .st-trace { min-height: 150px; margin-top: 30px; }
+  .st-trace__key { top: -30px; }
+  .st-trace__key--pacer { right: auto; left: 0; }
+  .st-trace__key--heart { right: auto; left: 74px; }
   .st-wins { gap: 4px; }
   .st-win { min-height: 84px; padding: 6px; }
   .st-win b { font-size: 2.25rem; }
   .st-win__word { font-size: 0.75rem; }
   .st-win__score { font-size: 0.625rem; }
-  .st-foot { flex-wrap: wrap; }
+  .st-foot { flex-wrap: wrap; gap: var(--s3); }
+  .st-proto p { font-size: 0.8125rem; }
   .st-keys { display: none; }
-  .sv { position: fixed; grid-template-columns: minmax(0, 1fr); gap: var(--s5); padding: var(--s5) var(--gutter); overflow: auto; }
-  .sv-main { overflow: visible; }
+  .st-back--phone { display: inline-flex; }
+  .sv { position: fixed; grid-template-columns: minmax(0, 1fr); grid-auto-rows: max-content; align-content: start; gap: var(--s5); padding: var(--s5) var(--gutter); overflow: auto; }
+  .sv-main { overflow: visible; min-width: 0; max-width: calc(100vw - 2 * var(--gutter)); }
+  .sv-foot { flex-wrap: wrap; gap: var(--s3); }
+  .sv-calm { font-size: 1rem; }
   .sv-wins { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .sv-roll { overflow: visible; }
   .sv-receipt.receipt { width: 100%; max-height: none; }

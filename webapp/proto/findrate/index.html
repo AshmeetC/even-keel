@@ -18,11 +18,16 @@
 </head>
 <body class="fr-page">
 <a class="skip" href="proto/findrate/#main">Skip to the sweep</a>
-<div class="fr-bar">
-  <a class="fr-bar__brand" href="index.html#/breathe">Even Keel</a>
-  <span class="fr-bar__what">Prototype bench · Find your rate</span>
-  <a class="fr-bar__back" href="index.html#/breathe">Back to Breathe</a>
-</div>
+<header class="bar pbar">
+  <a class="brand" href="index.html#/" aria-label="Even Keel, main app">
+    <svg class="brand__mark" viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><rect width="32" height="32" fill="currentColor"/><path d="M6 13h20" stroke="var(--paper)" stroke-width="2.5" stroke-linecap="round"/><path d="M9 18c2 5 12 5 14 0" fill="none" stroke="var(--heat-red)" stroke-width="2.5" stroke-linecap="round"/></svg>
+    <span class="brand__name">Even Keel</span>
+  </a>
+  <span class="pbar__where"><b>Bench</b> · Find your rate</span>
+  <span class="pbar__chip"><b>Prototype</b> not yet tested</span>
+  <a class="pbar__back pbar__back--quiet" href="index.html#/breathe"><span class="pbar__long">Back to&nbsp;</span>Breathe</a>
+  <a class="pbar__back" href="index.html#/bench?open=findrate"><span class="pbar__long">Back to the&nbsp;</span>Bench</a>
+</header>
 <main id="main" class="fr-root"><p class="boot">Loading the wearer's data…</p></main>
 <script type="module">
   import { mount } from "./proto/findrate/findrate.js";

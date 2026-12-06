@@ -17,9 +17,9 @@ export function expLabel(metric, v, short = false) {
   if (metric === "sleep_hours") return `${fmt.num(v, Number.isInteger(v) ? 0 : 1)}${short ? "" : " h"}`;
   return fmt.num(v, Number.isInteger(v) ? 0 : 1);
 }
-/** the wearer's value as words: "5.6 h", "06:05", "56.1" */
+/** the wearer's value as words: "5.6 h", "6:05 AM", "56.1" */
 export function youLabel(metric, v, clockStr) {
-  if (metric === "sleep_onset_clock") return clockStr || clockWord(v);
+  if (metric === "sleep_onset_clock") return clockStr ? fmt.clock(clockStr) : clockWord(v);
   if (metric === "sleep_hours") return `${fmt.num(v, 1)} h`;
   return fmt.num(v, 1);
 }
@@ -46,11 +46,12 @@ export function drawCurve(W, st, pos, habit, { phone = false } = {}) {
   const ys = [1];
   for (const p of pts) { ys.push(p.ratio); if (has(p.lower)) ys.push(p.lower); if (has(p.upper)) ys.push(p.upper); }
   let y0 = Math.min(...ys), y1 = Math.max(...ys);
-  const ysp = y1 - y0 || 0.2; y0 -= ysp * 0.18; y1 += ysp * 0.12;
+  const ysp = y1 - y0 || 0.2; y0 -= ysp * (cats ? 0.32 : 0.18); y1 += ysp * (cats ? 0.26 : 0.12);   // categories: room above for the ratio, below for the shaded label under the reference line
 
   const padL = phone ? 44 : 64, padR = phone ? 14 : 24, top = phone ? 96 : 104, plotH = phone ? 250 : 300, axisH = phone ? 44 : 52;
-  const H = top + plotH + axisH;
+  let H = top + plotH + axisH;
   const x = scaleLinear([x0, x1], [padL, W - padR]), y = scaleLinear([y0, y1], [top + plotH, top]);
+  const youX = has(you) ? Math.max(padL + 2, Math.min(W - padR - 2, x(you))) : null;
   const svg = s("svg", { class: "lv-svg", width: W, height: H, viewBox: `0 0 ${W} ${H}`, "aria-hidden": "true" });
 
   // the plot: one printed block of paper on the pink poster
@@ -63,15 +64,26 @@ export function drawCurve(W, st, pos, habit, { phone = false } = {}) {
     const xa = Math.max(padL, x(a)), xb = Math.min(W - padR, x(b));
     if (xb <= xa) return;
     svg.append(s("rect", { class: "lv-fifth", x: xa, y: top, width: xb - xa, height: plotH }));
+    // the label starts right of the red YOU line when that line would run through it
+    const lw = Math.max(l1.length, String(l2).length) * 7.6;
     const g = s("g", { class: "lv-fifth__label" });
-    g.append(s("text", { x: xa + 10, y: top + plotH - 30 }, l1), s("text", { x: xa + 10, y: top + plotH - 13 }, l2));
+    if (lw + 20 > xb - xa) {
+      // too wide for the shaded band: printed under the axis, keyed by a yellow square, so no published point sits on it
+      const ly = top + plotH + axisH + 8;
+      svg.append(s("rect", { class: "lv-fifth", x: padL, y: ly - 11, width: 14, height: 14, stroke: "var(--ink)", "stroke-width": 2 }));
+      g.append(s("text", { x: padL + 22, y: ly }, l1), s("text", { x: padL + 22, y: ly + 17 }, l2));
+      H += 34;
+    } else {
+      const lx = youX !== null && youX >= xa && youX <= xa + 10 + lw && youX + 14 + lw <= xb ? youX + 14 : xa + 10;
+      g.append(s("text", { x: lx, y: top + plotH - 30 }, l1), s("text", { x: lx, y: top + plotH - 13 }, l2));
+    }
     labels.push(g);
   };
   const unitW = metric === "sleep_hours" ? " h" : "";
-  if (fifth?.group_range) shade(fifth.group_range.low, fifth.group_range.high, "Your value's published fifth",
+  if (fifth?.group_range) shade(fifth.group_range.low, fifth.group_range.high, "Your average's fifth of the study",
     `${fmt.num(fifth.group_range.low, 2)} to ${fmt.num(fifth.group_range.high, 2)}${unitW}${x(fifth.group_range.low) < padL ? ", runs off the left" : ""}`);
   const inCat = pos?.category_containing_value?.category;
-  if (inCat) shade(has(inCat.low) ? inCat.low : x0, has(inCat.high) ? inCat.high : x1, "Your value's category", pos.category_containing_value.label || "");
+  if (inCat) shade(has(inCat.low) ? inCat.low : x0, has(inCat.high) ? inCat.high : x1, "Your average's group", pos.category_containing_value.label || "");
 
   // ratio grid: the reference line at 1 is solid ink; a few dotted lines
   for (const t of niceTicks(y0, y1, phone ? 4 : 5)) {
@@ -81,10 +93,15 @@ export function drawCurve(W, st, pos, habit, { phone = false } = {}) {
   }
   svg.append(s("line", { class: "lv-ref", x1: padL, x2: W - padR, y1: y(1), y2: y(1) }),
     s("text", { class: "lv-ref__label", x: padL - 8, y: y(1) + 5, "text-anchor": "end" }, "1"),
-    s("text", { class: "lv-ref__word", x: W - padR - 8, y: y(1) - 9, "text-anchor": "end" }, "Reference group = 1"));
+    // phone: the points crowd the plot, so the reference words sit just above the frame instead of on the line
+    s("text", { class: "lv-ref__word", x: W - padR - (phone ? 0 : 8), y: phone ? top - 5 : y(1) - 9, "text-anchor": "end" }, "Reference group = 1"));
 
   // the published points
   const marks = s("g", { class: "lv-marks" });
+  // phone: where the next point leaves no room beside a dot, its ratio prints small and centred under its interval
+  const roomy = (i, flip) => { if (!phone) return true; const a = pts[i], q = pts[flip ? i - 1 : i + 1];
+    return !(q && has(q.exposure) && has(a.exposure)) || Math.abs(x(q.exposure) - x(a.exposure)) >= 46; };
+  let lastTick = -Infinity;
   pts.forEach((p, i) => {
     const g = s("g", { class: "lv-point", style: `--i:${i}` });
     if (p.category) {
@@ -101,9 +118,13 @@ export function drawCurve(W, st, pos, habit, { phone = false } = {}) {
       const cx = x(p.exposure);
       if (has(p.lower) && has(p.upper)) g.append(s("rect", { class: "lv-ci", x: cx - (phone ? 7 : 10), y: y(p.upper), width: phone ? 14 : 20, height: Math.max(3, y(p.lower) - y(p.upper)) }));
       g.append(s("circle", { class: "lv-dot", cx, cy: y(p.ratio), r: phone ? 7 : 9 }));
-      if (has(p.lower) || has(p.upper) || p.ratio !== 1) g.append(s("text", { class: "lv-dot__ratio", x: cx + (phone ? 12 : 16), y: y(p.ratio) + 8, "text-anchor": "start" }, fmt.num(p.ratio, 2)));
-      svg.append(s("line", { class: "lv-tick", x1: cx, x2: cx, y1: top + plotH, y2: top + plotH + 8 }),
-        s("text", { class: "chart__tick", x: cx, y: top + plotH + 24, "text-anchor": "middle" }, expLabel(metric, p.exposure, phone)));
+      const flip = cx > W - padR - 54;     // near the right edge the ratio prints on the left of its dot
+      if (has(p.lower) || has(p.upper) || p.ratio !== 1) g.append(roomy(i, flip)
+        ? s("text", { class: "lv-dot__ratio", x: flip ? cx - (phone ? 12 : 16) : cx + (phone ? 12 : 16), y: y(p.ratio) + 8, "text-anchor": flip ? "end" : "start" }, fmt.num(p.ratio, 2))
+        : s("text", { class: "lv-dot__ratio lv-dot__ratio--under", x: cx, y: Math.min(top + plotH - 6, (has(p.lower) ? y(p.lower) : y(p.ratio) + 8) + 15), "text-anchor": "middle" }, fmt.num(p.ratio, 2)));
+      svg.append(s("line", { class: "lv-tick", x1: cx, x2: cx, y1: top + plotH, y2: top + plotH + 8 }));
+      // axis words: skipped where they would touch the one before (the receipt lists every exposure)
+      if (cx - lastTick >= (phone ? 36 : 44)) { lastTick = cx; svg.append(s("text", { class: "chart__tick", x: cx, y: top + plotH + 24, "text-anchor": "middle" }, expLabel(metric, p.exposure, phone))); }
     }
     marks.append(g);
   });
@@ -128,22 +149,34 @@ export function drawCurve(W, st, pos, habit, { phone = false } = {}) {
 
   // the wearer: a mark on the exposure axis only, never a ratio
   if (has(you)) {
-    const cx = Math.max(padL + 2, Math.min(W - padR - 2, x(you)));
+    const cx = youX;
     const g = s("g", { class: "lv-you" });
-    g.append(s("line", { class: "lv-you__pole", x1: cx, x2: cx, y1: top - 62, y2: top + plotH + 12 }),
-      s("path", { class: "lv-you__pin", d: `M${cx - 11} ${top + plotH + 22} L${cx + 11} ${top + plotH + 22} L${cx} ${top + plotH + 6} Z` }));
+    // the pin points down at the axis from inside the plot, so it never sits on the axis numbers
+    g.append(s("line", { class: "lv-you__pole", x1: cx, x2: cx, y1: top - 62, y2: top + plotH }),
+      s("path", { class: "lv-you__pin", d: `M${cx - 10} ${top + plotH - 20} L${cx + 10} ${top + plotH - 20} L${cx} ${top + plotH - 3} Z` }));
     const days = habit.n_day_pairs ?? habit.n_nights ?? habit.n_days;
     const unit = habit.n_day_pairs !== undefined ? "day pairs" : "nights";
     const line1 = `Your ${youLabel(metric, you, habit.clock)} (${days} ${unit})`, line2 = "PROVISIONAL";
-    const tw = Math.max(line1.length * (phone ? 9 : 10), line2.length * (phone ? 7.6 : 8.6)) + 22;
-    const right = cx + tw > W - 4;
-    const tx = right ? cx - tw : cx;
-    g.append(s("rect", { class: "lv-you__tag", x: tx, y: top - 64, width: tw, height: phone ? 48 : 54 }),
-      s("text", { class: "lv-you__big", x: tx + 11, y: top - 64 + (phone ? 21 : 24) }, line1),
-      s("text", { class: "lv-you__small", x: tx + 11, y: top - 64 + (phone ? 39 : 44) }, line2));
+    const tw = Math.max(line1.length * (phone ? 9 : 10), line2.length * (phone ? 7.6 : 8.6)) + 22;   // a first guess, fitted below
+    const tag = s("rect", { class: "lv-you__tag", x: 0, y: top - 64, width: tw, height: phone ? 48 : 54 });
+    const big = s("text", { class: "lv-you__big", x: 0, y: top - 64 + (phone ? 21 : 24) }, line1);
+    const small = s("text", { class: "lv-you__small", x: 0, y: top - 64 + (phone ? 39 : 44) }, line2);
+    const place = w => {
+      const tx = cx + w > W - 4 ? cx - w : cx;
+      tag.setAttribute("x", tx); tag.setAttribute("width", w);
+      big.setAttribute("x", tx + 11); small.setAttribute("x", tx + 11);
+    };
+    place(tw);
+    // once the svg is on the page, the tag is cut to the text's real printed width (no empty tail, no overflow)
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      if (!svg.isConnected) return;
+      try { const w = Math.max(big.getComputedTextLength(), small.getComputedTextLength()); if (w > 0) place(Math.ceil(w) + 22); } catch { /* keep the guess */ }
+    }));
+    g.append(tag, big, small);
     svg.append(g);
   }
   svg.append(...labels);
+  svg.setAttribute("height", H); svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
   return svg;
 }
 

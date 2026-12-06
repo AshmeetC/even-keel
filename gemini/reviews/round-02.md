@@ -2,9 +2,9 @@
 
 **Reviewer posture:** Design director and sceptical judge from a wearable company seeing **Even Keel** cold on a `1440×900` pitch projector and a `390×844` phone.  
 **Rubric weighted:** Creativity 35 · SDK & biometric data 25 · Working demo 20 · Polish 20.  
-**Checked live on:** `http://127.0.0.1:8770/` (`state.json` built `2026-12-06`, 2,680 readings, 10 nights ending `2026-11-29`, 6 recordings, 2 rhythm flags; verified against the latest live workspace state including the Wave 4 polish edits).  
+**Checked live on:** `http://127.0.0.1:8770/` (`state.json` built `2026-12-06`, 2,680 readings, 10 nights ending `2026-11-29`, 6 recordings, 2 rhythm flags; verified against HEAD `0932124`).  
 **Scope covered:** All 7 main routes (`#/`, `#/breathe`, `#/rhythm`, `#/nights`, `#/band` + `?sample=1`, `#/lab`, `#/bench`), Stage mode (`/proto/stage/?source=sim`, `locked`, `done`), the 6 newest prototypes (`/proto/twosensors/`, `/proto/dutycycle/`, `/proto/alertness/`, `/proto/falsecalm/`, `/proto/findrate/`, `/proto/trustcard/`), and the Bench-linked duplicate `/proto/band/?sample=1`, across `1440×900` and `390×844` (first viewport and full page, live timing, `?audit=1`, and interactive states).  
-**Findings:** 33, ordered most damaging first (limit: 45).
+**Findings:** 32, ordered most damaging first (limit: 45).
 
 ---
 
@@ -51,14 +51,14 @@
 
 ### 7. Live-demo trap: opening the app on a judge's phone over LAN HTTP breaks Ed25519 signature checks and Two Sensors' live camera
 - **URL:** `http://127.0.0.1:8770/proto/qr/demo.html` → `http://<lan-ip>:8770/#/lab?section=cards` and `http://<lan-ip>:8770/proto/twosensors/`
-- **File and selector / function:** `webapp/js/sb/cards.js:12-14, 103` (`verify_all`); `webapp/js/ui/cardcheck.js:34`; `webapp/proto/twosensors/app.js:239-277`; `webapp/proto/manifest.json:386`
+- **File and selector / function:** `webapp/js/sb/cards.js:12-14, 103` (`verify_all`); `webapp/js/ui/cardcheck.js:34`; `webapp/proto/twosensors/app.js:239-277`; `webapp/proto/manifest.json:392`
 - **Why a judge would mark it down:** The QR pitch card promises `"Scan this and the receipts are in your hand."` Over local Wi-Fi HTTP (`http://192.168.x.x:8770/`), browsers treat a non-localhost IP as an insecure context: `window.crypto.subtle` is `undefined` and `navigator.mediaDevices.getUserMedia` is blocked. Every judge who scans the QR code on their phone and opens Lab's Signed Receipts sees `"0 of 21 — Cannot verify in this browser"` during the signature pitch, and opening Two Sensors hits `"No camera found"`. Nothing in `/proto/qr/demo.html` warns the presenter before going on stage.
 - **Exact fix:** Serve the app over a local HTTPS tunnel/origin whenever judges will scan the QR live; if LAN HTTP is ever opened, show a clear presenter banner on `/proto/qr/demo.html` when `location.protocol === "http:" && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname)` explaining that phone WebCrypto and camera require HTTPS, and update `webapp/js/screens/lab/chapters/cards.js:158` to say `"Requires HTTPS or localhost for browser WebCrypto"` so judges never mistake HTTP for an invalid signature.
 
 ### 8. Rhythm's confidence-interval scale still traps `100%` inside the pink `70–92` bar on `1440×900` (Round 1 #2 unfixed)
 - **URL:** `http://127.0.0.1:8770/#/rhythm`
-- **File and selector / function:** `webapp/css/screens/rhythm.css:232, 242` (`.rh-ci__track`, `.rh-ci__scale`); `webapp/css/base.css:50` (`p { max-width: 62ch; }`)
-- **Why a judge would mark it down:** `.rh-ci__scale` is a `<p>` element inheriting `max-width: 62ch` from `base.css:50`. On `1440×900`, the track runs wider than `62ch`, so `"100%"` stops inside the pink `70–92` interval bar — making `92` sit noticeably to the right of `100%`. In addition, the repeating `10%` tick gradient on `.rh-ci__track` omits the final tick mark at `100%`. A quantitative chart where `92 > 100%` directly undercuts the credibility story.
+- **File and selector / function:** `webapp/css/screens/rhythm.css:232, 242` (`.rh-ci__track`, `.rh-ci__scale`); `webapp/css/base.css:63` (`p { max-width: 62ch; }`)
+- **Why a judge would mark it down:** `.rh-ci__scale` is a `<p>` element inheriting `max-width: 62ch` from `base.css:63`. On `1440×900`, the track runs wider than `62ch`, so `"100%"` stops inside the pink `70–92` interval bar — making `92` sit noticeably to the right of `100%`. In addition, the repeating `10%` tick gradient on `.rh-ci__track` omits the final tick mark at `100%`. A quantitative chart where `92 > 100%` directly undercuts the credibility story.
 - **Exact fix:** Add `max-width: none;` to `.rh-ci__scale` in `webapp/css/screens/rhythm.css:242`, and layer `linear-gradient(var(--ink) 0 0) 100% 100% / 2px 10px no-repeat` onto `.rh-ci__track`'s background so the `100%` end tick is drawn.
 
 ### 9. `autosize()` emits 2–9 uncaught `ResizeObserver loop completed with undelivered notifications` window errors across 5 screens
@@ -81,139 +81,133 @@
 - **Why a judge would mark it down:** `Your band` already lives in the main top nav (`#/band`), yet `#/bench` still lists `05 TRY IT WITH YOUR OWN BAND` as a `PROTOTYPE` pointing to `/proto/band/?sample=1` — a stale parallel copy with **zero `PROTOTYPE` stamp anywhere on screen**, raw JSON/null leaks (`meta.sleep_known ... false`, `meta.steps_known ... false`, 3× `null` in DOM), and the banned `"Nothing that needs a second look."` verdict (`proto/band/screen.js:1187`). Meanwhile, `#/bench`'s `LEFT THE BENCH` links ("now chapters of the Lab") point to legacy `/proto/privacy/` and `/proto/cards/` instead of `#/lab?section=privacy` and `#/lab?section=cards`.
 - **Exact fix:** Update `webapp/proto/manifest.json` (and its source `bench.json`) so `band` points to `/#/band?sample=1` (or redirects `/proto/band/` cleanly to `/#/band`), and update `privacy` and `cards` URLs in `manifest.json:407, 422` to `/#/lab?section=privacy` and `/#/lab?section=cards`.
 
-### 11. Lab's Evidence Wall clips `"FULL RECEIPT [HELD UP, FINAL PENDING]"` off the left edge of `Personal baseline` at `1440×900`
-- **URL:** `http://127.0.0.1:8770/#/lab?section=wall`
-- **File and selector / function:** `webapp/css/screens/lab.css:168, 357-358, 435-436` (`.lab-wall__rail[data-cols="5"]`, `.lab-rcpt__foot`, `.lab-rcpt .receipt-tab`); `webapp/js/screens/lab.js:193-210`
-- **Why a judge would mark it down:** At `1440×900`, the 5-column Evidence Wall gives each receipt card ~240 px of inner width. On card 4 (`Personal baseline`), the wider `HELD UP, FINAL PENDING` badge pushes `.receipt-tab` wider than its card; because `.lab-rcpt__foot` centers it inside a masked sheet, its left edge clips off so the button reads `"ECEIPT [HELD UP, FINAL PENDING]"`.
-- **Exact fix:** In `webapp/css/screens/lab.css:435-436`, add `max-width: 100%; flex-wrap: wrap; justify-content: center; gap: 4px 6px;` to `.lab-rcpt .receipt-tab`, or shorten the wall-card grade badge to `"FINAL PENDING"` while keeping `"Held up, final pending"` inside the full drawer.
-
-### 12. Systematic WCAG AA contrast failures (`4.47:1` black-on-pink and `4.17:1` cream-on-pink) across five main screens — 10 fails on Nights alone — violating `DESIGN.md`
+### 11. Systematic WCAG AA contrast failures (`4.47:1` black-on-pink and `4.17:1` cream-on-pink) across five main screens — 10 fails on Nights alone — violating `DESIGN.md`
 - **URL:** `#/nights`, `#/lab?section=signature`, `#/`, `#/bench`, `#/band?sample=1`
 - **File and selector / function:** `webapp/css/tokens.css:27` (`--heat-pink: #E0218A`); `webapp/css/screens/nights.css:176-177, 195-196, 229-230` (`.ni-long`, `.lv-chart__outcome`, `.lv-cite`); `webapp/css/screens/lab.css:338-342` (`.lab-sig__block`, `.lab-sig__say`, `.lab-sig__exact`); `webapp/css/screens/bench.css:65, 101` (`.bn-tile[data-tone="pink"]`, `.bn-open`); `webapp/js/ui/rangebar.js:62` (`.rangebar__in`); `webapp/js/ui/heat.js:33` (`inkOn`)
 - **Why a judge would mark it down:** `DESIGN.md` explicitly states: *"on pink, keep ink text bold and 19px or larger; put small print on receipt paper."* Yet `#0C0A08` on `#E0218A` is `4.47:1` (fails WCAG AA `4.5:1` for normal/small text) and `#FFF8E6` on `#E0218A` is `4.17:1`. Live `?audit=1` now flags **10 contrast failures on `#/nights`** (including the newly added `Outcome the study followed` and `These figures are worked out separately...` lines on pink), **`Open it →` on `#/bench`** pink tiles, **`picked the right person 0.94 of the time...` and `Interval 0.81 to 1.00`** in `#/lab`'s pink `0.94` block, **`9 OF 10 NIGHTS INSIDE`** on `#/`'s HRV range bar, and **cream-on-pink hour tiles on `#/band?sample=1`** (caused by `heat.js:33` using a gamma-encoded byte shortcut `0.2126*r + ... > 92` instead of WCAG relative luminance).
 - **Exact fix:** Introduce `--heat-pink-surface: #EB3B9A` (`5.14:1` with `--ink`) for pink poster blocks and range bars, place small citations/outcomes in `.ni-long` and `.lab-sig__exact` on `--receipt` paper strips per `DESIGN.md`, and update `webapp/js/ui/heat.js:33` to compare true WCAG relative luminance against `#0C0A08` vs `#FFF8E6`.
 
-### 13. Trust Card turns a descriptive no-label rule (`14/59` nights) into a red `"WORTH A CALL"` alert stamp and red `!` boxes
+### 12. Trust Card turns a descriptive no-label rule (`14/59` nights) into a red `"WORTH A CALL"` alert stamp and red `!` boxes
 - **URL:** `http://127.0.0.1:8770/proto/trustcard/?view=get&demo=off`
 - **File and selector / function:** `webapp/proto/trustcard/trustcard.js:137, 197, 320` (`cardEl`, `savePicture`, `renderGet`); `webapp/data/SCHEMA.md:178`
 - **Why a judge would mark it down:** `SCHEMA.md:178` stresses that the off-usual-range rule *"fired on 14 of 59 open-half nights and has no labels, so it is a description, not an alert."* While the quiet view was improved to `"Not an all-clear"`, the off-usual view (`?view=get&demo=off`) still stamps the card in red with **`WORTH A CALL`**, repeats **`Worth a call.`** in bold on the giant red left pane, and puts red **`!`** warning symbols on `TH` and `SU` — converting a 1-in-4 unvalidated descriptive rule into a family alarm.
 - **Exact fix:** In `webapp/proto/trustcard/trustcard.js:137, 197, 320`, replace `"Worth a call"` / `"WORTH A CALL"` with `"Off usual range"` / `"OFF USUAL RANGE"` (and swap `!` inside `.tc-night__sq` for `"OFF"` or a neutral mark), letting the wearer's own optional note suggest calling rather than the algorithm stamping an alert.
 
-### 14. Broken solid-black slabs render instead of barcodes on Two Sensors and Alertness receipts
+### 13. Broken solid-black slabs render instead of barcodes on Two Sensors and Alertness receipts
 - **URL:** `http://127.0.0.1:8770/proto/twosensors/` and `http://127.0.0.1:8770/proto/alertness/`
 - **File and selector / function:** `webapp/proto/twosensors/app.js:171`; `webapp/proto/alertness/alertness.js:296`; `webapp/css/components.css:128` (`.receipt__barcode`)
 - **Why a judge would mark it down:** Both prototypes insert `<div class="receipt__barcode">` without calling `barcode()` from `webapp/js/ui/receipt.js` (which applies the bar-pattern mask). Because `.receipt__barcode` sets `background: var(--ink)` with no default pattern, both receipts end in a thick solid black brick that looks like a broken graphic or redaction bar.
 - **Exact fix:** Either import and render `barcode(seed)` from `../../js/ui/receipt.js` in both prototypes, or set a default repeating-linear-gradient bar pattern on `.receipt__barcode` in `webapp/css/components.css:128`.
 
-### 15. Alertness fails contrast (`2.85:1`) on `NOT A VERDICT`, puts `DIP* 19:29` on a rising curve, collides stems on `390×844`, uses `"Predicted alertness"` + UK spelling, and 404s `/favicon.ico`
+### 14. Alertness fails contrast (`2.85:1`) on `NOT A VERDICT`, puts `DIP* 19:29` on a rising curve, collides stems on `390×844`, uses `"Predicted alertness"` + UK spelling, and 404s `/favicon.ico`
 - **URL:** `http://127.0.0.1:8770/proto/alertness/`
 - **File and selector / function:** `webapp/proto/alertness/alertness.js:88-96, 123, 148, 187, 190-191, 199` (`dayChart`, `runChart`, `render`); `webapp/proto/alertness/index.html:1-15`
 - **Why a judge would mark it down:** Although the shared `.pbar` and y-axis label fixed two earlier gaps, five live flaws remain: (1) `alertness.js:190` renders `--stamp-stopped` (`#C8170F`) on `--ink` (`#0C0A08`) for `NOT A VERDICT` — a `2.85:1` ratio that fails even AA Large (`3:1`); (2) **`DIP* 19:29`** still sits on a visibly *rising* curve right before `PEAK 22:39`, contradicting the new caption `"the curve only flattens there"`; (3) on `390×844`'s `What if I sleep` chart, `DIP*` and `PEAK` stems cut straight across the `SECOND WIND* 01:29` box, and `Nov 29` hangs off the right edge of `runChart` (`alertness.js:123` uses default `text-anchor: start`); (4) `alertness.js:199` puts forbidden `"Predicted alertness"` in `aria-label` (`SCHEMA.md:11`) while lines 148, 187, and 191 use UK spelling (`maths`, `judgement`); and (5) missing `<link rel="icon">` produces a real `404` on `/favicon.ico` in DevTools.
 - **Exact fix:** Set `.al-refusal .stamp { color: #FF5A4C; }` in `webapp/proto/alertness/alertness.css`; suppress `DIP*` / `SECOND WIND*` pins when the curve does not actually turn (or render subtle dashed markers instead of solid pins); paint all `.al-pole` stems before `.al-win__flag` boxes; right-align the final `Nov 29` tick in `runChart():123`; change `"Predicted alertness"` → `"Modeled alertness"`, `"maths"` → `"math"`, `"judgement"` → `"judgment"`; and copy the inline SVG favicon from `webapp/index.html` into `webapp/proto/alertness/index.html`.
 
-### 16. Duty Cycle overlaps its red marker onto the clipped `"NO VALUE YET"` box and smashes `40 s` and `45 s` ticks together on `390×844`, while rounding `89.7%` to `90%`
+### 15. Duty Cycle overlaps its red marker onto the clipped `"NO VALUE YET"` box and smashes `40 s` and `45 s` ticks together on `390×844`, while rounding `89.7%` to `90%`
 - **URL:** `http://127.0.0.1:8770/proto/dutycycle/`
 - **File and selector / function:** `webapp/proto/dutycycle/dc.js:69, 98, 136, 221` (`panel`, `receipts`)
 - **Why a judge would mark it down:** Adding right-margin direct series labels (`r: 84` at `dc.js:69`) cleared the 1440 px callouts but squeezed the `390×844` Breathing Rate plot so severely that: (1) the `"NO VALUE YET"` box clips its left letters (`"O VALUE Y"`) AND has the red HR-rule square sitting directly on top of `"YET"`; (2) the x-axis ticks **`40 s`** and **`45 s`** now collide into `"40 s 45 s"`; and (3) `dc.js:136` still rounds the hero operating-point callout (`89.7%`) to `90%` while the receipt below prints `89.7%` (`dc.js:221`).
 - **Exact fix:** On narrow widths (`W < 520`), drop the `40 s` tick (keep `10 s, 20 s, 30 s, 45 s`) so ticks never collide, place `"No value yet"` above the `0%` baseline in clear space (or shrink its font/box to `"No value"` left of `20 s`), and format the operating-point callout to 1 decimal (`89.7%`) to match the receipt.
 
-### 17. Lab's Privacy scatter (`13 ways to share a night`) places an unexplained solid black dot at `(0.22, 100%)` directly above `"THE CHANGE WE FROZE"` at `(0.22, 94%)`
+### 16. Lab's Privacy scatter (`13 ways to share a night`) places an unexplained solid black dot at `(0.22, 100%)` directly above `"THE CHANGE WE FROZE"` at `(0.22, 94%)`
 - **URL:** `http://127.0.0.1:8770/#/lab?section=privacy`
 - **File and selector / function:** `webapp/js/screens/lab/chapters/privacy.js:169-172, 207` (`scatter`); `webapp/css/screens/lab-chapters.css:266-268` (`.lc-scatter__pt.is-both`, `.is-frozen`)
 - **Why a judge would mark it down:** At `x = 0.22` (picked out), the red frozen dot (`own_level`) sits at `94%` flags kept while a solid black dot (`own_level_spread`, which also passed both pre-registered rules) sits straight above it at `(0.22, 100%)`. There is zero legend explaining solid black vs hollow white dots, and nothing explains why the team froze the `94%` dot instead of the visibly higher `100%` dot (the pre-registered tie-breaker — lower identification AUC in `privacy_open.json:58` — is invisible on this 2D plot). A quantitative judge will immediately ask why you didn't choose the dot at 100%.
 - **Exact fix:** Add a 3-item dot key above `.lc-scatter__plot` (`Red: frozen choice · Black: met both rules · Hollow: missed a rule`) and add one sentence to `.lc-scatter__lede` (and `say()`): `"Tied at 0.22 picked out, the pre-registered tie-breaker (lower identification AUC across thresholds) selected own-average over own-average-and-spread."`
 
-### 18. Nights' Long View chart overflows `0.76` off the right edge on `390×844`, overflows its yellow band label, and drops the red `YOU` pin on top of axis ticks
+### 17. Nights' Long View chart overflows `0.76` off the right edge on `390×844`, overflows its yellow band label, and drops the red `YOU` pin on top of axis ticks
 - **URL:** `http://127.0.0.1:8770/#/nights?section=longview`
 - **File and selector / function:** `webapp/js/screens/nights/longview.js:66-68, 104, 134` (`drawCurve`)
 - **Why a judge would mark it down:** Three geometric collisions remain on the published-study curve: (1) `longview.js:104` places every ratio label to the *right* of its dot (`cx + 12`, `text-anchor: start`), so on `390×844` the rightmost ratio (`0.76` on Windred) spills outside the black plot frame onto pink; (2) `longview.js:67` draws `"Your value's published fifth / 0.48 to 6.02 h, runs off the left"` left-aligned inside a narrow yellow band, overflowing halfway across the white plot; and (3) `longview.js:134` places the red `YOU` triangle pin at `top + plotH + 22`, colliding directly with the x-axis tick below it.
 - **Exact fix:** In `webapp/js/screens/nights/longview.js`: (1) flip ratio labels to `text-anchor: "end"` at `cx - (phone ? 12 : 16)` when `cx > W - padR - 54`; (2) place the yellow-band caption above the plot frame (or wrap it inside the band width) when `xb - xa < 180`; (3) invert the red `YOU` triangle to sit *inside* the bottom edge of the plot (`top + plotH`) so it never touches x-axis ticks.
 
-### 19. Nights' first 3 seconds on `1440×900` and `390×844` show only header chrome with zero data visuals above the fold
+### 18. Nights' first 3 seconds on `1440×900` and `390×844` show only header chrome with zero data visuals above the fold
 - **URL:** `http://127.0.0.1:8770/#/nights`
 - **File and selector / function:** `webapp/js/screens/nights.js:65-72, 218` (`render`, `lastNight`); `webapp/css/screens/nights.css:1-45`
 - **Why a judge would mark it down:** Even after `"Last night"` was corrected to `"SUN NOV 29 AGAINST YOUR USUAL"`, the first `900px` on laptop (`nights_1440_vp.png`) is still 100% header chrome (`NIGHTS`, `4.1 H` stat box, 4 index tabs, and the bottom letters of `SUN NOV 29 AGAINST YOUR USUAL` sliced off by the fold), with zero charts or biometric comparisons visible in the first three seconds. On `390×844`, the entire first viewport is pure text and buttons.
 - **Exact fix:** Tighten `.screen__head` padding and `.ni-index` margin on `#/nights` so the fixed-window night comparison strip and `54.0 BPM` hero figure sit clearly above the `900px` fold on laptop (and start visibly above `844px` on phone).
 
-### 20. Two Sensors collides vertical `"INTERVAL, MS"` with `800`/`700` y-ticks at both viewports and clips the rightmost red dot on `390×844`
+### 19. Two Sensors collides vertical `"INTERVAL, MS"` with `800`/`700` y-ticks at both viewports and clips the rightmost red dot on `390×844`
 - **URL:** `http://127.0.0.1:8770/proto/twosensors/?cam=same&warm=25`
 - **File and selector / function:** `webapp/proto/twosensors/app.js:452, 477, 481, 490` (`drawPairs`, `drawTacho`)
 - **Why a judge would mark it down:** In `drawTacho()`, `"INTERVAL, MS"` is painted at `x = 12` while 3- and 4-digit y-axis tick numbers (`800`, `700`, `600`, `1000`) are right-aligned at `padL - 10 = 42`, causing the axis title and tick numbers to overlap on both `1440×900` and `390×844`. Above it, `drawPairs():452` maps beat circles across `0..w` with zero horizontal margin, slicing half of the rightmost red dot off the canvas edge on `390×844`.
 - **Exact fix:** In `webapp/proto/twosensors/app.js:477`, raise `padL` from `52` to `66` (keeping `"INTERVAL, MS"` at `x = 14` and ticks at `padL - 8`) so text never collides; in `drawPairs():436`, pad `X(t)` by `14px` on both edges (`14 + ((t - t0) / span) * (w - 28)`).
 
-### 21. Now's `1440×900` opener still slices the bottom third of the thermal map below the fold, and secondary charts retain three Round 1 legibility bugs
+### 20. Now's `1440×900` opener still slices the bottom third of the thermal map below the fold, and secondary charts retain three Round 1 legibility bugs
 - **URL:** `http://127.0.0.1:8770/#/`
-- **File and selector / function:** `webapp/css/screens/now.css:170-194` (`.now-card:not(.is-stage)`); `webapp/js/screens/now.js:493, 545` (`breathing`); `webapp/js/ui/rangebar.js:62, 73` (`rangeBar`); `webapp/js/ui/thermal.js:138-143`
+- **File and selector / function:** `webapp/css/screens/now.css:376-396` (`.now-card:not(.is-stage)`); `webapp/js/screens/now.js:493, 545` (`breathing`); `webapp/js/ui/rangebar.js:62, 73` (`rangeBar`); `webapp/js/ui/thermal.js:138-143`
 - **Why a judge would mark it down:** Compacting the Night Card helped, yet on `1440×900` cold load (`now_1440_vp.png`) the bottom of the thermal relief map (`Nov 30–Dec 4`, the `"NO READINGS"` sea, the pulsing `LATEST` dot, the x-axis hours, and the heart-rate color scale) is still cut off below `900px`. Below the fold, three Round 1 chart defects remain unfixed: (1) on `390×844`, `Night breathing` hides all bar numbers (`bw < 44` at `now.js:493`) and has no y-axis at all — leaving 12 scale-free blue columns — while its legend (`now.js:545`) uses a circular `.key-dot` swatch for rectangular bars; (2) in `You against your usual`, `rangebar.js:73` lets a night dot touch the `"E"` of `"8 OF 10 NIGHTS INSIDE"` on Resting HR; and (3) `100` and `90` contour labels on the upper-right thermal peak touch each other.
 - **Exact fix:** Either move the Night Card *below* the thermal relief map on default `#/` (keeping it full-screen on `#/?night=latest`) or shave ~90 px off the compact strip + hero map height so the full 16-day map and heat legend land above `900px`. Add a left y-axis (`0, 6, 12, 18 /min`) to `now.js:486-496` whenever `bw < 44`, swap `.key-dot` to a bar swatch `.key-bar`, enforce `y - r >= top + 30` in `rangebar.js:73` when `inWords` is drawn, and increase contour-label minimum spacing to `>= 26px` in `thermal.js:138-143`.
 
-### 22. Rhythm's charts retain five Round 1 readability bugs (`1.28` missing, `3 hours` bar buried, `Dec 3` tick suppressed, Poincaré squares unlabelled, and sunken `Nov 29` dot on `390×844`)
+### 21. Rhythm's charts retain five Round 1 readability bugs (`1.28` missing, `3 hours` bar buried, `Dec 3` tick suppressed, Poincaré squares unlabelled, and sunken `Nov 29` dot on `390×844`)
 - **URL:** `http://127.0.0.1:8770/#/rhythm`
 - **File and selector / function:** `webapp/js/screens/rhythm.js:306, 341, 473, 519` (`field`, `beats`, `rule`); `webapp/css/screens/rhythm.css:202-204`
 - **Why a judge would mark it down:** Moving `.rh-key` above the field fixed the missing legend, but five Round 1 chart issues remain live: (1) `"THE LINE"` (`rhythm.js:341`) still omits its numeric cutoff (`1.28`), even though the receipt beside it quotes `"score 1.54, line 1.28"`; (2) the x-axis suppresses the final `Dec 3` date tick (`rhythm.js:306` skips `xx > ax + plotW - 24`); (3) on `390×844`, the `Nov 29` red dot sits half-below the black line (visually contradicting `"above the line"`); (4) in the yellow `One reading is never an alert` strip (`rhythm.js:519`), the 3-hour black bar (`--win`, ~4% of 75 h) is still almost completely hidden behind the 32 px left red dot; and (5) the `Beat against beat` Poincaré squares have no axis labels or tick marks on the squares themselves (`400 to 1,200 ms` sits only in small print underneath).
 - **Exact fix:** Print `"The line (1.28)"` at `rhythm.js:341`; right-align the final date tick at `rhythm.js:306` instead of dropping it; clamp crossed red dots to `py[i] <= skyH - 12` so they always sit clearly above the line on phone; draw an explicit labelled `3 h` bracket above `.rh-gap__win` so the window is visible beside the red dot; and add tiny `400` / `1200 ms` corner ticks inside the first Poincaré square (`rhythm.js:473`).
 
-### 23. Breathe's first 3 seconds still have a near-invisible beige pacer ribbon (`1.16:1`) and 12 competing control buttons (now stacked above the waveform on phone)
+### 22. Breathe's first 3 seconds still have a near-invisible beige pacer ribbon (`1.16:1`) and 12 competing control buttons (now stacked above the waveform on phone)
 - **URL:** `http://127.0.0.1:8770/#/breathe`
 - **File and selector / function:** `webapp/css/screens/breathe.css:12, 63, 104` (`.br-controls`, `.br-rib`); `webapp/js/screens/breathe.js:250-340`
 - **Why a judge would mark it down:** `.br-rib` (`breathe.css:104`) still fills the target pacer wave with `--paper-lo` (`#E5D9BF`) over `--paper` (`#F2E8D3`), a `1.16:1` contrast ratio that vanishes on a pitch projector. Meanwhile, 12 segmented buttons (Source, Speed, Pacer, Sound) plus a recording dropdown crowd the hero — and Wave 4 moved `.br-controls` to `order: 3` on phone (`breathe.css:12`), so a phone visitor now scrolls past 12 buttons before ever seeing the heartbeat trace.
 - **Exact fix:** Change `.br-rib` in `webapp/css/screens/breathe.css:104` to `rgba(31, 63, 224, 0.22)` with a subtle `1.5px` dashed `--heat-blue` crest line so the pacer wave reads from the back row. Collapse `Speed` (`1× / 10×`) and `Pacer` (`5 / 6 / 10`) into a compact `"Options"` disclosure when idle so only `Source`, the water pacer, and the waveform dominate the first screen.
 
-### 24. False Calm still draws its trail across quadrant text and glues condensed corner labels together (`PULSEOPEN,`, `NOTFOLLOWING`, `BYBOTH`)
+### 23. False Calm still draws its trail across quadrant text and glues condensed corner labels together (`PULSEOPEN,`, `NOTFOLLOWING`, `BYBOTH`)
 - **URL:** `http://127.0.0.1:8770/proto/falsecalm/`
 - **File and selector / function:** `webapp/proto/falsecalm/falsecalm.css:25` (`.fc-corner`); `webapp/proto/falsecalm/falsecalm.js:151-155, 165`
 - **Why a judge would mark it down:** Opening directly on the red corner fixed the cold-start `n/a`, yet two visual blemishes stand out immediately in `falsecalm_1440_vp.png`: (1) `.fc-corner` (`font-stretch: 62%`) omits `word-spacing: var(--ws-display)`, gluing the giant quadrant names into `PULSEOPEN,`, `NOTFOLLOWING`, `BYBOTH`, and `PULSESMALLER`; and (2) the thick black trail drops straight behind `"PULSE SMALLER NOT FOLLOWING"` (and during playback crosses `"BREATHING SLOWLY, PULSE SMALLER?"`).
 - **Exact fix:** Add `word-spacing: var(--ws-display);` to `.fc-corner` in `webapp/proto/falsecalm/falsecalm.css:25`, add a quadrant-colored `paint-order: stroke` halo on `.fc-corner` labels, and tuck corner labels tighter to the outer margins (or slightly smaller font size `42px` on `.fc-corner--hot`) so the active trail band stays clear.
 
-### 25. Bench slips from poster scale into a repetitive grid of identical white-body dashboard cards
+### 24. Bench slips from poster scale into a repetitive grid of identical white-body dashboard cards
 - **URL:** `http://127.0.0.1:8770/#/bench`
 - **File and selector / function:** `webapp/css/screens/bench.css:58-98, 153-166` (`.bn-grid`, `.bn-tile`); `webapp/js/screens/bench.js:78-113`
 - **Why a judge would mark it down:** Every other screen in Even Keel feels like a sequence of editorial posters with dramatic full-bleed color shifts. `#/bench`, after a strong yellow/ink masthead, drops into 14 nearly identical white-body rectangle cards in a uniform 3-/4-column grid (thumbnail, bold title, summary, `NEEDS`, `A REAL TEST WOULD TAKE`, `OPEN IT →`). On `1440×900`, scrolling through rows of identical cards reads like a generic hackathon gallery rather than Even Keel.
 - **Exact fix:** Give the top 2 flagship prototypes (`A shorter flash`, `Two sensors, one heart`) full-bleed asymmetric horizontal poster bands (like Lab's `We wanted this one to work` lead receipt) with a headline metric beside the preview, and render the remaining prototypes as a tight ruled editorial specimen list rather than a sea of uniform white cards.
 
-### 26. Condensed uppercase display text is still glued together on Stage mode and Find Your Rate
-- **URL:** `http://127.0.0.1:8770/proto/stage/?source=sim` and `http://127.0.0.1:8770/proto/findrate/`
-- **File and selector / function:** `webapp/proto/stage/stage.css:33` (`.st-say`); `webapp/proto/findrate/findrate.css:40, 66, 120` (`.fr-poster__head`, `.fr-poster__unit`, `.fr-now__no`, `.fr-rc__pick`)
-- **Why a judge would mark it down:** While `base.css:50-58` fixed word-spacing across the seven main routes, Stage mode and Find Your Rate still set non-heading elements in 62%–66% stretched `Archivo` with `word-spacing: 0`, producing **`SIXWINDOWS.` `FOUR` `MUSTFOLLOW.`** on Stage mode and **`YOURRATE`**, **`AMINUTE`**, **`SWEEPDONE`**, **`STAGE1 OF6`**, **`PICK: SWEEPNOTFINISHED`** on Find Your Rate. On a projector, glued uppercase headlines immediately read as unproofed.
-- **Exact fix:** Add `word-spacing: var(--ws-display);` to `.st-say` in `webapp/proto/stage/stage.css:33` and to `.fr-poster__head, .fr-poster__unit, .fr-now__no, .fr-rc__pick` in `webapp/proto/findrate/findrate.css:40, 66, 120`.
+### 25. Condensed uppercase display text is still glued together on Find Your Rate
+- **URL:** `http://127.0.0.1:8770/proto/findrate/` (and `?source=sim&state=done`)
+- **File and selector / function:** `webapp/proto/findrate/findrate.css:40, 66, 120` (`.fr-poster__head`, `.fr-poster__unit`, `.fr-now__no`, `.fr-rc__pick`)
+- **Why a judge would mark it down:** While `base.css:50-61` added `word-spacing: var(--ws-display)` to the seven main routes and Stage mode, Find Your Rate still sets non-heading elements in 62%–66% stretched `Archivo` with `word-spacing: 0`, gluing words into **`YOURRATE`**, **`AMINUTE`**, **`SWEEPDONE`**, **`STAGE1 OF6`**, and **`PICK: SWEEPNOTFINISHED`**. On a projector, glued uppercase headlines immediately read as unproofed.
+- **Exact fix:** Add `word-spacing: var(--ws-display);` to `.fr-poster__head, .fr-poster__unit, .fr-now__no, .fr-rc__pick` in `webapp/proto/findrate/findrate.css:40, 66, 120`.
 
-### 27. Lab's Signed Receipts still headlines `20 s windows` (`0.753`) instead of the app's 30 s `0.863` metric
+### 26. Lab's Signed Receipts still headlines `20 s windows` (`0.753`) instead of the app's 30 s `0.863` metric
 - **URL:** `http://127.0.0.1:8770/#/lab?section=cards` (and `&tamper=1`)
 - **File and selector / function:** `webapp/js/screens/lab/chapters/cards.js:48, 191` (`primaryOf`, `drawBench`)
 - **Why a judge would mark it down:** `plainMetric` cleaned up the raw snake_case keys, but the giant editable poster receipt on the yellow bench still headlines **`PACED BREATHING RECOGNIZED, 20 S WINDOWS` `0.753`**, immediately below `#/lab`'s Evidence Wall and `#/breathe` which headline the 30 s window (`0.863` / `86%`). A judge scanning down `#/lab` sees two conflicting headline numbers for Pacer Check with no explanation of why the signed bench jumped to 20 s.
 - **Exact fix:** In `webapp/js/screens/lab/chapters/cards.js:191`, add a one-line caption directly under the `0.753` interval noting `"Pre-registered 20 s registry primary; the Breathe screen uses the 30 s window below (0.863)."` (or pick `sensitivity_w30` when `card.feature_id === "pacer"` while verifying the identical signed JSON payload).
 
-### 28. Lab's Signal Path still exposes 11 raw internal snake_case function names on a public pitch screen
+### 27. Lab's Signal Path still exposes 11 raw internal snake_case function names on a public pitch screen
 - **URL:** `http://127.0.0.1:8770/#/lab` (Signal Path chapter)
 - **File and selector / function:** `webapp/js/screens/lab/path.js:54` (`signalPath` → `.lab-node__codes`)
 - **Why a judge would mark it down:** Inside `THE TESTED FEATURES · 2,680`, eleven black pill badges print internal Python/JS function identifiers (`arousal_flags`, `arousal_step_scores`, `breath_rate`, `cut_bursts`, `pacer_score`, `pacer_session`, `pacer_window_passes`, `personal_baseline`, `rhythm_score`, `rhythm_score_learned`, `threshold_from_unseen_wearers`). To a design or executive judge, this reads like a developer debug dump on an otherwise editorial diagram.
 - **Exact fix:** Map those 11 symbols in `webapp/js/screens/lab/path.js:54` to the 5 plain feature names used everywhere else (`Personal baseline`, `Breathing rate`, `Pacer check`, `Irregular rhythm`, `Arousal step`) with a compact `"11 frozen JS/Python functions"` mono footnote.
 
-### 29. Nights still prints `BEAT-TO-BEAT VARIATION 4.51 against 4.61` with zero unit
+### 28. Nights still prints `BEAT-TO-BEAT VARIATION 4.51 against 4.61` with zero unit
 - **URL:** `http://127.0.0.1:8770/#/nights` (Newest night section)
 - **File and selector / function:** `webapp/js/screens/nights/model.js:69` (`CHANNELS.ln_rmssd`); `webapp/js/screens/nights.js:201` (`lastNight`)
 - **Why a judge would mark it down:** Under `Not off your usual range`, `BEAT-TO-BEAT VARIATION` prints `4.51 against 4.61, 8 earlier nights` with no unit — right beside `91 ms` on the same screen, leaving strangers wondering what `4.51` means (`ln(RMSSD)`). Even the Night Card's own new receipt (`nightcard.js:233`) already converts `ln_rmssd` via `Math.exp(v)` to `91 ms`!
 - **Exact fix:** Convert `ln_rmssd` in `webapp/js/screens/nights.js:201` the exact same way `nightcard.js:233` does (`Math.exp(c.value)` → `"91 ms against 100 ms (judged on log scale)"`), or set `unit: "log ms"` in `webapp/js/screens/nights/model.js:69`.
 
-### 30. Your Band retains four design-system and first-viewport slips (red CTA misuse, raw `-5`/`0` ticks, sliced `575` on `1440×900`, and buried sample CTA on phone)
+### 29. Your Band retains four design-system and first-viewport slips (red CTA misuse, raw `-5`/`0` ticks, sliced `575` on `1440×900`, and buried sample CTA on phone)
 - **URL:** `http://127.0.0.1:8770/#/band` and `http://127.0.0.1:8770/#/band?sample=1`
 - **File and selector / function:** `webapp/css/screens/band.css:48-49, 84, 101` (`.bd-when-touch`, `.bd-forget`, `.bd-count__mega`); `webapp/js/screens/band/field.js:86-88`
 - **Why a judge would mark it down:** (1) `.bd-forget` (`FORGET THIS FILE`) paints a solid `--stamp-stopped` red button with white text (`band.css:84`), violating `DESIGN.md` (which reserves `--stamp-stopped` for stopped research stamps). (2) `band/field.js:86-88` still draws bare numeric `-5` / `0` y-axis ticks on the Rhythm field instead of `#/rhythm`'s plain `"more scattered ↑ / ↓ steadier"` wording. (3) Adding the `PROTOTYPE` stamp above `YOUR BAND` pushed the giant `575` readout even lower on `1440×900` (`band_sample_1440_vp.png`), slicing only the top tips of `575` at the bottom edge of the screen. (4) On `390×844` empty `#/band`, `"SCORE THE SYNTHETIC SAMPLE"` is still pushed below the `844px` fold.
 - **Exact fix:** Style `.bd-forget` as `.btn--quiet` (`background: var(--paper-hi); box-shadow: inset 0 0 0 3px var(--ink)`). Copy `#/rhythm`'s `"more scattered ↑ / ↓ steadier"` y-axis words into `band/field.js:86-88`. Tighten `.screen__head--poster` and `.bd-strip` padding on `#/band` so `575` sits cleanly above `900px` on laptop and `"Score the synthetic sample"` sits inside `844px` on phone.
 
-### 31. Find Your Rate and Stage mode were left out of the new shared `.pbar` (`BACK TO THE BENCH`) prototype bar
+### 30. Find Your Rate and Stage mode were left out of the new shared `.pbar` (`BACK TO THE BENCH`) prototype bar
 - **URL:** `http://127.0.0.1:8770/proto/findrate/` and `http://127.0.0.1:8770/proto/stage/?source=sim`
 - **File and selector / function:** `webapp/proto/findrate/index.html`; `webapp/proto/stage/index.html`; `webapp/proto/stage/stage.js:430`
 - **Why a judge would mark it down:** Wave 4 unified `twosensors`, `dutycycle`, `alertness`, `falsecalm`, and `trustcard` under a crisp `.pbar` header with `PROTOTYPE not yet tested` and `BACK TO THE BENCH` — leaving `findrate` (still linking back to `#/breathe` with its own older bar) and `stage` (no visible Back link at all, plus the broken `./#/breathe` Escape key in Finding #3) as the two odd ones out.
 - **Exact fix:** Adopt the shared `.pbar` (`BACK TO THE BENCH` → `../../#/bench`) in `webapp/proto/findrate/index.html` and add a subtle corner `← Bench` / `← Breathe` link in `webapp/proto/stage/index.html` that hides only during active recording.
 
-### 32. Undersized tap targets (<44 px without `::after` expanders) remain on Now, Trust Card, and Lab
+### 31. Undersized tap targets (<44 px without `::after` expanders) remain on Now, Trust Card, and Lab
 - **URL:** `#/`, `/proto/trustcard/`, `#/lab?section=cards`
 - **File and selector / function:** `webapp/js/screens/now/nightcard.js:92` (`Main sleeps alone: 10.9 h.` — 15 px tall); `webapp/proto/trustcard/trustcard.css:11, 140` (`.tc-bar__sim` — 36 px tall); `webapp/css/screens/lab-chapters.css:66` (`button.lc-digit` — 42 px wide on `390×844`)
 - **Why a judge would mark it down:** While `components.css:336-343` fixed `.bn-tally__row`, `.bn-jumps a`, and `.now-card__step a` for coarse pointers, three interactive targets remain genuinely undersized on phone: the newly added `Main sleeps alone: 10.9 h.` inline receipt link on `#/` (`15px` tall), Trust Card's `SIMULATE AN OFF WEEK` / `BACK TO THE REAL WEEK` button (`36px` tall), and Lab's tappable receipt digits (`42px` wide on `390×844`).
 - **Exact fix:** Give `.now-card__debt a` `display: inline-block; padding: 10px 0;` under `@media (pointer: coarse)`, raise `.tc-bar__sim` to `min-height: 44px;`, and set `button.lc-digit { min-width: 44px; }` under `@media (max-width: 719px)` in `webapp/css/screens/lab-chapters.css:66`.
 
-### 33. Two Sensors pushes heart-rate proof rows below `900px` on `NOT THE SAME HEART` and wraps the `FINGERTIP` toggle unevenly on `390×844`
+### 32. Two Sensors pushes heart-rate proof rows below `900px` on `NOT THE SAME HEART` and wraps the `FINGERTIP` toggle unevenly on `390×844`
 - **URL:** `http://127.0.0.1:8770/proto/twosensors/?cam=other&warm=30` (1440) and `http://127.0.0.1:8770/proto/twosensors/` (390)
 - **File and selector / function:** `webapp/proto/twosensors/twosensors.css:22-35, 87, 105-109` (`.ts-verdict__word`, `.ts-verdict__rows`)
 - **Why a judge would mark it down:** When `NOT THE SAME HEART` wraps to 3 tall lines in `.ts-verdict__word`, the punchline comparison (`Camera rate 80 bpm`, `Band rate 76 bpm`, `Beat pairs 0 of 16`) gets pushed below `900px` — hiding the whole point ("same rate, different rhythm") below the fold. On `390×844`, the 3-option `FINGERTIP` toggle wraps its 3rd button (`SYNTHETIC, DIFFERENT HEART`) onto a full-width second row below the first two, looking lopsided.
@@ -223,15 +217,15 @@
 
 ## The Five Changes That Would Raise the Score Most
 
-1. **Eliminate the remaining `SCHEMA.md` / claim violations — starting with the brand-new Rhythm H1 regression (`"NOTHING THAT NEEDS A SECOND LOOK."`), `Liang 2023` ratios, Breathe's `"9 of 10"`, Your Band's `"predicts"`, and Trust Card's `"WORTH A CALL"` (Findings #1, #4, #5, #6, #13).**  
+1. **Eliminate the remaining `SCHEMA.md` / claim violations — starting with the brand-new Rhythm H1 regression (`"NOTHING THAT NEEDS A SECOND LOOK."`), `Liang 2023` ratios, Breathe's `"9 of 10"`, Your Band's `"predicts"`, and Trust Card's `"WORTH A CALL"` (Findings #1, #4, #5, #6, #12).**  
    Even Keel's entire advantage in **SDK & biometric data (25)** and **Creativity (35)** is epistemic discipline. Fixing those five strings ensures a sceptical wearable scientist cannot catch the app contradicting its own printed rules — especially on Rhythm's 100 px H1 right above a receipt forbidding reassurance.
 2. **Fix the real mobile/runtime breakages: Find Your Rate's collapsed 10 px disc, Stage mode's overlapping trace labels + broken `./#/breathe` Escape key, and `autosize()`'s uncaught `ResizeObserver` error loop across 5 screens (Findings #2, #3, #9).**  
    Nothing hurts **Working demo (20)** and **Polish (20)** faster than opening a pitch screen on a judge's phone and seeing a collapsed breathing dot, colliding text, a broken exit shortcut, or 5 red window errors in DevTools. Every one of these fixes is tight, localized, and zero-risk.
-3. **Fix the broken quantitative plots and pink/red contrast fails: Rhythm's `100%` CI scale, Privacy's unexplained `100%` black dot, Long View's `0.76` overflow, Duty Cycle's `40 s 45 s` / `NO VALUE YET` overlap, and the 10 AA contrast fails on `#/nights` pink (Findings #8, #12, #15, #16, #17, #18).**  
+3. **Fix the broken quantitative plots and pink/red contrast fails: Rhythm's `100%` CI scale, Privacy's unexplained `100%` black dot, Long View's `0.76` overflow, Duty Cycle's `40 s 45 s` / `NO VALUE YET` overlap, and the 10 AA contrast fails on `#/nights` pink (Findings #8, #11, #14, #15, #16, #17).**  
    Wearable judges read quantitative charts closely. Adding `max-width: none` on `.rh-ci__scale`, adding the tie-breaker explanation on Privacy's scatter, flipping Long View's rightmost label inward, and lifting pink/dark-red contrast brings every chart up to publication grade.
 4. **Protect the live demo's two biggest proof moments: fix Your Band's `"1 REQUEST"` self-own + Bench's unstamped `/proto/band/` duplicate, and handle the LAN-HTTP QR WebCrypto trap before stage time (Findings #6, #7, #10).**  
    Browser-local zero-upload CSV scoring and live Ed25519 signature tampering are two of the strongest technical proofs in the room. Removing the stale `/proto/band/` duplicate, starting `net.start()` after reading the local sample, and serving over HTTPS (or flagging LAN HTTP clearly on `/proto/qr/demo.html`) keeps both live demos bulletproof.
-5. **Finish the first-3-seconds and visual-craft pass: keep `#/`'s full thermal map and `#/nights`'s fixed-window comparison above the `900px` fold, fix Lab's clipped `Personal baseline` tab, and replace the solid-black barcode bricks on Two Sensors & Alertness (Findings #11, #14, #19, #21).**  
+5. **Finish the first-3-seconds and visual-craft pass: keep `#/`'s full thermal map and `#/nights`'s fixed-window comparison above the `900px` fold, replace the solid-black barcode bricks on Two Sensors & Alertness, and fix Breathe's invisible pacer wave (Findings #13, #18, #20, #22).**  
    These small layout and asset fixes eliminate every visible rough edge on the projector while preserving the poster aesthetic.
 
 ---

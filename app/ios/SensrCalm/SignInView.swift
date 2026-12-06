@@ -225,6 +225,6 @@ struct SignInView: View {
                 }
             }
         }
-        .navigationTitle("Sensr Calm")
+        .navigationTitle("Even Keel")
     }
 }

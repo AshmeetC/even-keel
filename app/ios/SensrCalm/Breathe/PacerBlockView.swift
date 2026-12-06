@@ -1,6 +1,7 @@
 #if canImport(EvenKeelKit)
 import EvenKeelKit
 #endif
+import Foundation
 import SwiftUI
 
 /// The pacer (SPEC 6.2): a tall ink-ruled column on paper-lo with one solid blue block that rises from 18% to

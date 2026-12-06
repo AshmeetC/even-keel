@@ -80,7 +80,7 @@ function panel(d, key, W) {
     svg.append(s("line", { class: "chart__grid", x1: m.l, x2: W - m.r, y1: y(t), y2: y(t) }),
       s("text", { class: "chart__tick", x: m.l - 8, y: y(t) + 4, "text-anchor": "end" }, `${t}%`));
   }
-  for (const t of [10, 20, 30, 40, 45]) svg.append(s("text", { class: "chart__tick", x: x(t), y: H - m.b + 22, "text-anchor": "middle" }, `${t} s`));
+  for (const t of (W < 520 ? [10, 20, 30, 45] : [10, 20, 30, 40, 45])) svg.append(s("text", { class: "chart__tick", x: x(t), y: H - m.b + 22, "text-anchor": "middle" }, `${t} s`));
   svg.append(s("line", { class: "chart__axis", x1: m.l, x2: W - m.r, y1: y(0), y2: y(0) }));
 
   // fixed-length cuts: the ink line (a gap where there is no value at that length)
@@ -93,10 +93,11 @@ function panel(d, key, W) {
   if (key === "breath_agree") {
     const none = d.fixed.filter(f => !f.breath_err);
     if (none.length) {
-      const x0 = x(none[0].seconds) - 10, x1 = Math.max(x(none[none.length - 1].seconds) + 10, x0 + 104);
-      svg.append(s("rect", { class: "dc-none", x: x0, y: y(0) - 30, width: x1 - x0, height: 26 }),
-        s("text", { class: "dc-none__t", x: (x0 + x1) / 2, y: y(0) - 12, "text-anchor": "middle" }, "No value yet"));
-      obst.push([x0, y(0) - 30, x1, y(0) - 4]);
+      const narrow = W < 520, x0 = Math.max(m.l + 3, x(none[0].seconds) - 10), x1 = Math.max(x(none[none.length - 1].seconds) + 10, x0 + (narrow ? 78 : 104));
+      const by = y(0) - (narrow ? 64 : 30);  // on a narrow chart the box rises clear of the heart-rate rule's first squares
+      svg.append(s("rect", { class: "dc-none", x: x0, y: by, width: x1 - x0, height: 26 }),
+        s("text", { class: "dc-none__t", x: (x0 + x1) / 2, y: by + 18, "text-anchor": "middle" }, narrow ? "No value" : "No value yet"));
+      obst.push([x0, by, x1, by + 26]);
     }
   }
   // rule families
@@ -133,8 +134,8 @@ function panel(d, key, W) {
     s("rect", { class: "dc-sq dc-sq--guard dc-sq--big", x: ox - 10, y: oy - 10, width: 20, height: 20 }));
   mark(ox, oy, 19);
   const placed = [];
-  tag(svg, ox, oy, `Operating point ${pct(op[key])}`, "op", W, H, m, obst, placed);
-  tag(svg, cx, cy, `1 bpm rule ${pct(c[key])}`, "hr", W, H, m, obst, placed);
+  tag(svg, ox, oy, `Operating point ${pct(op[key], 1)}`, "op", W, H, m, obst, placed);
+  tag(svg, cx, cy, `1 bpm rule ${pct(c[key], 1)}`, "hr", W, H, m, obst, placed);
   return svg;
 }
 
@@ -193,7 +194,7 @@ function tape(d) {
       h("h2", {}, "Second by second."),
       h("p", { class: "section__lede" }, `Each column re-scores every reading from only its first seconds. Breathing has no value at all before 25 s. Heart rate matches the full reading within 1 bpm in ${pct(hr25.hr_agree)} of readings at 25 s and ${pct(hr40.hr_agree)} at 40 s. The ${full} readings flagged for a second look at the rhythm over two weeks are both lost if the reading stops before 40 s.`)),
     h("ol", { class: "dc-cols" }, cols),
-    h("p", { class: "micro dc-tape__note" }, `Yellow: 9 in 10 readings or more agree with the full 45 s. Red: not the same readings flagged as at 45 s. Heart rate ${d.method.hr}. Breathing: sbfeatures.breath_rate. Rhythm: the learned score, flagged above ${fmt.num(d.method.rhythm_tau, 3)}. Base: ${fmt.int(d.denominators.hr)} readings with a heart rate, ${fmt.int(d.denominators.breath)} with a breathing rate.`));
+    h("p", { class: "micro dc-tape__note" }, `Yellow: 9 in 10 readings or more agree with the full 45 s. Red: not the same readings flagged as at 45 s. Heart rate: 60,000 divided by the middle beat gap, from at least 5 beats. Breathing: the app's own breathing-rate method. Rhythm: the learned score, flagged above ${fmt.num(d.method.rhythm_tau, 3)}. Base: ${fmt.int(d.denominators.hr)} readings with a heart rate, ${fmt.int(d.denominators.breath)} with a breathing rate.`));
 }
 
 /* ---------------- RECEIPTS: three ways to end a reading ---------------- */

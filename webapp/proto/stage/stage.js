@@ -124,13 +124,19 @@ async function boot() {
     const fill = h("em", { class: "st-win__fill", "aria-hidden": "true" }), wd = h("span", { class: "st-win__word" }, ""), sc = h("span", { class: "st-win__score" }, "");
     return { fill, wd, sc, el: h("li", { class: "st-win", dataset: { s: "open" } }, fill, h("b", { class: "num" }, String(k + 1)), wd, sc) };
   });
-  const proto = () => h("div", { class: "st-proto" }, h("span", { class: "stamp st-proto__stamp" }, "Prototype"), h("p", {}, "Not yet tested on people it has never seen."));
-  const keys = h("p", { class: "st-keys" }, h("kbd", {}, "Space"), " start, pause  ", h("kbd", {}, "R"), " restart  ", h("kbd", {}, "F"), " full screen  ", h("kbd", {}, "Esc"), " back");
+  // the stamp is for this screen, not for the check inside it: the scoring is the pacer check graded on people it had never seen
+  const proto = () => h("div", { class: "st-proto" }, h("span", { class: "stamp st-proto__stamp" }, "Prototype"), h("p", {}, "The screen is the prototype. The check inside it is the tested one."));
+  const backHref = () => new URL("#/breathe", document.baseURI).href;
+  const touch = matchMedia("(pointer: coarse)").matches;
+  // on a laptop "Esc back" is itself the link back to Breathe; a phone, with no keys line, gets a plain button instead
+  const keys = h("p", { class: "st-keys" }, h("kbd", {}, "Space"), " start, pause  ", h("kbd", {}, "R"), " restart  ", h("kbd", {}, "F"), " full screen  ",
+    h("a", { class: "st-keys__back", href: backHref(), title: "Back to Breathe" }, h("kbd", {}, "Esc"), " back"));
+  const back = h("a", { class: "st-back st-back--phone", href: backHref() }, "← Breathe");
   const side = h("div", { class: "st-side" },
     h("div", { class: "st-top" }, h("div", { class: "st-top__l" }, connEl, sayEl, subEl), h("p", { class: "st-clock" }, clockEl, h("span", {}, `of ${mmss(TOTAL)}`))),
     trace,
     h("ol", { class: "st-wins", style: { "--n": N }, "aria-label": `${N} windows of ${W} seconds` }, blocks.map(b => b.el)),
-    h("div", { class: "st-foot" }, proto(), keys));
+    h("div", { class: "st-foot" }, proto(), keys, back));
 
   /* ---------- the verdict, stamped across the screen, then the receipt prints ---------- */
   const verdict = h("section", { class: "sv", hidden: true, role: "status" });
@@ -251,18 +257,18 @@ async function boot() {
   function phaseWords() {
     const sm = session.summary();
     if (finished || sm.complete) return sm.verdict === "no_signal" ? ["Not enough signal.", ""] : [sm.following ? "Followed." : "Not this time.", ""];
-    if (running && S.source === "live" && !flowing()) return ["Stalled.", "No beats are arriving from the phone. A window without beats will not count."];
+    if (running && S.source === "live" && !flowing()) return ["Signal paused.", "Nothing is arriving from the phone. A window without beats will not count; check that the band is snug."];
     if (!running && !held && clock === 0) {
       if (liveNote) return ["No verdict.", liveNote];
       if (S.source === "live" && !flowing()) return ["Waiting for the band.", "Start a Breathe session on the phone and this screen starts with it."];
-      return [`${cap(word(N))} windows. ${cap(word(MIN))} must follow.`, "Breathe with the water: in as it swells, out as it sinks. Space to start."];
+      return [`${cap(word(N))} windows. ${cap(word(MIN))} in step.`, `Breathe with the water: in as it swells, out as it sinks. ${touch ? "Tap anywhere" : "Space"} to start.`];
     }
     const k = Math.min(N, sm.nDone + 1), left = Math.max(0, k * W - clock);
-    const tail = held && !running ? "Paused. Space to resume." : left <= 0 ? `Window ${k} of ${N} is being scored.` : `Window ${k} of ${N} closes in ${mmss(Math.ceil(left))}.`;
+    const tail = held && !running ? `Paused. ${touch ? "Tap" : "Space"} to resume.` : left <= 0 ? `Window ${k} of ${N} is being scored.` : `Window ${k} of ${N} closes in ${mmss(Math.ceil(left))}.`;
     if (sm.phase === "listening") return ["Listening.", tail];
-    if (sm.phase === "locked") return ["In step.", `${sm.nPass} of ${sm.nDone} followed so far. ${tail}`];
-    if (sm.phase === "broken") return ["Lost the rhythm.", `${sm.nPass} of ${sm.nDone} followed so far. ${tail}`];
-    return ["Not in step yet.", `${sm.nPass} of ${sm.nDone} followed so far. ${tail}`];
+    if (sm.phase === "locked") return ["In step.", `${sm.nPass} of ${sm.nDone} in step so far. ${tail}`];
+    if (sm.phase === "broken") return ["Drifted off the pace.", `${sm.nPass} of ${sm.nDone} in step so far. ${tail}`];
+    return ["Still settling in.", `${sm.nPass} of ${sm.nDone} in step so far. ${tail}`];
   }
   let shownSay = "", shownSub = "", shownSec = -1;
   function paintWords() {
@@ -272,7 +278,8 @@ async function boot() {
     const sec = Math.floor(Math.min(clock, TOTAL));
     if (sec !== shownSec) { shownSec = sec; clockEl.textContent = mmss(sec); }
     const sm = session.summary(), started = clock > 0;
-    const lock = started && (finished ? sm.following : session.rolling ? session.rolling.passed : !!(sm.last && sm.last.passed));
+    const stall = running && S.source === "live" && !flowing();
+    const lock = started && !stall && (finished ? sm.following : session.rolling ? session.rolling.passed : !!(sm.last && sm.last.passed));
     water.dataset.lock = lock ? "1" : "0";
   }
   function paintBlocks(sealed = []) {
@@ -280,7 +287,7 @@ async function boot() {
     blocks.forEach((b, k) => {
       const r = session.windows[k], st = r ? (r.passed ? "pass" : "miss") : started && k === open ? "live" : "open";
       b.el.dataset.s = st;
-      b.wd.textContent = st === "pass" ? "Followed" : st === "miss" ? "Missed" : st === "live" ? "Open" : "";
+      b.wd.textContent = st === "pass" ? "In step" : st === "miss" ? "Not picked up" : st === "live" ? "Listening" : "";
       b.sc.textContent = r ? (r.n < 6 ? "few beats" : `score ${fmt.num(r.score, 2)}`) : st === "live" && session.rolling ? `now ${fmt.num(session.rolling.score, 2)}` : "";
       if (st === "live") b.fill.style.transform = `scaleY(${((Math.min(clock, TOTAL) - k * W) / W).toFixed(4)})`;
       else b.fill.style.transform = "";
@@ -356,7 +363,7 @@ async function boot() {
     g.lineWidth = 3; g.strokeStyle = C.ink; g.strokeRect(L + 1.5, top, R - L - 3, plotH);
     if (!bs.length) {
       g.fillStyle = C.ink; g.font = `800 15px ${col("--font-mono")}`;
-      const msg = running ? "Waiting for the first beats." : "The heart line draws here once the session starts.";
+      const msg = running ? "Waiting for the first beats." : cw < 520 ? "Heart line draws here." : "The heart line draws here once the session starts.";
       const tw = g.measureText(msg).width; g.fillStyle = C.hi; g.fillRect(20, top + 16, tw + 24, 30); g.fillStyle = C.ink; g.fillText(msg.toUpperCase(), 32, top + 36);
     }
   }
@@ -376,7 +383,7 @@ async function boot() {
     const words = noSig ? ["Not enough", "signal."] : !yes ? ["Not", "this time."]
       : who === "Your heartbeat" ? [who, "followed", "the pacer."] : [who.replace(/ heartbeat$/, ""), "heartbeat followed", "the pacer."];
     const srcLine = S.source === "sim" ? "Simulated heart rhythm. Not a person." : simLive() ? "Simulated stand-in. Not a person." : S.source === "replay" ? "Replay of a real band recording." : replayLive() ? "A recording the phone sent again." : "Live from the band.";
-    const calmLine = noSig ? `${cap(word(thin))} of ${N} windows had fewer than ${THIN_BEATS} clean beats, so there is nothing fair to judge. The phone app uses the same rule.`
+    const calmLine = noSig ? `${cap(word(thin))} of ${N} windows had fewer than ${THIN_BEATS} usable beats, so there is nothing fair to judge. The phone app uses the same rule.`
       : simLive() ? "Simulated beats from a stand-in phone, not a person. The scoring is the real check."
       : S.source === "live" && !replayLive() ? "Live from the band, just now. One session on one person is a demonstration, not a test."
       : "This check has not yet been tried on a paced session recorded with this band.";
@@ -387,12 +394,12 @@ async function boot() {
     verdict.replaceChildren(
       h("div", { class: "sv-main" },
         h("p", { class: "sv-kicker" }, h("span", { class: "chip" + (S.source === "live" && !simLive() && !replayLive() ? "" : " chip--sim") }, srcLine),
-          h("span", {}, `${cap(word(N))} windows of ${W} seconds. ${cap(word(MIN))} must follow.`)),
+          h("span", {}, `${cap(word(N))} windows of ${W} seconds. ${cap(word(MIN))} in step needed.`)),
         h("div", { class: "sv-count" }, h("b", { class: "num" }, String(res.n_pass)), h("span", {}, `of ${N} windows`, h("br"), "rose and fell", h("br"), `at ${S.rate} a minute`)),
         h("h1", { class: "sv-stamp", "aria-label": words.join(" "), style: { "--len": Math.max(...words.map(w => w.length)) } }, words.map(w => h("span", {}, w))),
         h("ol", { class: "sv-wins", "aria-hidden": "true" }, res.passed.map((p, k) => h("li", { dataset: { s: p ? "pass" : "miss" } }, h("b", { class: "num" }, String(k + 1)), h("span", {}, wins[k].length < 6 ? "few beats" : fmt.num(res.scores[k], 2))))),
         h("p", { class: "sv-calm" }, calmLine, extra && h("span", {}, " " + extra)),
-        h("div", { class: "sv-foot" }, proto(), h("p", { class: "st-keys" }, h("kbd", {}, "R"), " run again"))),
+        h("div", { class: "sv-foot" }, proto(), h("p", { class: "st-keys" }, h("kbd", {}, "R"), " run again"), h("a", { class: "st-back", href: backHref() }, "← Breathe"))),
       h("div", { class: "sv-roll" }, receipt));
     verdict.hidden = false;
     root.dataset.done = "1";
@@ -427,7 +434,7 @@ async function boot() {
     const k = e.key.toLowerCase();
     if (k === " ") { e.preventDefault(); running ? pause() : start(); }
     else if (k === "r") { setQuery({ state: null, at: null }); restart(); }
-    else if (k === "escape" && !document.fullscreenElement) location.href = "./#/breathe";
+    else if (k === "escape" && !document.fullscreenElement) location.href = backHref();
     else if (k === "f") { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.().catch(() => {}); }
     else if (k === "1") setSource("live");
     else if (k === "2" && recs.length) setSource("replay");
@@ -435,7 +442,7 @@ async function boot() {
     else if (k === "4") { S.follow = false; setSource("sim"); }
     else if (k === "x" && !push()) { const t = clockNow(); S.speed = S.speed === 1 ? 10 : 1; if (running) { clock0 = t; perf0 = performance.now(); } setQuery({ speed: S.speed === 1 ? null : S.speed }); paintConn(); paintRehearse(); }
   });
-  root.addEventListener("click", e => { if (e.target.closest(".sv-roll")) return; if (!running && !finished) start(); });
+  root.addEventListener("click", e => { if (e.target.closest(".sv-roll, a, button")) return; if (!running && !finished) start(); });
 
   /* ---------- the one frame loop ---------- */
   let shownRev = -1;

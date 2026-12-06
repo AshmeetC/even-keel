@@ -1,6 +1,7 @@
 // NIGHTS data model: joins state.nights with state.nightly.nights and works out local clock times.
 // Everything here is read from state.json or computed from it; nothing is typed in.
 import { median } from "../../ui/chart.js";
+import { fmt } from "../../ui/format.js";
 
 export const has = v => v !== null && v !== undefined && !Number.isNaN(v);
 const HOUR = 3600000, DAY = 86400000;
@@ -9,10 +10,12 @@ const HOUR = 3600000, DAY = 86400000;
 export const dateMs = str => { const [y, m, d] = String(str).split("-").map(Number); return Date.UTC(y, m - 1, d); };
 /** hours (any real number) -> "06:05" on a 24 h clock */
 export function clock(hours) {
-  if (!has(hours)) return "n/a";
+  if (!has(hours)) return "not available";
   const m = Math.round((((hours % 24) + 24) % 24) * 60) % 1440;
   return `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
 }
+/** hours (any real number) -> "6:05 AM", the app's one clock style (fmt.clock); clock() above stays 24 h for <input type=time> */
+export const clockAt = hours => (has(hours) ? fmt.clock(((((hours % 24) + 24) % 24) * 60)) : "not available");
 /** hours -> "6 AM", "midnight", "10 PM" */
 export function clockWord(hours) {
   const x = Math.round((((hours % 24) + 24) % 24) * 60) / 60;
@@ -66,7 +69,7 @@ export function debtWindow(rows, last, days = 7) {
 /** Channel names for the off-your-usual rule, in plain words, with the direction that counts as "off". */
 export const CHANNELS = {
   hr_bpm: { name: "Heart rate", where: "fixed window", up: "higher", down: "lower", unit: "bpm", d: 1 },
-  ln_rmssd: { name: "Beat-to-beat variation", where: "fixed window", up: "higher", down: "lower", unit: "", d: 2 },
+  ln_rmssd: { name: "Beat-to-beat variation", where: "fixed window", up: "higher", down: "lower", unit: "ms", d: 0, exp: true },   // judged as ln(RMSSD); printed in ms
   breath_per_min: { name: "Breathing rate", where: "band's figure", up: "faster", down: "slower", unit: "/min", d: 1 },
   skin_temp_c: { name: "Skin temperature", where: "wrist", up: "warmer", down: "cooler", unit: "°C", d: 2 },
   spo2_pct: { name: "Blood oxygen", where: "band's figure", up: "higher", down: "lower", unit: "%", d: 1 },

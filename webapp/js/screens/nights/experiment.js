@@ -4,7 +4,7 @@
 // receipt as such. The EXAMPLE is an illustration: its nights are made up, labelled ILLUSTRATION, and never mixed with
 // the wearer's nights.
 import { median } from "../../ui/chart.js";
-import { has, clock, medianStart } from "./model.js";
+import { has, clockAt as clock, medianStart } from "./model.js";
 
 export const KEY = "evenkeel.experiments.v1";
 export const MIN_EACH = 5;          // nights needed on each side before any verdict
@@ -12,13 +12,13 @@ export const MIN_EACH = 5;          // nights needed on each side before any ver
 /** The habits the data can tell apart night by night. param is fixed when the rule is written down. */
 export const HABITS = {
   bed_by: { label: "In bed by a chosen time", short: "in bed by", needsTime: true,
-    rule: p => `The band's sleep session begins by ${clock(p.at)}.`,
+    rule: p => `Your recorded sleep starts by ${clock(p.at)}.`,
     kept: (row, p) => (has(row.start) ? row.start <= p.atRel : null) },
   up_by: { label: "Up by a chosen time", short: "up by", needsTime: true,
-    rule: p => `The band's sleep session ends by ${clock(p.at)}.`,
+    rule: p => `Your recorded sleep ends by ${clock(p.at)}.`,
     kept: (row, p) => (has(row.end) ? row.end <= p.atRel : null) },
   steady: { label: "Same bedtime as usual", short: "bedtime within 45 min of", needsTime: false,
-    rule: p => `The session begins within 45 minutes of ${clock(p.at)}, your usual bedtime when this was written.`,
+    rule: p => `Your recorded sleep starts within 45 minutes of ${clock(p.at)}, your usual bedtime when this test was written down.`,
     kept: (row, p) => (has(row.start) ? Math.abs(row.start - p.atRel) <= 0.75 : null) },
 };
 /** The outcomes, each with the smallest difference this app will call a difference. */
@@ -81,10 +81,10 @@ export function score(exp, rows) {
 }
 
 export const VERDICT = {
-  wait: "Can't tell yet",
+  wait: "Too early to tell",
   higher: "Higher on habit nights",
   lower: "Lower on habit nights",
-  same: "No clear difference",
+  same: "No clear difference so far",
 };
 
 /* ---------- the EXAMPLE: made-up nights, for showing the finished state. Labelled ILLUSTRATION everywhere. ---------- */

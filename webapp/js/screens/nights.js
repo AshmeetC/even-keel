@@ -14,7 +14,7 @@ import { screenHead } from "../ui/screenhead.js";
 import { reveal } from "../ui/reveal.js";
 import { autosize, scaleLinear } from "../ui/chart.js";
 import { motion, animate } from "../ui/motion.js";
-import { has, clock, clockWord, buildNights, pickNight, debtWindow, CHANNELS, parseClock, medianStart, dateMs } from "./nights/model.js";
+import { has, clock, clockAt, clockWord, buildNights, pickNight, debtWindow, CHANNELS, parseClock, medianStart, dateMs } from "./nights/model.js";
 import { nightlyReceipt, curveReceipt, wordStamp, openPaper } from "./nights/receipts.js";
 import { drawCurve, describeCurve, SLEEP_METRICS, HABIT_WORD, youLabel } from "./nights/longview.js";
 import * as X from "./nights/experiment.js";
@@ -66,14 +66,14 @@ export default {
     root.append(screenHead({
       title: "Nights",
       kicker: newest ? `${fmt.plural(rows.length, "night")} on file` : "No nights yet",
-      lede: `Four ways to look at your sleep: ${newest && daysOld(newest.date) === 0 ? "last night" : "your newest night"} against your own usual, a tab on the hours, where your habits sit in large studies, and a test you run yourself.`,
+      lede: `Your nights, plainly: ${newest && daysOld(newest.date) === 0 ? "last night" : "your newest night"} beside your own usual, a running tab on the hours, where your habits sit in large studies, and a test you can run yourself.`,
       stat: newest && has(newest.hours) ? { value: fmt.num(newest.hours, 1), unit: "h", label: `asleep, night of ${day(newest.date)}`, tone: "blue" } : undefined,
     }));
     const index = h("nav", { class: "ni-index", "aria-label": "Parts of Nights" });
     root.append(index);
 
     if (!night) {
-      root.append(h("div", { class: "empty" }, h("h2", {}, "No nights on file yet"), h("p", {}, "Wear the band to bed and sync. Each main sleep of 3 hours or more becomes one night here.")));
+      root.append(h("div", { class: "empty" }, h("h2", {}, "No nights on file yet"), h("p", {}, "Once you wear the band overnight and sync, each main sleep of 3 hours or more will appear here.")));
       return () => off.forEach(fn => fn());
     }
 
@@ -138,7 +138,7 @@ function lastNight(ctx, rows, night, files, openProof, off) {
       h("div", { class: "ni-win__track" },
         h("i", { class: "ni-win__night", style: { width: pct(len) } }),
         has(W0) && h("span", { class: "ni-win__block", style: { left: pct(W0), width: pct(W1 - W0) } },
-          fits ? h("b", { class: "num" }, fmt.num(m.matched_hr_bpm)) : h("small", {}, sel ? "Under 4 h: not scored" : "not scored"))));
+          fits ? h("b", { class: "num" }, fmt.num(m.matched_hr_bpm)) : h("small", {}, sel ? "Short night (under 4 h): not scored" : "under 4 h"))));
   }));
   const ticks = [];
   for (let t = 0; t <= maxH; t += maxH > 8 ? 2 : 1) ticks.push(h("span", { style: { left: pct(t) } }, `${t} h`));
@@ -154,16 +154,16 @@ function lastNight(ctx, rows, night, files, openProof, off) {
   const two = h("div", { class: "ni-two" },
     h("div", { class: "ni-two__cell ni-two__cell--fixed" },
       h("p", { class: "ni-k" }, "Fixed-window heart rate"),
-      has(fixed) ? h("p", { class: "num ni-two__num" }, fmt.num(fixed), h("span", { class: "unit" }, "bpm")) : h("p", { class: "num ni-two__num" }, "n/a"),
+      has(fixed) ? h("p", { class: "num ni-two__num" }, fmt.num(fixed), h("span", { class: "unit" }, "bpm")) : h("p", { class: "num ni-two__num", "aria-label": "not available" }, "—"),
       has(fixed) ? h("p", { class: "ni-two__note" }, `Median of ${fmt.int(nn.matched_n_readings)} readings, ${fmt.num(W0, 1)} to ${fmt.num(W1, 1)} h after falling asleep. Measured the same way every night of 4 hours or more.`) : why(nn.matched_reason)),
     h("p", { class: "ni-two__vs" }, h("b", {}, "Not the same quantity"),
       scored.length ? h("span", {}, `The fixed-window figure sat above the band's on ${fmt.int(above)} of your ${fmt.plural(scored.length, "scored night")}. It is not a corrected resting heart rate.`) : null),
     h("div", { class: "ni-two__cell" },
       h("p", { class: "ni-k" }, "The band's resting figure"),
-      h("p", { class: "num ni-two__num" }, has(band) ? fmt.num(band) : "n/a", has(band) && h("span", { class: "unit" }, "bpm")),
+      h("p", { class: "num ni-two__num", "aria-label": has(band) ? null : "not available" }, has(band) ? fmt.num(band) : "—", has(band) && h("span", { class: "unit" }, "bpm")),
       h("p", { class: "ni-two__note" }, "The band's own number for the night. How the band computes it is not documented.")));
 
-  const claimText = h("p", { class: "small ni-claim__text" }, "Why show both: among 9 band wearers, not including you, the band's figure read lower after longer nights while the fixed window did not fall the same way. A descriptive check, not a sealed test.");
+  const claimText = h("p", { class: "small ni-claim__text" }, "Why show both: across 9 other band wearers (not your own nights), the band's resting figure read lower after longer nights while the fixed window did not fall the same way. This is a descriptive check, not a sealed test.");
   const tabHolder = h("div", { class: "claim ni-claim" }, claimText);
   const open = () => openProof("nightly", () => files.nightly && nightlyReceipt(files.nightly, state.meta?.generated_local));
   const ready = () => {
@@ -180,7 +180,7 @@ function lastNight(ctx, rows, night, files, openProof, off) {
     has(nn.skin_temp_delta_c)
       ? [h("p", { class: "num ni-temp__num" }, signed(nn.skin_temp_delta_c, 2), h("span", { class: "unit" }, "°C")),
         h("p", { class: "ni-temp__note" }, `${nn.skin_temp_delta_c >= 0 ? "Warmer" : "Cooler"} than the median of your ${has(st.n_earlier) ? fmt.int(st.n_earlier) + " " : ""}earlier nights${has(st.usual_c) ? ` (${fmt.num(st.usual_c, 2)} °C)` : ""}. This night: ${fmt.num(nn.skin_temp_c, 2)} °C at the wrist, which also follows the room and the bedding.`)]
-      : [h("p", { class: "num ni-temp__num" }, has(nn.skin_temp_c) ? fmt.num(nn.skin_temp_c, 1) : "n/a", has(nn.skin_temp_c) && h("span", { class: "unit" }, "°C")), why(nn.skin_temp_reason)]);
+      : [h("p", { class: "num ni-temp__num", "aria-label": has(nn.skin_temp_c) ? null : "not available" }, has(nn.skin_temp_c) ? fmt.num(nn.skin_temp_c, 1) : "—",has(nn.skin_temp_c) && h("span", { class: "unit" }, "°C")), why(nn.skin_temp_reason)]);
   off.push(reveal(temp, { threshold: 0.3 }));
 
   /* --- off your usual range: five measures, the flag needs two --- */
@@ -191,24 +191,25 @@ function lastNight(ctx, rows, night, files, openProof, off) {
   const tracks = Object.keys(CHANNELS).filter(k => k in chans).map((k, i) => {
     const c = chans[k], C = CHANNELS[k], dev = c.deviation, moved = has(dev) && lim !== null && dev >= lim;
     return h("li", { class: "ni-ch" + (moved ? " is-moved" : "") + (moved && flagged ? " is-off" : ""), style: { "--i": i } },
-      h("p", { class: "ni-ch__name" }, h("b", {}, C.name), h("span", {}, `${C.where}; off means ${C[c.direction] || c.direction}`)),
+      h("p", { class: "ni-ch__name" }, h("b", {}, C.name), h("span", {}, `${C.where}; counts when ${C[c.direction] || c.direction}`)),
       has(dev)
-        ? h("div", { class: "ni-ch__track", role: "img", "aria-label": `${C.name}: ${fmt.num(Math.abs(dev), 2)} robust deviations ${dev >= 0 ? "toward" : "away from"} the off side. The line is at ${fmt.num(lim, 1)}.${moved ? " Moved past it." : ""}` },
+        ? h("div", { class: "ni-ch__track", role: "img", "aria-label": `${C.name}: ${fmt.num(Math.abs(dev), 2)} times your usual night-to-night spread, ${dev >= 0 ? "toward" : "away from"} the side that counts. The line is at ${fmt.num(lim, 1)}.${moved ? " Moved past it." : ""}` },
           h("i", { class: "ni-ch__zone", style: { left: xs(lim), right: "0" } }),
           h("i", { class: "ni-ch__mid", style: { left: xs(0) } }),
           h("i", { class: "ni-ch__dot", style: { left: xs(dev) } }))
         : h("p", { class: "ni-why" }, c.reason || "Not judged."),
-      h("p", { class: "ni-ch__val micro" }, has(c.value) ? `${fmt.num(c.value, C.d)}${C.unit ? " " + C.unit : ""} against ${fmt.num(c.usual, C.d)}${has(c.n_earlier) ? `, ${fmt.int(c.n_earlier)} earlier nights` : ""}` : ""));
+      h("p", { class: "ni-ch__val micro" }, has(c.value) ? chanVal(c, C) : ""));
   });
-  const verdictWord = ou.flag === true ? "Off your usual range" : ou.flag === false ? "Not off your usual range" : "Not enough nights yet";
+  // a quiet night is named by the rule ("No night flag"), as on Now, so it is never read as the 8-in-10 range Now also shows
+  const verdictWord = ou.flag === true ? "Off your usual range" : ou.flag === false ? "No night flag" : "Too few nights to judge yet";
   const offChans = (ou.off_channels || []).map(k => CHANNELS[k]?.name || k);
   const usual = h("div", { class: "ni-usual reveal" + (flagged ? " is-off" : "") },
     h("div", { class: "ni-usual__head" },
       h("h3", {}, verdictWord),
       h("p", {}, nn.off_usual_text || ou.text || ""),
       flagged && offChans.length ? h("p", { class: "ni-usual__which" }, `Moved together: ${offChans.join(", ")}.`) : null,
-      h("p", { class: "micro" }, lim !== null ? `A measure moves when it sits ${fmt.num(lim, 1)} robust deviations or more from your own earlier nights, on its marked side. The night is called off your usual range only when ${agree || 2} or more move together. It describes the night; it never names a cause.` : "")),
-    tracks.length ? h("ul", { class: "ni-chs" }, h("li", { class: "ni-chs__key micro", "aria-hidden": "true" }, h("span", {}, "toward usual"), h("span", {}, "off side")), tracks) : why(ou.reason || nn.off_usual_reason));
+      h("p", { class: "micro" }, lim !== null ? `Each bar sets this night against your own earlier nights. A measure counts as moved when it sits at least ${fmt.num(lim, 1)} times your usual night-to-night spread past them, on its marked side. A night is flagged only when ${agree || 2} or more move together. It describes the night; it never names a cause.` : "")),
+    tracks.length ? h("ul", { class: "ni-chs" }, h("li", { class: "ni-chs__key micro", "aria-hidden": "true" }, h("span", {}, "your usual"), h("span", {}, "moved")), tracks) : why(ou.reason || nn.off_usual_reason));
   off.push(reveal(usual, { threshold: 0.2 }));
 
   const el = h("section", { class: "section ni-last", id: "ni-last", dataset: { part: "last" } },
@@ -222,7 +223,12 @@ function lastNight(ctx, rows, night, files, openProof, off) {
     h("div", { class: "ni-last__pair" }, temp, usual));
   return { el, ready, open };
 }
-/** re-render the screen with a new ?night= (the shell re-renders on hashchange; the harness page does the same) */
+/** one measure's value against its usual; beat-to-beat variation is judged as ln(RMSSD) and printed back in ms */
+function chanVal(c, C) {
+  const v = C.exp ? Math.exp(c.value) : c.value, u = C.exp && has(c.usual) ? Math.exp(c.usual) : c.usual;
+  return `${fmt.num(v, C.d)}${C.unit ? " " + C.unit : ""} against ${has(u) ? fmt.num(u, C.d) : "not available"}${has(c.n_earlier) ? `, ${fmt.int(c.n_earlier)} earlier nights` : ""}${C.exp ? " (compared on a log scale)" : ""}`;
+}
+/** re-render the screen with a new ?night=(the shell re-renders on hashchange; the harness page does the same) */
 function rerender(ctx, date) { ctx.navigate(ctx.path, { ...ctx.query, night: date || null, section: "last" }); }
 
 /* =====================================================================================
@@ -242,17 +248,17 @@ function ledger(ctx, rows, off) {
     h("div", { class: "ni-tab__paper" },
       h("p", { class: "ni-tab__row ni-tab__row--head" }, h("b", {}, "Even Keel"), h("span", {}, "sleep tab")),
       target !== null && h("p", { class: "ni-tab__sub" }, `${fmt.int(debt.window_days || 7)} days to ${day(last.date)}. Reference line ${fmt.num(target, 0)} h a night.`),
-      items.map(({ r, d }) => line(`${fmt.day(r.date, { weekday: "short", day: "numeric", month: "short" })}  ${has(r.hours) ? fmt.num(r.hours, 1) + " h" : "n/a"}`, has(d) ? (Math.abs(d) < 0.05 ? "on the line" : d > 0 ? `short ${fmt.num(d, 1)}` : `over ${fmt.num(-d, 1)}`) : "n/a")),
+      items.map(({ r, d }) => line(`${fmt.day(r.date, { weekday: "short", day: "numeric", month: "short" })}  ${has(r.hours) ? fmt.num(r.hours, 1) + " h" : "no reading"}`, has(d) ? (Math.abs(d) < 0.05 ? "on the line" : d > 0 ? `short ${fmt.num(d, 1)}` : `over ${fmt.num(-d, 1)}`) : "not available")),
       h("p", { class: "ni-tab__rule" }),
       items.length > 0 && line("main sleeps, net", mainShort >= 0 ? `short ${fmt.num(mainShort, 1)}` : `over ${fmt.num(-mainShort, 1)}`),
       has(other) && Math.abs(other) >= 0.05 && line("other sleep in those days", `${other > 0 ? "covers" : "adds"} ${fmt.num(Math.abs(other), 1)}`),
       has(debt.value_h) && debt.value_h === 0 && mainShort > 0 && line("other sleep in those days", `covers ${fmt.num(mainShort, 1)} or more`),
-      h("p", { class: "ni-tab__total" }, h("span", {}, "Short of the line"), h("b", {}, has(debt.value_h) ? `${fmt.num(debt.value_h, 1)} h` : "n/a")),
+      h("p", { class: "ni-tab__total" }, h("span", {}, "Short of the line"), h("b", {}, has(debt.value_h) ? `${fmt.num(debt.value_h, 1)} h` : "not available")),
       h("p", { class: "ni-tab__foot" }, has(debt.value_h) ? `From ${fmt.plural(debt.nights, "recorded night")}, averaging ${fmt.num(debt.mean_asleep_h, 1)} h. Missing nights are not filled in.` : (debt.reason || last.n.nightly?.debt_reason || "Not enough nights yet."))));
 
   const block = h("div", { class: "ni-debt reveal" },
     h("p", { class: "ni-k" }, "Sleep debt, last 7 days"),
-    h("p", { class: "num ni-debt__num" }, has(debt.value_h) ? fmt.num(debt.value_h, 1) : "n/a", has(debt.value_h) && h("span", { class: "unit" }, "h")),
+    h("p", { class: "num ni-debt__num", "aria-label": has(debt.value_h) ? null : "not available" }, has(debt.value_h) ? fmt.num(debt.value_h, 1) : "—", has(debt.value_h) && h("span", { class: "unit" }, "h")),
     h("p", { class: "ni-debt__note" }, has(debt.value_h) ? `Hours short of a ${fmt.num(target, 0)} h reference line, recorded nights only. ${fmt.num(target, 0)} h is a line to measure against, not your sleep need.` : `Not available: ${debt.reason || "too few nights"}.`));
   off.push(reveal(block, { threshold: 0.3 }));
 
@@ -262,7 +268,7 @@ function ledger(ctx, rows, off) {
   /* --- the stripes: every sleep session on one clock, weekend nights pink --- */
   const sessions = rows.filter(r => has(r.start) && has(r.end));
   const strip = h("div", { class: "ni-stripes__plot", role: "img",
-    "aria-label": `Sleep sessions on a clock, one row per night. ${sessions.map(r => `${day(r.date)}: ${clock(r.start)} to ${clock(r.end)}${r.n.nightly?.weekend ? ", weekend" : ""}`).join("; ")}.` });
+    "aria-label": `Sleep sessions on a clock, one row per night. ${sessions.map(r => `${day(r.date)}: ${clockAt(r.start)} to ${clockAt(r.end)}${r.n.nightly?.weekend ? ", weekend" : ""}`).join("; ")}.` });
   if (sessions.length) off.push(autosize(strip, W => {
     const phone = W < 640, lo = Math.floor(Math.min(...sessions.map(r => r.start)) - 1), hi = Math.ceil(Math.max(...sessions.map(r => r.end)) + 1);
     const ax = phone ? 54 : 78, rh = phone ? 22 : 26, gap = 6, top = 8, H = top + sessions.length * (rh + gap) + 30;
@@ -294,18 +300,18 @@ function ledger(ctx, rows, off) {
   const sri = reg.sri || {}, ms = reg.mid_sleep || {}, sj = reg.social_jet_lag || {};
   const stat = (k, numEl, note) => h("div", { class: "ni-stat" }, h("p", { class: "ni-k" }, k), numEl, h("p", { class: "ni-stat__note" }, note));
   const stats = h("div", { class: "ni-stats" },
-    stat("Regularity", h("p", { class: "num ni-stat__num" }, has(sri.value) ? fmt.num(sri.value, 0) : "n/a"),
+    stat("Regularity", h("p", { class: "num ni-stat__num", "aria-label": has(sri.value) ? null : "not available" }, has(sri.value) ? fmt.num(sri.value, 0) : "—"),
       has(sri.value) ? `Sleep Regularity Index from sleep-session times, over ${fmt.plural(sri.day_pairs, "pair")} of days. 100 means the same hours every day. Not the published minute-by-minute index.` : `Not available: ${sri.reason}.`),
-    stat("Mid-sleep", h("p", { class: "num ni-stat__num" }, ms.clock || "n/a"),
+    stat("Mid-sleep", h("p", { class: "num ni-stat__num", "aria-label": ms.clock ? null : "not available" }, ms.clock ? fmt.clock(ms.clock) : "—"),
       ms.clock ? `The middle of your main sleep, median over ${fmt.plural(ms.nights, "night")}.` : `Not available: ${ms.reason}.`),
-    stat("Weekend against weekday", h("p", { class: "num ni-stat__num" }, has(sj.value_h) ? signed(sj.value_h, 1) : "n/a", has(sj.value_h) && h("span", { class: "unit" }, "h")),
+    stat("Weekend against weekday", h("p", { class: "num ni-stat__num", "aria-label": has(sj.value_h) ? null : "not available" }, has(sj.value_h) ? signed(sj.value_h, 1) : "—", has(sj.value_h) && h("span", { class: "unit" }, "h")),
       has(sj.value_h) ? `Mid-sleep on Friday and Saturday nights is ${fmt.num(Math.abs(sj.value_h), 1)} h ${sj.value_h < 0 ? "earlier" : "later"} than on other nights (${fmt.int(sj.weekend_nights)} weekend, ${fmt.int(sj.weekday_nights)} weekday nights). Weekend stands in for free days.` : `Not available: ${sj.reason}.`));
 
   const el = h("section", { class: "section ni-ledger", id: "ni-ledger", dataset: { part: "ledger" } },
     h("div", { class: "ni-head" },
       h("h2", {}, "Your sleep ledger"),
-      h("p", { class: "section__lede" }, "The hours you are short, kept like a till tab, and how regular the nights are. Each figure says how many nights it stands on.")),
-    !sum ? h("p", { class: "ni-why" }, `The night metrics did not run in this build: ${ctx.state.nightly?.error || "no reason recorded"}.`) :
+      h("p", { class: "section__lede" }, `A running tab of your recorded sleep against a ${has(debt.value_h) && target !== null ? fmt.num(target, 0) + "-hour" : "fixed"} reference line, and how steady your sleep timing has been. Each figure says how many nights it rests on.`)),
+    !sum ? h("p", { class: "ni-why" }, `Your nightly summary isn't available in this snapshot (${ctx.state.nightly?.error || "no reason recorded"}).`) :
       [top, h("div", { class: "ni-ledger__bottom" }, stripes, stats)]);
   return { el };
 }
@@ -352,7 +358,7 @@ function longView(ctx, files, openProof, off) {
       h("figcaption", { class: "lv-chart__cap" },
         h("p", { class: "lv-sentence" }, sentence),
         windred && h("p", { class: "micro" }, (st.caveats || []).find(c => /fully adjusted/.test(c)) || ""),
-        h("p", { class: "micro lv-cite" }, `${st.citation} ${nTxt}${st.follow_up ? `, followed ${st.follow_up}` : ""}. Y axis: ${st.ratio_type}, the reference group is 1. Dots are published points with their 95% intervals; nothing is read between them.`),
+        h("p", { class: "micro lv-cite" }, `${st.citation} (${nTxt}${st.follow_up ? `, followed ${st.follow_up}` : ""}). Up the side: ${st.ratio_type} against the study's reference group (1.0). Each mark is a published result with its 95% range; nothing is read between them.`),
         h("div", { class: "claim" }, h("p", { class: "small" }, st.comparability), proofTab("Provisional", open, "Study receipt"))));
     chartBox.replaceChildren(chart);
     if (animateIt && !motion.reduced) animate(chart, [{ clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0 0 0)" }], { duration: 520, easing: "cubic-bezier(0.77, 0, 0.175, 1)" });
@@ -361,7 +367,7 @@ function longView(ctx, files, openProof, off) {
 
   const ready = () => {
     const L = files.longview;
-    if (hb.error || !L) { body.replaceChildren(h("p", { class: "ni-why" }, hb.error ? `The habit positions did not run in this build: ${hb.error}.` : "The published curves did not load.")); return; }
+    if (hb.error || !L) { body.replaceChildren(h("p", { class: "ni-why" }, hb.error ? `Your study comparisons aren't available in this snapshot (${hb.error}).` : "The published curves did not load.")); return; }
     const byId = new Map((L.studies || []).map(st => [st.id, st]));
     curves = positions.filter(p => SLEEP_METRICS.includes(p.habit) && byId.get(p.curve_id)?.place_wearer && hb.habits?.[p.habit]?.enough !== false)
       .map(p => ({ st: byId.get(p.curve_id), pos: p, habit: hb.habits[p.habit] }))
@@ -426,7 +432,7 @@ function yourTest(ctx, rows, off) {
     const timeIn = h("input", { class: "xt-time", type: "time", step: 900, value: clock(draft.at), "aria-label": "The time",
       onchange: e => { const v = parseClock(e.target.value); if (has(v)) { draft.at = v; ctx.setQuery({ at: enc(v) }); paintRule(); } } });
     const timeRow = h("p", { class: "xt-timerow" }, h("span", {}, "The time"), timeIn,
-      has(usual) && h("span", { class: "micro" }, `Your usual bedtime (when the band's sleep session starts): ${clock(usual)}. Your usual wake time: ${clock(medianOf(rows.map(r => r.end)))}.`));
+      has(usual) && h("span", { class: "micro" }, `Your usual bedtime (when your recorded sleep starts): ${clockAt(usual)}. Your usual wake time: ${clockAt(medianOf(rows.map(r => r.end)))}.`));
     const rule = h("div", { class: "xt-preview" });
     const paintRule = () => {
       timeRow.hidden = !X.HABITS[draft.habit].needsTime;
@@ -439,14 +445,14 @@ function yourTest(ctx, rows, off) {
       go("mine", { habit: null, outcome: null, at: null });
     } },
       h("fieldset", { class: "xt-field" }, h("legend", {}, h("span", { class: "num" }, "1"), "One habit"),
-        Object.entries(X.HABITS).map(([k, H]) => choice("habit", k, H.label, k === "steady" && has(usual) ? `within 45 min of ${clock(usual)}` : null, k === draft.habit,
+        Object.entries(X.HABITS).map(([k, H]) => choice("habit", k, H.label, k === "steady" && has(usual) ? `within 45 min of ${clockAt(usual)}` : null, k === draft.habit,
           () => { draft.habit = k; ctx.setQuery({ habit: k }); paintRule(); })), timeRow),
       h("fieldset", { class: "xt-field" }, h("legend", {}, h("span", { class: "num" }, "2"), "One outcome"),
         Object.entries(X.OUTCOMES).map(([k, O]) => choice("outcome", k, O.label, O.src, k === draft.outcome,
           () => { draft.outcome = k; ctx.setQuery({ outcome: k }); paintRule(); }))),
       h("div", { class: "xt-go" },
         h("button", { class: "btn xt-btn", type: "submit" }, mine ? "Replace my test with this one" : "Write it down and start"),
-        h("p", { class: "micro" }, X.isPersistent() ? "Saved in this browser only; this test is never sent anywhere." : "This browser refuses storage, so the test lasts for this visit only.")));
+        h("p", { class: "micro" }, X.isPersistent() ? "Saved only in this browser. Nothing leaves your device." : "This browser won't keep it between visits, so this test lasts for this visit only.")));
     paintRule();
     return h("div", { class: "xt-build" }, form, h("div", { class: "xt-side" }, h("p", { class: "ni-k" }, "The rule, as it will be printed"), rule,
       mine && h("button", { class: "btn btn--quiet", type: "button", onclick: () => go("mine") }, "Back to my running test")));
@@ -467,13 +473,13 @@ function yourTest(ctx, rows, off) {
         h("dl", {},
           h("div", { class: "receipt__item" }, h("dt", {}, "Which nights count"),
             h("dd", {}, "Every night whose sleep session begins after the moment this was written, with a value for the outcome.")),
-          h("div", { class: "receipt__item" }, h("dt", {}, "Habit kept"), h("dd", {}, H.rule(exp.param))),
+          h("div", { class: "receipt__item" }, h("dt", {}, "The habit"), h("dd", {}, H.rule(exp.param))),
           h("div", { class: "receipt__item" }, h("dt", {}, "Outcome"), h("dd", {}, `${O.label}: ${O.src}.`)),
           h("div", { class: "receipt__item" }, h("dt", {}, "How many"),
             r("habit nights needed", fmt.int(exp.min_each)), r("other nights needed", fmt.int(exp.min_each))),
           h("div", { class: "receipt__item" }, h("dt", {}, "What would count"),
             r("compare", "median against median"), r("a difference of at least", `${fmt.num(exp.diff, O.d)} ${O.unit}`),
-            h("dd", { class: "who" }, `Until both sides have ${exp.min_each} nights: can't tell yet. Then one of three: higher on habit nights, lower on habit nights, or no clear difference.`))),
+            h("dd", { class: "who" }, `Until both sides have ${exp.min_each} nights: too early to tell. Then one of three: higher on habit nights, lower on habit nights, or no clear difference.`))),
         h("hr", { class: "receipt__cut" }),
         h("p", { class: "receipt__foot" }, "Your own test on your own nights. Nights differ in other ways too, so a difference is a lead, not proof. The numbers needed and the difference are this app's rules of thumb."))));
   }
@@ -492,7 +498,7 @@ function yourTest(ctx, rows, off) {
       wordStamp(X.VERDICT[v], { xl: true, cls: "xt-verdict__stamp" }),
       h("p", {}, v === "wait"
         ? `Needs ${sc.need.yes ? fmt.plural(sc.need.yes, "more habit night") : "no more habit nights"} and ${sc.need.no ? fmt.plural(sc.need.no, "more other night") : "no more other nights"}. ${example ? "" : "Each sync adds the nights the band has recorded."}`
-        : `Median ${fmt.num(sc.medYes, O.d)} on habit nights against ${fmt.num(sc.medNo, O.d)} on other nights: a difference of ${signed(sc.diff, O.d)} ${O.unit}, ${Math.abs(sc.diff) >= exp.diff ? "at least" : "less than"} the ${fmt.num(exp.diff, O.d)} ${O.unit} written down in advance.`));
+        : `Median ${fmt.num(sc.medYes, O.d)} on habit nights against ${fmt.num(sc.medNo, O.d)} on other nights: a difference of ${signed(sc.diff, O.d)} ${O.unit}, ${Math.abs(sc.diff) >= exp.diff ? "at least" : "less than"} the ${fmt.num(exp.diff, O.d)} ${O.unit} written down in advance.${v === "same" ? " No clear difference is a useful answer too." : ""}`));
     const acts = h("div", { class: "xt-acts" },
       example
         ? [h("button", { class: "btn", type: "button", onclick: () => go(X.current() ? "mine" : "new") }, X.current() ? "Back to my test" : "Start my own test")]
@@ -501,7 +507,7 @@ function yourTest(ctx, rows, off) {
           h("button", { class: "btn btn--quiet", type: "button", onclick: () => go("example") }, "See a finished example")]);
     const head = example ? h("p", { class: "xt-ill" }, h("span", { class: "chip chip--sim" }, "Illustration"), "An example with made-up nights, to show what a finished test looks like. None of these numbers are yours.") : null;
     const progress = h("div", { class: "xt-progress reveal" + (example ? " is-example" : "") },
-      slots(sc.yes, sc.need.yes, "Habit kept", true), slots(sc.no, sc.need.no, "Habit not kept", false),
+      slots(sc.yes, sc.need.yes, "Nights with the habit", true), slots(sc.no, sc.need.no, "Nights without it", false),
       sc.skipped.length ? h("p", { class: "micro" }, `${fmt.plural(sc.skipped.length, "night")} left out: ${[...new Set(sc.skipped.map(k => k.why))].join("; ")}.`) : null,
       !example && !sc.counted.length ? h("p", { class: "micro" }, rows.length ? `No night has begun since this was written. The newest night on file is ${day(rows[rows.length - 1].date)}.` : "") : null,
       verdict);

@@ -179,3 +179,5 @@ html[data-motion="reduce"] .bn-stamp { animation: none; }
 .bn-zero .unit { word-spacing: 0; margin-left: 0.1em; }
 .bn-zero p { line-height: 1.08; }
 .bn-tile[data-tone="blue"] .bn-tile__no { color: var(--paper); box-shadow: 6px 6px 0 var(--paper); }
+/* pink tiles: ink on pink is 4.47:1, so the small tiles' button text goes up to large-text size (DESIGN.md: bold, 19px+) */
+.bn-tile[data-tone="pink"] .bn-open { font-size: 1.375rem; }

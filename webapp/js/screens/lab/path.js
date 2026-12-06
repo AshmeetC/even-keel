@@ -5,6 +5,9 @@ import { fmt } from "../../ui/format.js";
 import * as sb from "../../sb/index.js";
 
 const has = v => v !== null && v !== undefined && !Number.isNaN(v);
+// the frozen functions, said as the features the rest of the app names (a function not listed here is only counted)
+const FEATURE_OF = [[/^pacer/, "Pacer check"], [/^breath_rate/, "Breathing rate"], [/^rhythm|^threshold_from_unseen/, "Irregular rhythm"],
+  [/^arousal/, "Arousal step"], [/^personal_baseline/, "Personal baseline"], [/^cut_bursts/, "Burst cutter"]];
 
 function bandGlyph() {
   return s("svg", { class: "lab-node__glyph", viewBox: "0 0 120 120", "aria-hidden": "true" },
@@ -31,7 +34,7 @@ export function signalPath(ctx) {
   return h("div", { class: "lab-path" },
     stage("Stage 1: the band", node("lab-node--band", "The band",
       h("p", {}, "A Sensor Bio band on one wrist. Its optical sensor times heartbeats in 45-second readings, and misses some."),
-      has(program.bands_in_org) && h("p", { class: "lab-node__note" }, `One of ${fmt.int(program.bands_in_org)} bands in the organization. This app reads one wearer's data and nobody else's.`),
+      has(program.bands_in_org) && h("p", { class: "lab-node__note" }, `One of ${fmt.int(program.bands_in_org)} bands in the organization. This app reads your data and nobody else's.`),
       bandGlyph())),
 
     stage("Stage 2: three ways out of the band", node("lab-node--rest has-in", "Sensor Bio REST API",
@@ -51,8 +54,8 @@ export function signalPath(ctx) {
     stage("Stage 3: the tested features", node("lab-node--features has-in", "The tested features",
       h("i", { class: "lab-node__wire2", "aria-hidden": "true" }),
       figure(c.readings, "45-second readings cut from the beat stream"),
-      h("ul", { class: "lab-node__codes", "aria-label": "Feature functions" }, fns.map(f => h("li", {}, f))),
-      h("p", { class: "lab-node__note" }, `Frozen before the sealed tests, with their helpers. The Python originals build the snapshot. Some also run as plain JavaScript in this app: personal_baseline on Now, pacer_score and breath_rate on Breathe, and the export engine on Your band, which scores a dropped file in the browser.`)),
+      h("ul", { class: "lab-node__codes", "aria-label": "The tested features" }, [...new Set(fns.map(f => (FEATURE_OF.find(([re]) => re.test(f)) || [])[1]).filter(Boolean))].map(f => h("li", {}, f))),
+      h("p", { class: "lab-node__note" }, `${fmt.plural(fns.length, "scoring step")}, frozen before the sealed tests. The Python originals build the snapshot, and the same steps run in this page: the personal baseline on Now, the pacer check and breathing rate on Breathe, and the export engine on Your band, which scores a dropped file in the browser.`)),
 
     node("lab-node--phone has-in is-dashed", "Phone app",
       h("p", {}, "Written against the SDK to feed live beats to the same features."),

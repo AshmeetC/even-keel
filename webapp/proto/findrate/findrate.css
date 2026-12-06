@@ -1,10 +1,25 @@
 /* FIND YOUR RATE (prototype). Builds on css/screens/breathe.css (the water, the segmented controls, the slip). */
 
-.fr-bar { display: flex; align-items: center; gap: 20px; min-height: 44px; padding: 0 var(--gutter); background: var(--ink); color: var(--on-ink); font: 700 var(--fs-5)/1 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; }
-.fr-bar a { color: var(--on-ink); text-decoration: none; }
-.fr-bar__brand { font: 900 1.25rem/1 var(--font-display); font-stretch: 66%; letter-spacing: 0.02em; }
-.fr-bar__what { color: var(--heat-yellow); }
-.fr-bar__back { margin-left: auto; padding: 8px 10px; box-shadow: inset 0 0 0 1.5px var(--on-ink-2); }
+/* the shared prototype bar (same as the other Bench prototypes; rules copied from proto/falsecalm/falsecalm.css) */
+.bar.pbar { height: 56px; gap: var(--s4); }
+.pbar .brand { color: var(--ink); }
+.pbar__where { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 var(--fs-5)/1 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); }
+.pbar__where b { color: var(--ink); font-weight: 800; }
+.pbar__chip { flex: none; display: inline-flex; align-items: baseline; gap: 8px; padding: 7px 10px 6px; background: var(--ink); color: var(--paper); font: 700 var(--fs-5)/1 var(--font-mono); white-space: nowrap; }
+.pbar__chip b { color: var(--heat-yellow); font: 800 1rem/1 var(--font-display); font-stretch: 75%; letter-spacing: 0.08em; text-transform: uppercase; }
+.pbar__back { flex: none; display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; white-space: nowrap; color: var(--ink); font: 800 1rem/1 var(--font-display); font-stretch: 75%; letter-spacing: 0.04em; word-spacing: var(--ws-display); text-transform: uppercase; text-decoration: none; box-shadow: inset 0 0 0 2.5px var(--ink); }
+.pbar__back--quiet { margin-left: auto; box-shadow: none; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 2px; }
+.pbar__back:active { transform: translate(2px, 2px); }
+@media (hover: hover) and (pointer: fine) { .pbar__back:hover { background: var(--heat-yellow); } }
+@media (max-width: 899px) { .pbar__where { display: none; } }
+@media (max-width: 559px) {
+  .bar.pbar { gap: var(--s2); }
+  .pbar .brand__name, .pbar__long { display: none; }
+  .pbar__chip { font-size: 0.75rem; }
+  .pbar__back { padding: 0 10px; }
+}
+/* display type on this page keeps its word spaces */
+.fr-poster__head, .fr-poster__unit, .fr-now__no, .fr-rc__pick, .fr-tk__word, .fr-ladder li, .fr-val { word-spacing: var(--ws-display); }
 
 /* black ink stamp: the prototype mark (grade inks are kept for grades) */
 .fr-stamp-ink { color: var(--ink); }
@@ -19,11 +34,11 @@
 /* the rate ladder, printed down the water's right edge: done rates in ink, the current one yellow */
 .fr-ladder { position: absolute; left: var(--s4); right: var(--s4); top: 78px; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
 .fr-ladder li {
-  padding: 8px 4px 6px; text-align: center; font: 900 1.5rem/1 var(--font-display); font-stretch: 66%; background: var(--heat-blue);
-  color: var(--on-ink); box-shadow: inset 0 0 0 2.5px var(--on-ink); transition: background-color var(--t-fast) ease, transform var(--t-move) var(--ease-overshoot);
+  padding: 6px 2px 5px; text-align: center; font: 900 1.5rem/1 var(--font-display); font-stretch: 66%; color: var(--on-ink);
+  border-bottom: 3px solid color-mix(in srgb, var(--on-ink) 45%, transparent); transition: background-color var(--t-fast) ease, color var(--t-fast) ease;
 }
-.fr-ladder li[data-s="done"] { background: var(--ink); box-shadow: inset 0 0 0 2.5px var(--ink); color: var(--on-ink-2); }
-.fr-ladder li[data-s="now"] { background: var(--heat-yellow); color: var(--ink); box-shadow: inset 0 0 0 3px var(--ink), 5px 5px 0 var(--ink); transform: translateY(-4px) scale(1.1); }
+.fr-ladder li[data-s="done"] { color: color-mix(in srgb, var(--on-ink) 55%, transparent); border-bottom-color: var(--ink); }
+.fr-ladder li[data-s="now"] { background: var(--heat-yellow); color: var(--ink); border-bottom-color: var(--ink); }
 .fr-water .br-water__rings > * { top: 52%; }
 
 /* the poster that replaces the water when the sweep is done */
@@ -103,7 +118,7 @@
 .fr-status { min-height: 2.8em; max-width: 90ch; font: 600 var(--fs-5)/1.4 var(--font-mono); color: var(--ink-2); }
 
 @media (min-width: 1024px) {
-  .fr-hero { grid-template-columns: minmax(400px, 36vw) minmax(0, 1fr); min-height: min(calc(100svh - 44px), 900px); }
+  .fr-hero { grid-template-columns: minmax(400px, 36vw) minmax(0, 1fr); min-height: min(calc(100svh - 56px), 900px); }
   .fr-left { border-right: 3px solid var(--ink); }
   .fr-water { border-right: 0 !important; }
   .fr-side { padding: var(--s4) var(--gutter) var(--s3) var(--s6); }
@@ -131,8 +146,16 @@
 .fr-empty { font-size: 15px; fill: var(--ink-3); }
 .fr-empty { paint-order: stroke; stroke: var(--paper-hi); stroke-width: 8px; stroke-linejoin: round; }
 .fr-poster { padding-top: 72px; }
+@media (max-width: 1023px) {
+  /* an explicit height: the water is a size container, so an auto height would collapse the pacer to a dot */
+  .fr-water { height: clamp(360px, 52svh, 460px); min-height: 0; }
+  .fr-left { min-height: 0; }
+}
 @media (max-width: 719px) {
-  .fr-bar__what { display: none; }
   .fr-titlebar { flex-direction: column; }
+  .fr-tks { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .fr-controls .br-seg[data-seg="source"] .br-seg__row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .fr-tk__word { white-space: normal; }
   .fr-poster__num { font-size: 11rem; }
 }
+@media (max-width: 559px) { .pbar__back--quiet { display: none; } .pbar__chip + .pbar__back--quiet + .pbar__back { margin-left: auto; } }

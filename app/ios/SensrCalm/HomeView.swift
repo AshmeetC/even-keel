@@ -1,4 +1,5 @@
 import SwiftUI
+import Combine
 import SensorBioSDK
 #if canImport(EvenKeelKit)
 import EvenKeelKit
@@ -11,6 +12,7 @@ struct HomeView: View {
     let session: SB_Session
 
     @State private var band = BandMonitor.shared
+    @State private var hub = BeatHub.shared
     @State private var recorder = RecordingController.shared
     @State private var link = LinkStore.shared
     @State private var notices = AppNotices.shared
@@ -46,7 +48,10 @@ struct HomeView: View {
 
                     linkBlock
 
-                    IssueSections(issues: band.issues)
+                    // Simulated beats need no band (Simulator, P2 to P4): no pairing nags then.
+                    if !hub.isSimulated {
+                        IssueSections(issues: band.issues)
+                    }
 
                     buttons
 
@@ -206,7 +211,8 @@ struct HomeView: View {
     // MARK: Buttons
 
     private var buttons: some View {
-        let blocked = !band.blockers.isEmpty
+        // Same rule as BreatheView.canBegin: simulated beats need no band.
+        let blocked = !hub.isSimulated && !band.blockers.isEmpty
         return VStack(spacing: 14) {
             Button {
                 presentingBreathe = true

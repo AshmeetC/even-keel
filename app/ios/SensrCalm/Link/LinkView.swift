@@ -134,22 +134,30 @@ struct LinkView: View {
     // MARK: Stream
 
     private var streamControls: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text("Stream: \(recorder.state.word)")
+        let simulated = BeatHub.shared.isSimulated
+        return VStack(alignment: .leading, spacing: 10) {
+            Text(simulated ? "Stream: SIMULATED" : "Stream: \(recorder.state.word)")
                 .font(Theme.mono(15))
                 .foregroundStyle(Theme.ink2)
-            if case .failed(let text) = recorder.state {
-                Text(text)
+            if simulated {
+                // LinkStore counts simulated beats as the stream (no band, no recording needed).
+                Text("Simulated beats are driving the link (Settings > Simulated beats). No band recording is needed.")
                     .font(Theme.body)
                     .fixedSize(horizontal: false, vertical: true)
-            }
-            if recorder.isOn {
-                Button("STOP") { recorder.stop(upload: false) }
-                    .buttonStyle(PosterButtonStyle())
             } else {
-                Button("START STREAM") { recorder.start() }
-                    .buttonStyle(PosterButtonStyle())
-                    .disabled(recorder.state == .stopping)
+                if case .failed(let text) = recorder.state {
+                    Text(text)
+                        .font(Theme.body)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                if recorder.isOn {
+                    Button("STOP") { recorder.stop(upload: false) }
+                        .buttonStyle(PosterButtonStyle())
+                } else {
+                    Button("START STREAM") { recorder.start() }
+                        .buttonStyle(PosterButtonStyle())
+                        .disabled(recorder.state == .stopping)
+                }
             }
         }
     }

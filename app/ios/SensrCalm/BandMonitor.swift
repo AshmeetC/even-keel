@@ -2,6 +2,9 @@ import Foundation
 import Combine
 import Observation
 import SensorBioSDK
+#if canImport(EvenKeelKit)
+import EvenKeelKit
+#endif
 
 /// One place that mirrors the SDK's band state for SwiftUI, cleans the live
 /// streams, and answers "can a session start right now, and if not, why not".
@@ -153,7 +156,16 @@ final class BandMonitor {
                 self.meters.ppg.record("(\(sample.0), \(sample.1))")
                 let value = Double(sample.1)
                 guard value.isFinite else { return }
-                BeatHub.shared.optical.send((tMs: sample.0, value: value))
+                // CONTRACTS 1.1: ppg.t0_ms is Unix ms. The stamp's unit is silent (SDK L378), so use it only when
+                // it converts (BeatClock's magnitude rule) to within 5 s of the phone clock; else arrival time.
+                let arrivalMs = BeatHub.unixMs()
+                let tMs: Int64
+                if let converted = BeatClock.unixMs(fromRaw: sample.0), abs(converted - arrivalMs) <= 5_000 {
+                    tMs = converted
+                } else {
+                    tMs = arrivalMs
+                }
+                BeatHub.shared.optical.send((tMs: tMs, value: value))
             }
             .store(in: &subscriptions)
 

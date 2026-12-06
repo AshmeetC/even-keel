@@ -5,5 +5,5 @@
   "would_take_to_test": "Twenty or more people each sweep twice on different days with the band and once with a lab chest strap; the picked rate must agree with itself across days and with the lab's resonance-breathing result.",
   "url": "/proto/findrate/",
   "needs": "nothing",
-  "pitch_line": "Everyone is told to breathe at six a minute; this sweep finds the rate where your own heart swings most, using the pacer check we already tested, and here the simulated heart peaks at five and the sweep finds it without being told."
+  "pitch_line": "Six a minute is the usual advice; this sweep finds the rate where your own heart swings most, using the pacer check from Breathe, and here the simulated heart peaks at five and the sweep finds it without being told."
 }

@@ -74,7 +74,12 @@ export function nightCard(ctx, off) {
   // the date: the weekday only when the night ended this morning; any older night is set with its date and its age
   const age = ageOf(night.date);
   const dayWords = age <= 0 ? fmt.day(night.date, { weekday: "long" }) : fmt.day(night.date);
-  const ago = age <= 0 ? "Last night" : age === 1 ? "The night before last" : `${fmt.int(age)} nights ago`;
+  // #/?asof=night replays This morning as it read on the morning after the newest night; the card says the same thing
+  // about the same night (it keeps the date, never a weekday, so a replay is not mistaken for today)
+  const replayOf = ctx.query.asof === "night" ? nights[nights.length - 1].date : null;
+  const rel = replayOf ? Math.round((fmt.ymd(replayOf).getTime() - fmt.ymd(night.date).getTime()) / DAY_MS) : 0;
+  const ago = replayOf ? (rel <= 0 ? `Replayed as of the morning of ${fmt.day(replayOf)}` : `${fmt.plural(rel, "night")} before the replayed morning of ${fmt.day(replayOf)}`)
+    : age <= 0 ? "Last night" : age === 1 ? "The night before last" : `${fmt.int(age)} nights ago`;
   const idx = nights.indexOf(night), prev = nights[idx - 1], next = nights[idx + 1];
 
   // the till slip: the night's own lines, then the debt line, then the stamp

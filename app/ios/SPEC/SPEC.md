@@ -149,7 +149,8 @@ States and what the person sees:
 | `refused(text)` | Server answered `ok:false` | REFUSED and the server's sentence |
 | `blocked(text)` | iOS will not let the request out | BLOCKED and the fix (below) |
 
-Behaviour: whenever the stream is on and an address is set, a `link` session is running. `begin(kind:pacerBpm:)`
+Behaviour: whenever the stream is on (or simulated beats run, debug builds) and an address is set, a `link` session
+is running. With no address set, Breathe and Rhythm queue nothing for the laptop. `begin(kind:pacerBpm:t0Ms:)`
 closes it with `"stop"` and opens the new session; `end()` closes that and reopens a `link` session. Batching,
 sequence numbers, retry and backlog are CONTRACTS 1.3. The request uses an ephemeral `URLSession`, 2 s timeout,
 `waitsForConnectivity = false`, one connection per host.

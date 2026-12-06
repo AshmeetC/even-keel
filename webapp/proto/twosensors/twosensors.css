@@ -84,7 +84,7 @@ html[data-motion="reduce"] .ts-band__glyph b::after { animation: none; }
 .ts-verdict[data-v="same"] { --v: var(--heat-yellow); }
 .ts-verdict[data-v="other"] { --v: var(--heat-red); }
 .ts-verdict__k { font: 800 var(--fs-5)/1 var(--font-mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--on-ink-2); }
-.ts-verdict__word { font: 900 clamp(4rem, 2rem + 5vw, 7.5rem)/0.8 var(--font-display); font-stretch: 62%; text-transform: uppercase; letter-spacing: -0.03em; color: var(--v); text-wrap: balance; min-height: 1.6em; display: flex; align-items: flex-end; }
+.ts-verdict__word { font: 900 clamp(3.25rem, 1.8rem + 3.8vw, 5.25rem)/0.82 var(--font-display); font-stretch: 62%; word-spacing: var(--ws-display); text-transform: uppercase; letter-spacing: -0.03em; color: var(--v); text-wrap: balance; min-height: 1.6em; display: flex; align-items: flex-end; }
 .ts-verdict[data-v="listening"] .ts-verdict__word { color: var(--on-ink); }
 .ts-verdict[data-v="listening"] .ts-verdict__word::after { content: ""; width: 0.14em; height: 0.14em; margin: 0 0 0.04em 0.12em; background: var(--heat-yellow); animation: ts-blink 1s steps(2, end) infinite; }
 @keyframes ts-blink { 50% { opacity: 0; } }
@@ -165,7 +165,10 @@ html[data-motion="reduce"] .ts-verdict__word { animation: none !important; }
   .ts-band__glyph b { left: 10px; top: 20px; width: 68px; height: 48px; }
   .ts-band__glyph b::after { left: 26px; top: 16px; }
   .ts-tacho__cv { height: 260px; }
-  .ts-verdict__word { font-size: clamp(3.5rem, 1rem + 12vw, 5rem); }
+  .ts-verdict__word { font-size: clamp(3rem, 1rem + 10vw, 4.25rem); }
+  /* each source row: its label on a line, then the choices sharing the width evenly, so a third choice never hangs alone */
+  .ts-seg__k { flex-basis: 100%; margin: 0 0 6px; }
+  .ts-seg__b { flex: 1 1 0; min-width: 0; justify-content: center; text-align: center; padding: 6px 8px; line-height: 1.05; }
 }
 
 /* ---------- the shared prototype bar: the same block in every Bench prototype (falsecalm, dutycycle, alertness,

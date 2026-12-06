@@ -29,7 +29,7 @@ html[data-motion="reduce"] .now-latest__num { animation: none; }
 
 /* on a phone the words that are not the reading come after the map, so the map owns the first screen */
 @media (max-width: 1023px) {
-  .now-hero__words { display: contents; }
+  .now-hero__words, .now-hero__notes { display: contents; }
   .now-latest { order: 1; }
   .now-hero h1 { order: 2; }
   .now-hero__map { order: 3; }
@@ -407,3 +407,37 @@ html[data-motion="reduce"] .now-card__line, html[data-motion="reduce"] .now-card
 .now-usual__where:not([data-where="inside"]) b { background: var(--heat-red); padding: 3px 6px 2px; }
 .now-card.is-stage .now-card__detail { max-width: 64ch; }
 @media (max-width: 719px) { .now-card__detail { font-size: 1rem; } }
+
+/* =====================================================================================
+   WAVE 5
+   ===================================================================================== */
+/* ---------- the first laptop screen: the night card, then the whole fortnight with its latest marker, nothing cut ----------
+   The map's height is what is left of the viewport under the card (now.js measures the hero's top into --now-hero-top),
+   never taller than its natural shape. Its two caption lines sit under it, so the reading, the title and the key fit beside it. */
+@media (min-width: 1024px) {
+  .now-hero { grid-template-rows: auto auto; row-gap: var(--s5); padding-top: var(--s4); }
+  .now-hero__words { grid-row: 1; gap: var(--s3); }
+  .now-hero__map { grid-column: 2; grid-row: 1; container-type: inline-size; }
+  .now-hero .thermal__plot { aspect-ratio: auto; height: clamp(300px, calc(100svh - var(--now-hero-top, 360px) - var(--s4) - 26px - 12px), calc((100cqw - 46px) * 2 / 3)); }
+  .now-latest__num { font-size: clamp(9rem, 20svh, 16.5rem); }
+  .now-latest__num[data-len="3"] { font-size: clamp(7rem, 15svh, 12rem); }
+  .now-latest__unit { font-size: 2.5rem; }
+  .now-latest__when { padding-top: 8px; margin-top: 6px; }
+  .now-hero h1 { font-size: clamp(1.75rem, 0.6rem + 1.6vw, 2.75rem); margin-top: var(--s2); }
+  .now-hero__foot { gap: var(--s2); padding-bottom: 30px; }
+  .now-hero__key { align-items: flex-start; max-width: 34ch; }
+  .now-hero__key .key-sea { margin-top: 2px; }
+  .now-hero__notes { grid-column: 2; grid-row: 2; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--s6); align-items: start; padding: 0 var(--gutter) 0 46px; }
+  .now-hero__notes > p { max-width: 50ch; margin: 0; }
+}
+
+/* ---------- night breathing: a bar swatch for the bar chart ---------- */
+.key-bar { width: 10px; height: 18px; flex: none; background: var(--heat-blue); box-shadow: 0 0 0 2px var(--ink); margin: 0 3px; }
+
+/* ---------- the night card's inline link to the ledger is a full tap target on a touch screen ---------- */
+@media (pointer: coarse) {
+  .now-card__debt a { display: inline-flex; align-items: center; min-height: 44px; }
+}
+
+/* ---------- night card: the rotated stamp clears the line beneath it (it tilts about 20 px over its own box) ---------- */
+.now-card__stampwrap { padding: 14px 0 16px 4px; }

@@ -90,7 +90,7 @@ Why exact retry: it is correct whether or not the server de-duplicates by `seq`.
 | `link` | the stream is on and nothing else is running | null |
 | `breathe` | from t0 of a Breathe session to its end | 6 |
 | `rhythm` | the 3 minutes of a rhythm check | null |
-| `replay` | "Send to laptop" of a saved recording; suffix is the saved id's suffix plus `-r<n>` | as recorded |
+| `replay` | "Send to laptop" of a saved recording; suffix is the saved id's suffix plus `-r<n>`; a simulated one is `ek-replay-sim-<suffix>-r<n>` (the server marks ids containing `-sim-` simulated) | as recorded |
 | `sim` | debug builds only, simulated beats | as above |
 
 One SDK recording stays up underneath; changing session id never stops or starts the band (SPEC section 4).
@@ -520,10 +520,10 @@ enum LinkState: Equatable { case off, idle, connecting, live, retrying(sinceMs: 
 final class LinkStore { static let shared: LinkStore
     var state: LinkState; var stats: RelayStats; var addressText: String   // UserDefaults "link.address"
     var sessionID: String?
-    @MainActor func begin(kind: String, pacerBpm: Double?) -> String        // returns the new relay session id
+    @MainActor func begin(kind: String, pacerBpm: Double?, t0Ms: Int64? = nil) -> String  // new relay session id; t0Ms = the engine's t0; with no address nothing is queued (id still returned)
     @MainActor func end()                                                   // "stop", then back to a link session if the stream is on
     func relayBlock(for sessionID: String) -> RelayBlock?                   // kept for the last 20 sessions; complete = ended and every payload acknowledged
-    @MainActor func replay(_ record: SessionRecord) async -> Bool           // new id "ek-replay-<suffix>-r<n>", batches of 60 beats, 100 ms apart
+    @MainActor func replay(_ record: SessionRecord) async -> Bool           // new id "ek-replay-<suffix>-r<n>" ("ek-replay-sim-..." for a simulated one), batches of 60 beats, 100 ms apart
     @MainActor func checkLaptop() async -> String                           // GET /api/live/status, returns a sentence for the screen
     @MainActor func findOnHotspot() async -> Bool }                         // 172.20.10.2...14 and 192.168.137.1, fills addressText
 // SessionLog.swift (rhythm and log package)

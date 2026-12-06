@@ -134,11 +134,14 @@ export function thermalMap(o) {
       (index ? kids : fine).push(s("path", { class: "thermal__line" + (index ? " is-index" : ""), d: dd }));
     }
     kids.push(s("path", { class: "thermal__coast", d: path(coast) }));
-    const labels = [];
+    const labels = [], spots = [];
     for (const { L, lines } of levels) {                                               // index lines carry their value, like a real map
       if (L % (step * 2) || !lines.length || lines[0].length < 46) continue;
       const pts = lines[0], m = Math.floor(pts.length * 0.5), p0 = pts[Math.max(0, m - 4)], p1 = pts[Math.min(pts.length - 1, m + 4)];
       let ang = (Math.atan2((p1[1] - p0[1]) * sy, (p1[0] - p0[0]) * sx) * 180) / Math.PI; if (ang > 90) ang -= 180; if (ang < -90) ang += 180;
+      const X = pts[m][0] * sx, Y = pts[m][1] * sy;
+      if (spots.some(q => Math.hypot(q[0] - X, q[1] - Y) < 34)) continue;           // two values on neighbouring lines never touch
+      spots.push([X, Y]);
       labels.push(s("text", { class: "thermal__num", transform: `translate(${(pts[m][0] * sx).toFixed(1)} ${(pts[m][1] * sy).toFixed(1)}) rotate(${ang.toFixed(1)})`, "text-anchor": "middle", dy: "0.35em" }, L));
     }
     const lab = s("g", { class: "thermal__nums" }, labels);
@@ -185,6 +188,9 @@ export function thermalMap(o) {
   hit.addEventListener("pointerdown", at);
   hit.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") clear(); });
   hit.addEventListener("blur", clear);
+  hit.addEventListener("pointercancel", clear);                                     // a touch that turns into a scroll
+  const onScroll = () => { if (!cursor.hidden && !hit.contains(document.activeElement)) clear(); };
+  window.addEventListener("scroll", onScroll, { passive: true });
   hit.addEventListener("keydown", e => {
     const mv = { ArrowLeft: [0, -1], ArrowRight: [0, 1], ArrowUp: [-1, 0], ArrowDown: [1, 0] }[e.key];
     if (e.key === "Escape") return clear();
@@ -200,5 +206,5 @@ export function thermalMap(o) {
   if (io) io.observe(el);
   let timer = 0;
   if (o.select) timer = setTimeout(() => select(o.select.r, o.select.c), motion.reduced ? 60 : 2400);
-  return { el, select, destroy() { ro.disconnect(); if (io) io.disconnect(); clearTimeout(timer); tip.hide(); } };
+  return { el, select, destroy() { ro.disconnect(); if (io) io.disconnect(); clearTimeout(timer); window.removeEventListener("scroll", onScroll); tip.hide(); } };
 }

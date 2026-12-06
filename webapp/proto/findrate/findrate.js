@@ -179,17 +179,17 @@ export function mount(root, { state, evidence }) {
       h("div", { class: "br-seg__row" }, options.map(o => {
         const input = h("input", { type: "radio", name: `fr-${name}`, value: String(o.value), checked: String(o.value) === String(value), onchange: () => onPick(o.value) });
         inputs.push(input);
-        return h("label", { class: "br-seg__opt" }, input, h("span", {}, o.label));
+        return h("label", { class: "br-seg__opt" }, input, h("span", {}, o.label, o.sub && h("small", {}, o.sub)));
       })));
     return { el, set(v) { for (const i of inputs) i.checked = i.value === String(v); }, disable(v, yes) { for (const i of inputs) if (v === null || i.value === String(v)) i.disabled = yes; } };
   }
-  const sourceSeg = seg("source", "Heart rhythm from", [["live", "Band live"], ["replay", "Recording"], ["sim", "Simulated"]].filter(([v]) => v !== "replay" || recs.length)
-    .map(([value, label]) => ({ value, label })), S.source, v => setSource(v));
+  const sourceSeg = seg("source", "Heart rhythm from", [["live", "Band live", "untested"], ["replay", "Recording"], ["sim", "Simulated"]].filter(([v]) => v !== "replay" || recs.length)
+    .map(([value, label, sub]) => ({ value, label, sub })), S.source, v => setSource(v));
   const speedSeg = seg("speed", "Speed", SPEEDS.map(v => ({ value: v, label: `${v}×` })), S.speed, v => {
     const t = clockNow(); S.speed = Number(v); if (running) { clock0 = t; perf0 = performance.now(); }
     setQuery({ speed: S.speed === 1 ? null : S.speed }); paintStatus();
   });
-  const bestSeg = seg("best", "Simulated heart swings most at", BESTS.map(v => ({ value: v, label: rateTxt(v) })), S.best, v => {
+  const bestSeg = seg("best", "Simulated peak", BESTS.map(v => ({ value: v, label: rateTxt(v) })), S.best, v => {
     S.best = Number(v); setQuery({ best: S.best === 5 ? null : S.best, state: null, at: null }); restart();
   });
   const recPick = h("select", { class: "br-select fr-select", "aria-label": "Recording", onchange: e => { S.rec = Number(e.target.value); setQuery({ rec: S.rec, state: null, at: null }); restart(); } },
@@ -217,7 +217,7 @@ export function mount(root, { state, evidence }) {
     h("div", { class: "fr-titlebar" },
       h("h1", { tabindex: "-1" }, "Find your rate."),
       protoStamp),
-    h("p", { class: "fr-lede" }, "Everyone is told to breathe at six a minute. The rate at which your heart swings most with your breath is your own. Six slow rates, one minute each: the pacer steps down the ladder, the band listens, the curve finds your peak."),
+    h("p", { class: "fr-lede" }, "Six a minute is the usual advice. The rate at which your heart swings most with your breath may be your own. Six slow rates, one minute each: the pacer steps through them, the beats are scored at each rate, and the curve shows where the swing peaks."),
     h("div", { class: "fr-controls" }, sourceSeg.el, speedSeg.el, extra),
     h("div", { class: "fr-mid" }, nowBlock, chart),
     ticketRow, status);
@@ -237,7 +237,8 @@ export function mount(root, { state, evidence }) {
     svg.append(s("text", { class: "chart__label", x: m.l, y: H - 4, "text-anchor": "start" }, "breaths a minute"));
     svg.append(s("line", { class: "chart__axis", x1: m.l, x2: W - m.r, y1: H - m.b, y2: H - m.b }));
     const six = s("line", { class: "fr-six", x1: x(6), x2: x(6), y1: m.t, y2: H - m.b });
-    const sixT = s("text", { class: "chart__label fr-six__t", x: x(6), y: H - 4, "text-anchor": "middle" }, "the usual advice");
+    const narrow = W < 480;              // on a phone the label sits at the top of the dashed line, clear of the axis words
+    const sixT = s("text", { class: "chart__label fr-six__t", x: narrow ? x(6) + 6 : x(6), y: narrow ? m.t + 14 : H - 4, "text-anchor": narrow ? "start" : "middle" }, "the usual advice");
     svg.insertBefore(six, g.bars); svg.append(sixT);
     ch = { svg, W, H, m, x, g };
     chartBox.replaceChildren(svg);
@@ -256,7 +257,7 @@ export function mount(root, { state, evidence }) {
     if (!ch) return;
     const { m, x, H, W, g } = ch;
     const vals = stages.filter(Boolean).map(st => st.swing || 0).concat(rolling ? [rolling.swing || 0] : []);
-    const top = Math.max(12, Math.ceil((Math.max(0, ...vals) * 1.18) / 4) * 4);
+    const top = Math.max(12, Math.ceil((Math.max(0, ...vals) * (W < 480 ? 1.45 : 1.18)) / 4) * 4);      // headroom so a value label never meets the axis title
     const y = v => H - m.b - (Math.max(0, v) / top) * (H - m.b - m.t);
     g.grid.replaceChildren(...[0, top / 2, top].flatMap(v => [
       s("line", { class: "chart__grid", x1: m.l, x2: W - m.r, y1: y(v), y2: y(v) }),
@@ -275,7 +276,7 @@ export function mount(root, { state, evidence }) {
     });
     g.bars.replaceChildren(...bars); g.dots.replaceChildren(...dots); g.labels.replaceChildren(...labels);
     g.line.setAttribute("d", smooth(pts));
-    if (!stages.some(Boolean) && !(clock > 0)) labels.push(s("text", { class: "chart__label fr-empty", x: (m.l + W - m.r) / 2, y: (m.t + H - m.b) / 2, "text-anchor": "middle" }, "The curve builds here, one bar per stage"));
+    if (!stages.some(Boolean) && !(clock > 0)) labels.push(s("text", { class: "chart__label fr-empty", x: (m.l + W - m.r) / 2, y: (m.t + H - m.b) / 2, "text-anchor": "middle" }, W < 420 ? "Curve builds one bar per stage" : "The curve builds here, one bar per stage"));
     g.labels.replaceChildren(...labels);
     const live = [];
     const k = stageOf(clock);
@@ -298,7 +299,7 @@ export function mount(root, { state, evidence }) {
       const st = stages[k], s2 = st ? (best && best.k === k ? "best" : st.passed ? "pass" : "miss") : started && k === open ? "live" : "open";
       tk.el.dataset.s = s2;
       tk.sw.textContent = st && st.swing !== null ? fmt.num(st.swing, 1) : "--";
-      tk.word.textContent = s2 === "best" ? "Your peak" : s2 === "pass" ? "Followed" : s2 === "miss" ? "Not followed" : s2 === "live" ? "Listening" : "";
+      tk.word.textContent = s2 === "best" ? (S.source === "sim" || liveSim() ? "Its peak" : "Your peak") : s2 === "pass" ? "In step" : s2 === "miss" ? "Not picked up" : s2 === "live" ? "Listening" : "";
       tk.sc.textContent = st ? (st.n < 6 ? "few beats" : `score ${fmt.num(st.score, 2)}`) : "";
       if (s2 !== "live") tk.fill.style.transform = "";
       if (popK.includes(k) && !calm && tk.el.animate) tk.el.animate([{ transform: "scale(1.12)" }, { transform: "none" }], { duration: 260, easing: "cubic-bezier(0.34, 1.56, 0.64, 1)" });
@@ -335,7 +336,7 @@ export function mount(root, { state, evidence }) {
       const st = live.state, quiet = st.lastBeatAt ? Math.round((performance.now() - st.lastBeatAt) / 1000) : null;
       line = st.available === null ? "Looking for the live relay on this server." : st.available === false ? "The live relay is not running here, so the band cannot be heard. The recording or the simulated heart still work."
         : liveSim() && quiet !== null && quiet < 4 ? "SIMULATED. A stand-in phone is sending made-up beats; no band is connected. Real time only: six minutes."
-        : quiet !== null && quiet < 4 ? `Live: beats are arriving from the band${st.hr ? `, near ${fmt.num(st.hr)} a minute` : ""}. Real time only: six minutes.` : quiet !== null ? `Stalled for ${fmt.plural(quiet, "second")}; the stage keeps the gap.` : "Waiting for the phone to start its live stream.";
+        : quiet !== null && quiet < 4 ? `Live: beats are arriving from the band${st.hr ? `, near ${fmt.num(st.hr)} a minute` : ""}. Real time only: six minutes.` : quiet !== null ? `Signal paused for ${fmt.plural(quiet, "second")}; the stage keeps the gap.` : "Waiting for the phone to start its live stream.";
     }
     if (held) line += " Held here: press resume.";
     if (S.speed > 1 && S.source !== "live") line += ` Playing at ${S.speed}× so the whole sweep fits a pitch; the pacer still breathes at the true rate.`;
@@ -449,8 +450,8 @@ export function mount(root, { state, evidence }) {
     h("div", { class: "fr-below__grid" },
       slip,
       h("div", { class: "fr-col fr-col--held" },
-        h("h3", {}, "Tested: did the heart follow?"),
-        h("p", {}, `Each stage's verdict is the pacer check from the Breathe screen, unchanged: it asks whether heartbeat timing rose and fell at the pacer's rate. Here it scores the last ${STAGE - SETTLE} seconds of each stage against its own pass line for that window length.`),
+        h("h3", {}, "Partly tested: did the heart follow?"),
+        h("p", {}, `Each stage's verdict is the pacer check from the Breathe screen: it asks whether heartbeat timing rose and fell at the pacer's rate. On people it had never seen it was graded on 30-second and 20-second windows. Here it scores the last ${STAGE - SETTLE} seconds of each stage against the pass line for that length, set on development data${[30, 20].includes(WKEY) ? "" : "; that window length was never on the sealed test"}.`),
         h("div", { class: "claim" }, h("p", { class: "small" }, "The check's receipt, with its final-test numbers."), receiptTab("pacer"))),
       h("div", { class: "fr-col fr-col--proto" },
         h("h3", {}, "Not tested: is the peak really your rate?"),

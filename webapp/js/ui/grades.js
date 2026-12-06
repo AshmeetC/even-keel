@@ -7,15 +7,15 @@ export const GRADE_LABEL = { held: "Held up", weak: "Weak", stopped: "Stopped", 
 export const GRADES = {
   "pacer":               { grade: "held",    why: "Recognized most paced windows on people it had never seen, fewer on the final test than on validation. Nobody has yet recorded paced breathing on the band itself." },
   "breath":              { grade: "held",    why: "Held up at slow breathing rates on people it had never seen. Much less exact at normal rates." },
-  "breath-learned":      { grade: "held",    why: "Its overall error on the final test was no larger than on validation. Runs in Python only, so this app does not use it." },
-  "arousal":             { grade: "weak",    why: "On the final test its interval reaches down to a coin flip. Shown only as a candidate moment, never as a stress measure." },
+  "breath-learned":      { grade: "held",    why: "Its overall error on the final test was no larger than on validation. It runs only in our research code, so this app does not use it." },
+  "arousal":             { grade: "weak",    why: "On the final test its range reached down to a coin flip, so the app only points to candidate heart-rate steps and never calls them stress." },
   "rhythm":              { grade: "weak",    why: "It flagged most irregular-rhythm bursts on validation and fewer on the final test, with a wide interval. On steady rhythms its mistaken flags ran above the budget it was set to. It has never been shown a real episode on the band." },
   "baseline":            { grade: "held",    pending: true, why: "Validated only: the final test is pending. The sleep-score part held up on sealed validation. For heart measures it adds nothing to your own average." },
   "bursts":              { grade: "none",    why: "A fixed rule for cutting the data stream into readings. Nothing to test." },
   "neg-heart-whatif":    { grade: "stopped", why: "Nothing beat a person's own average, so the app does not forecast heart measures." },
   "neg-night-breathing": { grade: "stopped", why: "Stopped by its own rule, written down before the results existed. The app has no such screen." },
   "neg-life-events":     { grade: "stopped", why: "The rise showed in the band's own figure but not over a matched stretch of each night, so it could not be told from chance. Not shown." },
-  "fingerprint":         { grade: "held",    why: "A privacy risk, not a feature: confirmed on the half of the data held in reserve." },
+  "fingerprint":         { grade: "held",    why: "A privacy risk, not a feature: confirmed on the half of the people held in reserve, which is why the app treats your nightly data as identifying." },
 };
 
 /** gradeFor("baseline") -> {grade: "held"|"weak"|"stopped"|"none", label, why} */

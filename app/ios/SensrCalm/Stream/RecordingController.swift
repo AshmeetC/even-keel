@@ -106,6 +106,9 @@ final class RecordingController {
     /// Each start or adoption gets a number; a recording task that ends after the
     /// user stopped and restarted reports to a stale number and is ignored.
     @ObservationIgnored private var generation = 0
+    /// The Task awaiting the SDK recording (record*(...) or awaitActiveRecordingCompletion()). Cancelling it
+    /// cancels the recording (SDK L1378, L1509-1510); stop(upload: false) does that as well as the cancel call.
+    @ObservationIgnored private var recordingTask: Task<Void, Never>? = nil
     @ObservationIgnored private var poller: Task<Void, Never>? = nil
 
     private init() {
@@ -143,7 +146,8 @@ final class RecordingController {
         startedAt = Date()
         updateIdleTimer()
 
-        Task { @MainActor [weak self] in
+        recordingTask?.cancel()
+        recordingTask = Task { @MainActor [weak self] in
             do {
                 switch chosen {
                 case .activity:
@@ -184,6 +188,8 @@ final class RecordingController {
             return
         }
         generation += 1                             // the running task's ending is no longer ours to report
+        recordingTask?.cancel()
+        recordingTask = nil
         // SDK L1505, synchronous (L1512). Called even if activeRecording reads nil, so a
         // recording whose start is still in flight is cancelled too.
         // VERIFY: SDK_INTERFACE.md L1505-1512 (silent on a call with nothing in flight; a no-op
@@ -228,7 +234,8 @@ final class RecordingController {
         }
         updateIdleTimer()
 
-        Task { @MainActor [weak self] in
+        recordingTask?.cancel()
+        recordingTask = Task { @MainActor [weak self] in
             do {
                 try await sensorBio.awaitActiveRecordingCompletion()   // SDK L1504
                 self?.recordingEnded(generation: gen, error: nil)

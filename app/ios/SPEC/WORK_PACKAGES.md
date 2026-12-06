@@ -8,7 +8,9 @@ as it is; each tells the agent which files it owns. Two agents must never edit t
 **Read `MAC_DAY.md` first**: the hour-by-hour order, who takes which package, and the cut lines. State at
 hand-over (review pass, Sunday about 12:30): every package's code is on disk and was read against the SDK
 interface and against the other packages; names and signatures match across files. The JS vector check and
-the relay server's own test suite (51 of 51) pass. Nothing Swift has been compiled.
+the relay server's own test suite (51 of 51) pass. A second read-through (`gemini/reviews/ios-01.md`) was
+checked item by item and its correct items applied (list in `MAC_DAY.md`, state at hand-over). Nothing Swift has
+been compiled. If the first build fails, start with the ten-row table in `MAC_DAY.md`.
 
 Conventions for every agent:
 - Paths are relative to `app/ios/`. SDK line numbers `SDK L372` mean `SPEC/sdk/SDK_INTERFACE.md`.
@@ -169,15 +171,16 @@ network drop. **Owner.** Agent C until it works in the Simulator, then agent A o
 **Files.** `SensrCalm/Link/*.swift`, `EvenKeelKit/Sources/EvenKeelKit/Relay/*.swift`,
 `EvenKeelKit/Tests/EvenKeelKitTests/Relay/*.swift`, `Tools/fake_relay.py`.
 
-**SDK calls.** None directly. It reads `BeatHub.shared.beats`, `BandMonitor.shared.freshHR`, `.freshSNR`, `.worn`
-and `RecordingController.shared.isOn`.
+**SDK calls.** None directly. It reads `BeatHub.shared.beats`, `BandMonitor.shared.freshHR`, `.freshSNR`, `.worn`,
+`RecordingController.shared.isOn` and `BeatHub.shared.isSimulated` (simulated beats count as the stream on).
 
 **Steps.**
 1. `swift test --filter Relay` in `EvenKeelKit`: batching, sequence numbers, exact retry, explicit nulls.
 2. On the Mac: `python3 Tools/fake_relay.py --port 8770 --token demo` (prints each push, answers `ok:true`,
    serves `/api/live/status`). Find the Mac's address: `ipconfig getifaddr en0`.
-3. Simulator: Settings > Simulated beats on; Link: address `127.0.0.1`, token `demo`, START STREAM. The fake
-   relay prints one push a second, `seq` 1, 2, 3..., `event` `"start"` on the first.
+3. Simulator: Settings > Simulated beats on; Link: address `127.0.0.1`, token `demo`. No START STREAM: while
+   simulated beats run the Link screen says "Stream: SIMULATED" and the session starts by itself. The fake
+   relay prints one push a second, session `ek-sim-...`, `seq` 1, 2, 3..., `event` `"start"` on the first.
 4. Stop the fake relay for 10 s: the app shows RETRYING and a growing queue. Start it: the queue drains in
    order, no `seq` is skipped, the state returns to LIVE.
 5. Start it with `--token other`: the app shows REFUSED and the server's sentence.
@@ -242,8 +245,10 @@ No `hapticMotor` in this package (SPEC 6.3).
 2. Simulator, simulated beats "paced 6": BEGIN. Settle ends within 8 s. The pacer block rises 4 s, falls 6 s.
    A stamp lands in slot 1 at about 0:32.5, and so on. At about 3:02.5 the verdict shows FOLLOWING.
 3. Simulated beats "free": verdict NOT FOLLOWING. Simulated beats "dropouts": NOT ENOUGH SIGNAL.
-4. With `fake_relay.py` running: at BEGIN+settle the session id changes to `ek-breathe-...`, `seq` restarts at 1
-   with `"start"`, `pacer_bpm` is 6 in every push, the last push has `"stop"`, then an `ek-link-...` session resumes.
+4. With `fake_relay.py` running and an address set: at BEGIN+settle the session id changes to a new `ek-sim-...`
+   (simulated beats always use kind `sim`; on the band it is `ek-breathe-...`), `seq` restarts at 1 with
+   `"start"`, `pacer_bpm` is 6 in every push, the last push has `"stop"`, then a new `ek-sim-...` session (no
+   pacer) resumes (`ek-link-...` on the band). With no address set nothing is queued for the laptop.
 5. On the phone with the band: one full session breathing with the pacer, one breathing freely. Note both
    results. They are the first real paced-on-the-band data the project has; say nothing about accuracy from them.
 6. The Log has both entries; SHARE LOG, AirDrop to the Mac, open the JSON, compare with CONTRACTS section 3.
@@ -292,9 +297,12 @@ gets the beats to the laptop. The log exports as v2 JSON. **Owner.** Agent C, th
 1. `swift test --filter Rhythm`, including `Vectors/rhythm_session.json`.
 2. Simulator, simulated "steady": NOTHING FLAGGED with four scores under 2.26. Simulated "irregular": CANDIDATE
    EPISODE. Check both sentences against CONTRACTS 8 word for word.
-3. With `fake_relay.py`: session id `ek-rhythm-...`, `pacer_bpm` null, `"start"` and `"stop"`.
-4. Stop the fake relay mid-check: the result offers SEND TO LAPTOP; start the relay; tap; a `ek-replay-...`
-   session arrives with all beats in batches of at most 60, `"start"` first, `"stop"` last.
+3. With `fake_relay.py`: a new session id (`ek-sim-...` on simulated beats, `ek-rhythm-...` on the band),
+   `pacer_bpm` null, `"start"` and `"stop"`.
+4. Stop the fake relay mid-check: the result offers SEND TO LAPTOP; start the relay; tap; a replay session
+   arrives (`ek-replay-sim-...-r1` for a simulated check, `ek-replay-...-r1` on the band) with all beats in
+   batches of at most 60, `"start"` first, `"stop"` last. The log entry of a simulated check carries the note
+   "Simulated beats (testing), not from the band."
 5. Phone with band: one real check, sitting still. Share the log; it parses as JSON; `rr_ms` values are integers.
 6. The web app has no import for this file (checked in review); keep it as the offline evidence. The web
    Rhythm screen scores synced readings from `state.json`, not live sessions, so the phone only says "The

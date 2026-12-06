@@ -8,7 +8,7 @@ body { min-height: 100svh; }
 .tc-bar__views { display: flex; align-self: stretch; margin-left: auto; }
 .tc-bar__views a, .tc-bar__sim { display: flex; align-items: center; padding: 0 18px; text-decoration: none; font: 800 1rem/1 var(--font-display); font-stretch: 75%; letter-spacing: 0.05em; text-transform: uppercase; }
 .tc-bar__views a[aria-current] { background: var(--heat-yellow); color: var(--ink); }
-.tc-bar__sim { align-self: center; min-height: 36px; box-shadow: inset 0 0 0 2px var(--on-ink); }
+.tc-bar__sim { align-self: center; min-height: 44px; box-shadow: inset 0 0 0 2px var(--on-ink); }
 @media (hover: hover) and (pointer: fine) {
   .tc-bar__views a:not([aria-current]):hover, .tc-bar__sim:hover { background: var(--paper-hi); color: var(--ink); }
 }
@@ -55,13 +55,13 @@ html[data-motion="reduce"] .tc-card { animation: none; }
 .tc-card .receipt__cut { margin: 2px 0; }
 .tc-card__hero { display: grid; grid-template-columns: auto 1fr; align-items: end; gap: 14px; }
 .tc-card__num { font-size: 7.5rem; line-height: 0.78; }
-.tc-card__numlab { font: 900 1.625rem/0.95 var(--font-display); font-stretch: 66%; text-transform: uppercase; padding-bottom: 4px; max-width: 8ch; }
+.tc-card__numlab { font: 900 1.625rem/0.95 var(--font-display); font-stretch: 66%; word-spacing: var(--ws-display); text-transform: uppercase; padding-bottom: 4px; max-width: 8ch; }
 .tc-card__rows { display: grid; gap: 4px; font-size: 0.9375rem; }
 .tc-card__note { font-weight: 700; }
 .tc-card__foot { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; font-size: 0.875rem; line-height: 1.35; }
 .tc-card__stamp { font-size: 1.125rem; --stamp-bg: var(--receipt); }
 .tc-card__stamp[data-kind="quiet"] { color: var(--ink); }
-.tc-card__stamp[data-kind="call"] { color: var(--stamp-stopped); }
+.tc-card__stamp[data-kind="off"] { color: var(--ink); }
 .tc-card__stamp { animation: stamp-in 280ms var(--ease-overshoot) 1050ms both; }
 html[data-motion="reduce"] .tc-card__stamp { animation: none; }
 .tc-card__fine { font-size: 0.75rem; line-height: 1.35; color: var(--ink-3); text-align: center; }
@@ -70,7 +70,7 @@ html[data-motion="reduce"] .tc-card__stamp { animation: none; }
 .tc-strip { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 7px; }
 .tc-night { display: grid; gap: 4px; justify-items: stretch; text-align: center; }
 .tc-night__sq { aspect-ratio: 1; display: grid; place-items: center; background: var(--heat-blue); color: var(--on-ink); box-shadow: inset 0 0 0 3px var(--ink); font: 900 1.75rem/1 var(--font-display); }
-.tc-night[data-st="o"] .tc-night__sq { background: var(--heat-red); color: var(--ink); }
+.tc-night[data-st="o"] .tc-night__sq { background: var(--heat-red); color: var(--ink); font: 800 0.8125rem/1 var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; }
 .tc-night[data-st="e"] .tc-night__sq { background: repeating-linear-gradient(135deg, transparent 0 5px, rgba(12, 10, 8, 0.26) 5px 6.5px), var(--paper-lo); }
 .tc-night__day { font: 800 0.8125rem/1 var(--font-mono); text-transform: uppercase; letter-spacing: 0.06em; }
 .tc-night__short { height: 17px; font: 800 0.6875rem/17px var(--font-mono); text-transform: uppercase; letter-spacing: 0.04em; }

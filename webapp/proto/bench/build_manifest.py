@@ -16,8 +16,8 @@ SHOTS = WEBAPP / "shots"
 THUMBS = HERE / "thumbs"
 
 # Order on the wall: most impressive to a wearable company first. Folders not listed go last.
-ORDER = ["dutycycle", "twosensors", "falsecalm", "findrate", "band", "stage", "alertness", "trustcard",
-         "signature", "hero", "pacer", "explain", "sound", "motion", "qr", "privacy", "cards"]
+ORDER = ["dutycycle", "twosensors", "falsecalm", "findrate", "stage", "alertness", "trustcard",
+         "signature", "hero", "pacer", "explain", "sound", "motion", "qr", "band", "privacy", "cards"]
 
 # One heat tone per tile, chosen so neighbours differ.
 TONE = {"dutycycle": "yellow", "twosensors": "red", "falsecalm": "blue", "findrate": "orange", "band": "pink",
@@ -28,11 +28,10 @@ TONE = {"dutycycle": "yellow", "twosensors": "red", "falsecalm": "blue", "findra
 # Presenter jump links, from each builder's report.
 JUMPS = {
     "dutycycle": [["The trade-off", "/proto/dutycycle/?focus=rules"], ["Firmware header", "/proto/dutycycle/?focus=code"], ["What it rests on", "/proto/dutycycle/?focus=honest"]],
-    "twosensors": [["Same heart", "/proto/twosensors/?cam=same&warm=25"], ["Someone else", "/proto/twosensors/?cam=other&warm=30"], ["Real camera, live band", "/proto/twosensors/?cam=camera&band=live"]],
-    "falsecalm": [["The red corner", "/proto/falsecalm/?t=red"], ["Live", "/proto/falsecalm/?source=live"]],
+    "twosensors": [["Same heart", "/proto/twosensors/?cam=same&warm=25"], ["Someone else", "/proto/twosensors/?cam=other&warm=30"], ["Real camera, band live (not yet run)", "/proto/twosensors/?cam=camera&band=live"]],
+    "falsecalm": [["The red corner", "/proto/falsecalm/?t=red"], ["Live route (not yet run)", "/proto/falsecalm/?source=live"]],
     "findrate": [["12-second sweep", "/proto/findrate/?source=sim&speed=30&state=running&at=0"], ["The poster", "/proto/findrate/?source=sim&state=done"], ["Real recording", "/proto/findrate/?source=replay&state=done"]],
-    "band": [["Synthetic sample", "/proto/band/?sample=1"], ["Drop your own file", "/proto/band/"]],
-    "stage": [["Simulated, in step", "/proto/stage/?source=sim&state=locked"], ["The verdict", "/proto/stage/?source=sim&state=done"], ["Live", "/proto/stage/?source=live&state=running"], ["Rehearsal check", "/proto/stage/?rehearse=1"]],
+    "stage": [["Real recording, replayed", "/proto/stage/?source=replay"], ["Simulated, in step", "/proto/stage/?source=sim&state=locked"], ["The verdict", "/proto/stage/?source=sim&state=done"], ["Live route (not yet run)", "/proto/stage/?source=live&state=running"], ["Rehearsal check", "/proto/stage/?rehearse=1"]],
     "alertness": [["Tonight slider", "/proto/alertness/#tonight"], ["Ten nights", "/proto/alertness/#nights"], ["The receipt", "/proto/alertness/#receipt"]],
     "trustcard": [["What they get", "/proto/trustcard/?view=get"], ["Simulated off week", "/proto/trustcard/?view=get&demo=off"], ["Why only changes", "/proto/trustcard/?at=why"]],
     "signature": [["Seal", "/proto/signature/seal.html"], ["Barcode", "/proto/signature/barcode.html"], ["Monogram", "/proto/signature/glyph.html"]],
@@ -46,10 +45,10 @@ JUMPS = {
 ADDED = {
     "band": {
         "title": "Try it with your own band",
-        "one_line": "Drop a raw interval export from any Sensor Bio band on the page: it is read and scored in this browser, nothing uploaded, into readings, a heart-rate map, rhythm, and the pacer check on its recordings.",
-        "status": "PROTOTYPE",
+        "one_line": "Started here: drop a raw band export and it is scored in this browser, not uploaded. It is now the Your band tab, still stamped PROTOTYPE, run so far on one wearer's 5 files and a synthetic sample.",
+        "status": "IN THE APP",
         "would_take_to_test": "Exports from bands worn by people the engine has never seen, scored here and by the reference Python engine side by side, agreeing reading for reading.",
-        "url": "/proto/band/?sample=1",
+        "url": "/#/band?sample=1",
         "needs": "recording",
         "needs_note": "a raw band export; a synthetic sample is built in",
         "pitch_line": "Give us your own band's export and this page scores it on the laptop, nothing uploaded; the file on screen is a synthetic sample, and the engine has only met one real wearer.",
@@ -122,7 +121,7 @@ ADDED = {
         "one_line": "Started here as a prototype chapter: can one night of physiology be matched back to the person? It now lives in the Lab with its receipt.",
         "status": "IN THE LAB",
         "would_take_to_test": "Its test has a receipt in the Lab; this folder is the design that went there.",
-        "url": "/proto/privacy/",
+        "url": "/#/lab?section=privacy",
         "needs": "nothing",
         "pitch_line": "This one left the bench: it is a Lab chapter now.",
     },
@@ -131,9 +130,22 @@ ADDED = {
         "one_line": "Started here: every receipt as a signed card the browser checks against a pinned key, and a single changed digit voids it on screen. It now lives in the Lab.",
         "status": "IN THE LAB",
         "would_take_to_test": "A signature either checks or it does not; this folder is the design that went into the Lab.",
-        "url": "/proto/cards/",
+        "url": "/#/lab?section=cards",
         "needs": "nothing",
         "pitch_line": "This one left the bench: the receipts are signed, and the Lab checks them.",
+    },
+}
+
+# Fields the bench sets over a folder's own bench.json, so a rebuild never brings back an older or wrong line. Each was
+# also sent to that folder's owner; drop an entry here once their bench.json says the same thing.
+OVERRIDE = {
+    "stage": {
+        "url": "/proto/stage/?source=replay",
+        "needs_note": "a replay of a real band recording works now; built for a projector and a keyboard",
+        "pitch_line": "This is the breathing check at room size: here on a replay of a real band recording, labelled on screen. With the phone app it takes the band's beats live, a route we have not run yet.",
+    },
+    "findrate": {
+        "pitch_line": "Six a minute is the usual advice; this sweep finds the rate where your own heart swings most, using the pacer check from Breathe, and here the simulated heart peaks at five and the sweep finds it without being told.",
     },
 }
 
@@ -142,6 +154,8 @@ SKIP = {"bench", "cardcheck", "labchapters", "nights", "yourband", "deck"}
 
 
 def thumb(folder):
+    if (PROTO / folder / "thumb.jpg").exists():          # a folder's own picture wins: its builder chose the state it shows
+        return f"/proto/{folder}/thumb.jpg"
     src = SHOTS / f"bsrc_{folder}.png"
     if not src.exists():
         return None
@@ -171,6 +185,7 @@ def main():
         else:
             print("no entry for", f)
             continue
+        e.update(OVERRIDE.get(f, {}))
         e["folder"] = f
         e["tone"] = TONE.get(f, "yellow")
         e["jumps"] = [{"label": a, "url": b} for a, b in JUMPS.get(f, [])]

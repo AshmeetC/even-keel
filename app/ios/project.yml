@@ -52,6 +52,7 @@ targets:
       - package: SensorBioSDK
         product: SensorBioSDK
       - package: EvenKeelKit
+        product: EvenKeelKit
     settings:
       base:
         PRODUCT_NAME: SensrCalm
@@ -70,6 +71,6 @@ targets:
       # (simulated beats are compiled only under DEBUG).
       # configs:
       #   Debug:
-      #     SWIFT_ACTIVE_COMPILATION_CONDITIONS: "DEBUG EK_STRETCH"
+      #     SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) DEBUG EK_STRETCH"
       #   Release:
-      #     SWIFT_ACTIVE_COMPILATION_CONDITIONS: "EK_STRETCH"
+      #     SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) EK_STRETCH"

@@ -45,7 +45,11 @@ export function mount(el, ctx) {
 }
 
 /* ---------------- helpers that read the cards ---------------- */
-const primaryOf = card => (card.metrics || []).find(m => m.primary) || (card.metrics || [])[0] || null;
+const registeredOf = card => (card.metrics || []).find(m => m.primary) || (card.metrics || [])[0] || null;
+// the bench leads with the result the rest of the app leads with (Breathe uses 30 s windows; Breathe and the Lab wall lead with
+// the slow-breathing error); the pre-registered primary stays on the slip, named as such, one line below
+const HEADLINE = { "pacer-check": "sensitivity_w30", "breathing-rate-no-fitted-parameters": "mae_slow (breaths/min, reference <= 9)" };
+const primaryOf = card => (card.metrics || []).find(m => m.label === HEADLINE[card.feature_id]) || registeredOf(card);
 const decimalsFor = v => (Math.abs(v) >= 10 ? 1 : Math.abs(v) > 0 && Math.abs(v) < 0.01 ? 4 : 3);
 const pretty = s => plainMetric(String(s || ""));          // the same plain names as every receipt (js/ui/receipt.js)
 
@@ -62,7 +66,7 @@ function noteFor(card, amended) {
   if (card.kind === "negative_result") return card.statement || null;
   if (card.split === "final" && card.track === "rhythm") return "Fewer than 5 wearers set the threshold.";
   if (card.split === "final" && card.track === "breath" && [...amended].some(t => card.candidate_id.endsWith(t))) return "Added as a finalist by an amendment made after validation, before any final run.";
-  if (card.split === "validation") return "Selection split: the packaged method was chosen from several scored here, so this is not what to expect.";
+  if (card.split === "validation") return "Selection split: this method was picked here from several tried, so results on new people are usually lower. Read the final test first.";
   return null;
 }
 /** feature groups in file order; inside each, one block per method with its final card first */
@@ -134,7 +138,7 @@ export function render(section, doc, ctx) {
         const btn = h("button", { class: "lc-roll__row", type: "button", dataset: { split: c.split }, "aria-pressed": "false",
           onclick: () => { setBench(c); if (window.matchMedia("(max-width: 1023px)").matches) bench_.scrollIntoView({ block: "start", behavior: motion.reduced ? "instant" : "smooth" }); } },
           h("span", { class: "lc-roll__split" }, SPLIT_SHORT[c.split] || c.split),
-          h("span", { class: "lc-roll__val" }, m ? fmt.num(m.value, decimalsFor(m.value)) : "n/a"),
+          h("span", { class: "lc-roll__val" }, m ? fmt.num(m.value, decimalsFor(m.value)) : "—"),
           mark);
         rows.set(c.card_id, { btn, mark });
         return h("li", {}, btn);
@@ -155,7 +159,7 @@ export function render(section, doc, ctx) {
   /* ----- draw the bench receipt ----- */
   function stampFor(state) {
     if (state === "valid") return h("span", { class: "lc-check", dataset: { state } }, h("b", {}, "Signature checks out"), h("small", {}, `key ${st.report.key_id}`));
-    if (state === "unsupported") return h("span", { class: "lc-check", dataset: { state } }, h("b", {}, "Cannot verify in this browser"), h("small", {}, "shown as unverified"));
+    if (state === "unsupported") return h("span", { class: "lc-check", dataset: { state } }, h("b", {}, "Cannot verify in this browser"), h("small", {}, window.isSecureContext ? "shown as unverified" : "needs https or localhost; shown as unverified"));
     if (state === "checking") return h("span", { class: "lc-check", dataset: { state } }, h("b", {}, "Checking signature"));
     return h("span", { class: "lc-check", dataset: { state: "invalid" } }, h("b", {}, "Signature does not match"), h("small", {}, st.report && st.report.key_id ? `key ${st.report.key_id}` : ""));
   }
@@ -167,7 +171,7 @@ export function render(section, doc, ctx) {
     const shown = st.edited ? primaryOf(st.edited).value : m ? m.value : null;
     const d = m ? decimalsFor(m.value) : 3;
     // the numeral, one button per digit
-    const text = has(shown) ? fmt.num(shown, d) : "n/a";
+    const text = has(shown) ? fmt.num(shown, d) : "—";
     const orig = m ? fmt.num(m.value, d) : "";
     const canEdit = base === "valid" && m;
     const digitEls = [...text].map((ch, i) => {
@@ -191,7 +195,7 @@ export function render(section, doc, ctx) {
           h("p", { class: "lc-result__k" }, pretty(m.label)),
           h("p", { class: "num lc-result__v", role: "group", "aria-label": `Result ${text}` }, digitEls),
           h("p", { class: "lc-result__iv" }, `95% interval ${fmt.num(m.ci95[0], d)} to ${fmt.num(m.ci95[1], d)}`, h("br"), `${fmt.plural(m.n_people, "person", "people")}${m.direction ? `, ${m.direction === "max" ? "higher" : "lower"} is better` : ""}`)) : null,
-        others.length ? h("dl", { class: "lc-slip__rows" }, others.map(x => h("div", {}, h("dt", {}, pretty(x.label)), h("dd", {}, fmt.interval(x.value, x.ci95[0], x.ci95[1], decimalsFor(x.value)))))) : null,
+        others.length ? h("dl", { class: "lc-slip__rows" }, others.map(x => h("div", {}, h("dt", {}, pretty(x.label), x === registeredOf(c) && x !== m ? " (pre-registered primary)" : ""), h("dd", {}, fmt.interval(x.value, x.ci95[0], x.ci95[1], decimalsFor(x.value)))))) : null,
         note ? h("p", { class: "lc-slip__note" }, note) : null,
         h("hr", { class: "lc-slip__cut" }),
         h("p", { class: "lc-slip__sig" }, `Ed25519 ${sig.slice(0, 22)}…`),
@@ -213,7 +217,7 @@ export function render(section, doc, ctx) {
     if (st.phase === "checking") { outcome.textContent = "Checking the signature in this browser."; return; }
     if (r.status === "unsupported") { outcome.textContent = `${r.reason}`; return; }
     const ms = st.editMs !== null ? ` Checked again in ${fmt.num(st.editMs, st.editMs < 10 ? 1 : 0)} ms.` : "";
-    if (st.voided) outcome.textContent = `Void. One digit changed, so the card no longer matches its signature: it was changed after signing.${ms}`;
+    if (st.voided) outcome.textContent = `Void. Changing even one digit breaks the signature, so the card shows it was altered after signing. Tap "Restore the digit" to put it back.${ms}`;
     else if (r.by_id[bench.card_id] && r.by_id[bench.card_id].status === "valid") outcome.textContent = `Signature checks out against key ${r.key_id}.${ms}`;
     else outcome.textContent = r.by_id[bench.card_id] ? r.by_id[bench.card_id].reason : "This card was not checked.";
   }
@@ -233,7 +237,7 @@ export function render(section, doc, ctx) {
     section.dataset.state = r.status === "unsupported" ? "unsupported" : st.voided ? "void" : r.status;
     if (r.status === "unsupported") {
       countN.textContent = "0";
-      countSay.textContent = "Cannot verify in this browser, so no receipt is shown as verified";
+      countSay.textContent = window.isSecureContext ? "Cannot verify in this browser, so no receipt is shown as verified" : "Cannot verify over plain http from another device: the check needs https or localhost. This is the connection, not a bad signature; nothing is shown as verified";
       manifestLine.textContent = `Manifest: ${CANNOT_VERIFY}.`;
       return;
     }

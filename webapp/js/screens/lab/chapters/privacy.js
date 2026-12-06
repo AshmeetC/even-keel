@@ -69,7 +69,7 @@ export function render(section, doc, ctx) {
   // the upper bound sits inside the block, beside "1 of 8", so nobody reads the after figure as "down to chance" (GRAFT_PLAN B)
   const upper = A.exact_hi > 0 ? ` Afterwards it could still be as high as ${fmt.num(A.exact_hi, 2)}, about one in ${fmt.int(Math.round(1 / A.exact_hi))}: harder to pick out, not anonymous.` : "";
   const block = h("div", { class: "lc-priv__block reveal", role: "group", "aria-label": `Before: the strongest of three attackers picked the right person for ${B.correct} of ${B.of}. After: ${A.correct} of ${A.of}. Chance is ${ofPeople(chance, people)}.${upper}` },
-    side("before", B, "Nights shared as measured: the strongest of three attackers picked the right person.", "ink"),
+    side("before", B, "Nights shared as measured: the strongest of our three test matching programs picked the right person.", "ink"),
     h("span", { class: "lc-priv__arrow", "aria-hidden": "true" }),
     side("after", A, `${tf.label || "After the change"}.`, "paper"),
     h("p", { class: "lc-priv__chance" }, `Chance is ${ofPeople(chance, people)}. ${fmt.plural(people, "person", "people")} in the held-back group.${upper}`));
@@ -113,7 +113,7 @@ export function render(section, doc, ctx) {
     h("ol", {}, [
       weeks ? h("li", {}, h("b", {}, `About ${weeks} of nights.`), h("span", {}, "Whether it holds over months, or for a baseline that drifts, was not shown.")) : null,
       h("li", {}, h("b", {}, `With this few people, the rate afterwards could still be about one in ${fmt.int(oneIn)}.`), h("span", {}, `The exact interval after the change reaches ${fmt.num(A.exact_hi, 2)}, several times chance.`)),
-      h("li", {}, h("b", {}, "Not anonymous."), h("span", {}, "No legal de-identification status, not k-anonymity, not differential privacy.")),
+      h("li", {}, h("b", {}, "Not anonymous."), h("span", {}, "It makes your nights harder to pick out, not invisible. It is not legal de-identification, and it is not a formal guarantee such as k-anonymity or differential privacy.")),
       h("li", {}, h("b", {}, "Dates, timestamps and device ids were not tested."), h("span", {}, "Nor someone who already holds the raw nights.")),
     ]));
 
@@ -202,9 +202,17 @@ function scatter(host, open, status, ctx) {
     void r;
   });
   say(sel);
+  // a dot that tied with the frozen one on "picked out" and also met both rules: say why the rule chose the red one
+  const fz = pts.find(p => p.frozen), twin = fz && pts.find(p => !p.frozen && p.x === fz.x && p.c.meets_utility_rule && p.c.meets_much_harder_rule);
+  const tie = twin ? ` The black dot ${twin.y > fz.y ? "above" : "beside"} the red one tied with it at ${fmt.num(fz.x, 2)} picked out${twin.y > fz.y ? ` and kept more flags (${pct(twin.y)})` : ""}. The rule written down first breaks a tie on a second privacy score (how well people can be told apart), not on flags kept, and that chose the red one.` : "";
+  const keyDot = cls => s("svg", { width: 18, height: 18, viewBox: "-9 -9 18 18", "aria-hidden": "true" }, s("g", { class: `lc-scatter__pt ${cls}` }, s("circle", { r: 6.5 })));
   host.replaceChildren(
     h("h3", {}, `${fmt.int(pts.length)} ways to share a night`),
-    h("p", { class: "lc-scatter__lede" }, "Each dot is one way of changing the nightly numbers before sharing them, scored on the open half. Up is more of the app's flags kept; left is harder to pick out. Only the own-average family sits high and to the left."),
+    h("p", { class: "lc-scatter__lede" }, "Each dot is one way of changing the nightly numbers before sharing them, scored on the open half. Up is more of the app's flags kept; left is harder to pick out. Only the own-average family sits high and to the left." + tie),
+    h("ul", { class: "lc-scatter__key" },
+      h("li", {}, keyDot("is-frozen"), "The change we froze"),
+      h("li", {}, keyDot("is-both"), "Met both rules"),
+      h("li", {}, keyDot(""), "Missed a rule")),
     h("p", { class: "lc-status" }, status),
     h("div", { class: "lc-scatter__fig" },
       h("p", { class: "lc-scatter__ylab", "aria-hidden": "true" }, "Flags kept"),

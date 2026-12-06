@@ -24,7 +24,7 @@
   --heat-deep: #101C7A;         /* 40 bpm */
   --heat-blue: #1F3FE0;         /* 50 */
   --heat-violet: #8A2BD1;       /* 58: only ever inside the ramp */
-  --heat-pink: #E0218A;         /* 65 */
+  --heat-pink: #EB3B9A;         /* 65 on the data scale is #E0218A (js/ui/heat.js); as a flat poster field it is lifted a touch so ink text on it passes 4.5:1 (5.3:1) */
   --heat-red: #FF3D2E;          /* 73 */
   --heat-orange: #FF8A1F;       /* 82 */
   --heat-yellow: #FFD21F;       /* 95 */

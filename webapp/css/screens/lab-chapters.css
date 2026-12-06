@@ -259,6 +259,9 @@ html[data-motion="reduce"] .lc-slip__paper::after, html[data-motion="reduce"] .l
 .lc-scatter h3 { font-size: clamp(2rem, 1.3rem + 2.6vw, 3.75rem); font-stretch: 64%; font-weight: 900; line-height: 0.9; }
 .lc-scatter__lede { font-size: 1.0625rem; max-width: 56ch; }
 .lc-scatter__fig { position: relative; min-width: 0; }
+.lc-scatter__key { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0; padding: 0; list-style: none; font: 800 12px/1 var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; }
+.lc-scatter__key li { display: inline-flex; align-items: center; gap: 7px; }
+.lc-scatter__key svg { overflow: visible; }
 .lc-scatter__ylab { font: 800 12px/1 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 8px; }
 .lc-scatter__plot { position: relative; min-width: 0; cursor: crosshair; }
 .lc-scatter__plot:focus-visible { outline-offset: 6px; }

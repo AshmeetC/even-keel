@@ -225,17 +225,16 @@ struct SettingsView: View {
 
     // MARK: Actions
 
-    /// From the example app's ProfileView: unpair, then signOut(). The stream is
-    /// stopped first without upload; signOut() would discard it anyway (SDK L940).
+    /// signOut() only. The example app's ProfileView unpairs first, but SDK L940 and L1285 (v7.0.0) say
+    /// signOut() itself unlinks the band server-side and then clears the paired store; a local unpair first
+    /// would leave it nothing to unlink. The stream is stopped first without upload; signOut() would discard
+    /// it anyway (SDK L940).
     @MainActor
     private func signOut() async {
         isSigningOut = true
         signOutError = nil
         defer { isSigningOut = false }
         recorder.stop(upload: false)
-        if let device = band.pairedDevice {
-            sensorBio.removeDeviceFromPairedDevices(device.macAddress)
-        }
         do {
             try await sensorBio.signOut()
         } catch {

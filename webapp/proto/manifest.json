@@ -1,5 +1,5 @@
 {
-  "built": "2026-12-06T06:56",
+  "built": "2026-12-06T07:07",
   "note": "Built by proto/bench/build_manifest.py from every proto/*/bench.json plus entries the bench wrote for folders without one.",
   "items": [
     {
@@ -38,6 +38,7 @@
       "url": "/proto/twosensors/?cam=same&warm=25",
       "needs": "live band",
       "pitch_line": "On screen a synthetic fingertip, made from the band's own recorded beats, lines up with the band's replay beat for beat and the page says SAME HEART; it is built to say NOT THE SAME HEART when the band is on someone else. Here that someone is synthetic, and the 0.7 and 0.4 cut-offs are untested.",
+      "needs_note": "a synthetic fingertip and a replayed band recording work now",
       "source": "bench.json",
       "folder": "twosensors",
       "tone": "red",
@@ -51,13 +52,12 @@
           "url": "/proto/twosensors/?cam=other&warm=30"
         },
         {
-          "label": "Real camera, live band",
+          "label": "Real camera, band live (not yet run)",
           "url": "/proto/twosensors/?cam=camera&band=live"
         }
       ],
       "thumb": "/proto/twosensors/thumb.jpg",
-      "rank": 2,
-      "needs_note": "a synthetic fingertip and a replayed band recording work now"
+      "rank": 2
     },
     {
       "title": "Calm, or just breathing slowly?",
@@ -76,7 +76,7 @@
           "url": "/proto/falsecalm/?t=red"
         },
         {
-          "label": "Live",
+          "label": "Live route (not yet run)",
           "url": "/proto/falsecalm/?source=live"
         }
       ],
@@ -112,31 +112,6 @@
       "rank": 4
     },
     {
-      "title": "Try it with your own band",
-      "one_line": "Drop a raw interval export from a Sensor Bio band on the page (so far run only on one wearer's 5 files and a synthetic sample): it is read and scored in this browser, not uploaded, into readings, a heart-rate map, rhythm, and the pacer check on its recordings.",
-      "status": "PROTOTYPE",
-      "would_take_to_test": "Exports from bands worn by people the engine has never seen, scored here and by the reference Python engine side by side, agreeing reading for reading.",
-      "url": "/proto/band/?sample=1",
-      "needs": "recording",
-      "needs_note": "a raw band export; a synthetic sample is built in",
-      "pitch_line": "Give us your own band's export and this page scores it on the laptop, nothing uploaded; the file on screen is a synthetic sample, and the engine has only met one real wearer.",
-      "source": "added by the bench",
-      "folder": "band",
-      "tone": "pink",
-      "jumps": [
-        {
-          "label": "Synthetic sample",
-          "url": "/proto/band/?sample=1"
-        },
-        {
-          "label": "Drop your own file",
-          "url": "/proto/band/"
-        }
-      ],
-      "thumb": "/proto/bench/thumbs/band.jpg",
-      "rank": 5
-    },
-    {
       "title": "Stage mode",
       "one_line": "The breathing check at room size: the pacer, the heart line against it, six windows that fill as each one passes, and a verdict stamped across the screen with its receipt printing out.",
       "status": "PROTOTYPE",
@@ -145,6 +120,7 @@
       "needs": "live band",
       "pitch_line": "This is the breathing check at room size: here on a replay of a real band recording, labelled on screen. With the phone app it takes the band's beats live, a route we have not run yet.",
       "source": "bench.json",
+      "needs_note": "a replay of a real band recording works now; built for a projector and a keyboard",
       "folder": "stage",
       "tone": "ink",
       "jumps": [
@@ -161,7 +137,7 @@
           "url": "/proto/stage/?source=sim&state=done"
         },
         {
-          "label": "Live",
+          "label": "Live route (not yet run)",
           "url": "/proto/stage/?source=live&state=running"
         },
         {
@@ -170,8 +146,7 @@
         }
       ],
       "thumb": "/proto/bench/thumbs/stage.jpg",
-      "rank": 6,
-      "needs_note": "a replay of a real band recording works now"
+      "rank": 5
     },
     {
       "title": "Your day, from your nights",
@@ -180,7 +155,7 @@
       "would_take_to_test": "Pair the curve with alertness people report themselves (a sleepiness scale or a short reaction-time test several times a day) over a few weeks in wearers the model was never tuned on, and compare it with a flat or clock-only guess.",
       "url": "/proto/alertness/",
       "needs": "nothing",
-      "pitch_line": "From ten real nights off the band, a published sleep model draws your day hour by hour, and this slider shows what the textbook model says one more hour tonight would change tomorrow; the maths is textbook and printed on the receipt, only the sleep times are yours, and we have not tested it on anyone.",
+      "pitch_line": "From ten real nights off the band, a published sleep model draws your day hour by hour, and this slider shows what the textbook model says one more hour tonight would change tomorrow; the math is textbook and printed on the receipt, only the sleep times are yours, and we have not tested it on anyone.",
       "source": "bench.json",
       "folder": "alertness",
       "tone": "blue",
@@ -199,7 +174,7 @@
         }
       ],
       "thumb": "/proto/alertness/thumb.jpg",
-      "rank": 7
+      "rank": 6
     },
     {
       "title": "Trust card",
@@ -227,7 +202,7 @@
         }
       ],
       "thumb": "/proto/trustcard/thumb.jpg",
-      "rank": 8
+      "rank": 7
     },
     {
       "title": "Your heart, as a seal",
@@ -255,7 +230,7 @@
         }
       ],
       "thumb": "/proto/bench/thumbs/signature.jpg",
-      "rank": 9
+      "rank": 8
     },
     {
       "title": "The map, three ways",
@@ -283,7 +258,7 @@
         }
       ],
       "thumb": "/proto/bench/thumbs/hero.jpg",
-      "rank": 10
+      "rank": 9
     },
     {
       "title": "Three pacers",
@@ -311,7 +286,7 @@
         }
       ],
       "thumb": "/proto/bench/thumbs/pacer.jpg",
-      "rank": 11
+      "rank": 10
     },
     {
       "title": "Ten-second explainers",
@@ -339,7 +314,7 @@
         }
       ],
       "thumb": "/proto/bench/thumbs/explain.jpg",
-      "rank": 12
+      "rank": 11
     },
     {
       "title": "A pacer you can hear",
@@ -354,7 +329,7 @@
       "tone": "pink",
       "jumps": [],
       "thumb": "/proto/bench/thumbs/sound.jpg",
-      "rank": 13
+      "rank": 12
     },
     {
       "title": "Motion kit",
@@ -382,7 +357,7 @@
         }
       ],
       "thumb": "/proto/bench/thumbs/motion.jpg",
-      "rank": 14
+      "rank": 13
     },
     {
       "title": "Open on your phone",
@@ -397,6 +372,22 @@
       "tone": "orange",
       "jumps": [],
       "thumb": "/proto/bench/thumbs/qr.jpg",
+      "rank": 14
+    },
+    {
+      "title": "Try it with your own band",
+      "one_line": "Started here: drop a raw band export and it is scored in this browser, not uploaded. It is now the Your band tab, still stamped PROTOTYPE, run so far on one wearer's 5 files and a synthetic sample.",
+      "status": "IN THE APP",
+      "would_take_to_test": "Exports from bands worn by people the engine has never seen, scored here and by the reference Python engine side by side, agreeing reading for reading.",
+      "url": "/#/band?sample=1",
+      "needs": "recording",
+      "needs_note": "a raw band export; a synthetic sample is built in",
+      "pitch_line": "Give us your own band's export and this page scores it on the laptop, nothing uploaded; the file on screen is a synthetic sample, and the engine has only met one real wearer.",
+      "source": "added by the bench",
+      "folder": "band",
+      "tone": "pink",
+      "jumps": [],
+      "thumb": "/proto/bench/thumbs/band.jpg",
       "rank": 15
     },
     {
@@ -404,7 +395,7 @@
       "one_line": "Started here as a prototype chapter: can one night of physiology be matched back to the person? It now lives in the Lab with its receipt.",
       "status": "IN THE LAB",
       "would_take_to_test": "Its test has a receipt in the Lab; this folder is the design that went there.",
-      "url": "/proto/privacy/",
+      "url": "/#/lab?section=privacy",
       "needs": "nothing",
       "pitch_line": "This one left the bench: it is a Lab chapter now.",
       "source": "added by the bench",
@@ -419,7 +410,7 @@
       "one_line": "Started here: every receipt as a signed card the browser checks against a pinned key, and a single changed digit voids it on screen. It now lives in the Lab.",
       "status": "IN THE LAB",
       "would_take_to_test": "A signature either checks or it does not; this folder is the design that went into the Lab.",
-      "url": "/proto/cards/",
+      "url": "/#/lab?section=cards",
       "needs": "nothing",
       "pitch_line": "This one left the bench: the receipts are signed, and the Lab checks them.",
       "source": "added by the bench",

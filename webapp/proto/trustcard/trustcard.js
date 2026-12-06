@@ -101,7 +101,7 @@ function nightStrip(week, { big = false } = {}) {
   return h("ol", { class: "tc-strip" + (big ? " tc-strip--big" : ""), "aria-label": "One square per night" },
     week.map(w => h("li", { class: "tc-night", dataset: { st: w.status, short: w.short ? "1" : "0" },
       title: `${DAYS_LONG[w.dow]}: ${w.status === "i" ? "inside the usual range" : w.status === "o" ? "off the usual range" : "too early to judge"}${w.short ? ", shorter than usual" : ""}` },
-      h("span", { class: "tc-night__sq" }, w.status === "o" ? "!" : ""),
+      h("span", { class: "tc-night__sq" }, w.status === "o" ? "off" : ""),
       h("span", { class: "tc-night__day" }, DAYS[w.dow].slice(0, 2)),
       h("span", { class: "tc-night__short" }, w.short ? "short" : ""))));
 }
@@ -134,7 +134,7 @@ function cardEl(card, { received = false } = {}) {
       h("hr", { class: "receipt__cut" }),
       h("div", { class: "tc-card__foot" },
         h("p", {}, "Only changes from my own usual. No heart rate, no times, no dates."),
-        h("span", { class: "stamp tc-card__stamp", dataset: { kind: quiet ? "quiet" : "call" } }, quiet ? "Not an all-clear" : "Worth a call"),
+        h("span", { class: "stamp tc-card__stamp", dataset: { kind: quiet ? "quiet" : "off" } }, quiet ? "Not an all-clear" : "Off usual range"),
         h("p", { class: "tc-card__caveat" }, quiet ? "A quiet card is not proof I'm well. Call anyway." : "Off the usual range describes a night. It never says why, and it is not a medical finding.")),
       h("p", { class: "tc-card__fine" }, "Even Keel prototype · not yet tested on people it has never seen · wellness, not diagnosis")));
 }
@@ -177,7 +177,7 @@ async function savePicture(card, { show = false } = {}) {
     if (w.status === "e") { g.fillStyle = "#E6D9BE"; g.fillRect(x, y, sq, sq); g.save(); g.beginPath(); g.rect(x, y, sq, sq); g.clip(); g.strokeStyle = "rgba(12,10,8,.3)"; g.lineWidth = 1.2; for (let d = -sq; d < sq; d += 7) { g.beginPath(); g.moveTo(x + d, y + sq); g.lineTo(x + d + sq, y); g.stroke(); } g.restore(); }
     else { g.fillStyle = w.status === "o" ? "#FF3D2E" : "#1F3FE0"; g.fillRect(x, y, sq, sq); }
     g.strokeStyle = INK; g.lineWidth = 3; g.strokeRect(x, y, sq, sq);
-    if (w.status === "o") { g.fillStyle = INK; g.font = disp(40); g.textAlign = "center"; g.fillText("!", x + sq / 2, y + 46); g.textAlign = "left"; }
+    if (w.status === "o") { g.fillStyle = INK; g.font = disp(40); g.textAlign = "center"; g.font = mono(800, 18); g.fillText("OFF", x + sq / 2, y + 38); g.textAlign = "left"; }
     g.fillStyle = INK; g.font = mono(800, 14); g.textAlign = "center"; g.fillText(DAYS[w.dow].toUpperCase(), x + sq / 2, y + sq + 20);
     if (w.short) { g.fillRect(x, y + sq + 28, sq, 18); g.fillStyle = RC; g.font = mono(800, 12); g.fillText("SHORT", x + sq / 2, y + sq + 41); }
     g.textAlign = "left";
@@ -193,8 +193,8 @@ async function savePicture(card, { show = false } = {}) {
   y += 26; dash(y);
   y += 32; g.font = mono(600, 15); g.fillText("Only changes from my own usual.", P, y); g.fillText("No heart rate, no times, no dates.", P, y + 21);
   // stamp
-  g.save(); g.translate(W - P - 112, y + 4); g.rotate(-0.12); g.strokeStyle = g.fillStyle = sum.o ? "#C8170F" : INK; g.lineWidth = 4;
-  g.strokeRect(-108, -26, 216, 50); g.font = disp(26); g.textAlign = "center"; g.fillText(sum.o ? "WORTH A CALL" : "NOT AN ALL-CLEAR", 0, 9); g.restore();
+  g.save(); g.translate(W - P - 112, y + 4); g.rotate(-0.12); g.strokeStyle = g.fillStyle = INK; g.lineWidth = 4;
+  g.strokeRect(-108, -26, 216, 50); g.font = disp(26); g.textAlign = "center"; g.fillText(sum.o ? "OFF USUAL RANGE" : "NOT AN ALL-CLEAR", 0, 9); g.restore();
   y += 62; g.font = mono(800, 15); g.fillText(sum.o ? "It never says why. Not a medical finding." : "A quiet card is not proof I'm well. Call anyway.", P, y);
   y += 34; g.fillStyle = "#5F5444"; g.font = mono(600, 12.5);
   g.fillText("Even Keel prototype · not yet tested on people it has never seen", P, y); g.fillText("Wellness, not diagnosis. Made in the browser; nothing was uploaded.", P, y + 18);
@@ -317,7 +317,7 @@ function renderGet(ctx) {
       h("h1", { class: "tc-h1 tc-h1--got" }, head),
       quiet
         ? h("p", { class: "tc-got__line" }, "Not an all-clear. A quiet card is not proof someone is well. ", h("b", {}, "It is a reason to call, not a reason not to."))
-        : h("p", { class: "tc-got__line" }, `${listAnd(sum.offNights.map(w => DAYS_LONG[w.dow]))}: two or more of ${from}'s night measures moved away from ${from}'s own usual at the same time. `, h("b", {}, "Worth a call."), " It describes the nights. It never says why, and it is not a medical finding."),
+        : h("p", { class: "tc-got__line" }, `${listAnd(sum.offNights.map(w => DAYS_LONG[w.dow]))}: two or more of ${from}'s night measures moved away from ${from}'s own usual at the same time. `, h("b", {}, "Off the usual range, not an alarm."), " It describes the nights. It never says why, and it is not a medical finding."),
       prototypeBadge()),
     h("div", { class: "tc-got__paper" }, cardEl(card, { received: true }),
       h("div", { class: "tc-got__read" },

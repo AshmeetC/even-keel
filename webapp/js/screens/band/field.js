@@ -3,7 +3,6 @@
 // "worth a second look"). It is copied here because rhythm.js exports only its screen.
 import { h, s } from "../../ui/dom.js";
 import { fmt } from "../../ui/format.js";
-import { niceTicks } from "../../ui/chart.js";
 import { wipe } from "../../ui/motion.js";
 import { tip } from "../../ui/tooltip.js";
 
@@ -81,11 +80,13 @@ export function field(out, A, off) {
       const bx = ax + sg.x0 - bw;
       svg.append(s("rect", { x: bx, y: skyH, width: bw, height: blockH, fill: `url(#${uid})` }),
         s("line", { class: "bd-field__cut", x1: bx, x2: bx, y1: skyH, y2: skyH + blockH }), s("line", { class: "bd-field__cut", x1: bx + bw, x2: bx + bw, y1: skyH, y2: skyH + blockH }));
-      if (bw >= 26) svg.append(s("text", { class: "bd-field__gap", transform: `translate(${bx + bw / 2 + 4} ${skyH + blockH / 2}) rotate(-90)`, "text-anchor": "middle" }, `nothing scored, ${span(sg.gap)}`));
+      if (bw >= 26) svg.append(s("text", { class: "bd-field__gap", transform: `translate(${bx + bw / 2 + 4} ${skyH + blockH / 2}) rotate(-90)`, "text-anchor": "middle" }, `no readings, ${span(sg.gap)}`));
     });
-    for (const tk of niceTicks(Math.ceil(lo), Math.floor(thr - 1), 3)) svg.append(
-      s("line", { class: "bd-field__tick", x1: ax - 7, x2: ax, y1: y(tk), y2: y(tk) }),
-      s("text", { class: "chart__tick", x: ax - 11, y: y(tk) + 4, "text-anchor": "end" }, fmt.num(tk)));
+    // the side axis in words, not numbers, as on the Rhythm screen: up is more scattered, down is steadier
+    const axX = ax - (phone ? 9 : 14);
+    svg.append(
+      s("text", { class: "chart__tick bd-field__axisword", transform: `translate(${axX} ${skyH + 8}) rotate(-90)`, "text-anchor": "end" }, blockH < 230 ? "scattered ↑" : "more scattered ↑"),
+      s("text", { class: "chart__tick bd-field__axisword", transform: `translate(${axX} ${skyH + blockH - 8}) rotate(-90)`, "text-anchor": "start" }, "↓ steadier"));
     let lastLabel = -Infinity;
     segs.forEach(sg => {
       const d = new Date(sg.t0); d.setHours(24, 0, 0, 0);
@@ -136,7 +137,9 @@ export function field(out, A, off) {
       cur = A.scored.indexOf(i); point(i);
       tip.show([h("b", {}, fmt.num(S[i], 2)), h("div", {}, `${S[i] > thr ? "above" : "below"} the line (${fmt.num(thr, 2)})`), h("div", {}, dayTime(T[i]))], e.clientX, e.clientY);
     });
-    layer.addEventListener("pointerleave", () => { tip.hide(); cursor.hidden = true; });
+    const clear = () => { tip.hide(); cursor.hidden = true; };
+    layer.addEventListener("pointerleave", clear);
+    layer.addEventListener("pointercancel", clear);     // a finger that starts a scroll on the field must not leave the readout stuck
     layer.addEventListener("keydown", e => {
       const N = A.scored.length;
       let nxt = cur;
@@ -155,10 +158,12 @@ export function field(out, A, off) {
   const run = () => { const W = Math.round(box.clientWidth); if (!W || W === lastW) return; lastW = W; tip.hide(); box.replaceChildren(draw(W)); };
   const ro = new ResizeObserver(run);
   ro.observe(box);
-  off.push(() => { ro.disconnect(); tip.hide(); });
+  const onScroll = () => { if (cursor && !cursor.hidden) { tip.hide(); cursor.hidden = true; } };
+  window.addEventListener("scroll", onScroll, { passive: true });
+  off.push(() => { ro.disconnect(); tip.hide(); window.removeEventListener("scroll", onScroll); });
 
   const table = h("ul", { class: "sr-only" }, A.crossed.map(i => h("li", {}, `Above the line: ${describe(i)}`)));
   return h("figure", { class: "bd-field" }, box,
     h("figcaption", { class: "bd-field__foot" }, read,
-      h("p", { class: "micro" }, "Up the side: the score, how scattered a reading's beats looked to the model. Along the bottom: time, with silent stretches cut out. Every reading is the same ring, because a file alone does not say whether you were asleep.")), table);
+      h("p", { class: "micro" }, "Up the side: how uneven the gaps between beats looked to the model. Along the bottom: time, with pauses between recordings left out. Every reading is the same ring, because an export file alone doesn't say when you slept.")), table);
 }

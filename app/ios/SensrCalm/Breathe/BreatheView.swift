@@ -142,7 +142,9 @@ struct BreatheView: View {
                 .foregroundStyle(Theme.ink)
                 .fixedSize(horizontal: false, vertical: true)
 
-            LiveBanners(band: band)
+            if !hub.isSimulated {
+                LiveBanners(band: band)
+            }
 
             Button("STOP") { session.stop() }
                 .buttonStyle(PosterButtonStyle(quiet: true))
@@ -191,7 +193,9 @@ struct BreatheView: View {
                 .foregroundStyle(Theme.ink2)
                 .fixedSize(horizontal: false, vertical: true)
 
-            LiveBanners(band: band)
+            if !hub.isSimulated {
+                LiveBanners(band: band)
+            }
 
             if let line = cue.statusText {
                 Text(line)

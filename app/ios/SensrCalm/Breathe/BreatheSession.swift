@@ -191,7 +191,7 @@ final class BreatheSession {
         simulated = BeatHub.shared.isSimulated
         engine = BreatheEngine(rule: rule, t0Ms: t0)
         pacer = PacerClock(t0Ms: t0, bpm: rule.pacerBpm, inhaleFraction: rule.inhaleFraction)
-        relayID = LinkStore.shared.begin(kind: simulated ? "sim" : "breathe", pacerBpm: rule.pacerBpm)
+        relayID = LinkStore.shared.begin(kind: simulated ? "sim" : "breathe", pacerBpm: rule.pacerBpm, t0Ms: t0)
         hrSamples = []
         snrValues = []
         wornAll = nil

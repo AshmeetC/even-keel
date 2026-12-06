@@ -126,6 +126,8 @@
 .receipt__quote { padding: 10px 12px; background: var(--heat-yellow); }
 .receipt__grade { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; align-items: center; }
 .receipt__barcode { height: 48px; margin: 16px 0 6px; background: var(--ink); }
+/* a barcode drawn without barcode() (receipt.js) still prints as bars, never as a solid black slab */
+.receipt__barcode:not([style*="mask"]) { background: repeating-linear-gradient(90deg, var(--ink) 0 3px, transparent 3px 5px, var(--ink) 5px 6px, transparent 6px 9px, var(--ink) 9px 11px, transparent 11px 12px, var(--ink) 12px 13px, transparent 13px 16px); }
 .receipt__foot { text-align: center; font-size: 0.8125rem; color: var(--ink-3); }
 html[data-motion="reduce"] .receipt__print, html[data-motion="reduce"] .receipt__head .stamp { animation: none; }
 

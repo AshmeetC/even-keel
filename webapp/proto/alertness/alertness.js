@@ -5,7 +5,8 @@ import { scaleLinear, linePath, median, autosize } from "../../js/ui/chart.js";
 import { reveal } from "../../js/ui/reveal.js";
 import { wipe, motion } from "../../js/ui/motion.js";
 import { tip } from "../../js/ui/tooltip.js";
-import { K, sessions, runIn, day, sleepFor, summary, clockStr, features } from "./model.js";
+import { K, sessions, runIn, day, sleepFor, summary, clockStr as clock24, features } from "./model.js";
+const clockStr = v => fmt.clock(clock24(v));      // every clock time on screen in the app's one style: "6:04 AM"
 
 const q = new URLSearchParams(location.search);
 if (q.get("motion") === "reduce") motion.force("reduce");
@@ -17,7 +18,7 @@ const state = await fetch("../../data/state.json", { cache: "no-store" }).then(r
 const sess = sessions(state);
 const newest = sess[sess.length - 1];
 const midH = state.nightly?.summary?.regularity?.mid_sleep?.value_h ?? median(sess.map(x => { const [hh, mm] = x.midClock.split(":").map(Number); return hh + mm / 60; }));
-const midClock = state.nightly?.summary?.regularity?.mid_sleep?.clock ?? clockStr(midH);
+const midClock = fmt.clock(state.nightly?.summary?.regularity?.mid_sleep?.clock ?? clock24(midH));
 const sri = state.nightly?.summary?.regularity?.sri?.value;
 const bedClock = median(sess.map(x => x.bedtimeH));            // hours after the previous local midnight (e.g. 30.07 = 06:04)
 const HOURS = { min: 3, max: 10, step: 0.25 };
@@ -84,17 +85,18 @@ function dayChart(w, { points, compare, sleeps, tone, label, marks = true }) {
   const pk = summary(points).peak, ft = features(points, M.shift);
   const same = ft.windTurns && Math.abs(ft.wind.clock - pk.clock) <= 0.3;
   const flags = [];
-  const inDay = (p, target) => Math.abs(((((p.clock - target) % 24) + 36) % 24) - 12) <= 0.25;
-  if (marks && (ft.dipTurns || inDay(ft.dip, ft.dipT))) flags.push({ p: ft.dip, name: `DIP${ft.dipTurns ? "" : "*"} ${clockStr(ft.dip.clock)}`, cls: "al-dip" });
-  if (marks && !same && (ft.windTurns || inDay(ft.wind, ft.windT))) flags.push({ p: ft.wind, name: `SECOND WIND${ft.windTurns ? "" : "*"} ${clockStr(ft.wind.clock)}`, cls: "al-wind" });
+  // a dip or second wind is pinned only where the curve really turns; where it only flattens, nothing is claimed
+  if (marks && ft.dipTurns) flags.push({ p: ft.dip, name: `DIP ${clockStr(ft.dip.clock)}`, cls: "al-dip" });
+  if (marks && !same && ft.windTurns) flags.push({ p: ft.wind, name: `SECOND WIND ${clockStr(ft.wind.clock)}`, cls: "al-wind" });
   flags.push({ p: pk, name: same ? `PEAK · SECOND WIND ${clockStr(pk.clock)}` : `PEAK ${clockStr(pk.clock)}`, cls: "al-peak" });
-  flags.sort((a, b) => a.p.clock - b.p.clock).forEach((f, i) => {
+  // poles first, then every flag over them, so no pole cuts through another pin's box
+  const pins = flags.sort((a, b) => a.p.clock - b.p.clock).map((f, i) => {
     const px = x(f.p.clock), py = y(f.p.A), tw = f.name.length * 8.2 + 14, fy = 6 + (i % (phone ? 3 : 2)) * 30;
-    const fx = clamp(px - 12, 0, w - tw);
-    svg.append(s("line", { class: "al-pole", x1: px, x2: px, y1: fy + 22, y2: py - 9 }),
-      s("rect", { class: "al-win__flag", x: fx, y: fy, width: tw, height: 22 }), s("text", { class: "al-win__t", x: fx + 7, y: fy + 16 }, f.name),
-      s("circle", { class: `chart__dot ${f.cls}`, cx: px, cy: py, r: 8 }));
+    return { f, px, py, tw, fy, fx: clamp(px - 12, 0, w - tw) };
   });
+  for (const p of pins) svg.append(s("line", { class: "al-pole", x1: p.px, x2: p.px, y1: p.fy + 22, y2: p.py - 9 }));
+  for (const p of pins) svg.append(s("rect", { class: "al-win__flag", x: p.fx, y: p.fy, width: p.tw, height: 22 }), s("text", { class: "al-win__t", x: p.fx + 7, y: p.fy + 16 }, p.f.name),
+    s("circle", { class: `chart__dot ${p.f.cls}`, cx: p.px, cy: p.py, r: 8 }));
   // hover readout
   const cur = s("line", { class: "al-cursor", x1: 0, x2: 0, y1: m.t, y2: H - m.b, visibility: "hidden" });
   svg.append(cur);
@@ -120,7 +122,7 @@ function runChart(w) {
   for (const sl of M.run.sleeps) svg.append(s("rect", { class: "al-sleep", x: x(sl.a), y: m.t, width: x(sl.b) - x(sl.a), height: H - m.b - m.t }));
   for (const v of [4, 8, 12]) svg.append(s("line", { class: "chart__grid", x1: m.l, x2: w - m.r, y1: y(v), y2: y(v) }), s("text", { class: "chart__tick", x: m.l - 8, y: y(v) + 4, "text-anchor": "end" }, String(v)));
   const every = phone ? 3 : 1;
-  M.run.sleeps.forEach((sl, i) => { if (i % every === 0 || i === M.run.sleeps.length - 1) svg.append(s("text", { class: "chart__tick", x: x(sl.a), y: H - m.b + 22 }, fmt.dayShort(sl.date))); });
+  M.run.sleeps.forEach((sl, i) => { if (i % every === 0 || i === M.run.sleeps.length - 1) svg.append(s("text", { class: "chart__tick", x: Math.min(x(sl.a), w - m.r), y: H - m.b + 22, "text-anchor": x(sl.a) > w - m.r - 50 ? "end" : "start" }, fmt.dayShort(sl.date))); });
   svg.append(s("path", { class: "chart__line al-sline", d: linePath(ser.map(p => [x(p.t), y(p.S)])) }));
   svg.append(s("line", { class: "chart__axis", x1: m.l, x2: w - m.r, y1: H - m.b, y2: H - m.b }));
   const lx = x(t1), ly = y(M.run.S_atLastWake);
@@ -145,7 +147,7 @@ function render() {
         h("div", { class: "screen__stat", dataset: { tone: "orange" } },
           h("span", { class: "num" }, clockStr(T.peak.clock)),
           h("p", {}, `The model's most alert moment on ${todayLabel}`)),
-        h("p", { class: "screen__lede" }, `A textbook model of alertness from sleep science, run on your own ${sess.length} nights (${fmt.dayShort(sess[0].date)} to ${fmt.dayShort(newest.date)}). The maths and constants are published; only the sleep times are yours.`))),
+        h("p", { class: "screen__lede" }, `A textbook model of alertness from sleep science, run on your own ${sess.length} nights (${fmt.dayShort(sess[0].date)} to ${fmt.dayShort(newest.date)}). The math and constants are published; only the sleep times are yours.`))),
 
     // TODAY
     h("section", { class: "section al-sec", id: "today" },
@@ -154,7 +156,7 @@ function render() {
           h("p", { class: "section__lede" }, `${todayLabel} is the day after your newest night on file. You woke at ${clockStr(M.wake)} after ${fmt.hours(newest.sessionH)} in bed (${fmt.hours(newest.hoursAsleep)} asleep). The day runs to your usual bedtime, ${clockStr(bedClock)} (median of ${sess.length} nights).`)),
         clockSwitch()),
       h("div", { class: "chart al-chart reveal", id: "chart-today" }),
-      h("p", { class: "micro al-key" }, "Up: alertness in the model's own units, higher is more alert. * model output, not measured: the curve only flattens there."),
+      h("p", { class: "micro al-key" }, "Up: alertness in the model's own units, higher is more alert. A dip or second wind is pinned only where the curve really turns."),
       h("div", { class: "al-strip" },
         fact(fmt.num(T.mean, 1), "units", "Average while awake, model units (higher is more alert)"),
         fact(clockStr(T.peak.clock), "", `Peak, ${fmt.num(T.peak.A, 1)} units: body clock and rest add up best here`),
@@ -184,11 +186,11 @@ function render() {
     // RECEIPT + REFUSAL
     h("section", { class: "section al-sec al-proof", id: "receipt" },
       h("div", { class: "al-proof__left" },
-        h("h2", {}, "The maths, on the receipt"),
+        h("h2", {}, "The math, on the receipt"),
         h("p", { class: "section__lede" }, "Every equation and constant, and where it was published. This team tested none of it on people; it is a 1990s model with textbook constants, applied to your sleep times."),
         h("div", { class: "al-refusal" },
           h("span", { class: "stamp stamp--xl", dataset: { grade: "stopped" }, style: { "--stamp-bg": "var(--ink)" } }, "Not a verdict"),
-          h("p", {}, "This is not a judgement of whether you are fit to drive, work, or do anything else. It is a model of an average person's alertness, not a reading of yours."),
+          h("p", {}, "This is not a judgment of whether you are fit to drive, work, or do anything else. It is a model of an average person's alertness, not a reading of yours."),
           h("p", { class: "micro" }, `Your sleep timing is irregular (regularity index ${fmt.num(sri, 1)} from sleep-session times), and the model assumes a steady body clock.`))),
       receipt()),
   );
@@ -196,7 +198,7 @@ function render() {
   // charts
   const ct = document.getElementById("chart-today");
   const sleepToday = [{ a: X0 - 1, b: M.wake, text: `ASLEEP TO ${clockStr(M.wake)}` }, { a: bedClock, b: X1 + 1, text: "BED" }];
-  stops.push(autosize(ct, w => dayChart(w, { points: M.today.points, sleeps: sleepToday, tone: "yellow", label: `Predicted alertness on ${todayLabel}, from waking at ${clockStr(M.wake)} to ${clockStr(bedClock)}. Peak at ${clockStr(T.peak.clock)}.` })));
+  stops.push(autosize(ct, w => dayChart(w, { points: M.today.points, sleeps: sleepToday, tone: "yellow", label: `Modeled alertness on ${todayLabel}, from waking at ${clockStr(M.wake)} to ${clockStr(bedClock)}. Peak at ${clockStr(T.peak.clock)}.` })));
   stops.push(reveal(ct, { onIn: el => { const p = el.querySelector(".al-plot"); if (p) wipe(p, { duration: 1100 }); } }));
   drawTomorrow();
   const cr = document.getElementById("chart-run");
@@ -232,7 +234,7 @@ function drawTomorrow() {
 
 function featureNote(ft) {
   const flat = !ft.dipTurns || !ft.windTurns;
-  return `${flat ? "* " : ""}Dip and second wind come from the model's twelve-hour term, lowest at ${clockStr(ft.dipT)} and highest at ${clockStr(ft.windT)}${M.shift ? ` (the textbook's 13:48 and 19:48, slid ${fmt.hours(M.shift)} later to match your mid-sleep, ${midClock})` : ""}. ${flat ? "On this day that term only flattens the curve; it is not strong enough to turn it, so the marks sit where the term is at its extreme. " : ""}They are where the model puts an average person with your sleep times, not something measured on you.`;
+  return `Dip and second wind come from the model's twelve-hour term, lowest at ${clockStr(ft.dipT)} and highest at ${clockStr(ft.windT)}${M.shift ? ` (the textbook's 1:48 PM and 7:48 PM, slid ${fmt.hours(M.shift)} later to match your mid-sleep, ${midClock})` : ""}. ${flat ? "On this day that term only flattens the curve; it is not strong enough to turn it, so no dip or second wind is pinned on the chart. " : ""}They are where the model puts an average person with your sleep times, not something measured on you.`;
 }
 function fact(value, unit, words) {
   return h("div", { class: "al-fact" }, h("span", { class: "num" }, value, unit && h("span", { class: "unit" }, unit)), h("p", { class: "small" }, words));
@@ -244,8 +246,8 @@ function clockSwitch() {
       h("button", { class: clockMode === "yours" ? "btn" : "btn btn--quiet", "aria-pressed": String(clockMode === "yours"), dataset: { clock: "yours" } }, `Slid to your nights`),
       h("button", { class: clockMode === "textbook" ? "btn" : "btn btn--quiet", "aria-pressed": String(clockMode === "textbook"), dataset: { clock: "textbook" } }, "Textbook")),
     h("p", { class: "micro" }, clockMode === "yours"
-      ? `Assumption: peak moved ${fmt.hours(M.shift)} later because your median mid-sleep is ${midClock}, not about 03:00.`
-      : "As published: body-clock peak at 16:48, for people sleeping about 23:00 to 07:00."));
+      ? `Assumption: peak moved ${fmt.hours(M.shift)} later because your median mid-sleep is ${midClock}, not about 3:00 AM.`
+      : "As published: body-clock peak at 4:48 PM, for people sleeping about 11:00 PM to 7:00 AM."));
 }
 
 function row(a, b) { return h("div", { class: "receipt__row" }, h("span", {}, a), h("span", {}, b)); }

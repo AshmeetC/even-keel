@@ -1,6 +1,21 @@
-httpx[http2]
-numpy
-scipy
-pandas
-matplotlib
-pyarrow
+# Third-party packages the Python code in this repository imports.
+# Versions are the ones in the interpreter every script and test was run with.
+
+# feature code (features/python/sbfeatures), the state builder and the research tracks
+numpy==2.5.5
+scipy==1.18.1
+pandas==3.1.2
+lightgbm==4.7.0        # learned breathing and rhythm models
+pyarrow==26.0.1        # webapp/build_state.py reads the large raw-export CSVs
+
+# Sensor Bio REST client (sensorbio_client.py): the API only speaks HTTP/2
+httpx[http2]==0.29.0
+
+# signed evidence cards (features/tools/mint_cards.py) and the research harness (research/sbr)
+cryptography==51.0.1
+psutil==7.2.2
+
+# tools: raw-signal plots (analyze_ppg.py), screenshots (webapp/tools/shot.py), Bench thumbnails
+matplotlib==3.11.2
+aiohttp==3.14.5
+Pillow==13.0.0

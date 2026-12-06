@@ -436,7 +436,7 @@ function drawPairs() {
   const { c, w, h: hh } = fit(pairCanvas);
   c.clearRect(0, 0, w, hh);
   const cm = S.cmp, lag = cm?.lag ?? 0, span = 8, tEnd = now() - LATENCY, t0 = tEnd - span;
-  const X = t => ((t - t0) / span) * w;
+  const X = t => 14 + ((t - t0) / span) * (w - 28);      // 14 px clear at each end, so no beat is cut in half
   const yC = hh * 0.2, yB = hh * 0.8;
   c.lineWidth = 3; c.strokeStyle = INK;
   c.beginPath(); c.moveTo(0, yC); c.lineTo(w, yC); c.moveTo(0, yB); c.lineTo(w, yB); c.stroke();
@@ -474,20 +474,20 @@ function drawTacho() {
   const camShift = S.camIv.map(b => ({ t: b.t - lag, rr: b.rr }));
   const A = step(camShift, t0, tEnd), B = step(S.bandIv, t0, tEnd);
   const all = [...A, ...B].map(p => p[1]);
-  const padL = 52, padB = 28, padT = 10, W = w - padL - 6, H = hh - padB - padT;
+  const padL = 66, padB = 28, padT = 10, W = w - padL - 6, H = hh - padB - padT;
   let lo = all.length ? Math.min(...all) : 700, hi = all.length ? Math.max(...all) : 1200;
   const m = Math.max(60, (hi - lo) * 0.15); lo = Math.floor((lo - m) / 50) * 50; hi = Math.ceil((hi + m) / 50) * 50;
   const X = t => padL + ((t - t0) / WINDOW_S) * W, Y = v => padT + (1 - (v - lo) / (hi - lo)) * H;
   c.font = "700 13px Inconsolata, monospace"; c.fillStyle = "#3B3328"; c.textAlign = "right"; c.textBaseline = "middle";
   const stepV = (hi - lo) > 600 ? 200 : 100;
   for (let v = Math.ceil(lo / stepV) * stepV; v <= hi; v += stepV) {
-    c.fillText(String(v), padL - 10, Y(v));
+    c.fillText(String(v), padL - 8, Y(v));
     c.strokeStyle = "rgba(12,10,8,0.24)"; c.lineWidth = 1; c.setLineDash([2, 5]); c.beginPath(); c.moveTo(padL, Y(v)); c.lineTo(padL + W, Y(v)); c.stroke(); c.setLineDash([]);
   }
   c.textAlign = "center"; c.textBaseline = "top";
   for (let s = 0; s <= 15; s += 5) { c.textAlign = s === 15 ? "right" : "center"; c.fillText(s === 15 ? "now" : `−${15 - s} s`, X(t0 + s), padT + H + 8); }
   c.strokeStyle = INK; c.lineWidth = 2.5; c.beginPath(); c.moveTo(padL, padT + H); c.lineTo(padL + W, padT + H); c.stroke();
-  c.save(); c.translate(12, padT + H / 2); c.rotate(-Math.PI / 2); c.textAlign = "center"; c.font = "800 12px Inconsolata, monospace"; c.fillStyle = INK; c.fillText("INTERVAL, MS", 0, 0); c.restore();
+  c.save(); c.translate(14, padT + H / 2); c.rotate(-Math.PI / 2); c.textAlign = "center"; c.font = "800 12px Inconsolata, monospace"; c.fillStyle = INK; c.fillText("INTERVAL, MS", 0, 0); c.restore();
   const line = (pts, color, width, outline) => {
     if (pts.length < 2) return;
     c.lineJoin = "round"; c.lineCap = "round";

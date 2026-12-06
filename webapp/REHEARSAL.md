@@ -31,7 +31,8 @@ If it spins or fails: the venue wifi probably keeps devices apart. Go to section
 
 ## 3. Sync (1 min)
 
-On the laptop open URL 1 and press **Sync band**. It takes up to about 25 s the first time after start-up (the
+On the laptop open URL 1 (the plain `#/`, never a `#/?sync=preview-...` link: a preview link never calls the real
+API) and press **Sync band**. It takes up to about 25 s the first time after start-up (the
 server warms up for about 20 s first). Expect the blue "done" band. A red band reads the reason aloud; the earlier
 data is kept, so the app is still correct, just older. On stage: one sync at most, never a retry.
 
@@ -58,14 +59,25 @@ saved by itself after its stop, or 10 s of silence).
 ## 5. Each screen once (3 min)
 
 In the laptop browser, at 1440x900: **Now, Breathe, Rhythm, Nights, Your band, Lab, Bench**. On each: it draws
-without "This screen did not load", the big type fits, and nothing reads as an error. Then put the browser back on
+without "This screen didn't open", the big type fits, and nothing reads as an error. Then put the browser back on
 the first screen of the pitch.
+
+- Press **F11** for full screen before the pitch. On Stage mode (`/proto/stage/`), press **F**.
+- Reload the pitch tab while it is in front, and do not alt-tab away in its first seconds: the entrances run once.
+- On Breathe, press **Clear the log** if any stand-in session is listed (or clear the localStorage keys
+  `evenkeel.sessions.v1` and `evenkeel.phone.seen`).
+- Clicking the tab of the screen you are on now scrolls to its top and does not redraw it, so a running Breathe
+  session survives a stray click. A sync while Breathe is running keeps the session too; the other screens pick up
+  the new data on the next tab change.
 
 ## 6. If the network fails
 
 - **Phone cannot reach the laptop**: turn on the phone's hotspot, join it with the laptop, mark that network
   Private, then Ctrl+C and run `run_demo.ps1` again (the address changes; the token is new each run). Retype both
   on the phone and repeat section 2.
+- **Judges scanning the QR code onto their phones over the wifi**: that is plain http from another device, so their
+  browser cannot check the Ed25519 signatures (Lab, Signed receipts says "needs https or localhost") and the camera
+  in Two sensors is blocked. Do the signature and camera demos on the laptop at `127.0.0.1`; say so if asked.
 - **No internet at all**: everything but Sync works offline. Skip the sync and say the data is from the last sync
   (the header shows when).
 - **Live stream dead on stage**: switch Breathe's source to RECORDING (a real recording from this band, replayed;
@@ -81,6 +93,23 @@ Ctrl+C, then start again **without** `-Rehearse`:
 powershell -ExecutionPolicy Bypass -File webapp\run_demo.ps1
 ```
 
-This clears the stand-in's session from memory and makes a fresh token: type it into the phone. Leave the window
+This clears the stand-in's session from memory and makes a fresh token: type it into the phone. **Reload the pitch
+tab after the restart**, or an open live page keeps a red "Stalled" chip from the old server. Leave the window
 open; Ctrl+C after the pitch stops the server. While it runs, anyone on the wifi can read the app (not change it):
 stop it when the pitch is over.
+
+## 8. The four stops (one 3-minute arc, from the judges' notes)
+
+Say a few anchor numbers out loud; let the receipts on screen carry the intervals, and keep the brackets for Q&A.
+
+1. **0:00 to 0:40, `#/?night=latest`, then `#/`.** The newest night and the line that says it is all the check is
+   allowed to say. Scroll to the map's hatched NO READINGS sea, then the heart-forecast refusal (skill 0.000).
+2. **0:40 to 1:35, Breathe or Stage.** Live only if real beats from the band have flowed in rehearsal. Otherwise the
+   replay of a real recording, which the screen labels. Never the stand-in phone, and never call it live.
+3. **1:35 to 2:10, `#/rhythm?reading=2033`.** 2 of 2,675 readings over the line, 75 hours apart; the HELD BACK slip
+   (23 beats where about 63 were due); the WEAK stamp.
+4. **2:10 to 2:50, `#/lab?section=cards`, then `section=failed`, then `section=signature`.** Change one digit: VOID.
+   The stopped breathing-events screen (0.58 against a 0.65 rule). Close on the spiral and one human sentence.
+
+Stay off Nights and Bench on stage; they are for the table afterwards, with Your band for anyone carrying their own
+export file.

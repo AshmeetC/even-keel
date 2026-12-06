@@ -84,7 +84,7 @@ export function loadCardCheck(stateOrKeyId, opts = {}) {
       const get = async u => { const r = await fetch(u, { cache: "no-store" }); if (!r.ok) throw new Error(`${u.pathname.split("/").pop()} answered ${r.status}`); return r.json(); };
       const [doc, key] = await Promise.all([opts.doc ? opts.doc : get(CARDS_URL), opts.key ? opts.key : get(KEY_URL)]);
       out.doc = doc;
-      if (!pin) out.error = "No key id was given to pin, so the key file cannot be trusted and no card is shown as checked.";
+      if (!pin) out.error = "No expected signing key was set, so the key file cannot be trusted and no card is shown as checked.";
       const vopts = { expected_key_id: pin || "(no pinned key id)" };
       if ("crypto" in opts) vopts.crypto = opts.crypto;
       out.report = await verify_all(doc, key, vopts);
@@ -214,8 +214,8 @@ export function stampFor(state) {
   const key = st === "valid" ? `Key ${state.key_id}` : null;
   const note = st === "valid" ? BADGE
     : st === "invalid" ? state.detail
-      : st === "unsupported" ? `Shown unverified. Needs ${BROWSER_SUPPORT.replace(/;.*$/, "")}, over https or localhost.`
-        : "This line updates when the check ends.";
+      : st === "unsupported" ? `Shown unverified: checking signatures needs ${BROWSER_SUPPORT.replace(/;.*$/, "")}, over https or localhost. That is this browser or connection, not a failed signature.`
+        : "Checking now. This line updates in a moment.";
   const label = [WORDS[st] + ".", key && key + ".", note].filter(Boolean).join(" ");
   const el = h("div", { class: "cardstamp", dataset: { status: st, cards: String(state.card_ids?.length || 0) }, role: "note", "aria-label": label, title: st === "valid"
       ? `This card's numbers match the team's research record and carry the team's own signature (key ${state.key_id}); it is the team's receipt that nothing was edited after signing, not an outside audit.`

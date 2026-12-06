@@ -107,10 +107,10 @@ export function syncSentence(last = api.last, { short = false } = {}) {
   const took = `Synced in ${fmt.num(last.took_s, 0)} s`;
   return last.new_readings || last.new_nights
     ? `${took}: ${fmt.plural(last.new_readings || 0, "new reading")}, ${fmt.plural(last.new_nights || 0, "new night")}.`
-    : short ? `${took}. Nothing new from the band yet.` : `${took}. Nothing new has reached Sensor Bio from the band yet.`;
+    : short ? `${took}. You're up to date.` : `${took}. You're up to date with Sensor Bio: nothing newer has come off the band yet.`;
 }
 function emitSync() {
-  api.message = api.busy ? "Asking the Sensor Bio API for new data." : syncSentence();
+  api.message = api.busy ? "Checking Sensor Bio for new readings." : syncSentence();
   renderSync();
   clearInterval(ticker);
   if (api.busy) ticker = setInterval(() => { for (const el of document.querySelectorAll("[data-sync-elapsed]")) el.textContent = `${elapsedS()} s`; }, 250);
@@ -121,8 +121,8 @@ function renderSync() {
   const f = freshness(), canSync = api.available || api.simulated;
   let head, detail, more;
   const sim = api.busy ? api.simulated : !!(api.last && api.last.simulated);       // a preview sync is labelled wherever it shows
-  if (api.busy) { head = sim ? "Simulated sync" : "Syncing"; detail = h("span", { "data-sync-elapsed": "" }, `${elapsedS()} s`); more = sim ? "A stand-in answer. No request is made." : "Asking the Sensor Bio API for new data."; }
-  else if (api.last && !api.last.ok) { head = sim ? "Simulated sync" : "Sync failed"; detail = sim ? "failed" : "last snapshot shown"; more = "The last snapshot is still shown."; }
+  if (api.busy) { head = sim ? "Simulated sync" : "Syncing"; detail = h("span", { "data-sync-elapsed": "" }, `${elapsedS()} s`); more = sim ? "A stand-in answer. No request is made." : "Checking Sensor Bio for new readings."; }
+  else if (api.last && !api.last.ok) { head = sim ? "Simulated sync" : "Couldn't sync"; detail = sim ? "failed" : "showing your last readings"; more = "Your earlier readings are still here."; }
   else if (api.last) { head = sim ? "Simulated sync" : "Synced"; detail = api.last.new_nights ? fmt.plural(api.last.new_nights, "new night") : api.last.new_readings ? fmt.plural(api.last.new_readings, "new reading") : "nothing new"; more = sim ? "A stand-in answer, not the band." : syncSentence(api.last, { short: true }); }
   else { head = f.heardMs ? "Newest reading" : "No readings yet"; detail = f.heardShort || ""; more = null; }   // one line: the snapshot time is on the Lab tally and Now's sync band
   const kids = [h("div", { class: "syncbox__when" }, h("b", {}, h("span", {}, head, " "), h("span", {}, detail)), more ? h("span", { class: "syncbox__more" }, more) : null)];
@@ -150,11 +150,11 @@ async function runSync({ preview = null } = {}) {
     if (preview) j = await previewAnswer(preview);
     else {
       const r = await fetch("api/sync", { method: "POST" });
-      j = await r.json().catch(() => ({ ok: false, error: `The sync service answered ${r.status}.` }));
+      j = await r.json().catch(() => ({ ok: false, error: `Couldn't finish syncing right now (status ${r.status}). Your earlier readings are still here.` }));
     }
     if (j.ok && !preview) await loadData();
   } catch (err) {
-    j = { ok: false, error: j && j.ok ? `The sync finished, but the new snapshot did not load. ${err.message}` : "The sync service on this laptop did not answer. Check that server.py is still running." };
+    j = { ok: false, error: j && j.ok ? `The sync finished, but the new snapshot did not load. ${err.message}` : "Couldn't reach the sync helper on this laptop just now. Your earlier readings are still shown; check that server.py is running and try again." };
   }
   const took_s = typeof j.took_s === "number" ? j.took_s : (performance.now() - api.startedMs) / 1000;
   api.busy = false;
@@ -163,7 +163,8 @@ async function runSync({ preview = null } = {}) {
     api.newNights = preview === "new" ? nights.slice(-1) : nights.filter(d => !before.has(d));
     api.last = { ok: true, took_s, new_readings: j.new_readings || 0, new_nights: j.new_nights || 0, at_ms: Date.now(), simulated: !!preview };
     api.phase = "ok";
-    await render({ keepScroll: true });          // every screen redraws from the new snapshot
+    // every screen redraws from the new snapshot, except a Breathe session that is running: a redraw would end it
+    if (!document.querySelector('.br-go[data-act="stop"]')) await render({ keepScroll: true });
     emitSync();
   } else {
     api.last = { ok: false, error: j.error || "The sync did not finish.", at_ms: Date.now(), simulated: !!preview };
@@ -202,7 +203,7 @@ async function render({ keepScroll = false } = {}) {
     try { mod = (await import(new URL(ROUTES[path], import.meta.url).href + (attempt ? `?retry=${attempt}` : ""))).default; await ensureCSS(mod.css); break; }
     catch (err) {
       if (attempt < 2 && token === renderToken) { await wait(300 + attempt * 500); continue; }
-      console.error(err); return showError("This screen did not load", "The page could not fetch its code from the laptop's server. Reload the page to try again.");
+      console.error(err); return showError("This screen didn't open", "The page could not fetch its code from the laptop's server. Reload the page to try again.");
     }
   }
   if (token !== renderToken) return;
@@ -213,7 +214,7 @@ async function render({ keepScroll = false } = {}) {
   const ctx = { ...data, path, query, navigate, setQuery, motion, api, sync: api, fresh: freshness() };
   main.replaceChildren(root);
   try { cleanup = mod.render(root, ctx) || null; }
-  catch (err) { console.error(err); showError("This screen hit a problem", String(err.message || err)); }
+  catch (err) { console.error(err); showError("Something went wrong opening this screen", String(err.message || err)); }
   renderSync();
   if (!firstRender && !keepScroll) {
     window.scrollTo({ top: 0, left: 0, behavior: "instant" });   // not the root's smooth scroll: a glide up would replay every entrance
@@ -231,6 +232,13 @@ async function render({ keepScroll = false } = {}) {
 document.addEventListener("receipt:open", e => setQuery({ receipt: e.detail.key }));
 document.addEventListener("receipt:close", () => { setQuery({ receipt: null }); openSheetRef = null; });
 window.addEventListener("hashchange", () => render());
+// the tab for the screen already open goes back to its top instead of drawing it again, so a running Breathe session survives
+document.querySelector(".nav")?.addEventListener("click", e => {
+  const a = e.target.closest(".nav__item");
+  if (!a || a.dataset.route !== parseHash().path) return;
+  const bare = !location.hash.includes("?"), running = !!document.querySelector('.br-go[data-act="stop"]');
+  if (bare || running) { e.preventDefault(); window.scrollTo({ top: 0, left: 0, behavior: "instant" }); }
+});
 motion.onChange(() => render({ keepScroll: true }));
 
 (async function boot() {

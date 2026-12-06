@@ -13,25 +13,29 @@ struct IssueSections: View {
     @State private var presentingPair = false
 
     var body: some View {
-        if !issues.isEmpty {
-            VStack(alignment: .leading, spacing: 14) {
-                ForEach(issues) { issue in
-                    PosterBlock(tone: issue.blocksStart ? Theme.heatRed : Theme.heatOrange) {
-                        VStack(alignment: .leading, spacing: 10) {
-                            Text(issue.blocksStart ? "Before you start" : "Check")
-                                .font(Theme.display(20))
-                                .textCase(.uppercase)
-                            Text(issue.message)
-                                .font(Theme.body)
-                                .fixedSize(horizontal: false, vertical: true)
-                            actions(for: issue)
+        // The sheet hangs on the Group, not inside the `if`: pairing empties `issues` while the sheet is still up,
+        // and a sheet attached inside the `if` would be torn down before its Done runs endPairing().
+        Group {
+            if !issues.isEmpty {
+                VStack(alignment: .leading, spacing: 14) {
+                    ForEach(issues) { issue in
+                        PosterBlock(tone: issue.blocksStart ? Theme.heatRed : Theme.heatOrange) {
+                            VStack(alignment: .leading, spacing: 10) {
+                                Text(issue.blocksStart ? "Before you start" : "Check")
+                                    .font(Theme.display(20))
+                                    .textCase(.uppercase)
+                                Text(issue.message)
+                                    .font(Theme.body)
+                                    .fixedSize(horizontal: false, vertical: true)
+                                actions(for: issue)
+                            }
+                            .frame(maxWidth: .infinity, alignment: .leading)
                         }
-                        .frame(maxWidth: .infinity, alignment: .leading)
                     }
                 }
             }
-            .sheet(isPresented: $presentingPair) { PairDeviceView() }
         }
+        .sheet(isPresented: $presentingPair) { PairDeviceView() }
     }
 
     @ViewBuilder
@@ -55,7 +59,8 @@ struct IssueSections: View {
     }
 }
 
-/// Band problems that can appear mid-session (not worn, disconnected, haptic failed).
+/// Band problems that can appear mid-session (not worn, disconnected). A failed Settings > Test buzz is not shown
+/// here: no session uses the motor (SPEC 6.3), and a stale buzz error must not sit on the Breathe screen.
 struct LiveBanners: View {
     let band: BandMonitor
 
@@ -66,9 +71,6 @@ struct LiveBanners: View {
             }
             if !band.connected {
                 banner("The band is disconnected. Live beats stop until it reconnects; keep the phone close.")
-            }
-            if let error = band.lastHapticError {
-                banner(error)
             }
         }
     }

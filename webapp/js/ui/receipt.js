@@ -52,7 +52,7 @@ export function receiptEntries() {
   for (const f of EVIDENCE?.features || []) {
     const py = String(f.py || "").split("/")[0].trim();
     const hit = FEATURE_KEYS.find(([p]) => py === p);
-    out.push({ key: hit ? hit[1] : slug(f.name), kind: "feature", name: f.name, entry: f });
+    out.push({ key: hit ? hit[1] : slug(f.name), kind: "feature", name: String(f.name).replace(/\(Python only\)/, "(not in this app)"), entry: f });
   }
   for (const n of EVIDENCE?.completed_negative_results || []) {
     const hit = NEGATIVE_KEYS.find(([re]) => re.test(n.name));
@@ -103,7 +103,7 @@ const PLAIN = {
 export const plainMetric = metric => PLAIN[metric] || PLAIN[String(metric).trim()] || String(metric).replace(/_/g, " ");
 const pretty = plainMetric;
 function resultCell(r, d = 3) {
-  if (r === null || r === undefined) return "n/a";
+  if (r === null || r === undefined) return "not available";
   if (typeof r === "string") return r.replace(/^final /, "");
   return Array.isArray(r.ci95) ? fmt.interval(r.value, r.ci95[0], r.ci95[1], d) : fmt.num(r.value, d);
 }
@@ -144,7 +144,7 @@ export function buildReceipt(key) {
           h("dd", { class: "who" }, n.people),
           h("dd", { class: "receipt__row" }, h("span", {}, "final test"), h("span", {}, resultCell(n.final))),
           h("dd", { class: "receipt__row" }, h("span", {}, "validation"), h("span", {}, resultCell(n.val)))))),
-        h("p", { class: "who", style: "margin-top:6px" }, "Value [95% interval over people]. Validation was the selection split: the method was picked there from several.")), cut());
+        h("p", { class: "who", style: "margin-top:6px" }, "Value [95% range across people; a wider range means less is known]. Validation was the selection split: the method was picked there from several, so read the final test first.")), cut());
     }
     body.push(h("section", {}, h("h3", {}, "What it cannot tell you"), h("p", {}, sayEvidence(e.caveat))));
     if (e.do_not_claim && e.do_not_claim !== "-") body.push(h("section", { style: "margin-top:10px" }, h("h3", {}, "We never claim"), h("p", {}, sayEvidence(e.do_not_claim))));
@@ -164,11 +164,11 @@ export function buildReceipt(key) {
       h("div", { class: "receipt__print" },
         h("div", { class: "receipt__head" },
           h("h2", {}, rec.name), stamp(g.grade), pendingTag(key),
-          h("p", { class: "receipt__meta" }, rec.kind === "feature" ? `Method ${e.candidate}` : "Completed result, written up whether it worked or not",
+          h("p", { class: "receipt__meta" }, rec.kind === "feature" ? `Method ${e.candidate}` : "Tested idea, written up whether it held up or not",
             built ? h("span", {}, h("br"), `Printed from data built ${built}`) : null)),
         cut(), body, barcode(code),
         h("p", { class: "receipt__foot" }, code),
-        h("p", { class: "receipt__foot", style: "margin-top:8px" }, "The band is a wellness device. These features flag candidates. They never diagnose."))));
+        h("p", { class: "receipt__foot", style: "margin-top:8px" }, "This band is a wellness device, not a medical one. These checks can point to moments worth a second look. They never diagnose."))));
 }
 
 /** openReceipt("baseline", {onClose}) -> {close()} | null */

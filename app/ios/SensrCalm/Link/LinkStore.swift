@@ -18,8 +18,9 @@ enum LinkState: Equatable {
 
 /// M1 Link: relays every beat to the laptop once a second (CONTRACTS 1, 2, 6.5 and 7).
 ///
-/// Whenever the stream is on and an address is set, a `link` session runs (`sim` while beats are simulated).
-/// Breathe and Rhythm call `begin(kind:pacerBpm:)` at their t0 and `end()` when they finish; Link goes back
+/// Whenever the stream is on (or simulated beats run) and an address is set, a `link` session runs (`sim` while
+/// beats are simulated). Breathe and Rhythm call `begin(kind:pacerBpm:t0Ms:)` at their t0 and `end()` when they
+/// finish; Link goes back
 /// to a `link` session by itself. Two loops on the main actor do the work: one seals a payload every second,
 /// the other sends the head of the queue, one request at a time, with the waits of CONTRACTS 1.3.
 /// This file calls no SDK function; it reads BeatHub, BandMonitor and RecordingController.
@@ -91,11 +92,26 @@ final class LinkStore {
     // MARK: Sessions (CONTRACTS 2)
 
     /// Closes the running session with "stop" and opens a new one. Returns its relay session id.
+    /// `t0Ms` is the caller's engine t0, so the relay and the engine keep the same first beat.
+    /// With no laptop address nothing is queued (else a session run offline would flood the laptop ahead of the
+    /// live beats the moment an address is typed); the id is still unique so the log entry has one.
     @MainActor
-    func begin(kind: String, pacerBpm: Double?) -> String {
-        let now = LinkStore.nowMs()
+    func begin(kind: String, pacerBpm: Double?, t0Ms: Int64? = nil) -> String {
+        let now = t0Ms ?? LinkStore.nowMs()
         closeSession(nowMs: now)
+        guard RelayAddress.normalize(storedAddress) != nil else {
+            let issued = max(now, lastIssuedMs + 1)
+            lastIssuedMs = issued
+            return SessionID.make(kind: BeatHub.shared.isSimulated ? "sim" : kind, nowMs: issued)
+        }
         return openSession(kind: kind, pacerBpm: pacerBpm, nowMs: now, auto: false)
+    }
+
+    /// The stream counts as on while the band records, or while simulated beats run (debug builds: they need no
+    /// band and no recording, so the Simulator can drive Link against Tools/fake_relay.py, WORK_PACKAGES P2).
+    @MainActor
+    private var streaming: Bool {
+        RecordingController.shared.isOn || BeatHub.shared.isSimulated
     }
 
     /// Closes the session `begin` opened ("stop"), then goes back to a `link` session if the stream is on.
@@ -104,7 +120,7 @@ final class LinkStore {
         guard sessionID != nil, !autoSession else { return }
         let now = LinkStore.nowMs()
         closeSession(nowMs: now)
-        if RecordingController.shared.isOn && RelayAddress.normalize(storedAddress) != nil {
+        if streaming && RelayAddress.normalize(storedAddress) != nil {
             openSession(kind: "link", pacerBpm: nil, nowMs: now, auto: true)
         }
     }
@@ -220,7 +236,7 @@ final class LinkStore {
     /// closes (a Breathe or Rhythm session is closed only by `end()`).
     @MainActor
     private func reconcile(nowMs: Int64) {
-        let streaming = RecordingController.shared.isOn
+        let streaming = self.streaming
         let hasAddress = RelayAddress.normalize(storedAddress) != nil
         let active = hasAddress && (streaming || batcher.head() != nil)
         if active && !wasActive {
@@ -263,7 +279,7 @@ final class LinkStore {
     @MainActor
     private func computeState(nowMs: Int64) -> LinkState {
         guard RelayAddress.normalize(storedAddress) != nil else { return .off }
-        let streaming = RecordingController.shared.isOn
+        let streaming = self.streaming
         if !streaming && batcher.head() == nil { return .idle }
         if let blockedText { return .blocked(blockedText) }
         if let refusedText { return .refused(refusedText) }

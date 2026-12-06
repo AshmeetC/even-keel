@@ -11,7 +11,7 @@ Rules that make it this and not a dashboard: no grey, no rounded cards, no soft 
 | `--receipt` | #FFFCF2 | till paper only |
 | `--ink` / `--ink-2` / `--ink-3` | #0C0A08 / #3B3328 / #5F5444 | text and rules; `--ink-3` (6.2:1) is the lightest text allowed |
 | `--on-ink` / `--on-ink-2` | #FBF5E6 / #CFC3AA | text on black blocks |
-| `--heat-deep, -blue, -violet, -pink, -red, -orange, -yellow, -pale` | #101C7A #1F3FE0 #8A2BD1 #E0218A #FF3D2E #FF8A1F #FFD21F #FFF8D6 | the heat scale, and the only colors |
+| `--heat-deep, -blue, -violet, -pink, -red, -orange, -yellow, -pale` | #101C7A #1F3FE0 #8A2BD1 #EB3B9A #FF3D2E #FF8A1F #FFD21F #FFF8D6 | the heat scale, and the only colors. The data scale in heat.js keeps #E0218A at 65 bpm; the flat pink field is lifted to #EB3B9A so ink on it passes 4.5:1 |
 | `--stamp-held` / `--stamp-weak` / `--stamp-stopped` | #0B6B41 / #8F5200 / #C8170F | grade stamps and receipt-tab grades only |
 
 **Heat is data first.** `js/ui/heat.js` pins each stop to a heart rate (40, 50, 58, 65, 73, 82, 95, 120 bpm), so sleep is blue, the waking day pink to orange, exertion yellow, and a color means the same heart rate on every screen. Use `heat(bpm)`, `heatRGB`, `heatLUT`, `heatGradient(dir)`, `inkOn(bpm)`, `heatFromRR(ms)`. As flat blocks, give each section one tone on purpose (Now uses red for This morning, blue, pink, yellow for the three ranges, orange for Tonight, blue for breathing, black for a refusal; the sync band is yellow when out of date, black while running, blue when done, red when it failed). Text on blue or black is `--on-ink`; on pink, red, orange, yellow it is `--ink`. Never violet as a block, never a gradient outside the heat map and its legend.
@@ -123,4 +123,4 @@ Chapters in order: the evidence wall (blue), Signed cards (yellow), What failed 
 - **Signed cards**: `#/lab?section=cards&tamper=1` lands VOID under the edited digit and above the fold (`.lc-void` top: `min(66%, 27rem)`).
 - **Privacy**: the upper bound ("could still be as high as 0.53, about one in 2: harder to pick out, not anonymous") sits inside the red before/after block, computed from `exact_hi`.
 - URL states: `#/lab?section=wall|cards|failed|method|path|signature|privacy|longview-check`, `&tamper=1`, `&verify=unsupported`, `&cand=<id>`, `?receipt=<key>`, `?motion=reduce`.
-- `--heat-pink` with ink is 4.46:1: on pink, keep ink text bold and 19px or larger; put small print on receipt paper.
+- `--heat-pink` (#EB3B9A) with ink is 5.3:1, so small ink print on a pink field passes AA. Cream on pink does not: `inkOn(bpm)` picks whichever of ink and cream has the higher WCAG contrast, and on pink that is ink.

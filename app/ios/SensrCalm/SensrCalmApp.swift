@@ -83,7 +83,7 @@ struct RootView: View {
                 NavigationStack { SignInView() }
             }
         }
-        .onReceive(sensorBio.$session) { session = $0 }
+        .onReceive(sensorBio.$session.receive(on: DispatchQueue.main)) { session = $0 }
         // Launch and every foreground: the one session call a host makes (v7.0.0).
         .onChange(of: scenePhase, initial: true) { _, phase in
             guard phase == .active else { return }
@@ -91,7 +91,8 @@ struct RootView: View {
                 let result = await sensorBio.hydrateSession()
                 // A fresh install also answers .needsRegistration; only explain it
                 // to someone who had signed in before on this phone.
-                if result == .needsRegistration, RegisterFormState.hasSignedInBefore {
+                // Pattern match, not ==: SB_HydrateSessionResult's declaration (and so its Equatable) is not printed.
+                if case .needsRegistration = result, RegisterFormState.hasSignedInBefore {
                     notices.sessionNotice = "Your Sensor Bio session has ended. Tap Sign in to continue. Your band stays paired and nothing recorded is lost."
                 }
             }

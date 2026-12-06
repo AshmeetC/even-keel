@@ -59,8 +59,10 @@ export function autosize(el, draw) {
     const node = draw(w);
     if (node) el.replaceChildren(node);
   };
-  const ro = new ResizeObserver(run);
+  // redraw on the next frame, not inside the observer: changing the height there fires "ResizeObserver loop" window errors
+  let raf = 0;
+  const ro = new ResizeObserver(() => { cancelAnimationFrame(raf); raf = requestAnimationFrame(run); });
   ro.observe(el);
   run();
-  return () => ro.disconnect();
+  return () => { cancelAnimationFrame(raf); ro.disconnect(); };
 }

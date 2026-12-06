@@ -33,7 +33,7 @@ export default {
     root.classList.add("now");
     const card = nightCard(ctx, off);
     if (card) root.append(card);
-    root.append(hero(ctx, off, slipHome), panel.el, morning(ctx, off, bus), usual(ctx, off), ...tonight(ctx, off, bus), breathing(ctx, off), sources(ctx, slipHome));
+    root.append(hero(ctx, off, slipHome, !!card), panel.el, morning(ctx, off, bus), usual(ctx, off), ...tonight(ctx, off, bus), breathing(ctx, off), sources(ctx, slipHome));
     return () => { off.forEach(fn => fn()); tip.hide(); };
   },
 };
@@ -42,7 +42,7 @@ export default {
    HERO: heart rate by day and hour as a thermal relief map, with the latest reading set huge beside it
    ===================================================================================== */
 const WINDOW_DAYS = 16;      // the map always shows the newest 16 calendar days, so its shape holds as the data grows
-function hero(ctx, off, slipHome) {
+function hero(ctx, off, slipHome, cardAbove = false) {
   const { state, fresh } = ctx, g = state.hr_grid, latest = state.latest || {}, c = state.meta.counts;
   const asleep = median(state.days.map(d => d.hr_asleep_median)), awake = median(state.days.map(d => d.hr_awake_median));
   const first = g.days[0], last = g.days[g.days.length - 1];
@@ -59,7 +59,11 @@ function hero(ctx, off, slipHome) {
   }
   const latestHour = latest.t_ms ? Math.floor(latest.t_ms / 3600000) * 3600000 : 0;
   const mapLater = gridEnd && gridEnd.ms > latestHour ? gridEnd : null;
-  const lastAt = mapLater && mapLater.ms > (fresh.lastMs || 0) ? `the ${fmt.hourOfDay(mapLater.hour)} hour of ${fmt.day(mapLater.day)}` : fresh.lastMs ? fmt.stamp(fresh.lastMs) : null;
+  // one wording per referent: the newest hour on the map is said the way the top bar says it ("Fri Dec 4, 8 PM");
+  // the bar's sync band keeps the only "N hours ago"
+  const stampShort = ms => fmt.stamp(ms).replace(/^(\w+),/, "$1");
+  const mapEnd = mapLater ? (fresh.heardShort || `${fmt.day(mapLater.day)}, ${fmt.hourOfDay(mapLater.hour)}`) : null;
+  const lastAt = mapLater && mapLater.ms > (fresh.lastMs || 0) ? mapEnd : fresh.lastMs ? stampShort(fresh.lastMs) : null;
 
   // the latest reading: its true value is in the markup from first paint; motion only ever dresses it
   const latestBox = h("div", { class: "now-latest" },
@@ -67,18 +71,20 @@ function hero(ctx, off, slipHome) {
     h("div", { class: "now-latest__clip" },
       h("span", { class: "num now-latest__num", dataset: { len: String(ok ? fmt.num(latest.bpm).length : 3) } }, ok ? fmt.num(latest.bpm) : "n/a"),
       ok && h("span", { class: "now-latest__unit" }, "bpm")),
-    h("p", { class: "now-latest__when" }, latest.t_ms ? [h("b", {}, fmt.stamp(latest.t_ms)), h("span", {}, fmt.ago(latest.t_ms))] : "No readings yet"),
-    mapLater && h("p", { class: "micro now-latest__more" }, `Heart-rate-only readings follow on the map into the ${fmt.hourOfDay(mapLater.hour)} hour of ${fmt.day(mapLater.day)}.`));
+    h("p", { class: "now-latest__when" }, latest.t_ms ? h("b", {}, stampShort(latest.t_ms)) : "No readings yet"),
+    mapLater && h("p", { class: "micro now-latest__more" }, `Heart-rate-only readings follow on the map to ${mapEnd}.`));
 
   const words = h("div", { class: "now-hero__words" },
     latestBox,
-    h("h1", { tabindex: "-1" }, days.length ? `Your heart rate from ${fmt.dayShort(days[0])} to ${fmt.dayShort(last)}, drawn as land.` : "Your heart rate, drawn as land."),
+    h("h1", { tabindex: "-1" }, days.length ? `Your heart rate from ${fmt.dayShort(days[0])} to ${fmt.dayShort(last)}, drawn as land.` : "Your heart rate, drawn as land."));
+  // on a laptop these two lines sit under the map as its caption, so the reading, the title and the key fit beside it
+  const notes = h("div", { class: "now-hero__notes" },
     h("p", { class: "now-hero__lede" },
       has(asleep) && has(awake)
         ? `Low ground is sleep, near ${fmt.num(asleep)} beats a minute. High ground is the waking day, near ${fmt.num(awake)}. Each line is a step of ${STEP}.`
         : "Each line is a level of heart rate, like height on a map."),
     h("p", { class: "small now-hero__status" }, fresh.stale && lastAt
-      ? `Nothing newer has come off the band since ${lastAt}, so this screen shows that snapshot. It fills in on the next sync.`
+      ? `Your newest reading is from ${lastAt}, so the land runs up to then. Sync whenever you are ready to add newer days.`
       : "The band has synced recently. New readings join the land as they arrive."));
 
   // the map: hours across and days down on a laptop; days across and hours down on a phone
@@ -121,14 +127,16 @@ function hero(ctx, off, slipHome) {
   }
   const build = () => {
     if (map) map.destroy();
-    const onMap = wide.matches && !tall.matches && hole && hole.cols >= 9 && hole.rows >= 5;
+    // under the night card the map is cut to fit the first screen, so its rows are too short to carry the slip: the night
+    // card's own slip is the receipt on that screen, and this one waits in the colophon
+    const onMap = !cardAbove && wide.matches && !tall.matches && hole && hole.cols >= 9 && hole.rows >= 5;
     slip.classList.toggle("is-on-map", !!onMap);
     // once a sync fills the open paper there is no room on the map: on a laptop the slip moves to the colophon, where the sources are
     if (!onMap) (wide.matches ? slipHome : heroEl).append(slip);
     if (rows.length < 2) { mapBox.replaceChildren(h("p", { class: "now-hero__none" }, "Not enough readings yet to draw the land. Sync the band to fill it in.")); return; }
     const every = tall.matches ? 5 : 3;
     map = thermalMap({
-      grid: rows, transpose: tall.matches, step: STEP, mark, select: sel, intro: !played, gapLabel: "no readings", gapNote: seaNote, gapAt: onMap ? 0.72 : 0.5,
+      grid: rows, transpose: tall.matches, step: STEP, mark, select: sel, intro: !played, gapLabel: "no readings", gapNote: seaNote, gapAt: onMap ? 0.72 : cardAbove ? 0.38 : 0.5,
       inset: onMap ? { node: slip, r: hole.r + 0.75, c: hole.c + 1.2 } : null,
       rowLabel: r => fmt.dayShort(days[r]), colLabel: cc => fmt.hourOfDay(cc),
       rowTicks: days.map((_, i) => i).filter(i => i % every === 0), colTicks: [0, 3, 6, 9, 12, 15, 18, 21],
@@ -154,8 +162,18 @@ function hero(ctx, off, slipHome) {
       h("thead", {}, h("tr", {}, h("th", {}, "Day"), h("th", {}, "Awake"), h("th", {}, "Asleep"))),
       h("tbody", {}, state.days.map(d => h("tr", {}, h("th", {}, fmt.day(d.local_date)), h("td", {}, has(d.hr_awake_median) ? fmt.num(d.hr_awake_median) : "no data"), h("td", {}, has(d.hr_asleep_median) ? fmt.num(d.hr_asleep_median) : "no data"))))));
 
-  words.append(h("div", { class: "now-hero__foot" }, legend, h("p", { class: "micro now-hero__key" }, h("i", { class: "key-sea" }), "Hatched paper: no readings")));
-  heroEl.append(words, h("div", { class: "now-hero__map" }, mapBox, summary));
+  // the key for the striped paper: no readings means the band was off or not synced, and a gap is not held against you
+  const foot = h("div", { class: "now-hero__foot" }, legend,
+    h("p", { class: "micro now-hero__key" }, h("i", { class: "key-sea" }), h("span", {}, "Striped paper: no readings (band off or not synced). No streak to keep.")));
+  words.append(foot);
+  heroEl.append(words, h("div", { class: "now-hero__map" }, mapBox, summary), notes);
+  // on a laptop the map is cut to the height left under the night card, so the card, the whole fortnight and its
+  // latest-reading marker share the first screen; the hero's own top is measured (the card's height varies by night)
+  const fit = () => { const top = heroEl.getBoundingClientRect().top + window.scrollY; if (top > 0) heroEl.style.setProperty("--now-hero-top", `${Math.round(top)}px`); };
+  const ro = new ResizeObserver(() => requestAnimationFrame(fit));
+  ro.observe(document.body);
+  queueMicrotask(fit);
+  off.push(() => ro.disconnect());
   build();
   return heroEl;
 }
@@ -171,7 +189,7 @@ const RULES = cap => [
   "Newest night on file is from before yesterday: sync the band first. If a sync brings no newer night, wear the band tonight.",
   "Anything outside your 8-in-10 range: worth a second look, and no fix offered. Testing found nothing that forecasts heart measures.",
   `A night under ${fmt.num(cap)} h and a sleep score under your average: point to Tonight. No target is set.`,
-  "Nothing outside your 8-in-10 range: say so, and leave it there.",
+  "Nothing outside your 8-in-10 range: say so, and leave your day alone.",
 ];
 
 function morning(ctx, off, bus) {
@@ -209,8 +227,8 @@ function morning(ctx, off, bus) {
     title = "Wear the band tonight";
     text = `A sync just ran and the newest night is still ${fmt.day(night.date)}. Sleep in the band, then sync in the morning.`;
   } else if (rule === 0) {
-    title = "Sync the band first";
-    text = `The newest night on file is ${fmt.day(night.date)}, ${fmt.plural(age, "day")} back, so nothing here is about today. If a sync brings no newer night, wear the band tonight.`;
+    title = "Sync when you are ready";
+    text = "A sync brings in any newer nights from the band. If none arrive, wear it tonight and sync in the morning; this block then reads that night.";
     // the block's own sync button, the same call as the bar's; it holds still while a sync runs
     const canRun = () => !!(ctx.sync.available || ctx.sync.simulated);
     const btn = h("button", { class: "btn now-morning__btn", type: "button", onclick: () => { if (canRun() && !ctx.sync.busy) ctx.sync.run(); } }, "Sync band");
@@ -221,7 +239,7 @@ function morning(ctx, off, bus) {
     action = btn;
   } else if (rule === 1) {
     title = "Worth a second look";
-    text = `${offList.map((m, i) => (i ? m.label.toLowerCase() : m.label)).join(" and ")} sat outside your 8-in-10 range${short ? ` after a ${fmt.hours(night.hours_asleep)} night` : ""}. One night says what moved, not why. The app offers no fix: we tested forecasts for heart measures and none beat a person's own average.`;
+    text = `${offList.map((m, i) => (i ? m.label.toLowerCase() : m.label)).join(" and ")} sat outside your 8-in-10 range${short ? ` after a ${fmt.hours(night.hours_asleep)} night` : ""}. One night says what moved, not why; only you know why. We tested forecasts for heart measures and none beat a person's own average, so rather than guess at a fix, the app shows you what moved.`;
     action = [receiptTab("neg-heart-whatif"), short ? openTonight() : null];
   } else if (rule === 2) {
     title = "Short night: the score went with its length";
@@ -230,7 +248,7 @@ function morning(ctx, off, bus) {
     action = openTonight();
   } else {
     title = "Nothing stands out";
-    text = "Every value from last night sits inside your own 8-in-10 range. A quiet night is not proof you are well.";
+    text = "Every value from last night sits inside your own 8-in-10 range, so there is nothing here to act on. A quiet night is not proof you are well.";
   }
 
   const row = (m, i) => h("li", { class: "now-morning__row", dataset: { where: m.where }, style: { "--i": i } },
@@ -251,7 +269,7 @@ function morning(ctx, off, bus) {
     h("h3", { class: "now-morning__act" }, title),
     h("p", { class: "now-morning__why" }, text),
     action,
-    h("p", { class: "now-morning__fine" }, "From your nights and the tested model. Not medical advice."));
+    h("p", { class: "now-morning__fine" }, "Based only on your own nights and the tested model. Not medical advice."));
   off.push(reveal(doBlock, { threshold: 0.2 }));
   const ruleBlock = h("div", { class: "now-morning__how" },
     h("p", { class: "now-morning__k now-morning__k--rule" }, "How this was chosen. The first line that fits wins."),
@@ -264,11 +282,11 @@ function morning(ctx, off, bus) {
         isNew && h("span", { class: "chip now-morning__new" + (simSync ? " chip--sim" : "") }, simSync ? "New (simulated)" : "New"),
         replay && h("span", { class: "chip chip--sim now-morning__new" }, `Replayed: ${mornDay}`)),
       h("p", { class: "section__lede" },
-        stale ? `The newest night on file ended ${fmt.plural(age, "day")} ago, so this is not about today.${syncedNothing ? "" : " A sync brings newer nights."} `
+        stale ? `Newest night ${mornDay}, so these numbers are from that morning, not today.${syncedNothing ? "" : " A sync brings newer nights."} `
           : replay ? "Shown as it read on that morning. " : "",
         h("b", {}, `${offList.length} of ${M.length} outside your 8-in-10 range.`), has(night.hours_asleep) ? ` Asleep ${fmt.hours(night.hours_asleep)}.` : "",
         bridge(ou),
-        " Red marks different, not better or worse.")),
+        " Red simply means different from your usual, not good or bad.")),
     h("div", { class: "now-morning__grid" }, list, doBlock, ruleBlock),
     h("div", { class: "claim now-morning__claim" },
       h("p", { class: "small" }, "Your 8-in-10 range is where 8 in 10 of your own nights are expected to land, from your running average; sleep score is read against nights of the same length. It does not compare you with anyone else."),
@@ -430,8 +448,8 @@ function tonight(ctx, off, bus) {
     h("div", { class: "now-refusal__words" },
       h("h3", {}, "No forecast for resting heart rate or heart rate variability"),
       h("p", {}, heartVal
-        ? `We tested one on ${fmt.int(heartVal.n_subjects)} people over ${fmt.int(heartVal.n_nights)} nights. Its skill over a person's own average was ${fmt.num(heartVal.value, 3)}, so nothing beat your own average and the app does not pretend otherwise.`
-        : "We tested one. Nothing beat a person's own average, so the app does not show it."),
+        ? `We would rather leave a blank space than hand you a guess. We tested nightly forecasts on ${fmt.int(heartVal.n_subjects)} people over ${fmt.int(heartVal.n_nights)} nights, and none beat a person's own average (skill ${fmt.num(heartVal.value, 3)}), so the app does not show one.`
+        : "We would rather leave a blank space than hand you a guess. We tested one, nothing beat a person's own average, so the app does not show it."),
       receiptTab("neg-heart-whatif")));
   off.push(reveal(refusal, { threshold: 0.5 }));
 
@@ -486,8 +504,15 @@ function breathing(ctx, off) {
     const H = W >= 700 ? 300 : 240, m = { l: 2, r: 2, t: 16, b: 30 };
     const top = Math.ceil(Math.max(...nights.flatMap(n => [n.ours, has(n.band) ? n.band : 0])) + 1);
     const y = scaleLinear([0, top], [H - m.b, m.t]);
-    const step = (W - m.l - m.r) / nights.length, bw = Math.max(5, Math.min(step - (step > 30 ? 12 : 3), 132)), cx = i => m.l + step * (i + 0.5);
+    const widthOf = st => Math.max(5, Math.min(st - (st > 30 ? 12 : 3), 132));
+    // columns too narrow to carry their numbers get a scale on the left instead
+    const scaled = widthOf((W - m.l - m.r) / nights.length) < 44;
+    if (scaled) m.l = 30;
+    const step = (W - m.l - m.r) / nights.length, bw = widthOf(step), cx = i => m.l + step * (i + 0.5);
     const svg = s("svg", { width: W, height: H, viewBox: `0 0 ${W} ${H}`, "aria-hidden": "true" });
+    if (scaled) for (const tk of niceTicks(0, top, 4)) if (tk <= top) svg.append(
+      s("line", { class: "chart__grid", x1: m.l, x2: W - m.r, y1: y(tk), y2: y(tk) }),
+      s("text", { class: "chart__tick", x: m.l - 6, y: y(tk) + 4, "text-anchor": "end" }, tk));
     marks = nights.map((n, i) => s("rect", { class: "now-breath__bar now-breath__col", style: { "--i": Math.min(i, 14) }, x: cx(i) - bw / 2, width: bw, y: y(n.ours), height: H - m.b - y(n.ours) }));
     svg.append(...marks);
     labels = bw >= 44 ? nights.map((n, i) => s("text", { class: "now-breath__colval", x: cx(i), y: H - m.b - 12, "text-anchor": "middle" }, fmt.num(n.ours, 1))) : [];
@@ -542,7 +567,7 @@ function breathing(ctx, off) {
         hist),
       h("figure", { class: "now-breath__fig now-breath__fig--nights" },
         h("figcaption", {}, h("h3", {}, has(lo) && has(hi) ? `Night by night it stays between ${fmt.num(lo, 1)} and ${fmt.num(hi, 1)}` : "Night by night"),
-          h("p", { class: "micro now-breath__key" }, h("span", {}, h("i", { class: "key-dot" }), "from heartbeat timing, from zero"), h("span", {}, h("i", { class: "key-tick" }), "the band's own figure, for comparison only"))),
+          h("p", { class: "micro now-breath__key" }, h("span", {}, h("i", { class: "key-bar" }), "breaths a minute from heartbeat timing, from zero"), h("span", {}, h("i", { class: "key-tick" }), "the band's own figure, for comparison only"))),
         perNight, read)),
     h("div", { class: "claim now-breath__claim" },
       h("p", { class: "small" }, fs && fa
@@ -559,6 +584,6 @@ function sources(ctx, slipHome) {
     h("ul", {},
       src.raw_intervals && h("li", {}, src.raw_intervals, has(src.raw_exports) ? `, ${fmt.plural(src.raw_exports, "export")}` : ""),
       src.computed && h("li", {}, src.computed, has(src.rest_readings) ? `, ${fmt.plural(src.rest_readings, "5-minute reading")}` : ""),
-      h("li", {}, `One wearer's own data. Snapshot built ${m.generated_ms ? fmt.stamp(m.generated_ms) : m.generated_local}.`)),
-    h("p", { class: "now-sources__fine" }, "The band is a wellness device. Nothing on this screen is a diagnosis or medical advice."));
+      h("li", {}, `Only your own data, nobody else's. Snapshot built ${m.generated_ms ? fmt.stamp(m.generated_ms) : m.generated_local}.`)),
+    h("p", { class: "now-sources__fine" }, "The band is a wellness device. Everything here is for awareness, never a diagnosis or medical advice."));
 }

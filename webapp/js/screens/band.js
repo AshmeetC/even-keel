@@ -94,13 +94,17 @@ export default {
       proof.dataset.n = String(list.length);
       // the one line a judge reads: what the count is, and what it was for
       const onlySample = list.length === 1 && list[0].local && /exportlab_sample/.test(list[0].url);
+      const sample = !!mem.file?.sample;
       proof.querySelector(".bd-proof__k").textContent = net.blind ? "by this page since the file was chosen (this browser hides the worker's)"
+        : list.length === 0 && sample ? "made over the network since the sample was loaded. Nothing uploaded."
         : list.length === 0 ? "made over the network since the file was chosen. Nothing uploaded."
         : onlySample ? "made over the network since the sample was chosen: fetching the sample file itself. Nothing uploaded."
         : "made over the network since the file was chosen, by this page or its scoring worker";
       proof.querySelector(".bd-proof__list").replaceChildren(...list.slice(0, 3).map(e =>
         h("li", {}, `GET ${e.path}`, h("span", {}, e.local ? (/exportlab_sample/.test(e.url) ? "the sample, from this app's own folder" : "from this app's own folder") : "another address"))),
-        ...(list.length > 3 ? [h("li", {}, `and ${fmt.int(list.length - 3)} more`)] : []));
+        ...(list.length > 3 ? [h("li", {}, `and ${fmt.int(list.length - 3)} more`)] : []),
+        // the sample's own fetch came just before the count began: said here, so the 0 hides nothing
+        ...(sample && !list.some(e => /exportlab_sample/.test(e.url)) ? [h("li", { class: "bd-proof__before" }, "Counting began once the sample was loaded from this app's own folder.")] : []));
     };
 
     /* ---------- the zone: one poster block whose color is its state ---------- */
@@ -115,7 +119,7 @@ export default {
           h("div", { class: "bd-zone__cut" },
             h("h2", { id: "bd-zone-title", class: "bd-zone__title" }, drag > 0 ? "Let go." : [h("span", { class: "bd-when-drag" }, "Drop your band's export"), h("span", { class: "bd-when-touch" }, "Open your band's export")]),
             h("div", { class: "bd-zone__foot" },
-              h("p", { class: "bd-zone__what" }, "The file is ", h("b", {}, "raw_bbi_temperature\\<user id>.csv"), " from the Sensor Bio dashboard export: beat-to-beat intervals and skin temperature. Several files from one band can go in together."),
+              h("p", { class: "bd-zone__what" }, "Look for the beat-to-beat file in your Sensor Bio dashboard export, named ", h("b", {}, "raw_bbi_temperature\\<user id>.csv"), ". It holds heartbeat timing and skin temperature. You can drop several files from the same band at once."),
               h("div", { class: "bd-zone__acts" }, btnPick(), btnSample()))));
       } else if (phase === "working") {
         const st = prog?.stage || "read", frac = Math.max(0, Math.min(1, prog?.fraction || 0));
@@ -138,7 +142,7 @@ export default {
         zone.replaceChildren(
           h("div", { class: "bd-zone__cut" },
             h("p", { class: "bd-zone__k" }, e.demo ? h("span", { class: "chip chip--sim" }, "A deliberately wrong file") : null, e.label ? h("span", {}, e.label) : null),
-            h("h2", { id: "bd-zone-title", class: "bd-zone__title bd-zone__title--say" }, e.title || "That file did not read."),
+            h("h2", { id: "bd-zone-title", class: "bd-zone__title bd-zone__title--say" }, e.title || "We couldn't read that file."),
             h("div", { class: "bd-zone__foot" },
               h("div", { class: "bd-zone__what" }, (e.lines || []).map(t => h("p", {}, t))),
               h("div", { class: "bd-zone__acts" }, btnPick("Choose another file"), btnSample()))));
@@ -151,7 +155,7 @@ export default {
               h("h2", { id: "bd-zone-title", class: "bd-strip__name" }, mem.file.sample ? "The synthetic sample, scored" : "Your file, scored"),
               h("p", { class: "micro" }, `${mem.file.label}, ${bytes(f.bytes ?? mem.file.bytes)}. `,
                 f.first_sample_ms != null ? `First sample ${fmt.stamp(f.first_sample_ms)}, last ${fmt.stamp(f.last_sample_ms)}. ` : "",
-                `Scored in ${fmt.num((m.ms?.total ?? 0) / 1000, 1)} s. A file cut short is not detected, so check those two dates.`)),
+                `Scored in ${fmt.num((m.ms?.total ?? 0) / 1000, 1)} s. We can't tell if an export stopped early, so check that those two dates look right to you.`)),
             h("div", { class: "bd-strip__acts" },
               h("button", { class: "btn btn--quiet", type: "button", onclick: pick }, "Choose another file"),
               h("button", { class: "btn bd-forget", type: "button", onclick: forget }, "Forget this file"))));
@@ -167,8 +171,8 @@ export default {
       const total = list.reduce((s, f) => s + (f.size || 0), 0);
       mem.file = { label: label || (list.length > 1 ? `${list.length} files` : "One file"), bytes: total, sample, demo, files: list.length };
       mem.result = null; mem.summary = null; mem.error = null;
-      if (total === 0 && !demo) return fail({ title: "That file is empty.", lines: [`It holds 0 bytes, so there is nothing to score. The export to choose is raw_bbi_temperature\\<user id>.csv, which runs to megabytes for a few days of wear.`] });
-      if (total > MAX_BYTES) return fail({ title: "That file is too big for one tab.", lines: [`It is ${bytes(total)}. This page reads up to ${bytes(MAX_BYTES)} at a time, because a browser tab can run out of memory past that. Choose fewer files, or a shorter export.`] });
+      if (total === 0 && !demo) return fail({ title: "That file looks empty.", lines: [`There's nothing inside it (0 bytes). Try the raw_bbi_temperature\\<user id>.csv file from your Sensor Bio export; a few days of wear is usually several megabytes.`] });
+      if (total > MAX_BYTES) return fail({ title: "Too large to read at once.", lines: [`It's ${bytes(total)}, and this browser tab can safely hold up to ${bytes(MAX_BYTES)} at a time. Try fewer files at once, or a shorter date range.`] });
       phase = "working"; prog = null; held = false; t0 = performance.now();
       ctx.setQuery({ state: hold ? "working" : null, sample: sample && !hold ? "1" : null, rec: null });
       live.textContent = `Reading ${mem.file.label} in this browser.`;
@@ -183,12 +187,14 @@ export default {
     async function runSample({ holdIt = false } = {}) {
       hold = holdIt;
       await ready;                                  // the worker's own code loads first, so it is not counted as the file's
-      net.start();                                  // the sample's own request is counted, and listed as the sample
       try {
         let r = await fetch(SAMPLE_URL, { cache: "no-store" });
         if (r.status === 404) r = await fetch(SAMPLE_COPY, { cache: "no-store" });
         if (!r.ok) throw new Error(`the server answered ${r.status}`);
         const blob = await r.blob();
+        // the count starts once the sample is in memory, as it does once your own file is chosen; the box says so
+        mem.file = { sample: true };
+        net.start();
         run([new File([blob], "exportlab_sample.csv", { type: "text/csv" })], { label: "exportlab_sample.csv (synthetic, no person's data)", sample: true, started: true });
       } catch (err) { fail({ title: "The sample did not load.", lines: [`data/exportlab_sample.csv could not be read from this app's folder (${err.message}). Your own file still works: drop it on the block.`] }); }
     }
@@ -205,11 +211,11 @@ export default {
       const out = mem.result;
       if (!out.meta?.counts?.readings) {
         const w = out.warnings || [];
-        return fail({ title: "Nothing to score in this file.", lines: w.length ? w : ["The file was read, but no 45 seconds in it held the 20 heartbeat intervals a reading needs."] });
+        return fail({ title: "Not enough beats to score.", lines: w.length ? w : ["We read the file, but no 45-second stretch in it held the 20 heartbeats a reading needs. The file may be very short, or from a time the band wasn't snug on your wrist."] });
       }
       phase = "done";
       ctx.setQuery({ state: mem.file.sample ? null : "done", sample: mem.file.sample ? "1" : null });
-      live.textContent = `Scored: ${fmt.plural(out.meta.counts.readings, "reading")} over ${fmt.plural(out.meta.counts.days, "day")}. ${fmt.plural(net.list().length, "request")} since the file was chosen.`;
+      live.textContent = `Scored: ${fmt.plural(out.meta.counts.readings, "reading")} over ${fmt.plural(out.meta.counts.days, "day")}. ${fmt.plural(net.list().length, "request")} since the ${mem.file.sample ? "sample was loaded" : "file was chosen"}.`;
       draw(true);
     }
     function forget() {
@@ -217,7 +223,7 @@ export default {
       phase = "empty"; hold = false; held = false;
       boot(mem.thresholds);
       ctx.setQuery({ state: null, sample: null, rec: null });
-      live.textContent = "Forgotten. The result is gone from memory and the worker that held the file was stopped. Nothing was stored, so there is nothing else to clear.";
+      live.textContent = "Cleared. Your file and its results are gone from this tab's memory. Nothing was saved in this browser, so there is nothing else to clear.";
       draw();
       zone.querySelector(".bd-zone__btn")?.focus();
     }
@@ -237,7 +243,7 @@ export default {
           if (hold) { held = true; drawZone(); return; }
           finish();
         } else if (d.type === "error") {
-          fail({ title: "That file did not read.", lines: [d.message], demo: !!mem.file?.demo });
+          fail({ title: "We couldn't read that file.", lines: [d.message], demo: !!mem.file?.demo });
         }
       },
     };

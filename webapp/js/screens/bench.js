@@ -40,6 +40,8 @@ export default {
       const protos = items.filter(e => e.status === "PROTOTYPE"), studies = items.filter(e => e.status === "STUDY"), moved = items.filter(e => e.status !== "PROTOTYPE" && e.status !== "STUDY");
       const onBench = protos.length + studies.length;
       const tiles = new Map();
+      // two big posters lead; the rest run three to a row, and a row that would end two short closes on two big ones instead
+      const protoSize = (i, n) => i < 2 || ((n - 2) % 3 === 2 && i >= n - 2) ? "big" : "mid";
 
       /* ---------- the head: the claim, the zero, the tally ---------- */
       const tallyRow = e => h("li", {},
@@ -51,12 +53,12 @@ export default {
       const tally = h("aside", { class: "bn-tally", "aria-label": "Bench tally" },
         h("div", { class: "bn-tally__paper" },
           h("p", { class: "bn-tally__top" }, h("b", {}, "Even Keel"), h("span", {}, "bench tally")),
-          h("p", { class: "bn-tally__built" }, `Printed from proto/manifest.json, ${manifest.built ? manifest.built.replace("T", " ") : "date not recorded"}`),
+          h("p", { class: "bn-tally__built" }, manifest.built && !Number.isNaN(Date.parse(manifest.built)) ? `Printed ${fmt.stamp(Date.parse(manifest.built))}` : "Print date not recorded"),
           h("ol", { class: "bn-tally__rows" }, [...protos, ...studies].map(tallyRow)),
           h("dl", { class: "bn-tally__sum" },
             h("div", {}, h("dt", {}, "Prototype"), h("dd", {}, fmt.int(protos.length))),
             h("div", {}, h("dt", {}, "Study"), h("dd", {}, fmt.int(studies.length))),
-            moved.length ? h("div", {}, h("dt", {}, "Moved to the Lab"), h("dd", {}, fmt.int(moved.length))) : null,
+            moved.length ? h("div", {}, h("dt", {}, "Left the bench"), h("dd", {}, fmt.int(moved.length))) : null,
             h("div", { class: "bn-tally__zero" }, h("dt", {}, "Tested on people it has never seen"), h("dd", {}, "0"))),
           h("p", { class: "bn-tally__foot" }, "Tap a line to find its tile.")));
 
@@ -105,7 +107,7 @@ export default {
         h("div", { class: "bn-wall__head" },
           h("h2", { id: "bn-h-protos" }, "Prototypes"),
           h("p", { class: "section__lede" }, "Working features on the wearer's own data, a recording, or the band live. Each one is stamped, because none has met a stranger yet.")),
-        h("div", { class: "bn-grid" }, protos.map((e, i) => tile(e, i < 2 ? "big" : "mid"))));
+        h("div", { class: "bn-grid" }, protos.map((e, i) => tile(e, protoSize(i, protos.length)))));
       const wallStudies = studies.length ? h("section", { class: "bn-wall bn-wall--studies", "aria-labelledby": "bn-h-studies" },
         h("div", { class: "bn-wall__head" },
           h("h2", { id: "bn-h-studies" }, "Studies"),
@@ -113,7 +115,7 @@ export default {
         h("div", { class: "bn-grid" }, studies.map(e => tile(e, "small")))) : null;
       const left = moved.length ? h("section", { class: "bn-left", "aria-labelledby": "bn-h-left" },
         h("h2", { id: "bn-h-left" }, "Left the bench"),
-        h("p", { class: "section__lede" }, "These started here as prototypes and are now chapters of the Lab, with their receipts."),
+        h("p", { class: "section__lede" }, "These started here and moved into the app. They keep what they earned: a Lab chapter carries its receipt, and a tab that is still untested still says PROTOTYPE."),
         h("ul", { class: "bn-left__list" }, moved.map(e => {
           const a = h("a", { href: at(e.url), id: `bn-${e.folder}` }, h("span", { class: "bn-left__tag" }, e.status), h("b", {}, e.title), h("span", { class: "bn-left__line" }, e.one_line));
           tiles.set(e.folder, a);

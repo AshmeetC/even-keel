@@ -29,5 +29,8 @@ export function heatGradient(dir = "90deg") {
   const [lo, hi] = HEAT_DOMAIN;
   return `linear-gradient(${dir}, ${HEAT_STOPS.map(([b, hex]) => `${hex} ${(((b - lo) / (hi - lo)) * 100).toFixed(1)}%`).join(", ")})`;
 }
-/** ink that reads on top of heat(bpm): black on the warm half, cream on the cool half */
-export function inkOn(bpm) { const [r, g, b] = heatRGB(bpm); return 0.2126 * r + 0.7152 * g + 0.0722 * b > 92 ? "#0C0A08" : "#FFF8E6"; }
+/** ink that reads on top of heat(bpm): whichever of black ink and cream has the higher WCAG contrast on that color */
+const lin = c => { c /= 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
+const lum = ([r, g, b]) => 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+const L_INK = lum([12, 10, 8]), L_CREAM = lum([255, 248, 230]);
+export function inkOn(bpm) { const L = lum(heatRGB(bpm)); return (L + 0.05) / (L_INK + 0.05) >= (L_CREAM + 0.05) / (L + 0.05) ? "#0C0A08" : "#FFF8E6"; }

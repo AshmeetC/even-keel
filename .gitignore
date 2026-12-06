@@ -36,3 +36,7 @@ appdata/_feature_layer_report.json
 app/ios/SPEC/_build_report.json
 webapp/LEAD_NOTES.txt
 
+# the SDK vendor's own documents (README, SDK_INTERFACE.md, example app) are not ours to redistribute:
+# fetch them again with app/ios/SPEC/FETCH_SDK_DOCS.md
+app/ios/SPEC/sdk/
+

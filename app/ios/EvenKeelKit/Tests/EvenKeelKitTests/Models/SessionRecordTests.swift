@@ -282,6 +282,7 @@ final class SessionRecordTests: XCTestCase {
         // Tiny values are padded to 8: 35 -> "z".
         XCTAssertEqual(SessionID.make(kind: "sim", nowMs: 35), "ek-sim-0000000z")
         XCTAssertEqual(SessionID.replay(of: "ek-breathe-mxc5cg00", n: 1), "ek-replay-mxc5cg00-r1")
+        XCTAssertEqual(SessionID.replay(of: "ek-sim-mxc5cg00", n: 2), "ek-replay-sim-mxc5cg00-r2")
         XCTAssertEqual(SessionID.savedSuffix("ek-rhythm-mxc5cg00"), "mxc5cg00")
     }
 }

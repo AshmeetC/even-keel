@@ -1,0 +1,153 @@
+[
+ {
+  "owner": "shell+lab",
+  "applied": 31,
+  "needs": [
+   "Rhythm owner (rhythm.js:123, rhythm/checks.js:47): the H1 'Nothing that needs a second look.' is reassurance from a low score (SCHEMA.md 227, round-02 #1). Use 'Nothing above the line.' / 'No repeat above the line.'. Also add `max-width: none` to .rh-ci__scale in rhythm.css (base.css p is 62ch, so the 100% end sits inside the 70-92 bar), and add the 1.28 to 'The line'.",
+   "Band owner (band/sections.js:120, band.js:186, sections.js:308): drop 'predicts'; start net.start() after the local sample is read so the hero does not say '1 REQUEST' under NOT UPLOADED; plain-language the not_checked strings (no worker_threads, RESULTS.md).",
+   "Breathe owner (breathe.js:630): the lede still quotes evidence.json's '9 of 10 cases' above the 86% final figure (SCHEMA.md 240). Use the final-test sentence.",
+   "Now owner (now.js): 'Usual centre' is UK spelling; use 'center'. The range bar now says 'your 8-in-10 range' as you asked.",
+   "Rhythm and Band owners: the field layers need the same touch fix I put in thermal.js: clear the readout on pointercancel and on window scroll, and remove the listener in destroy().",
+   "proto/stage owner: word-spacing on .st-say; Escape should go to '../../#/breathe'; a tap-to-start on phones; trace labels collide at 390. proto/findrate owner: word-spacing, the collapsed disc at 390, and the shared .pbar.",
+   "Bench / manifest owner: '05 Try it with your own band' still points at the unstamped /proto/band/ duplicate. Point it to /#/band?sample=1. Point privacy and cards under Left the bench to #/lab?section=privacy and #/lab?section=cards.",
+   "Data owner (longview.json): the Liang 2023 and Ding 2025 'reason' strings carry figures SCHEMA.md forbids. The Lab now strips them on screen, but the source still has them.",
+   "Deck / pitch owner: the Pacer check slip on Lab, Signed receipts now headlines 0.863 (30 s), with 0.753 shown as the pre-registered primary. The 4-stop arc is in REHEARSAL.md section 8."
+  ],
+  "still_wrong": [
+   "Lab's tappable receipt digits are about 42 px wide at 390 (round-02 #32). I left them: a 44 px minimum would spread out the digits of the poster numeral, and the miss is 2 px.",
+   "Personal baseline still wears HELD UP, with 'Final pending' beside it and an asterisk on the tally. Judge 1 suggested 'Validated only'. I kept the grade and its label, because the hero tally is 5/2/3 and the pending state is already printed in three places.",
+   "Nothing new on the signal path: the Phone app node still says 'Never compiled or run yet'. That stays until real beats have flowed from the SDK.",
+   "Not testable headless: the nav-tab and sync guards against ending a Breathe session were only checked in code, not pictured, because no session was running. The same goes for the touch-scroll fix on the map, which needs a real touch screen.",
+   "The privacy scatter key at 390 is drawn (seen at 1440), but my 390 picture put it under the sticky bar."
+  ],
+  "summary": "I fixed everything in my files that a judge could call wrong or dishonest, plus the first-look, contrast and warmth items. I pictured every touched screen at 1440x900 and 390x844 with --live. Every picture reported \"script errors: none\". The pictures are webapp\\shots\\s3_*.png.\n\nTruth and honesty\n- **Liang 2023 figures:** Lab, How the long view was checked, Dropped list. The Liang 2023 hazard ratios no longer print (SCHEMA.md section 6). Any bracket with a number in a dropped paper's reason is re"
+ },
+ {
+  "owner": "now",
+  "applied": 17,
+  "needs": [
+   "UI owner (js/ui/rangebar.js): still says 'above/inside your usual range' and 'Your usual range: ...'; Now calls this band 'your 8-in-10 range'. Also round-02 #21: a night dot touches the 'E' of '8 OF 10 NIGHTS INSIDE' on Resting HR (keep y - r >= top + 30). Round-02 #12: '9 OF 10 NIGHTS INSIDE' on pink fails contrast (4.47:1).",
+   "UI owner (js/ui/thermal.js): the '100' and '90' contour labels on the upper-right peak touch each other (round-02 #21: keep labels at least 26 px apart). Also from last round: add pointercancel and a scroll listener that clear the readout, so it does not stay stuck on a phone.",
+   "UI owner (js/ui/chart.js autosize): round-02 #9 reports ResizeObserver loop errors on #/. They did not show in my --live runs, but deferring the redraw by one animation frame is the safe fix.",
+   "UI owner (js/ui/syncpanel.js): the yellow band headlines 'NEWEST READING 35 HOURS AGO' in poster type. Presenter: sync before 6 PM so that number is small and the night card shows a real last night.",
+   "Nights / data owner: the nightly receipt still prints dev notes from data/nightly_evidence.json (sealed confirmation in features/RESULTS.md, 'open-half people', shuffle p-value). This is carried over from last round."
+  ],
+  "still_wrong": [
+   "At 1440x900 the map's rows are flatter than its natural shape (about 30 px tall instead of 44). This is deliberate so the whole fortnight fits under the card; on a taller screen it goes back to its natural shape.",
+   "On a phone the first screen is the night card alone; the map starts after it. The layout was designed that way, and the 1440 fit requirement does not apply at 390."
+  ],
+  "summary": "At 1440x900, #/ now shows the night card, the whole map from Nov 19 to Dec 4 (including the NO READINGS stretch and the pulsing LATEST marker), the hour axis, the 78 BPM reading, the map title and the heart-rate colour key, all in the first screen. Nothing is cut at the fold. I took pictures with --live of #/, #/?night=latest and #/?asof=night at 1440x900 and 390x844, plus tall pictures of the full page at both widths, and none showed a script error. They are in C:\\Users\\DarkerCyan\\sensorbio\\web"
+ },
+ {
+  "owner": "breathe+stage",
+  "applied": 38,
+  "needs": [
+   "iOS / phone owner (app/ios SPEC PacerClock): the phone pacer runs 4 s in, 6 s out (inhaleFraction 0.4), while web Breathe, Stage and Find your rate run 5 s in, 5 s out. Pick one before the pitch. If the phone stays 4/6, tell the Breathe owner to add an inhale fraction to paintPacer in breathe.js, stage.js and findrate.js; the pacer check scores frequency only, so it is unaffected.",
+   "Bench manifest owner (proto/bench/build_manifest.py and manifest.json): pick up the updated proto/stage/bench.json (url /proto/stage/?source=replay, needs_note, pitch_line) and proto/findrate/bench.json (pitch_line 'Six a minute is the usual advice...'). Find your rate's bar links to #/bench?open=findrate, so please confirm open= works for findrate.",
+   "evidence.json / SCHEMA.md owner: pacer.slide still says 'about 9 of 10 cases ... about 5%'. Breathe no longer prints it; update or retire it so no other screen picks it up.",
+   "Presenter: on a phone, Stage mode now says 'Tap anywhere to start'. Esc and the corner '<- Breathe' link return to #/breathe."
+  ],
+  "still_wrong": [
+   "The stall states ('Signal paused', the disc staying blue) and the extra sentence after a live session that misses are checked only in code. No stand-in phone was run this round, so neither was pictured.",
+   "'Tap anywhere to start' on Stage is checked only in code: the headless browser reports a fine pointer, so the pictures show 'Space'.",
+   "The phone pacer's 4/6 phase does not match the web pacer's 5/5 (needs a decision; see needs_from_others).",
+   "Find your rate's 'Partly tested' paragraph is built once at page load. If a short replay recording shrinks the stages, it still names the default 45 s scored window (this was already so before my change)."
+  ],
+  "summary": "I made 38 fixes across Breathe, Stage mode and Find your rate. I pictured every changed state at 1440x900 and 390x844 with --live, and no shot reported a script error. The pictures are in C:\\Users\\DarkerCyan\\sensorbio\\webapp\\shots\\b3_*.png.\n\n**Truth fixes first:**\n- **Breathe's proof lede.** It quoted the validation-era \"about 9 of 10\". It is now worked out from the final-test numbers: \"86% of final-test cases (8 people, 95% interval 73 to 99%) ... let through about 3% of windows breathed 1 a mi"
+ },
+ {
+  "owner": "rhythm",
+  "applied": 16,
+  "needs": [
+   "Deck/presenter: the Rhythm headline is now 'No repeat above the line.' (the same words as Band) with '2 of 2,675 readings crossed the line, 75 hours apart.' under it. It no longer says 'Nothing that needs a second look.' The black block now reads 'It has never been tested on a real case from this band.' and the receipt row reads 'real cases tested on this band: none yet'. Update any slide or script that quotes the old lines.",
+   "Band owner: webapp/js/screens/band/sections.js:120 still says 'chance alone predicts'. SCHEMA.md forbids 'predicts'; suggested wording: 'about N would cross it by chance alone'.",
+   "Presenter (carried over from ROUND2): with the pitch server on 8770, don't run fake_phone.py --kind rhythm before the pitch. Simulated sessions stay listed until a restart."
+  ],
+  "still_wrong": [
+   "Phone checks have only been scored from stand-in sessions labelled SIMULATED, never from a real phone.",
+   "Only in the unlinked ?demo=second-look state: the two stacked Nov 26 tags sit close together, and the lower one almost touches its red dot. This is a cosmetic issue in a state that isn't linked."
+  ],
+  "summary": "I fixed everything in the three reports and ROUND2_REPORT that touches the Rhythm screen. Every capture ran with --live and showed no script errors: 1440x900 for the plain screen, ?reading=2033, ?demo=second-look, ?checks=replay and ?view=beats, plus a tall full-page capture; 390x844 for the plain screen, ?reading=2033, and ?checks=replay&view=beats.\n\nTruth fixes first:\n1. **Headline (round-02 #1).** The h1 no longer says \"Nothing that needs a second look\", which reassured from a low score. It n"
+ },
+ {
+  "owner": "nights",
+  "applied": 16,
+  "needs": [
+   "Data/pipeline owner (build_state.py): long-view sleep regularity (56.1) and the ledger's (55.9) come from separate calculations, and so do the bedtimes (6:05 AM vs 6:04 AM). Nights labels the difference; one calculation would remove it.",
+   "Data/pipeline owner: confirm the 6:05 AM time of falling asleep and 8:40 AM mid-sleep are real and not a time-zone shift. Judge 3 flagged it as possibly a bug. Nights now prints it plainly as '6:05 AM', so any error is easier to see.",
+   "Data owner (data/nightly_evidence.json reading.shows/does_not_show, kind): fix the build notes at the source ('shuffle p', 'features/RESULTS.md', 'open half'). Nights' receipt now cleans them at render, but other readers of the file would still see them.",
+   "UI owner (js/ui/chart.js autosize): review round-02 finding #4 says replaceChildren inside the ResizeObserver callback raises window error events. My --live shots show no script errors, but the fix belongs in chart.js.",
+   "Presenter: run one sync before 6 PM so Nights shows a real last night ('Last night' appears only when the newest night ended today)."
+  ],
+  "still_wrong": [
+   "At 1440 the 'Sun Nov 29 against your usual' heading still wraps to two lines. It reads fine and the evidence is above the fold.",
+   "On the phone, the shaded-band label printed under the axis keeps the yellow text halo, so it reads as highlighted text. It is legible and matches the key square.",
+   "On the phone, some exposure axis numbers are skipped where they would touch. The receipt and the chart's text alternative carry every value."
+  ],
+  "summary": "I made all the Nights fixes, checked against the review notes as the code stands now. Every state I touched was pictured at 1440x900 and 390x844 with --live, and no picture reported a script error. Pictures are in C:\\Users\\DarkerCyan\\sensorbio\\webapp\\shots\\n3\\.\n\nThings a judge would call wrong:\n- Beat-to-beat variation printed \"4.51 against 4.61\" with no unit. It now reads \"91 ms against 100, 8 earlier nights (compared on a log scale)\".\n- Small ink text on hot pink failed contrast. The long-view"
+ },
+ {
+  "owner": "band",
+  "applied": 24,
+  "needs": [
+   "Bench / manifest owner (webapp/proto/manifest.json, proto/bench/build_manifest.py): round-02 #10 and judges.md. Point the Bench 'Your band' entry at /#/band?sample=1 instead of the stale /proto/band/ copy. That copy has no PROTOTYPE stamp, shows raw null values and still prints the banned 'Nothing that needs a second look.' (proto/band/screen.js:1187). Retire it or redirect it.",
+   "server.py owner: serve .csv so data/exportlab_sample.csv loads directly. Then js/screens/band/exportlab_sample.csv.txt can be deleted (band.js already tries the .csv first).",
+   "Pitch script owner: #/band?sample=1 now shows '0 REQUESTS \u2026 since the sample was loaded. Nothing uploaded.' rather than '1 request'. Update any line that quotes '1 REQUEST'."
+  ],
+  "still_wrong": [
+   "The black request box on a phone is tall (the 0, a 4-line caption and the 3-line 'Counting began\u2026' note). It reads clearly but pushes the scored strip down. I left it because the 0 is the screen's proof.",
+   "On the 2-day hour strips, a few cream numbers on pink-purple cells are about 4.2:1 contrast. They are 19px bold display digits, so they pass AA for large text. heat.js inkOn already uses WCAG luminance, so I made no change."
+  ],
+  "summary": "Your Band now opens on a yellow \"0 REQUESTS\" proof. On #/band?sample=1 at 1440x900 the first screen shows YOUR BAND, a black bar with a big yellow 0 and \"made over the network since the sample was loaded. Nothing uploaded.\", the synthetic-sample strip, and the whole 575 numeral with its 2 LOCAL DAYS block. Before, it showed \"1 REQUEST\" and cut 575 off at the bottom.\n\nTruth fixes first:\n- The banned word \"predicts\" is gone from the rhythm sentence. It now says about 1 ordinary reading in 2,000 st"
+ },
+ {
+  "owner": "bench+prototypes",
+  "applied": 24,
+  "needs": [
+   "Stage owner (proto/stage/bench.json): pitch_line still says 'This is my heartbeat, live from the band', and url is /proto/stage/. Set url to /proto/stage/?source=replay and use the replay pitch_line now in build_manifest.py OVERRIDE['stage'], then remove that override entry. Also (judges): the bottom-left PROTOTYPE stamp sits right beside the PACER CHECK HELD UP receipt in ?state=done, so make clear the stage display is the prototype and the scoring rule is the tested part.",
+   "Find your rate owner (proto/findrate/bench.json): pitch_line still says 'Everyone is told to breathe at six a minute ... the pacer check we already tested'. Adopt the line in build_manifest.py OVERRIDE['findrate'], then remove that entry.",
+   "proto/band owner: /proto/band/ is now orphaned from the Bench (the tile opens #/band?sample=1). It still has no PROTOTYPE stamp and prints the banned 'Nothing that needs a second look.' (screen.js:1187). Redirect it to ../../#/band or delete it.",
+   "Presenter: the Bench now reads 7 prototypes, 7 studies, 0 of 14, with Your band under 'Left the bench'. Any script or slide quoting 15 or '05 Try it with your own band' should change."
+  ],
+  "still_wrong": [
+   "The trust card's 'Save as picture' (now an ink OFF USUAL RANGE stamp and OFF squares) was checked in code only, because no picture clicks Save.",
+   "The Two sensors phone source rows are even but do not span the full width (the band row is about 85% wide). This is cosmetic.",
+   "The Calm-or-slow 'LIVE BAND' recording button keeps its short label for lack of space. The Bench jump link to that page now says '(not yet run)'.",
+   "Review #25 (turn the Bench into poster bands plus a ruled list) was skipped on purpose: it rebuilds a working screen hours before the pitch, and the judges were told to stay off the Bench on stage."
+  ],
+  "summary": "I applied 24 fixes across the Bench and my five prototypes. I pictured every page I touched at 1440x900 and 390x844 with --live, and none showed a script error (pictures are webapp\\shots\\b3_*.png).\n\n**Truth fixes first:**\n- **Trust card:** the off week no longer gets a red alarm. \"WORTH A CALL\" (on screen and in the saved picture) is now an ink \"OFF USUAL RANGE\" stamp. The red \"!\" on the night squares now reads \"OFF\". The bold line now says \"Off the usual range, not an alarm.\" SCHEMA.md treats t"
+ },
+ {
+  "owner": "ios",
+  "applied": 24,
+  "needs": [
+   "A Mac with Xcode 16.3+ (or the Xcode version that knows the phone's iOS) to run the first build and `swift test` in app/ios/EvenKeelKit. Nothing Swift could be compiled on this Windows machine (no toolchain).",
+   "The band wearer, for the five-minute tests R1, R2, R3 and R4. Whether `bbi` emits, and its timestamp unit, decides the whole demo.",
+   "The laptop owner, to restart webapp/server.py with --host 0.0.0.0 --live-token, so the phone's push to the live server can be checked (P2 step 7).",
+   "Whoever owns SPEC/TEST_PLAN.md: its Simulator steps may still expect `ek-breathe-`, `ek-rhythm-` or `ek-replay-` ids. In the Simulator the ids are `ek-sim-` and `ek-replay-sim-`. Not updated here; it was outside the three runbook files named."
+  ],
+  "still_wrong": [
+   "Nothing has been compiled. Every fix, including the new MAC_DAY table, was checked by reading only, against SDK_INTERFACE.md and the example app, not against the binary SDK's generated interface.",
+   "Rhythm Settle still waits forever when the band stream fails: it shows the failure text but never returns to the ready screen, unlike Breathe. This was left as designed (review item 12b, second half).",
+   "Calls in nonisolated code paths to the SDK's @MainActor cancelCurrentRecording() (BandMonitor.discardRunningRecording and RecordingController.stop are marked @MainActor, but the singleton classes are not) depend on how the Swift 6.1 compiler treats them in Swift 5 mode. MAC_DAY row 8 has the fix if they fail."
+  ],
+  "summary": "I checked every item in gemini/reviews/ios-01.md against SDK_INTERFACE.md, the example app, the other Swift files and features/js. I applied the items that were right, fixed some reasoning that was wrong, and updated the runbook. No Swift compiler is installed on this machine, so nothing was built. `node EvenKeelKit/Tools/check_vectors_js.mjs` still passes: all 7 vector files match features/js. The kit edits only bring Swift in line with features/js; no constant, threshold or window rule changed"
+ },
+ {
+  "owner": "submission",
+  "applied": 10,
+  "needs": [
+   "Repository owner: app/ios/SPEC/sdk/ is already in the pushed history of origin/main. Before anything is made public, run git rm -r --cached app/ios/SPEC/sdk and publish from a fresh history (a new repository via an orphan branch, as in checklist.md); otherwise the vendor's documents are published.",
+   "Webapp owner: a fresh clone cannot render the app because webapp/data/state.json is git-ignored, and build_state.py also needs E:\\sensorbio\\research\\benchmarks\\twin\\tools. A synthetic state.json would let judges run it; this is outside my files.",
+   "Webapp owner (optional): on #/lab?section=cards the receipt shown first is the Pacer card with the 20-second window (0.753), not the 30-second one (0.863). The pitch is written so it does not depend on which number shows.",
+   "Team: the three decisions (opening story, the wearer's consent to show real nights, who presents), choosing the pitch version by 3:00 PM per the MAC_DAY cut lines, filling in Q&A question 13, and committing the new files. Other people's uncommitted edits under webapp/ and app/ios/ are also in the working tree."
+  ],
+  "still_wrong": [
+   "The pitch's opening words (Sun Nov 29, 4 h 06 min, 0 of 5 moved) are from the current state.json; after the band sync they must be re-read from the card.",
+   "The main pitch version depends on the phone app, which has never been built or run; only the fallback paths (REPLAY, SIMULATED, static screens) were seen working in screenshots.",
+   "devpost.md is about 560 words of prose (630 counting markdown), a little over the 500 target.",
+   "The Mermaid diagram in ARCHITECTURE.md was checked by eye only, not rendered."
+  ],
+  "summary": "I've written all the submission files. Every number in them is checked against features/RESULTS.md, results.json, program.json, privacy.json, beats_stopped.json or SCHEMA.md; final-test results lead, each with its interval, and anything I couldn't trace is cut. Before 4 PM the team has two things to deal with:\n\n1. **The SDK vendor's documents are still in the repository's history.** app/ios/SPEC/sdk/ was committed and pushed to origin/main earlier. Adding it to .gitignore doesn't remove it, so m"
+ }
+]

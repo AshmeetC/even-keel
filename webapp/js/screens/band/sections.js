@@ -114,10 +114,10 @@ function rhythm(out, o, sim, A) {
       h("div", {},
         h("p", { class: "bd-count__k" }, sim(), "Irregular rhythm, same rule as the Rhythm screen"),
         h("h2", { class: "bd-rhythm__verdict" }, verdict),
-        h("p", { class: "micro" }, "A wellness screen, never a diagnosis. A quiet field is not an all-clear.")),
+        h("p", { class: "micro" }, "A wellness check, never a diagnosis. A quiet field can't rule anything out.")),
       h("div", { class: "bd-rhythm__words" },
         h("p", {}, h("b", {}, `${fmt.int(nx)} of ${fmt.plural(n, "reading")}`), " scored above the line. ",
-          A.budgetN ? `The line sits where 1 reading in ${fmt.int(A.budgetN)} from band wearers the model never saw lands above it, so chance alone predicts about ${fmt.num(A.expected, 1)} for this many. ` : "",
+          A.budgetN ? `The line is set so about 1 ordinary reading in ${fmt.int(A.budgetN)} still crosses it, so about ${fmt.num(A.expected, 1)} of this many would land above it by chance. That rate was set on a small group of band wearers the model never saw; one person's rate can differ several-fold. ` : "",
           A.closest ? (A.persistent ? `Two of them fell ${span(A.closest.hours)} apart, inside the ${WINDOW_H}-hour window.` : `The closest two were ${span(A.closest.hours)} apart; only two inside ${WINDOW_H} hours would change the verdict.`) : `Only two inside ${WINDOW_H} hours would change the verdict.`),
         h("p", { class: "small" }, `The ${WINDOW_H}-hour window is the app's own rule of thumb and has not been tested. One reading above the line is a candidate, never an alert.`),
         h("div", { class: "claim" }, receiptTab("rhythm")))),
@@ -228,7 +228,7 @@ function steps(out, o, sim) {
       idx.length ? h("ol", { class: "bd-steps__list" }, list.map(i => h("li", {}, h("b", {}, dayTime(r.t_ms[i])), h("span", {}, `up ${fmt.num(r.arousal[i], 1)} bpm, to ${fmt.num(r.hr[i])} bpm`))),
         idx.length > list.length ? h("li", { class: "micro" }, `and ${fmt.int(idx.length - list.length)} earlier`) : null)
         : h("p", {}, "No reading in this file stepped up that far.")),
-    h("div", { class: "claim bd-claim" }, h("p", { class: "small" }, "These are steps in a number, nothing more: not stress, not anxiety, not a rate of anything.", (() => { const c = o.lab?.independent_check?.arousal_flags_same_wearer_same_readings; return c ? ` On the team's own wearer the same rule marked ${fmt.int(c.export_view_without_them)} steps from the file alone, against ${fmt.int(c.app_view_with_sleep_sessions_and_steps)} in the app, which knows sleep and steps.` : ""; })()), receiptTab("arousal")));
+    h("div", { class: "claim bd-claim" }, h("p", { class: "small" }, "These are steps in a number, nothing more: not stress, not anxiety, not a rate of anything.", (() => { const c = o.lab?.independent_check?.arousal_flags_same_wearer_same_readings; return c ? ` On one team member's own export the same rule marked ${fmt.int(c.export_view_without_them)} steps from the file alone, against ${fmt.int(c.app_view_with_sleep_sessions_and_steps)} in the app, which knows sleep and steps.` : ""; })()), receiptTab("arousal")));
 }
 
 /* ---------- 7. what the file cannot say ---------- */
@@ -259,7 +259,7 @@ function plainAssumptions(out) {
     m.rhythm_learned?.available ? `A reading is above the rhythm line when its learned score is over ${fmt.num(th.rhythm_learned, 2)}: the level that flagged 1 reading in 2,000 on band wearers the model never saw. One reading above it is a candidate, not a finding, and a low score is not reassurance.`
       : `The learned rhythm score was not computed (${m.rhythm_learned?.reason || "no reason given"}), which is not the same as clear.`,
     "Breathing rate from heartbeat timing was tested on public recordings at slow rates only, and never against a reference on the band.",
-    "Every flag is a candidate on a wellness device. Nothing here detects, diagnoses or rules out a condition.",
+    "Every flag is only a candidate moment on a wellness device. Nothing here is a diagnosis, and nothing here rules a condition out.",
   ];
   return list.concat(raw.slice(9));
 }
@@ -272,7 +272,7 @@ function proof(out, o, sim) {
   return h("section", { class: "section bd-proofsec" },
     h("div", { class: "bd-proofsec__words" },
       h("h2", {}, "Read and scored in this browser; not uploaded."),
-      h("p", { class: "section__lede" }, `${n === 0 ? "No request was made" : `${fmt.plural(n, "request")} ${n === 1 ? "was" : "were"} made`} by this page or its scoring worker since the file was chosen${n ? `, all ${list.every(e => e.local) ? "to this app's own folder" : "listed at the top of the page"}` : ""}. The browser's own record of requests is the source of that count; it starts when the file is chosen, or when the scoring worker has finished loading its own code, if that is later.`),
+      h("p", { class: "section__lede" }, `${n === 0 ? "No request was made" : `${fmt.plural(n, "request")} ${n === 1 ? "was" : "were"} made`} by this page or its scoring worker since the file was chosen${n ? `, all ${list.every(e => e.local) ? "to this app's own folder" : "listed at the top of the page"}` : ""}. The browser's own record of requests is the source of that count; it starts when ${o.file?.sample ? "the sample has been loaded from this app's own folder" : "the file is chosen"}, or when the scoring worker has finished loading its own code, if that is later.`),
       h("p", { class: "small" }, "The result is held in this tab's memory only: nothing is saved in the browser and nothing goes in the address. Forgetting the file stops the worker that read it."),
       h("div", { class: "claim" }, h("button", { class: "btn bd-forget", type: "button", onclick: () => document.querySelector(".bd-strip .bd-forget")?.click() }, "Forget this file"),
         h("button", { class: "receipt-tab", type: "button", onclick: () => openLabReceipt(() => o.lab, o.ctx) }, h("span", {}, "Receipt")))),
@@ -298,14 +298,14 @@ export function labReceipt(lab, { inline = false } = {}) {
         row("files", fmt.int(p.files)), row("readings", fmt.int(p.readings)),
         ...["hr", "rhythm", "rhythm_learned", "breath"].filter(k => p.columns?.[k]).map(k => row(`${({ hr: "heart rate", rhythm: "rhythm score", rhythm_learned: "learned rhythm score", breath: "breathing rate" })[k]}, outside tolerance`, `${fmt.int(p.columns[k].outside_tolerance)} of ${fmt.int(p.columns[k].compared)}`)),
         row("values left empty", fmt.int(empty))),
-      lab.independent_check?.hostile_files_through_the_worker && h("div", { class: "receipt__item" }, h("dt", {}, "Wrong files fed to it"),
-        row("ended in a plain error", fmt.int(lab.independent_check.hostile_files_through_the_worker.plain_error_message?.length || 0)),
+      lab.independent_check?.hostile_files_through_the_worker && h("div", { class: "receipt__item" }, h("dt", {}, "Unusable files fed to it"),
+        row("ended with a clear message", fmt.int(lab.independent_check.hostile_files_through_the_worker.plain_error_message?.length || 0)),
         row("ended with no readings and a warning", fmt.int(lab.independent_check.hostile_files_through_the_worker.result_with_no_readings_and_a_warning?.length || 0))),
       lab.browser_check && h("div", { class: "receipt__item" }, h("dt", {}, "Browser it ran in"), h("dd", { class: "who" }, lab.browser_check.browser))),
     h("hr", { class: "receipt__cut" }),
     h("section", {}, h("h3", {}, "What it cannot tell you"),
-      h("p", {}, "Matching is agreement between two copies of the same method, not accuracy: no score has been checked against a reference on the band. Only the team's own wearer's files and synthetic files have been run, so other firmware may read differently. A file cut short is not detected.")),
-    (lab.not_checked || []).length ? h("section", { style: "margin-top:10px" }, h("h3", {}, "Not checked"), h("ul", {}, lab.not_checked.map(t => h("li", {}, `- ${t}`)))) : null,
+      h("p", {}, "Matching is agreement between two copies of the same method, not accuracy: no score has been checked against a reference on the band. Only the team's own wearer's files and synthetic files have been run, so other firmware may read differently. An export cut short is not caught automatically.")),
+    (lab.not_checked || []).length ? h("section", { style: "margin-top:10px" }, h("h3", {}, "Not checked"), h("ul", {}, lab.not_checked.map(t => h("li", {}, `- ${plainNotChecked(t)}`)))) : null,
   ];
   const head = h("div", { class: "receipt__head" }, h("h2", {}, "Export Lab"), stamp("none"),
     h("p", { class: "receipt__meta" }, `Printed from data made ${lab.made_local}`));
@@ -318,6 +318,16 @@ export function labReceipt(lab, { inline = false } = {}) {
       h("div", { class: "receipt__print" }, head, h("hr", { class: "receipt__cut" }), body,
         h("p", { class: "receipt__foot", style: "margin-top:14px" }, "A wellness device. Every flag is a candidate, never a diagnosis."))));
 }
+/** exportlab.json's not_checked list in plain words: the same limits, without file or module names. Anything new is shown as written. */
+const NOT_CHECKED_PLAIN = [
+  [/^a person using the file picker/i, "a person choosing or dragging in a file by hand (the tests fed files to the scoring code directly, plus one scripted run in a browser)"],
+  [/^browsers other than/i, "browsers other than the one named above"],
+  [/^exports from other firmware/i, "exports from other firmware or dashboard versions, or from any band but the team's"],
+  [/^real exports larger than/i, "real exports larger than our own wearer's (one 30.9 MB synthetic file was run)"],
+  [/^accuracy of any score/i, "the accuracy of any score on the band"],
+];
+function plainNotChecked(t) { const hit = NOT_CHECKED_PLAIN.find(([re]) => re.test(String(t))); return hit ? hit[1] : t; }
+
 /** Opens the Export Lab receipt as a sheet; getLab() may still be loading, so it waits for it. */
 export async function openLabReceipt(getLab, ctx) {
   let lab = getLab();

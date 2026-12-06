@@ -24,6 +24,16 @@ and the six-window check landing; the phone shows its own verdict and receipt. E
 - The web Breathe screen runs its own session: it anchors its six windows on the first beats that arrive after
   someone presses its own start, not on the phone's `"start"` push. Phone and laptop verdicts are two scorings of
   the same beats and can differ by a window edge. Start both within a second of each other (rehearsal below).
+- Second read-through (`gemini/reviews/ios-01.md`, checked item by item against the SDK interface and example
+  app, Sunday before 1 PM). Fixed: simulated beats now count as the stream, so the Simulator pushes to
+  `fake_relay.py` with no band and no START STREAM, and Home's BREATHE / RHYTHM CHECK are enabled under
+  simulated beats; the pairing sheet always closes the SDK transaction (`.onDisappear { endPairing }`, sheet no
+  longer torn down when the "No band" block disappears); sign-out no longer unpairs locally first (the SDK's
+  `signOut()` unlinks server-side itself); `hydrateSession()` result read with `if case`; with no laptop
+  address Breathe and Rhythm queue nothing (no stale flood later); relay session starts at the engine's t0;
+  `ppg.t0_ms` is Unix ms; a replay of a simulated session is `ek-replay-sim-...` (laptop marks it simulated);
+  kit feature ports now carry the same invalid-input guards as `features/js` (pacer, lstsq, breath, rhythm,
+  arousal, bursts; no change on valid input). Still nothing compiled.
 
 ## 1:00 to 1:15. Install and start the slow things (everyone)
 
@@ -40,8 +50,29 @@ and the six-window check landing; the phone shows its own verdict and receipt. E
 - Agent A: package P0. Build for the phone, fix errors with the P0 table, smallest change each time.
 - Agent B: package P5 then the kit halves of P2 to P4 (`swift test --filter Relay`, `Breathe`, `Rhythm`).
 - Agent C: once A's first build is green, build for the Simulator and walk P2 steps 3 to 5 with
-  `python3 Tools/fake_relay.py --port 8770 --token demo` and Settings > Simulated beats.
+  `python3 Tools/fake_relay.py --port 8770 --token demo` and Settings > Simulated beats (pushes start by
+  themselves once an address is set; Simulator session ids are always `ek-sim-...`).
 - Hard fallback at **1:50** if the XcodeGen project still will not build: BUILD_ON_MAC Path B.
+
+### If the first build fails
+
+The ten errors most likely on this code, most likely first. One fix each; smallest change; never Swift 6 mode.
+The full P0 table in `WORK_PACKAGES.md` has the rest (signing, trust, sign-in).
+
+| # | Error text (start of it) | Fix |
+|---|---|---|
+| 1 | `No such module 'SensorBioSDK'` | File > Packages > Reset Package Caches; target > General > Frameworks must list SensorBioSDK. |
+| 2 | `#error` in `fx_datatypes.h` (`FX_PLATFORM_...`) | Build Settings > Preprocessor Macros, every configuration: `FX_PLATFORM_UNIX=1` (project.yml sets it; check it survived). |
+| 3 | `No such module 'EvenKeelKit'` | project.yml: delete the `EvenKeelKit` package and its dependency, add `- path: EvenKeelKit/Sources/EvenKeelKit` under `sources`, `xcodegen generate` (app imports are `#if canImport`). |
+| 4 | `Value of type 'SB_SDK' has no member '$recordingState'` | Delete that two-line subscription in `BandMonitor.swift`; RecordingController already polls `activeRecording`. |
+| 5 | `Switch must be exhaustive` on an `SB_...` enum (`PairDevice.swift` `message`, `statusSection`, `trailingButton`) | Add `@unknown default:` reusing the nearest branch's text (`default:` if the case is simply missing). |
+| 6 | `Contextual closure type ... expects 1 argument, but 2 were used` on a `.sink` | One parameter `sample`, read `sample.0` / `sample.1`. |
+| 7 | `Missing argument label`, `Extra argument` or `Incorrect argument label` on an SDK call | Cmd-click the symbol to open the binary's generated interface; match its labels. The binary beats `SDK_INTERFACE.md`. |
+| 8 | `Call to main actor-isolated ... in a synchronous nonisolated context` | Put `@MainActor` on the calling function (every caller is UI or main-queue already), or wrap the call in `Task { @MainActor in ... }`. |
+| 9 | `Cannot find 'X' in scope` / `Cannot find type 'X'` | Kit type (`BeatClock`, `SessionID`, `Wording`...): add the `#if canImport(EvenKeelKit) import EvenKeelKit #endif` header from `LinkStore.swift`. SDK type (`SB_...`, `sensorBio`): `import SensorBioSDK`. |
+| 10 | `Invalid redeclaration of 'X'` | `CalmView.swift` / `PaceView.swift` got into the target (exclude them), or on Path B an example-app file is still there (delete it). |
+
+Kit only (agent B): `Type 'Bundle' has no member 'module'` means the test target lost `resources: [.copy("Vectors")]`.
 
 ## 1:45 to 2:15. The five-minute tests, in this order (agent A with the wearer)
 

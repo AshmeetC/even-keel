@@ -81,7 +81,8 @@ enum Num {
     /// _num.js arange: count = max(0, ceil((stop - start) / step)), values start + i * step.
     static func arange(_ start: Double, _ stop: Double, _ step: Double) -> [Double] {
         let c = ceil((stop - start) / step)
-        guard c.isFinite, c > 0 else { return [] }
+        // c < 2^63: Int(c) traps above Int.max (breathRate caps the span first, so this is a last guard).
+        guard c.isFinite, c > 0, c < Double(Int.max) else { return [] }
         let n = Int(c)
         var o = [Double](repeating: 0, count: n)
         var i = 0
@@ -157,13 +158,20 @@ enum Num {
             k += 1
         }
         var beta = [Double](repeating: 0, count: p)
+        // _num.js REPORT #4: a rank-deficient X leaves a diagonal entry that is rounding noise instead of exactly 0;
+        // entries at or below numpy's rcond cutoff (eps * max(n, p) * largest diagonal entry) count as 0.
+        // Number.EPSILON == Double.ulpOfOne. Never reached on valid input.
+        var dmax = 0.0
+        k = 0
+        while k < min(n, p) { dmax = jsMax(dmax, abs(A[k][k])); k += 1 }
+        let tol = Double.ulpOfOne * Double(max(n, p)) * dmax
         k = p - 1
         while k >= 0 {
             if k >= n { beta[k] = 0; k -= 1; continue } // more columns than rows: never happens in the callers
             var s = b[k]
             var j = k + 1
             while j < p { s -= A[k][j] * beta[j]; j += 1 }
-            beta[k] = A[k][k] == 0 ? 0 : s / A[k][k]
+            beta[k] = (A[k][k] == 0 || abs(A[k][k]) <= tol) ? 0 : s / A[k][k]
             k -= 1
         }
         return beta

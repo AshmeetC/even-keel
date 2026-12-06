@@ -22,7 +22,7 @@
 .fc-q--br { fill: var(--heat-red); }
 .fc-plot__frame { fill: none; stroke: var(--ink); stroke-width: 3; filter: drop-shadow(7px 7px 0 var(--ink)); }
 .fc-plot__div { stroke: var(--ink); stroke-width: 3; }
-.fc-corner { font-family: var(--font-display); font-stretch: 62%; font-weight: 900; text-transform: uppercase; font-size: 46px; letter-spacing: -0.01em; }
+.fc-corner { font-family: var(--font-display); font-stretch: 62%; font-weight: 900; text-transform: uppercase; font-size: 46px; letter-spacing: -0.01em; word-spacing: var(--ws-display); paint-order: stroke; stroke-linejoin: round; }
 .fc-corner--ink { fill: var(--ink); opacity: 0.9; font-size: 34px; }
 .fc-corner--on { fill: var(--on-ink); }
 .fc-corner--hot { fill: var(--ink); font-size: 58px; }
@@ -57,7 +57,7 @@ html[data-motion="reduce"] .fc-now__ring { animation: none; opacity: 0; }
 .fc-read__label { font: 800 var(--fs-5)/1.15 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; max-width: 13ch; padding-bottom: 4px; }
 
 .fc-where { display: grid; grid-template-columns: auto 1fr; gap: 4px var(--s4); align-items: baseline; }
-.fc-cornername { grid-column: 1 / -1; font: 900 1.6rem/0.95 var(--font-display); font-stretch: 68%; text-transform: uppercase; padding: 8px 12px 6px; justify-self: start; background: var(--paper-hi); box-shadow: inset 0 0 0 3px var(--ink); }
+.fc-cornername { grid-column: 1 / -1; font: 900 1.6rem/0.95 var(--font-display); font-stretch: 68%; word-spacing: var(--ws-display); text-transform: uppercase; padding: 8px 12px 6px; justify-self: start; background: var(--paper-hi); box-shadow: inset 0 0 0 3px var(--ink); }
 html[data-corner="BR"] .fc-cornername { background: var(--heat-red); box-shadow: inset 0 0 0 3px var(--ink), 5px 5px 0 var(--ink); }
 html[data-corner="TR"] .fc-cornername { background: var(--heat-blue); color: var(--on-ink); box-shadow: inset 0 0 0 3px var(--ink), 5px 5px 0 var(--ink); }
 .fc-cornerline { grid-column: 1 / -1; }

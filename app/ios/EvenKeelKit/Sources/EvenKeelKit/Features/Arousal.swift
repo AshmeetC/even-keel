@@ -27,8 +27,12 @@ extension SB {
             var i = 0
             while i < n { mv[i] = i < moving.count ? moving[i] : false; i += 1 }
         }
+        // arousal.js REPORT #8: finite times in time order (ties by index), then the non-finite ones by index.
+        // Also keeps the comparator a strict weak ordering when a time is NaN.
         let order = Array(0..<n).sorted { a, b in
-            if timesS[a] != timesS[b] { return timesS[a] < timesS[b] }
+            let fa = timesS[a].isFinite, fb = timesS[b].isFinite
+            if fa != fb { return fa }
+            if fa && timesS[a] != timesS[b] { return timesS[a] < timesS[b] }
             return a < b
         }
         var out = [Double](repeating: 0, count: n)
@@ -41,11 +45,9 @@ extension SB {
             for i in order {
                 let t = timesS[i]
                 let hr = 60000 / Num.median(burst(i))
-                if let prev = pt, t - prev >= 0, t - prev <= arousalMaxGapS {
-                    out[i] = hr - ph
-                } else {
-                    out[i] = 0
-                }
+                var s = 0.0
+                if let prev = pt, t - prev >= 0, t - prev <= arousalMaxGapS { s = hr - ph }
+                out[i] = s.isFinite ? s : 0   // arousal.js REPORT #7
                 pt = t
                 ph = hr
             }
@@ -55,6 +57,8 @@ extension SB {
             let hr = order.map { arousalHrFreeform(burst($0)) }
             var still: [Int] = []
             for (k, i) in order.enumerated() {
+                // arousal.js REPORT #8: no finite time, no score, and not a reference for later bursts.
+                if !t[k].isFinite { continue }
                 var chain: [Int] = []
                 var tc = t[k]
                 var q = still.count - 1

@@ -151,7 +151,9 @@ final class RhythmSession {
         nowMs = now
         switch phase {
         case .settle:
-            if case .failed(let text) = RecordingController.shared.state {
+            // Simulated beats start no recording, so an old failed state is not this session's problem.
+            if !BeatHub.shared.isSimulated,
+               case .failed(let text) = RecordingController.shared.state {
                 streamProblem = text
             } else {
                 streamProblem = nil
@@ -176,7 +178,7 @@ final class RhythmSession {
     @MainActor
     private func startRunning(t0: Int64) {
         let kind = BeatHub.shared.isSimulated ? "sim" : "rhythm"
-        sessionID = LinkStore.shared.begin(kind: kind, pacerBpm: nil)
+        sessionID = LinkStore.shared.begin(kind: kind, pacerBpm: nil, t0Ms: t0)
         engine = RhythmEngine(t0Ms: t0)
         trace = []
         hrSamples = []
@@ -211,8 +213,11 @@ final class RhythmSession {
     private func finish() {
         guard let engine, let id = sessionID else { return }
         LinkStore.shared.end()
-        let entry = SessionRecord.rhythm(id: id, engine: engine, hrSamples: hrSamples, snr: snrValues,
+        var entry = SessionRecord.rhythm(id: id, engine: engine, hrSamples: hrSamples, snr: snrValues,
                                          wornAll: wornAll, relay: LinkStore.shared.relayBlock(for: id))
+        if id.hasPrefix("ek-sim-") {
+            entry.note = "Simulated beats (testing), not from the band."   // same note as Breathe
+        }
         record = entry
         SessionLogStore.shared.add(entry)
         relayChecked = false

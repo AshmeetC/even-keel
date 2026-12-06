@@ -18,9 +18,12 @@ public enum SessionID {
 
     /// The id for the `n`-th replay of a saved session (CONTRACTS 2 and 7): `ek-replay-<saved suffix>-r<n>`.
     /// The saved suffix is everything after the second dash of the saved id, so a replay of
-    /// `ek-breathe-mxc5cg00` is `ek-replay-mxc5cg00-r1`.
+    /// `ek-breathe-mxc5cg00` is `ek-replay-mxc5cg00-r1`. A replay of a simulated session keeps the mark:
+    /// `ek-sim-mxc5cg00` gives `ek-replay-sim-mxc5cg00-r1`, which the laptop server still reads as kind `replay`
+    /// and as simulated ("-sim-" in the id, webapp/server.py is_simulated_id).
     public static func replay(of savedID: String, n: Int) -> String {
-        "ek-replay-\(savedSuffix(savedID))-r\(n)"
+        let prefix = savedID.hasPrefix("ek-sim-") ? "ek-replay-sim-" : "ek-replay-"
+        return "\(prefix)\(savedSuffix(savedID))-r\(n)"
     }
 
     /// Everything after `ek-<kind>-` in an id; the whole id when it does not have that shape.

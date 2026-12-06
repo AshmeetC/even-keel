@@ -23,6 +23,8 @@ extension SB {
         var cnt = [Int](repeating: 0, count: nb)
         i = 0
         while i < x.count - 1 {
+            // rhythm.js REPORT #16: a NaN or infinite difference (or a zero median) gives no answer: 0.
+            if !(x[i + 1] - x[i]).isFinite { return 0 }
             let d = Num.jsMin(hi, Num.jsMax(lo, x[i + 1] - x[i]))
             // numpy's uniform-bin rule with edge corrections (exactly as rhythm.js)
             let kD = floor(((d - lo) / (hi - lo)) * Double(nb))

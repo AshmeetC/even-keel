@@ -116,14 +116,10 @@ final class BeatHub {
         Int64((date.timeIntervalSince1970 * 1000).rounded())
     }
 
-    /// CONTRACTS 6.1 rule 2, for display only: what unit a raw stamp looks like.
+    /// CONTRACTS 6.1 rule 2, for display only: what unit a raw stamp looks like. Same rule as BeatClock uses
+    /// (a negative stamp is "not a date" there too).
     static func unitGuess(_ raw: Int64) -> String {
-        let v = raw.magnitude
-        if v >= 100_000_000_000_000_000 { return "ns" }
-        if v >= 100_000_000_000_000 { return "microseconds" }
-        if v >= 100_000_000_000 { return "ms" }
-        if v >= 100_000_000 { return "s" }
-        return "not a date"
+        BeatClock.unitName(forRaw: raw)
     }
 
     // MARK: Batching

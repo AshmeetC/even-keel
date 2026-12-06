@@ -1,5 +1,6 @@
-// Copied verbatim from the SensorBioSDK v7.0.0 ExampleApp: PairDeviceState.swift followed by
-// PairDeviceView.swift (second file's duplicate imports removed). Pairing is one SDK-owned
+// Copied from the SensorBioSDK v7.0.0 ExampleApp: PairDeviceState.swift followed by
+// PairDeviceView.swift (second file's duplicate imports removed; one addition: `.onDisappear` closes the
+// transaction). Pairing is one SDK-owned
 // transaction: beginPairing() / selectDevice(_:) / endPairing(), rendered from $pairingState.
 
 import Foundation
@@ -115,6 +116,10 @@ struct PairDeviceView: View {
                 }
             }
             .task { state.start() }
+            // endPairing() is idempotent from any state (SDK L1226). A swipe-down, or the presenting view going
+            // away, would otherwise leave the transaction open, and the SDK suppresses BLE auto-reconnect for the
+            // life of the transaction (SDK L1272).
+            .onDisappear { state.close() }
         }
     }
 

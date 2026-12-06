@@ -24,6 +24,8 @@ final class LEDCue {
     @ObservationIgnored private var inFlight = false
     @ObservationIgnored private var offForSession = false
     @ObservationIgnored private var lastCuedBreath = -1
+    /// A light call that returns after its session ended must not touch the next session.
+    @ObservationIgnored private var sessionGen = 0
 
     private init() {}
 
@@ -32,6 +34,8 @@ final class LEDCue {
 
     /// Call at t0 of each Breathe session.
     func beginSession() {
+        sessionGen += 1
+        inFlight = false
         offForSession = false
         statusText = nil
         lastCuedBreath = -1
@@ -39,6 +43,8 @@ final class LEDCue {
 
     /// Call when the session ends or is stopped.
     func endSession() {
+        sessionGen += 1
+        inFlight = false
         lastCuedBreath = -1
     }
 
@@ -56,11 +62,15 @@ final class LEDCue {
     private func fire() {
         guard isEnabled, !offForSession, !inFlight else { return }
         inFlight = true
+        let gen = sessionGen
+        // A stale error from Settings > Test light must not read as this call's failure.
+        BandMonitor.shared.lastLEDError = nil
         Task { @MainActor in
             // BandMonitor.led wraps `try await sensorBio.userLED(red:green:blue:blink:for:)` (signature as in
             // SDK_INTERFACE.md L1298-1299). VERIFY: SDK_INTERFACE.md L1298-1299 and RISKS R8: whether the band
             // accepts the command while a recording streams is not documented; test 5 calls before using it.
             let ok = await BandMonitor.shared.led(red: false, green: false, blue: true, blink: false, seconds: 4)
+            guard gen == self.sessionGen else { return }
             self.inFlight = false
             // BandMonitor.led also answers false, without setting lastLEDError, when another light call
             // (Settings > Test light) is still in flight: that is a skip, not a failure.

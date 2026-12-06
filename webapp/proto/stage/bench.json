@@ -3,7 +3,8 @@
   "one_line": "The breathing check at room size: the pacer, the heart line against it, six windows that fill as each one passes, and a verdict stamped across the screen with its receipt printing out.",
   "status": "PROTOTYPE",
   "would_take_to_test": "Paced and unpaced sessions recorded on the band itself from people the check has never seen, scored blind against what each person was actually asked to breathe.",
-  "url": "/proto/stage/",
+  "url": "/proto/stage/?source=replay",
   "needs": "live band",
-  "pitch_line": "This is my heartbeat, live from the band: if it rises and falls with the water, the same check we graded on strangers fills a block, and at the end it prints its receipt."
+  "needs_note": "a replay of a real band recording works now",
+  "pitch_line": "This is the breathing check at room size: here on a replay of a real band recording, labelled on screen. With the phone app it takes the band's beats live, a route we have not run yet."
 }

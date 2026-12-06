@@ -22,12 +22,12 @@ export function rangeBar({ label, unit = "", decimals = 0, usual, points, tone =
 
   const read = h("p", { class: "rangebar__read", "aria-live": "polite" });
   const plot = h("div", { class: "rangebar__plot", tabindex: "0", role: "group",
-    "aria-label": `${label}: ${pts.length} nights against your usual range of ${f(usual.lo80)} to ${f(usual.hi80)} ${unit}. Left and right arrows step through the nights.` });
+    "aria-label": `${label}: ${pts.length} nights against your 8-in-10 range of ${f(usual.lo80)} to ${f(usual.hi80)} ${unit}. Left and right arrows step through the nights.` });
   const root = h("div", { class: "rangebar reveal", dataset: { tone } },
     h("div", { class: "rangebar__label" },
       h("h3", {}, label),
       h("div", { class: "num rangebar__value" }, f(usual.value), h("span", { class: "unit" }, unit)),
-      h("p", { class: "micro" }, `Your usual range: ${fmt.range(usual.lo80, usual.hi80, decimals)}, where the tested baseline expects 8 nights in 10. ${fmt.int(inN)} of your ${fmt.plural(pts.length, "night")} landed inside.`),
+      h("p", { class: "micro" }, `Your 8-in-10 range: ${fmt.range(usual.lo80, usual.hi80, decimals)}, where the tested baseline expects 8 nights in 10. ${fmt.int(inN)} of your ${fmt.plural(pts.length, "night")} landed inside.`),
       pts.length && inN * 2 < pts.length ? h("p", { class: "micro rangebar__few" }, "Fewer than half of your nights landed inside this range, so read it as a rough guide.") : null),
     plot, read,
     h("ul", { class: "sr-only" }, pts.map(p => h("li", {}, `${fmt.day(p.date)}: ${fu(p.value)}`))));
@@ -35,8 +35,8 @@ export function rangeBar({ label, unit = "", decimals = 0, usual, points, tone =
   function describe(i) {
     read.replaceChildren();
     const p = pts[i];
-    if (!p) { read.textContent = "No nights yet."; return; }
-    const where = p.value > usual.hi80 ? "above your usual range" : p.value < usual.lo80 ? "below your usual range" : "inside your usual range";
+    if (!p) { read.textContent = "No nights recorded yet. Your 8-in-10 range appears after a few synced nights."; return; }
+    const where = p.value > usual.hi80 ? "above your 8-in-10 range" : p.value < usual.lo80 ? "below your 8-in-10 range" : "inside your 8-in-10 range";
     read.append(h("b", {}, `${fmt.day(p.date)}${i === pts.length - 1 ? " (latest)" : ""}${p.isNew ? ", new" : ""}: ${fu(p.value)}`), `, ${where}.`);
     if (p.expected) read.append(` Earlier nights pointed to ${f(p.expected.value)} (${fmt.range(p.expected.lo80, p.expected.hi80, decimals)}).`);
   }
@@ -59,7 +59,8 @@ export function rangeBar({ label, unit = "", decimals = 0, usual, points, tone =
       s("rect", { class: "rangebar__print", x: x0 + 6, y: top + 6, width: x1 - x0, height: BH }),
       s("rect", { class: "rangebar__band", x: x0, y: top, width: x1 - x0, height: BH }),
       s("path", { class: "rangebar__mid", d: `M${x(usual.value) - 7} ${top}h14l-7 10z` }));
-    if (x1 - x0 > 150) svg.append(s("text", { class: "rangebar__in", x: x0 + 12, y: top + 22 }, inWords));
+    const label = x1 - x0 > 150, lx1 = x0 + 12 + inWords.length * 8.4;      // the count printed on the block, and how far right it runs
+    if (label) svg.append(s("text", { class: "rangebar__in", x: x0 + 12, y: top + 22 }, inWords));
     svg.append(
       s("text", { class: "rangebar__tick rangebar__tick--edge", x: x0, y: H - 6, "text-anchor": x0 < 40 ? "start" : "middle" }, f(usual.lo80)),
       s("text", { class: "rangebar__tick rangebar__tick--edge", x: x1, y: H - 6, "text-anchor": x1 > W - 40 ? "end" : "middle" }, f(usual.hi80)));
@@ -71,6 +72,7 @@ export function rangeBar({ label, unit = "", decimals = 0, usual, points, tone =
       for (let k = 0; k < 9; k++) {
         const y = mid + (k % 2 ? -1 : 1) * Math.ceil(k / 2) * (R * 2 + 3);
         if (y - r < top + 6 || y + r > top + BH - 6) continue;
+        if (label && xs[i] + r > x0 && xs[i] - r < lx1 && y - r < top + 32) continue;   // keep dots clear of the printed count
         if (placed.every(q => Math.hypot(q.x - xs[i], q.y - y) >= q.r + r + 2)) { ys[i] = y; break; }
       }
       placed.push({ x: xs[i], y: ys[i], r });

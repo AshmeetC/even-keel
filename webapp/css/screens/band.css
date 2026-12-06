@@ -271,3 +271,36 @@ html[data-motion="reduce"] .bd-hist__bar { transform: none; transition: none; }
 .bd-till.is-in .bd-till__paper { animation: print-lines 820ms steps(28, end) both; }
 html[data-motion="reduce"] .bd-till .bd-till__paper { clip-path: none; animation: none; }
 @media (max-width: 719px) { .bd-till { transform: none; } }
+
+/* ---------- round 3 ---------- */
+/* the side axis in words, as on Rhythm */
+.bd-field__axisword { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 800; }
+/* Forget is a plain ink button: red is kept for STOPPED stamps */
+.bd-forget { background: var(--ink); color: var(--on-ink); }
+.bd-proof__list li.bd-proof__before { color: var(--on-ink-2); }
+/* once a file is scored, the head tightens so the result's own numeral starts on the first screen of a laptop:
+   the request count turns into one wide ink bar, a big 0 beside what it counted */
+@media (min-width: 1024px) {
+  .bd.is-counting .screen__head--poster { padding-bottom: var(--s5); }
+  .bd.is-counting .screen__head--poster h1 { font-size: clamp(4rem, 1rem + 9.4vw, 10.5rem); }
+  .bd.is-counting .screen__head--poster .screen__side { max-width: 600px; }
+  .bd.is-counting .bd-proof { grid-template-columns: auto minmax(0, 1fr); column-gap: var(--s5); align-items: center; min-width: 520px; padding: var(--s4) var(--s5); }
+  .bd.is-counting .bd-proof .num { grid-row: 1 / span 2; white-space: nowrap; }
+  .bd.is-counting .bd-proof__k { grid-column: 2; align-self: end; }
+  .bd.is-counting .bd-proof__list { grid-column: 2; align-self: start; margin-top: 0; }
+  .bd-zone[data-phase="done"] { margin-top: var(--s5); }
+  .bd-zone[data-phase="done"] .bd-strip { padding: var(--s4) var(--s5); }
+  .bd-zone[data-phase="done"] .bd-strip__what .micro { max-width: 120ch; }
+  .bd-results > .bd-count:first-child { padding-top: var(--s6); }
+  .bd-count__mega { font-size: clamp(9.5rem, 5rem + 14.5vw, 18rem); }
+}
+/* phone, nothing chosen yet: both buttons sit on the first screen, right under the title; the file's name follows */
+@media (max-width: 719px) {
+  .bd .screen__head--poster { padding-bottom: var(--s5); }
+  .bd .screen__head--poster .screen__lede { font-size: 1rem; }
+  .bd-zone[data-phase="empty"] { margin-top: var(--s4); }
+  .bd-zone[data-phase="empty"] .bd-zone__title { font-size: clamp(2.75rem, 12.5vw, 4rem); }
+  .bd-zone[data-phase="empty"] .bd-zone__acts { order: -1; gap: var(--s3); }
+  .bd-zone[data-phase="empty"] .bd-zone__btn { min-height: 54px; padding: 0 12px; font-size: 1.0625rem; }
+  .bd-zone__btn { white-space: normal; text-align: center; }
+}
