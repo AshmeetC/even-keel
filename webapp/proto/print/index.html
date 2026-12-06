@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en" data-motion="full">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#F2E8D3">
+<meta name="color-scheme" content="light">
+<title>Till roll | Even Keel</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230C0A08'/%3E%3Cpath d='M6 13h20' stroke='%23F2E8D3' stroke-width='2.5' stroke-linecap='round'/%3E%3Cpath d='M9 18c2 5 12 5 14 0' fill='none' stroke='%23FF3D2E' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preload" href="../../fonts/archivo-var-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../fonts/atkinson-hyperlegible-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../fonts/inconsolata-var-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../css/tokens.css">
+<link rel="stylesheet" href="../../css/base.css">
+<link rel="stylesheet" href="../../css/components.css">
+<link rel="stylesheet" href="./print.css">
+<style id="page-rule">@page { size: letter; margin: 10mm 0; }</style>
+</head>
+<body>
+<main class="pr" id="main">
+  <section class="pr-side" aria-label="Print controls">
+    <p class="pr-kicker">Even Keel · a prop for the pitch</p>
+    <h1 class="pr-title">Two weeks,<br>on paper.</h1>
+    <p class="pr-lede">The wearer's own nights from <code>state.json</code>, printed as a till receipt to hold up. Nothing on it is typed in.</p>
+    <div class="pr-controls">
+      <button class="btn pr-print" type="button" id="print">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8"/><path d="M6 14h12v7H6z"/></svg>
+        Print
+      </button>
+      <div class="pr-seg" role="group" aria-label="Roll width">
+        <a class="pr-seg__opt" data-width="80" href="?width=80">80 mm</a>
+        <a class="pr-seg__opt" data-width="58" href="?width=58">58 mm</a>
+      </div>
+      <div class="pr-seg" role="group" aria-label="Paper">
+        <a class="pr-seg__opt" data-paper="letter" href="?paper=letter">Letter</a>
+        <a class="pr-seg__opt" data-paper="roll" href="?paper=roll">Receipt roll</a>
+      </div>
+    </div>
+    <ol class="pr-how" id="how"></ol>
+    <p class="pr-status" id="status" role="status"></p>
+  </section>
+  <section class="pr-stage" aria-label="The receipt">
+    <article class="rc" id="rc" aria-label="Even Keel till receipt"></article>
+  </section>
+</main>
+<script type="module" src="./print.js"></script>
+</body>
+</html>

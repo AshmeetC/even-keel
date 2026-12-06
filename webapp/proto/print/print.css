@@ -1,0 +1,143 @@
+/* THE TILL ROLL. On screen: bone paper, a poster head, the receipt lying on it. On paper: black on white, one narrow column.
+   All receipt sizes are in mm and pt so the screen shows what the printer will put down (the screen view is zoomed up). */
+
+:root { --col: 80mm; --zoom: 1.5; }
+html[data-width="58"] { --zoom: 1.9; }
+
+/* ---------- screen ---------- */
+.pr { display: grid; grid-template-columns: minmax(340px, 560px) 1fr; gap: 48px; min-height: 100svh; padding: 40px var(--gutter, 40px) 72px; }
+.pr-side { position: sticky; top: 40px; align-self: start; display: grid; gap: 22px; }
+.pr-kicker { font: 800 var(--fs-5)/1.2 var(--font-mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-2); }
+.pr-title { font: 900 clamp(4rem, 2rem + 5vw, 7.5rem)/0.88 var(--font-display); font-stretch: 64%; letter-spacing: -0.02em; text-transform: uppercase; word-spacing: var(--ws-display); }
+.pr-lede { font: 400 var(--fs-3)/1.45 var(--font-text); max-width: 30rem; }
+.pr-lede code { font: 600 0.95em var(--font-mono); background: var(--paper-hi); padding: 0 4px; box-shadow: inset 0 0 0 1.5px var(--ink); }
+.pr-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+.pr-print { min-height: 64px; padding: 0 30px; font-size: 1.6rem; background: var(--heat-red); color: var(--ink); box-shadow: inset 0 0 0 3px var(--ink), 5px 5px 0 var(--ink); word-spacing: var(--ws-display); }
+.pr-print svg { width: 26px; height: 26px; }
+.pr-print:active { box-shadow: inset 0 0 0 3px var(--ink), 2px 2px 0 var(--ink); }
+.pr-seg { display: inline-flex; box-shadow: inset 0 0 0 2px var(--ink); }
+.pr-seg__opt { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; font: 800 0.9375rem/1 var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; text-decoration: none; color: var(--ink); background: var(--paper-hi); box-shadow: inset 0 0 0 2px var(--ink); }
+.pr-seg__opt[aria-current] { background: var(--ink); color: var(--on-ink); }
+@media (hover: hover) and (pointer: fine) { .pr-seg__opt:not([aria-current]):hover { background: var(--heat-yellow); } }
+.pr-how { display: grid; gap: 8px; counter-reset: how; padding: 18px 20px; background: var(--paper-hi); box-shadow: inset 0 0 0 3px var(--ink), 5px 5px 0 var(--ink); max-width: 34rem; }
+.pr-how li { counter-increment: how; display: grid; grid-template-columns: 1.6em 1fr; font: 400 var(--fs-4)/1.4 var(--font-text); }
+.pr-how li::before { content: counter(how); font: 900 1.25rem/1 var(--font-display); font-stretch: 70%; }
+.pr-status { font: 600 var(--fs-5)/1.4 var(--font-mono); color: var(--ink-3); max-width: 34rem; }
+
+.pr-stage { display: flex; justify-content: center; align-items: flex-start; padding-top: 8px; }
+
+/* ---------- the receipt ---------- */
+.rc {
+  --zz: 2.2mm;
+  width: var(--col); zoom: var(--zoom); color: var(--ink); background: var(--receipt);
+  font: 500 8.6pt/1.32 var(--font-mono); font-variant-numeric: tabular-nums; font-stretch: 100%;
+  transform: rotate(-0.8deg); transform-origin: 50% 0;
+  filter: drop-shadow(0 0.3mm 0 rgba(12, 10, 8, 0.45)) drop-shadow(1.4mm 1.8mm 0 rgba(12, 10, 8, 0.9));
+}
+.rc-paper {
+  padding: 7mm 4mm 8mm;
+  background: var(--receipt) linear-gradient(90deg, rgba(120, 90, 30, 0.07), transparent 12% 88%, rgba(120, 90, 30, 0.07));
+  -webkit-mask: conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / calc(2 * var(--zz)) 51% repeat-x, conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / calc(2 * var(--zz)) 51% repeat-x;
+          mask: conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / calc(2 * var(--zz)) 51% repeat-x, conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / calc(2 * var(--zz)) 51% repeat-x;
+}
+html[data-width="58"] .rc { font-size: 7.4pt; }
+html[data-width="58"] .rc-paper { padding-left: 3mm; padding-right: 3mm; }
+.rc p { margin: 0; max-width: none; }
+
+.rc-head { text-align: center; display: grid; gap: 0.8mm; }
+.rc-brand { font: 900 30pt/0.86 var(--font-display); font-stretch: 62%; letter-spacing: 0.01em; text-transform: uppercase; word-spacing: var(--ws-display); }
+html[data-width="58"] .rc-brand { font-size: 24pt; }
+.rc-sub { font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; margin-top: 1.2mm !important; }
+.rc-range { font: 900 13pt/1.05 var(--font-display); font-stretch: 70%; text-transform: uppercase; word-spacing: var(--ws-display); }
+html[data-width="58"] .rc-range { font-size: 10pt; }
+.rc-meta { font-size: 0.9em; color: var(--ink-2); }
+
+.rc-rule { border: 0; border-top: 0.45mm dashed var(--ink); margin: 3mm 0; }
+.rc-rule--thin { border-top-style: solid; border-top-width: 0.3mm; margin: 1.6mm 0; }
+.rc-sec { break-inside: avoid; page-break-inside: avoid; }
+
+.rc-h { display: flex; justify-content: space-between; gap: 2mm; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 1mm !important; }
+.rc-h span:last-child:not(:first-child) { font-weight: 600; letter-spacing: 0.02em; text-transform: none; }
+
+/* nights: date | bar | hours | against the line */
+.rc-night { display: grid; grid-template-columns: 11ch 1fr 6ch 11ch; align-items: center; column-gap: 1.6mm; padding: 0.35mm 0; }
+.rc-night__h { text-align: right; font-weight: 800; }
+.rc-night__vs { text-align: right; }
+.rc-night--gap { grid-template-columns: 1fr auto; font-style: italic; color: var(--ink-2); border-top: 0.25mm dotted var(--ink); margin: 0.6mm 0 0; padding-top: 0.8mm; }
+.rc-night--gap .rc-night__date { white-space: nowrap; }
+.rc-bar { width: 100%; height: 2.6mm; overflow: visible; }
+.rc-bar__track { fill: none; stroke: var(--ink); stroke-width: 0.35; vector-effect: non-scaling-stroke; }
+.rc-bar__fill { fill: var(--ink); }
+.rc-bar__line { fill: var(--ink); }
+.rc .rc-scale { position: relative; height: 3.2mm; margin: 0 calc(17ch + 3.2mm) 0.4mm calc(11ch + 1.6mm); color: var(--ink-2); }   /* sits over the bar column; ch at the row's own size */
+.rc-scale span { position: absolute; top: 0; font-size: 0.82em; }
+.rc-scale span:first-child { left: 0; }
+.rc-scale span:nth-child(2) { transform: translateX(-50%); font-weight: 800; color: var(--ink); }
+.rc-wintag { display: flex; align-items: center; gap: 1.5mm; margin: 1mm 0 0.6mm !important; font-size: 0.86em; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
+.rc-wintag::before, .rc-wintag::after { content: ""; flex: 1; border-top: 0.3mm solid var(--ink); }
+.rc-night.is-win .rc-night__date { font-weight: 800; }
+html[data-width="58"] .rc-night { grid-template-columns: 1fr auto 11ch; column-gap: 2mm; row-gap: 0.4mm; padding: 0.6mm 0; }   /* too narrow for a bar beside the words: it goes under them */
+html[data-width="58"] .rc-bar { grid-column: 1 / -1; grid-row: 2; height: 2mm; }
+html[data-width="58"] .rc-night--gap { grid-template-columns: 1fr auto; }
+html[data-width="58"] .rc .rc-scale { margin: 0 0 0.4mm; }
+
+.rc-row { display: flex; justify-content: space-between; gap: 2mm; }
+.rc-big { display: flex; justify-content: space-between; align-items: baseline; gap: 2mm; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; }
+.rc-big b { font: 900 22pt/1 var(--font-display); font-stretch: 66%; letter-spacing: 0; word-spacing: var(--ws-display); }
+.rc-say { margin-top: 1.2mm !important; }
+
+.rc-flag { display: grid; gap: 0; margin-top: 1.4mm !important; padding-left: 2.5mm; border-left: 0.8mm solid var(--ink); }
+.rc-flag span:first-child { font-weight: 800; }
+.rc-held { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 3mm; margin-top: 2.6mm; }
+.rc-stamp { font-size: 12pt; padding: 1.4mm 2.2mm 1mm; border-width: 0.7mm; box-shadow: inset 0 0 0 0.45mm var(--receipt), inset 0 0 0 0.85mm currentColor; transform: rotate(-6deg); }
+html[data-width="58"] .rc-held { grid-template-columns: 1fr; justify-items: start; gap: 1.6mm; }
+
+.rc-refused { position: relative; }
+.rc-refused ol { list-style: none; counter-reset: rf; padding: 0; margin: 0; display: grid; gap: 1.8mm; }
+.rc-refused li { counter-increment: rf; display: grid; grid-template-columns: 3.2ch 1fr; }
+.rc-refused li::before { content: counter(rf); font: 900 13pt/1 var(--font-display); font-stretch: 70%; }
+.rc-refused li b, .rc-refused li span { grid-column: 2; }
+.rc-refused li b { text-transform: uppercase; letter-spacing: 0.04em; }
+.rc-refused .rc-stamp--refused { display: table; margin: 2.4mm 2mm 0 auto; transform: rotate(5deg); font-size: 11pt; }
+
+.rc-foot { text-align: center; display: grid; gap: 2.6mm; break-inside: avoid; }
+.rc-close { font: 700 9.4pt/1.32 var(--font-text); }
+html[data-width="58"] .rc-close { font-size: 8.2pt; }
+.rc-code { display: grid; justify-items: center; gap: 0.8mm; }
+.rc-code__bars { width: 82%; height: 10mm; fill: var(--ink); }
+.rc-code p { font-size: 0.78em; letter-spacing: 0.04em; overflow-wrap: anywhere; color: var(--ink-2); }
+.rc-last { font: 900 13pt/1.02 var(--font-display); font-stretch: 66%; text-transform: uppercase; word-spacing: var(--ws-display); text-wrap: balance; }
+html[data-width="58"] .rc-last { font-size: 11pt; }
+
+/* fitting to one Letter page: the type shrinks by --fit while the strip keeps its width (print.js measures this) */
+html.is-measuring .rc { zoom: var(--fit, 1); width: calc(var(--col) / var(--fit, 1)); transform: none; filter: none; }
+
+@media (max-width: 1023px) {
+  .pr { grid-template-columns: 1fr; }
+  .pr-side { position: static; }
+  :root { --zoom: 1.2; }
+}
+
+/* ---------- paper ---------- */
+@media print {
+  :root { --receipt: #fff; --ink: #000; --ink-2: #000; --ink-3: #000; }
+  html, body { background: #fff !important; }
+  body::after { display: none !important; }
+  .pr { display: block; padding: 0; min-height: 0; }
+  .pr-side { display: none !important; }
+  .pr-stage { display: block; padding: 0; }
+  .rc {
+    zoom: var(--fit, 1); width: calc(var(--col) / var(--fit, 1)); transform: none; filter: none; margin: 0 auto;
+    break-inside: avoid; page-break-inside: avoid;
+  }
+  .rc-paper { background: #fff; -webkit-mask: none; mask: none; }
+  .rc * { color: #000 !important; }
+  .stamp { -webkit-mask: none; mask: none; color: #000 !important; }
+  .rc-stamp { box-shadow: inset 0 0 0 0.45mm #fff, inset 0 0 0 0.85mm #000; }
+
+  /* letter: a strip down the middle of the page, with cut lines, clear of the printer's unprintable edge */
+  html[data-paper="letter"] .pr-stage { padding-top: 0.45in; }
+  html[data-paper="letter"] .rc-paper { outline: 0.3mm dashed #000; outline-offset: 0; padding-top: 6mm; }
+  /* roll: edge to edge across the printable width, no outline, a little feed at each end */
+  html[data-paper="roll"] .rc-paper { padding: 2mm 0 10mm; }
+}
