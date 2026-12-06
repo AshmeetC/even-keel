@@ -60,8 +60,13 @@ Commands run from `C:\Users\DarkerCyan\sensorbio` unless stated.
       on the band until that app uploads it. Do this **before** the band is paired with the Even Keel phone app.
       A band synced to two phones leaves partial data on each.
 - [ ] Then, in rehearsal and not on stage, press **SYNC BAND** in the laptop app once. Open
-      `http://127.0.0.1:8770/#/?night=latest` and write down the night card's date, hours asleep and stamp. The pitch's
-      first line reads those words. Rhythm and recordings come from the raw export and do not change with a sync.
+      `http://127.0.0.1:8770/#/` and write down the night card's date, hours asleep and stamp. The pitch's
+      first line reads those words (if the newest night is no longer Sun Nov 29, drop "last Sunday" and say its day).
+      Without this sync the header reads "Newest reading Fri Dec 4", the card says "7 NIGHTS AGO" and Nights says
+      "Newest night" instead of "Last night". Rhythm and recordings come from the raw export and do not change with a
+      sync.
+- [ ] Bookmarks bar on the pitch browser, in order: `#/lab?section=failed`, `#/lab?section=cards`, `#/bench`,
+      `/proto/dutycycle/?focus=code` (all on `http://127.0.0.1:8770`).
 - [ ] Charge the band at 5:15 (MAC_DAY), on the wrist 10 minutes before the pitch.
 
 ### The phone app (Mac build)

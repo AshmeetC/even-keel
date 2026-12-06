@@ -73,6 +73,10 @@ button.lc-digit:focus-visible { outline-offset: 0; }
 .lc-digit.is-changed::after { opacity: 1; background: var(--stamp-stopped); }
 @media (hover: hover) and (pointer: fine) { button.lc-digit:hover { background: var(--heat-yellow); } }
 .lc-result__iv { font-weight: 700; }
+.lc-tamper { position: relative; z-index: 4; justify-self: start; margin: 6px 0 4px; padding: 3px 6px 2px; background: var(--receipt); box-shadow: 0 0 0 2px var(--ink); font: 800 clamp(0.875rem, 0.7rem + 0.4vw, 1.0625rem)/1.35 var(--font-mono); letter-spacing: 0.04em; text-transform: uppercase; }
+.lc-tamper s { text-decoration-thickness: 0.14em; color: var(--ink); }
+.lc-tamper b { color: var(--stamp-stopped); }
+.lc-tamper span:last-child { color: var(--stamp-stopped); }
 .lc-slip__rows { margin: 14px 0 0; display: grid; }
 .lc-slip__rows div { display: grid; gap: 2px; padding: 7px 0; border-top: 1px dotted var(--ink-3); }
 .lc-slip__rows dt { font-size: 0.8125rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; overflow-wrap: anywhere; }
@@ -106,8 +110,9 @@ button.lc-digit:focus-visible { outline-offset: 0; }
   -webkit-mask: radial-gradient(circle at 22% 30%, #0000 0 1.6px, #000 2.3px) 0 0 / 13px 10px, radial-gradient(circle at 70% 75%, #0000 0 1.2px, #000 1.9px) 4px 3px / 15px 12px;
           mask: radial-gradient(circle at 22% 30%, #0000 0 1.6px, #000 2.3px) 0 0 / 13px 10px, radial-gradient(circle at 70% 75%, #0000 0 1.2px, #000 1.9px) 4px 3px / 15px 12px;
   -webkit-mask-composite: source-in; mask-composite: intersect;
+  mix-blend-mode: multiply;                 /* printed ink: the black digits and the yellow edited one read through the red */
 }
-@media (min-width: 1280px) { .lc-void { top: min(52%, 20rem); } }     /* the whole stamp and the red sentence well inside 900 px */
+@media (min-width: 1280px) { .lc-void { top: min(68%, 26.75rem); left: 61%; font-size: 6.75rem; } }     /* crosses the interval rows below the digits; the whole stamp inside 900 px */
 .lc-slip[data-state="void"] .lc-void { opacity: 1; transform: translate(-50%, -50%) rotate(-16deg); }
 .lc-slip.is-landing .lc-void { animation: lc-void 320ms var(--ease-overshoot) both; }
 .lc-slip.is-landing { animation: lc-thud 360ms var(--ease-out) 200ms; }

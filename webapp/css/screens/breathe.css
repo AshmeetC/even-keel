@@ -372,6 +372,18 @@
 .br-water[data-run="0"] .br-cue__count { display: none; }
 /* a live stream that stops arriving mid-session: the source chip turns red */
 .br-water[data-stall="1"] .br-water__top .chip { background: var(--heat-red); }
+
+/* the heart's tick, beside the source chip: a red dot flashes on every beat from the phone relay or the strap, with the newest interval */
+.br-water__src { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; min-width: 0; }
+.br-tick { display: inline-flex; align-items: center; gap: 10px; padding: 5px 12px 5px 8px; background: var(--ink); color: var(--paper-hi); font: 700 clamp(1rem, 3.4cqw, 1.5rem)/1 var(--font-mono); letter-spacing: 0.02em; white-space: nowrap; box-shadow: 4px 4px 0 var(--heat-deep); }
+.br-tick[hidden] { display: none; }
+.br-tick b { font: inherit; min-width: 6.2ch; }
+.br-tick__dot { width: 0.85em; height: 0.85em; flex: none; border-radius: 50%; background: var(--heat-red); opacity: 0.35; transform: scale(0.7); }
+.br-tick[data-beat="a"] .br-tick__dot { animation: br-tick-a 180ms ease-out forwards; }
+.br-tick[data-beat="b"] .br-tick__dot { animation: br-tick-b 180ms ease-out forwards; }
+@keyframes br-tick-a { 0% { opacity: 1; transform: scale(1.5); } 100% { opacity: 0.35; transform: scale(0.7); } }
+@keyframes br-tick-b { 0% { opacity: 1; transform: scale(1.5); } 100% { opacity: 0.35; transform: scale(0.7); } }
+html[data-motion="reduce"] .br-tick__dot, .br[data-calm="1"] .br-tick__dot { animation: none !important; opacity: 1; transform: none; }
 /* stage mode is built for a projector and a keyboard: not offered on a phone */
 @media (max-width: 1023px) { .br-poster--stage { display: none; } }
 @media (max-width: 1023px) and (min-width: 720px) { .br-more { grid-template-columns: minmax(0, 1fr); } }

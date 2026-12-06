@@ -171,7 +171,7 @@ html[data-motion="reduce"] .lab-rcpt__head .stamp { opacity: 1; transform: rotat
 html[data-motion="reduce"] .lab-rcpt .iv__bar { transform: none; transition: none; }
 
 /* =====================================================================================
-   2. WE TESTED THIS. IT FAILED. SO THE APP DOES NOT SHOW IT.  Black, stamped, as loud as the wall.
+   2. WE TESTED THIS. IT MISSED ITS OWN RULE. SO THE APP DOES NOT SHOW IT.  Black, stamped, as loud as the wall.
    ===================================================================================== */
 .lab-failed { --stamp-bg: var(--ink); background: var(--ink); color: var(--on-ink); overflow: hidden; }
 .lab-failed__head { position: relative; }

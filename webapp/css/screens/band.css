@@ -7,6 +7,11 @@
 .bd-proof .num { font-size: clamp(5rem, 3rem + 8vw, 10rem); }
 .bd-proof[data-n="0"] .num { color: var(--heat-yellow); }
 .bd-proof__k { max-width: 30ch; }
+.bd .bd-labstat { justify-self: stretch; padding: var(--s3) var(--s4); gap: 8px; }
+.bd .bd-labstat .num { font-size: clamp(3.75rem, 2rem + 4.6vw, 6rem); line-height: 0.86; white-space: nowrap; }
+.bd .bd-labstat .unit { font-size: 0.32em; }
+.bd .bd-labstat p { max-width: 40ch; font-size: 0.8125rem; letter-spacing: 0.06em; }
+.bd.is-counting .bd-labstat { display: none; }
 .bd-proof__list { display: grid; gap: 4px; margin-top: 4px; color: var(--on-ink-2); max-width: 34ch; }
 .bd-proof__list li { display: grid; }
 .bd-proof__list li span { color: var(--on-ink-2); opacity: 0.85; }
@@ -74,6 +79,10 @@ html[data-motion="reduce"] .bd-proto__stamp { animation: none; }
   .bd-zone__foot { grid-template-columns: minmax(0, 1fr) auto; }
   .bd-zone__acts { justify-content: flex-end; }
   .bd-zone[data-phase="empty"] .bd-zone__title { max-width: 13ch; }
+  /* empty, beside the head's number: one line of title, so the sample button sits inside the first screen */
+  .bd-zone[data-phase="empty"] { margin-top: var(--s5); }
+  .bd-zone[data-phase="empty"] .bd-zone__cut { min-height: 0; padding: var(--s5) var(--s6); }
+  .bd-zone[data-phase="empty"] .bd-zone__title { max-width: none; font-size: clamp(4rem, 0.4rem + 6.4vw, 8.5rem); }
 }
 /* done: the zone folds into one strip */
 .bd-strip { display: grid; gap: var(--s4); padding: var(--s5); }

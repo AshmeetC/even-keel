@@ -127,10 +127,34 @@ export default {
     const cueWord = h("span", { class: "br-cue__word" }, "In"), cueCount = h("span", { class: "br-cue__count num" }, "");
     const clockEl = h("b", { class: "br-time__now num" }, "0:00");
     const tag = h("span", { class: "chip" }, "");
+    // the heart's tick: on every beat that arrives from the phone relay or the strap, a red dot flashes and the newest interval prints,
+    // beside the chip that says where the beats come from (so a stand-in's beats still read "Simulated")
+    const tickMs = h("b", { class: "num" }, ""), tick = h("span", { class: "br-tick", hidden: true, "aria-hidden": "true" }, h("i", { class: "br-tick__dot" }), tickMs);
+    let tickFlip = false;
+    const tickTimers = new Set();
+    function tickOne(rr) {
+      if (!push()) return;
+      tickMs.textContent = `${fmt.int(rr)} ms`;
+      tick.hidden = false;
+      tickFlip = !tickFlip; tick.dataset.beat = tickFlip ? "a" : "b";      // two identical keyframes, swapped, restart the flash without a reflow
+    }
+    /** The phone seals its beats into one push a second, so a push can hold two beats: they tick at their own spacing, not together. */
+    function tickBeat(beats) {
+      const ok = (beats || []).filter(b => Number(b.rr_ms) >= RR_MIN && Number(b.rr_ms) <= RR_MAX);
+      if (!ok.length) return;
+      const lastT = ok[ok.length - 1].t_ms, play = ok.filter(b => lastT - b.t_ms < 2500), t0 = play[0].t_ms;
+      for (const b of play) {
+        const d = b.t_ms - t0, rr = Number(b.rr_ms);
+        if (d < 1) { tickOne(rr); continue; }
+        const id = setTimeout(() => { tickTimers.delete(id); tickOne(rr); }, d);
+        tickTimers.add(id);
+      }
+    }
+    off.push(() => tickTimers.forEach(clearTimeout));
     const go = h("button", { class: "br-go", type: "button" }, "Start");
     const water = h("div", { class: "br-water", dataset: { lock: "0", done: "0" } },
       h("div", { class: "br-water__rings", "aria-hidden": "true" }, [1.3, 1.72, 2.2, 2.75].map(k => h("i", { class: "br-still", style: { "--k": k } })), ripples, disc),
-      h("div", { class: "br-water__top" }, tag, h("p", { class: "br-time" }, clockEl, h("span", {}, ` of ${mmss(TOTAL)}`))),
+      h("div", { class: "br-water__top" }, h("span", { class: "br-water__src" }, tag, tick), h("p", { class: "br-time" }, clockEl, h("span", {}, ` of ${mmss(TOTAL)}`))),
       h("p", { class: "br-cue", "aria-hidden": "true" }, cueWord, cueCount),
       go);
     let shownCue = "", shownCount = "", shownSec = -1;
@@ -394,7 +418,7 @@ export default {
     off.push(() => { document.removeEventListener("visibilitychange", onVis); if (sound) sound.dispose(); if (audio) audio.close().catch(() => {}); });
 
     /* ---------- live: the phone ---------- */
-    const live = createLive({ backfill: true, onBeats: beats => onLiveBeats(beats), onChange: onLiveChange, onEvent: onLiveEvent });
+    const live = createLive({ backfill: true, onBeats: (beats, st, meta) => onLiveBeats(beats, meta), onChange: onLiveChange, onEvent: onLiveEvent });
     const strap = strapOK ? createStrap({ onBeats: beats => onStrapBeats(beats), onChange: () => { paintSource(); paintGo(); } }) : null;
     off.push(() => live.stop(), () => strap && strap.stop());
     const flowing = () => (S.source === "live" ? live.state.available === true && live.state.lastBeatAt > 0 && performance.now() - live.state.lastBeatAt < 4000
@@ -414,7 +438,7 @@ export default {
       for (const b of beats) session.add((b.t_ms - liveRun.anchor) / 1000, b.rr_ms);
       follow((live.state.newestMs - liveRun.anchor) / 1000);
     }
-    function onLiveBeats(beats) {
+    function onLiveBeats(beats, meta) {
       const st = live.state;
       if (!buf || buf.session !== st.session) buf = { session: st.session, beats: [] };
       buf.beats.push(...beats);
@@ -422,6 +446,7 @@ export default {
         phoneSeen = true; try { localStorage.setItem(PHONE_SEEN, "1"); } catch { /* private mode */ }
         sourceSeg.el.querySelector('input[value="live"] + span small')?.remove();      // a real phone session has now been heard here
       }
+      if (S.source === "live" && !st.stopped && !(meta && meta.backfill)) tickBeat(beats);          // beats fetched after the fact do not tick
       if (S.source !== "live" || !running) return;
       if (liveRun) { if (liveRun.session === st.session) place(beats); return; }
       // started by hand on a stream with no session start to pin to: the newest beat of the first batch is "now"
@@ -429,6 +454,7 @@ export default {
       for (const b of beats) session.add((b.t_ms - anchor) / 1000, b.rr_ms);
     }
     function onStrapBeats(beats) {
+      if (S.source === "ble") tickBeat(beats);
       if (S.source !== "ble" || !running || !beats.length) return;
       if (anchor === null) anchor = beats[beats.length - 1].t_ms - clockNow() * 1000;
       for (const b of beats) session.add((b.t_ms - anchor) / 1000, b.rr_ms);
@@ -530,6 +556,7 @@ export default {
     function paintTag() {
       const info = srcInfo();
       tag.textContent = info.chip + (water.dataset.stall === "1" ? ", signal paused" : ""); tag.className = "chip" + (info.stripe ? " chip--sim" : "");
+      if (!push() || !flowing()) tick.hidden = true;                                     // the tick only stands while beats are really arriving
     }
     function paintGo() {
       let label = "Start", disabled = false;

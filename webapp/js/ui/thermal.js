@@ -137,10 +137,13 @@ export function thermalMap(o) {
     const labels = [], spots = [];
     for (const { L, lines } of levels) {                                               // index lines carry their value, like a real map
       if (L % (step * 2) || !lines.length || lines[0].length < 46) continue;
-      const pts = lines[0], m = Math.floor(pts.length * 0.5), p0 = pts[Math.max(0, m - 4)], p1 = pts[Math.min(pts.length - 1, m + 4)];
+      // walk along the line from its middle until the value sits well clear of every value already printed (nested peaks crowd)
+      const pts = lines[0], clear = i => !spots.some(q => Math.hypot(q[0] - pts[i][0] * sx, q[1] - pts[i][1] * sy) < 60);
+      const m = [0.5, 0.35, 0.65, 0.2, 0.8, 0.1, 0.9].map(t => Math.floor(pts.length * t)).find(clear);
+      if (m === undefined) continue;                                                   // two values on neighbouring lines never touch
+      const p0 = pts[Math.max(0, m - 4)], p1 = pts[Math.min(pts.length - 1, m + 4)];
       let ang = (Math.atan2((p1[1] - p0[1]) * sy, (p1[0] - p0[0]) * sx) * 180) / Math.PI; if (ang > 90) ang -= 180; if (ang < -90) ang += 180;
       const X = pts[m][0] * sx, Y = pts[m][1] * sy;
-      if (spots.some(q => Math.hypot(q[0] - X, q[1] - Y) < 34)) continue;           // two values on neighbouring lines never touch
       spots.push([X, Y]);
       labels.push(s("text", { class: "thermal__num", transform: `translate(${(pts[m][0] * sx).toFixed(1)} ${(pts[m][1] * sy).toFixed(1)}) rotate(${ang.toFixed(1)})`, "text-anchor": "middle", dy: "0.35em" }, L));
     }

@@ -91,10 +91,10 @@ function corner(p) {
   return (p.y >= 0 ? "T" : "B") + (right ? "R" : "L");
 }
 const CORNERS = {
-  TR: { name: "Calm by both", line: "Following the pacer, pulse as big as at the start or bigger." },
-  BR: { name: "Breathing slowly, pulse smaller", line: "Following the pacer while the pulse got smaller than at the start. Worth a second look." },
-  TL: { name: "Not following, pulse open", line: "Heart rhythm not following the pacer; pulse as big as at the start or bigger." },
-  BL: { name: "Not following, pulse smaller", line: "Heart rhythm not following the pacer, and the pulse smaller than at the start." },
+  TR: { name: "Calm by both", line: "Swinging at the pacer's rate, pulse as big as at the start or bigger." },
+  BR: { name: "Breathing slowly, pulse smaller", line: "Swinging at the pacer's rate while the pulse got smaller than at the start. Worth a second look." },
+  TL: { name: "Not following, pulse open", line: "Heart rhythm not swinging at the pacer's rate; pulse as big as at the start or bigger." },
+  BL: { name: "Not following, pulse smaller", line: "Heart rhythm not swinging at the pacer's rate, and the pulse smaller than at the start." },
 };
 
 // ---------- load ----------
@@ -242,8 +242,8 @@ function buildReceipt() {
       row("  on this wrist", "NOT TESTED"),
       row("Pulse size", "ROUGH, NEW"),
       row("Stress reference", "NONE"),
-      row("Recordings paced?", "NO")),
-    h("p", { class: "fc-receipt__note" }, `Pacer fit is the Pacer check (held up on one public study) run on the band's own intervals against a ${pace}/min pacer. These six recordings were not paced sessions, so the across axis asks: did the rhythm happen to swing at ${pace}/min?`),
+      row("Recordings paced?", "NOT RECORDED")),
+    h("p", { class: "fc-receipt__note" }, `Pacer fit is the Pacer check (held up on one public study) run on the band's own intervals against a ${pace}/min pacer. These six recordings have no pacer rate on file, so the across axis asks: did the rhythm happen to swing at ${pace}/min?`),
     h("p", { class: "fc-receipt__note" }, `Pulse size: height of each pulse in the raw green optical signal over its local level, median of the last ${PULSE_WIN_S} s, against the first 30 s; the dot is a ${SMOOTH_S} s average. Pulses over 3× or under a third of the session's median are dropped as movement.`),
     h("div", { class: "fc-receipt__stamp" }, h("span", { class: "stamp fc-stamp fc-stamp--sm" }, "Prototype")));
 }
@@ -283,7 +283,7 @@ function render() {
   numPulse.replaceChildren(pct === null ? "n/a" : pct === 0 ? "0" : `${pct > 0 ? "+" : "−"}${Math.abs(pct)}`, pct === null ? "" : h("span", { class: "unit" }, "%"));
   const c = corner(p);
   const info = c && CORNERS[c];
-  cornerName.textContent = info ? info.name : (c === "R" ? "Following the pacer" : c === "L" ? "Not following the pacer" : "Warming up: first 30 s");
+  cornerName.textContent = info ? info.name : (c === "R" ? "Swinging at the pacer's rate" : c === "L" ? "Not swinging at the pacer's rate" : "Warming up: first 30 s");
   cornerLine.textContent = info ? info.line : c ? (cur.startAmp > 0 ? "No usable optical pulse in this stretch: the pulse axis is held on the start line." : "Too few usable optical pulses in the first 30 s to set a start: the pulse axis is held on the start line.") : "The first point needs 30 s of beats.";
   document.documentElement.dataset.corner = c || "";
   // share of the session so far in the second-look corner

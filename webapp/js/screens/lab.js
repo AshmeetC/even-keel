@@ -291,7 +291,7 @@ function wall(ctx, off, entries, doms) {
 }
 
 /* =====================================================================================
-   2. WE TESTED THIS. IT FAILED. SO THE APP DOES NOT SHOW IT.
+   2. WE TESTED THIS. IT MISSED ITS OWN RULE. SO THE APP DOES NOT SHOW IT.
    ===================================================================================== */
 function failFigure(rec, evidence) {
   const text = String(rec.entry.result || "");
@@ -411,13 +411,24 @@ function failed(ctx, off, entries, beats) {
     return li;
   });
   const head = h("div", { class: "lab-failed__head" },
-    h("h2", {}, h("span", {}, "We tested this."), " ", h("span", {}, "It failed."), " ", h("span", {}, "So the app does not show it.")),
+    h("h2", {}, h("span", {}, "We tested this."), " ", h("span", {}, "It missed its own rule."), " ", h("span", {}, "So the app does not show it.")),
     big);
   off.push(reveal(head, { threshold: 0.4 }));
   const lede = h("p", { class: "section__lede lab-failed__lede" });
-  const say = (n, early = 0) => { lede.textContent = n + early
-    ? `${n ? `${fmt.plural(n, "tested idea")} ${n === 1 ? "was" : "were"} stopped by ${n === 1 ? "its" : "their"} own rule` : ""}${early ? `${n ? ", and " : ""}${n ? (early === 1 ? "one more" : fmt.int(early) + " more") : fmt.plural(early, "idea")} ${early === 1 ? "was" : "were"} stopped in open development, before any sealed test` : ""}. ${n + early === 1 ? "It gets" : "They get"} as much room here as the ones that did, because what a wrist band cannot tell you is part of the product. Saying "we don't know" is part of looking after the person who trusts it.`
-    : "No idea has been stopped yet. When one is, it is written up here."; };
+  // only the night breathing-events screen had a go/no-go rule written before its result (program.json, README step 3);
+  // the others were stopped when the sealed test came back empty. Never "stopped by their own rule" for all of them.
+  const WORD = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"];
+  const word = (n, cap) => { const w = WORD[n] ?? fmt.int(n); return cap ? w[0].toUpperCase() + w.slice(1) : w; };
+  const say = (n, early = 0) => {
+    const ruled = cut.some(e => e.key === "neg-night-breathing") ? 1 : 0, empty = n - ruled;
+    const parts = [];
+    if (ruled) parts.push("one tested idea was stopped by a rule written before its result");
+    if (empty) parts.push(`${word(empty)} ${parts.length ? "more" : fmt.plural(empty, "tested idea").replace(/^\S+ /, "")} ${empty === 1 ? "was" : "were"} stopped when the test came back empty`);
+    if (early) parts.push(`${word(early)} ${parts.length ? "more" : early === 1 ? "idea" : "ideas"} ${early === 1 ? "was" : "were"} stopped in open development, before any sealed test`);
+    const s = parts.length > 1 ? parts.slice(0, -1).join(", ") + ", and " + parts[parts.length - 1] : parts[0] || "";
+    lede.textContent = s
+      ? `${s[0].toUpperCase()}${s.slice(1)}. ${n + early === 1 ? "It gets" : "They get"} as much room here as the ones that held up, because what a wrist band cannot tell you is part of the product. Saying "we don't know" is part of looking after the person who trusts it.`
+      : "No idea has been stopped yet. When one is, it is written up here."; };
   say(cut.length);
   const list = h("ol", { class: "lab-failed__list" }, items);
   const learnedSlot = h("div", { class: "lab-learned__slot" });

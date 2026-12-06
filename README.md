@@ -25,7 +25,7 @@ The app shows the arousal score only as "it can flag candidate moments when your
 
 ## What failed and was left out
 
-- **Night breathing-events screen** (the idea we started with). It was stopped by a go/no-go rule written before any result: it needed 0.65 on the open split and the reference method reached 0.58 [0.35, 0.81] (21 severe vs 9 clear). The app has no such screen.
+- **Night breathing-events screen** (the idea we started with). It was stopped by a go/no-go rule written before any result: it needed 0.65 on the open split and the reference method reached 0.58 [0.35, 0.81] on 30 people (21 with a high breathing-events index, 9 with a low one). The app has no such screen.
 - **Nightly forecast of heart measures.** Resting HR and HRV skill was 0.000 beyond a person's own average on sealed validation (8 people, 68 nights), so the app does not forecast them.
 - **Recovering missed beats from the raw optical signal.** It added 0.029 of the true intervals over simple gap-filling against a required 0.05, and our simulation of the band's gaps covered 0.631 of a sleeping reading against the real band's 0.752. It was stopped in open development, before any sealed test.
 - **Short nights and resting heart rate.** The band's own resting HR rose on short nights (8 people, p 0.0005) but not over a matched window of each night (p 0.3943). The app does not show it as a finding.
@@ -44,7 +44,7 @@ All four are on the app's Lab screen (`#/lab?section=failed`), stamped STOPPED.
 2. Splits are by person. 49 sealed validation runs, then 13 one-time final runs on people never seen in development. Every step went into a ledger of 965 entries.
 3. Stop rules were written down before results existed, and one whole line of work was stopped by its own rule.
 4. An independent verifier tried to break every finalist before its final test.
-5. The winners are packaged in `features/` (Python and plain JavaScript, with parity tests). Their numbers are on 21 cards signed with the team's own Ed25519 key (`00435a6f8c8f74bb`), which the browser checks. This shows that nothing was edited after signing. It is not an outside audit.
+5. The winners are packaged in `features/` (Python and plain JavaScript, with parity tests). Their numbers are on 21 cards signed with the team's own Ed25519 key (`00435a6f8c8f74bb`), which the browser checks. It is the team's receipt that nothing was edited after signing: the team holds the key and there is no trusted clock, so it is not an outside audit.
 
 ## Repository map
 

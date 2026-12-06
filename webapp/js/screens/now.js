@@ -169,7 +169,8 @@ function hero(ctx, off, slipHome, cardAbove = false) {
   heroEl.append(words, h("div", { class: "now-hero__map" }, mapBox, summary), notes);
   // on a laptop the map is cut to the height left under the night card, so the card, the whole fortnight and its
   // latest-reading marker share the first screen; the hero's own top is measured (the card's height varies by night)
-  const fit = () => { const top = heroEl.getBoundingClientRect().top + window.scrollY; if (top > 0) heroEl.style.setProperty("--now-hero-top", `${Math.round(top)}px`); };
+  // when the card fills the first screen (#/?night=latest), the map gets a full viewport under the bar instead
+  const fit = () => { const top = heroEl.getBoundingClientRect().top + window.scrollY; if (top > 0) heroEl.style.setProperty("--now-hero-top", `${Math.round(top > innerHeight * 0.6 ? 72 : top)}px`); };
   const ro = new ResizeObserver(() => requestAnimationFrame(fit));
   ro.observe(document.body);
   queueMicrotask(fit);
@@ -282,9 +283,10 @@ function morning(ctx, off, bus) {
         isNew && h("span", { class: "chip now-morning__new" + (simSync ? " chip--sim" : "") }, simSync ? "New (simulated)" : "New"),
         replay && h("span", { class: "chip chip--sim now-morning__new" }, `Replayed: ${mornDay}`)),
       h("p", { class: "section__lede" },
-        stale ? `Newest night ${mornDay}, so these numbers are from that morning, not today.${syncedNothing ? "" : " A sync brings newer nights."} `
-          : replay ? "Shown as it read on that morning. " : "",
-        h("b", {}, `${offList.length} of ${M.length} outside your 8-in-10 range.`), has(night.hours_asleep) ? ` Asleep ${fmt.hours(night.hours_asleep)}.` : "",
+        h("b", {}, `The band's own figures, against a narrower 8-in-10 range: ${offList.length} of ${M.length} outside it.`),
+        stale ? ` Newest night ${mornDay}, so these numbers are from that morning, not today.${syncedNothing ? "" : " A sync brings newer nights."}`
+          : replay ? " Shown as it read on that morning." : "",
+        has(night.hours_asleep) ? ` Asleep ${fmt.hours(night.hours_asleep)}.` : "",
         bridge(ou),
         " Red simply means different from your usual, not good or bad.")),
     h("div", { class: "now-morning__grid" }, list, doBlock, ruleBlock),
@@ -295,15 +297,16 @@ function morning(ctx, off, bus) {
 
 /** How the This morning rows relate to the night check at the top: two rules, two sets of figures, said in one place. */
 function bridge(ou) {
-  if (!ou || !has(ou.n_available)) return " These are the band's own figures, against an 80% range from your nights.";
+  // the 8-in-10 range sits about 1.28 spreads either side of the usual, so it is narrower than the check's 1.5
+  if (!ou || !has(ou.n_available)) return "";
   const ch = ou.channels || {}, hr = ch.hr_bpm, rm = ch.ln_rmssd, dev = has(ou.deviations) ? fmt.num(ou.deviations, 1) : null;
   let there = "";
   if (hr && rm && !hr.reason && !rm.reason && dev) {
     const moved = [hr.off && "heart rate", rm.off && "variation"].filter(Boolean);
-    there = moved.length === 0 ? ` There, neither moved ${dev} robust deviations${ou.flag === false ? ", so the check did not flag the night" : ""}.`
-      : ` There, ${moved.join(" and ")} moved ${dev} robust deviations or more${ou.flag === true ? ", and the check flagged the night" : ""}.`;
+    there = moved.length === 0 ? ` There, neither moved ${dev} spreads or more${ou.flag === false ? ", so the check did not flag the night" : ""}.`
+      : ` There, ${moved.join(" and ")} moved ${dev} spreads or more${ou.flag === true ? ", and the check flagged the night" : ""}.`;
   }
-  return ` These are the band's own figures, against an 80% range from your nights. The check at the top reads heart rate and variation over the same fixed stretch of every night instead.${there}`;
+  return ` The check at the top reads heart rate and variation over the same fixed stretch of every night instead, and needs a wider move.${there}`;
 }
 
 /* =====================================================================================

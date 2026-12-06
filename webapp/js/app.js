@@ -105,9 +105,12 @@ export function syncSentence(last = api.last, { short = false } = {}) {
   if (!last) return "";
   if (!last.ok) return last.error;
   const took = `Synced in ${fmt.num(last.took_s, 0)} s`;
+  // never "up to date": the newest reading can be days old, so say since when (the Now sync band does the same)
+  const since = data.state ? freshness().heardShort : null;
   return last.new_readings || last.new_nights
     ? `${took}: ${fmt.plural(last.new_readings || 0, "new reading")}, ${fmt.plural(last.new_nights || 0, "new night")}.`
-    : short ? `${took}. You're up to date.` : `${took}. You're up to date with Sensor Bio: nothing newer has come off the band yet.`;
+    : short ? `${took}. Nothing new${since ? ` since ${since}` : ""}.`
+    : `${took}. You're caught up with Sensor Bio: nothing newer has come off the band${since ? ` since ${since}` : " yet"}.`;
 }
 function emitSync() {
   api.message = api.busy ? "Checking Sensor Bio for new readings." : syncSentence();
@@ -243,11 +246,15 @@ motion.onChange(() => render({ keepScroll: true }));
 
 (async function boot() {
   if (!location.hash) history.replaceState(null, "", "#/");
+  // a slow first load says so, instead of an unchanging line that looks stuck
+  const slow = setTimeout(() => { const b = document.querySelector("#main > .boot"); if (b) b.textContent = "Still loading your readings. The laptop is busy; a few more seconds."; }, 4000);
   try { await loadData(); }
   catch (err) {
+    clearTimeout(slow);
     console.error(err);
     return showError("The data did not load", "Even Keel reads data/state.json, data/evidence.json and data/program.json. Serve the webapp folder (python -m http.server) and reload. " + err.message);
   }
+  clearTimeout(slow);
   await render();
   api.available = await detectApi();
   emitSync();

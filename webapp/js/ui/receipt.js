@@ -17,8 +17,19 @@ export function initReceipts({ evidence, state }) { EVIDENCE = evidence; STATE =
 
 /** Evidence text as the screen prints it: American spelling, and never the Life events clause that names a cause
  *  (data/SCHEMA.md section 10). Use it wherever an evidence.json sentence reaches the screen. */
+// evidence.json sentences the screen must not print as written (SCHEMA.md sections 2.8 and 3): the pacer's slide quotes the
+// validation level ("about 9 of 10", "about 5%"), and the breathing-rate caveat uses a banned word. The signed cards still carry
+// the originals, and the card check compares those, untouched.
+const RESAY = [
+  [/On held-out data from one public study, a 30-second window recogni[sz]ed breathing at the pacer rate in about 9 of 10 cases while flagging about 5% of people who were breathing freely or 1\/min off the pacer\./,
+    "On held-out data from one public study, a 30-second window recognized paced breathing 0.863 of the time on the final test (0.728 to 0.987, 8 people) and passed 0.027 of windows paced at least 1 a minute off the rate."],
+  [/Accurate at slow rates but about 3\/min off overall; every estimator fails above 20\/min\./,
+    "Within about 1 breath a minute at slow rates, but about 3 a minute off overall; every estimator fails above 20 a minute."],
+];
 export function sayEvidence(text) {
-  return String(text ?? "")
+  let s = String(text ?? "");
+  for (const [re, to] of RESAY) s = s.replace(re, to);
+  return s
     .replace(/: an artefact of how the band computes it, not a change in the body\.?$/, ".")
     .replace(/recognis/g, "recogniz").replace(/Recognis/g, "Recogniz").replace(/artefact/g, "artifact");
 }
@@ -77,7 +88,7 @@ export function receiptTab(key, { label = "Receipt", onOpen } = {}) {
 const PLAIN = {
   "sensitivity_w30": "paced breathing recognized, 30 s windows",
   "sensitivity_w20": "paced breathing recognized, 20 s windows",
-  "wrong_rate_flag_fraction_w30": "passed while breathing freely or 1 a minute off",
+  "wrong_rate_flag_fraction_w30": "passed when paced at least 1 a minute off the pacer rate",
   "slow_rhythm_flag_fraction_w30": "passed on a natural slow rhythm",
   "mae_slow (breaths/min, reference <= 9)": "error at slow breathing, 9 a minute or slower",
   "mae_all (breaths/min)": "error at every breathing rate",

@@ -57,7 +57,7 @@ export default {
     boot({ arousal_step_bpm: th.arousal_step_bpm, rhythm_learned: th.rhythm_learned });
     // every face this screen can print, loaded now, so no font request lands after a file is chosen
     if (document.fonts) for (const f of ['400 1em "Inconsolata"', '800 1em "Inconsolata"', '400 1em "Atkinson Hyperlegible"', '700 1em "Atkinson Hyperlegible"', 'italic 400 1em "Atkinson Hyperlegible"', '900 1em "Archivo"']) document.fonts.load(f).catch(() => {});
-    if (!mem.lab) fetch(LAB_URL, { cache: "no-store" }).then(r => r.json()).then(j => { mem.lab = j; if (screen && screen.phase === "done") draw(); }).catch(() => {});
+    if (!mem.lab) fetch(LAB_URL, { cache: "no-store" }).then(r => r.json()).then(j => { mem.lab = j; if (screen) screen.lab(); if (screen && screen.phase === "done") draw(); }).catch(() => {});
 
     let phase = "empty", prog = null, hold = false, held = false, t0 = 0, tick = 0, drag = 0;
     const stat = h("span", { class: "bd-head-count" });
@@ -76,6 +76,21 @@ export default {
       h("p", { class: "bd-proof__k" }, "made since the file was chosen"),
       h("ul", { class: "bd-proof__list micro" }));
     side.prepend(proof);
+    // the screen's one number before any file: how many of our wearer's readings this same code re-scored, from exportlab.json
+    const labStat = h("div", { class: "screen__stat bd-labstat", dataset: { tone: "yellow" }, hidden: true });
+    proof.after(labStat);
+    const drawLabStat = () => {
+      const p = mem.lab?.parity, cols = p?.columns ? Object.entries(p.columns) : [];
+      if (!p?.readings || !cols.length) { labStat.hidden = true; return; }
+      const names = { hr: "heart rate", breath: "breathing rate", rhythm: "rhythm score", rhythm_learned: "learned rhythm score" };
+      const gaps = cols.map(([k, c]) => [k, (c.outside_tolerance || 0) + (c.js_gave_no_value_where_python_has_one || 0)]).filter(([, n]) => n > 0);
+      const except = gaps.length ? ` except ${gaps.map(([k, n]) => fmt.plural(n, names[k] || k)).join(" and ")}` : "";
+      labStat.replaceChildren(
+        h("span", { class: "num" }, fmt.int(p.readings), h("span", { class: "unit" }, "readings")),
+        h("p", {}, `of our wearer's own export, scored by the same code this page runs: every value matched our Python pipeline${except}`));
+      labStat.hidden = false;
+    };
+    drawLabStat();
 
     const input = h("input", { type: "file", class: "sr-only", accept: ".csv,.txt,text/csv,text/plain", multiple: true, tabindex: "-1", "aria-hidden": "true" });
     const zone = h("section", { class: "bd-zone", "aria-labelledby": "bd-zone-title" });
@@ -109,8 +124,9 @@ export default {
 
     /* ---------- the zone: one poster block whose color is its state ---------- */
     const pick = () => input.click();
-    const btnPick = (label = "Choose the file") => h("button", { class: "btn bd-zone__btn", type: "button", onclick: pick }, label);
-    const btnSample = () => h("button", { class: "btn btn--quiet bd-zone__btn", type: "button", onclick: () => runSample() }, "Score the synthetic sample");
+    const btnPick = (label = "Choose the file") => h("button", { class: "btn btn--quiet bd-zone__btn", type: "button", onclick: pick }, label);
+    // judges carry no export, so the sample is the button that leads
+    const btnSample = () => h("button", { class: "btn bd-zone__btn", type: "button", onclick: () => runSample() }, "Score the synthetic sample");
     function drawZone() {
       zone.dataset.phase = phase;
       zone.classList.toggle("is-drag", drag > 0);
@@ -120,7 +136,7 @@ export default {
             h("h2", { id: "bd-zone-title", class: "bd-zone__title" }, drag > 0 ? "Let go." : [h("span", { class: "bd-when-drag" }, "Drop your band's export"), h("span", { class: "bd-when-touch" }, "Open your band's export")]),
             h("div", { class: "bd-zone__foot" },
               h("p", { class: "bd-zone__what" }, "Look for the beat-to-beat file in your Sensor Bio dashboard export, named ", h("b", {}, "raw_bbi_temperature\\<user id>.csv"), ". It holds heartbeat timing and skin temperature. You can drop several files from the same band at once."),
-              h("div", { class: "bd-zone__acts" }, btnPick(), btnSample()))));
+              h("div", { class: "bd-zone__acts" }, btnSample(), btnPick()))));
       } else if (phase === "working") {
         const st = prog?.stage || "read", frac = Math.max(0, Math.min(1, prog?.fraction || 0));
         const word = { read: "Reading", prepare: "Cutting", score: "Scoring" }[st] || "Reading";
@@ -231,6 +247,7 @@ export default {
     screen = {
       get phase() { return phase; },
       net: renderNet,
+      lab: drawLabStat,
       message(d) {
         if (d.id !== mem.jobs) return;                 // an answer for a job that was replaced
         if (d.type === "progress") {

@@ -295,7 +295,7 @@
       "would_take_to_test": "Show each loop once to people who have never seen the app and ask them to say back what it means.",
       "url": "/proto/explain/",
       "needs": "nothing",
-      "pitch_line": "Every method we tested has a ten-second poster, so nobody has to take our word for what it does.",
+      "pitch_line": "Five of the ideas behind what we tested have a ten-second poster, so nobody has to take our word for what they do.",
       "source": "added by the bench",
       "folder": "explain",
       "tone": "yellow",

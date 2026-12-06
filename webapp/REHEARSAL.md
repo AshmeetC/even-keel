@@ -40,7 +40,7 @@ Only nights and the 5-minute readings come with a sync. Rhythm, night breathing 
 raw export, so they do not change.
 
 Sync here, before 6 PM, not on stage: the header's "Newest reading" and the yellow band on Now then show a recent
-time, and the night card on `#/?night=latest` shows the newest night. Then re-read the card's date, hours asleep and
+time, and the night card on `#/` (the pitch's Tab 1) shows the newest night. Then re-read the card's date, hours asleep and
 stamp into the pitch's opening words (`SUBMISSION/pitch.md`, 0:00).
 
 ## 4. Live stream with the stand-in phone (3 min)

@@ -60,6 +60,7 @@ export default {
             h("div", {}, h("dt", {}, "Study"), h("dd", {}, fmt.int(studies.length))),
             moved.length ? h("div", {}, h("dt", {}, "Left the bench"), h("dd", {}, fmt.int(moved.length))) : null,
             h("div", { class: "bn-tally__zero" }, h("dt", {}, "Tested on people it has never seen"), h("dd", {}, "0"))),
+          h("p", { class: "bn-tally__close" }, "Three true things, not ten comforting ones. Even Keel."),
           h("p", { class: "bn-tally__foot" }, "Tap a line to find its tile.")));
 
       const head = h("header", { class: "bn-head" },

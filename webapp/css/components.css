@@ -267,7 +267,8 @@ html[data-motion="reduce"] .rangebar__band, html[data-motion="reduce"] .rangebar
 .rangebar__print { fill: var(--ink); transform-box: fill-box; transform-origin: left center; transform: scaleX(0); transition: transform 900ms var(--ease-in-out) 120ms; }
 .rangebar__band { stroke-width: 3; }
 .rangebar__mid { fill: var(--ink); stroke: none; stroke-dasharray: none; }
-.rangebar__in { font: 800 12px/1 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; fill: var(--tone-ink); }
+.rangebar__in { font: 800 12px/1 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; fill: var(--on-ink); }
+.rangebar__inchip { fill: var(--ink); }   /* light on ink: passes on every tone, pink included (it was 4.47:1 as ink on pink) */
 .rangebar__tick--edge { font: 900 24px/1 var(--font-display); font-stretch: 66%; }
 .rangebar__pole { stroke: var(--ink); stroke-width: 2.5; }
 .rangebar__flag { fill: var(--ink); }

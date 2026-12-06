@@ -194,14 +194,21 @@ export function render(section, doc, ctx) {
         m ? h("div", { class: "lc-result" },
           h("p", { class: "lc-result__k" }, pretty(m.label)),
           h("p", { class: "num lc-result__v", role: "group", "aria-label": `Result ${text}` }, digitEls),
+          // the whole trick in one line, readable from the back of the room
+          st.voided && orig !== text ? h("p", { class: "lc-tamper" },
+            h("span", {}, "Signed ", h("s", {}, orig)), h("span", { "aria-hidden": "true" }, " · "),
+            h("span", {}, "You made it ", h("b", {}, text)), h("span", { "aria-hidden": "true" }, " · "),
+            h("span", {}, "Signature fails")) : null,
           h("p", { class: "lc-result__iv" }, `95% interval ${fmt.num(m.ci95[0], d)} to ${fmt.num(m.ci95[1], d)}`, h("br"), `${fmt.plural(m.n_people, "person", "people")}${m.direction ? `, ${m.direction === "max" ? "higher" : "lower"} is better` : ""}`)) : null,
         others.length ? h("dl", { class: "lc-slip__rows" }, others.map(x => h("div", {}, h("dt", {}, pretty(x.label), x === registeredOf(c) && x !== m ? " (pre-registered primary)" : ""), h("dd", {}, fmt.interval(x.value, x.ci95[0], x.ci95[1], decimalsFor(x.value)))))) : null,
         note ? h("p", { class: "lc-slip__note" }, note) : null,
         h("hr", { class: "lc-slip__cut" }),
         h("p", { class: "lc-slip__sig" }, `Ed25519 ${sig.slice(0, 22)}…`),
         h("div", { class: "lc-slip__stamp" }, stampFor(st.voided ? "invalid" : base)),
-        h("p", { class: "lc-slip__badge" }, base === "valid" && !st.voided ? "Signed by the team's key; matches the research registry record." : base === "unsupported" ? CANNOT_VERIFY + "." : "")),
-      h("span", { class: "lc-void", "aria-hidden": "true" }, "Void"));
+        h("p", { class: "lc-slip__badge" }, base === "valid" && !st.voided ? "Signed by the team's key; matches the research registry record." : base === "unsupported" ? CANNOT_VERIFY + "." : ""),
+        // inside the paper (the paper's mask makes it its own layer): the stamp multiplies over the digits, and the
+        // tamper strip can sit above it
+        h("span", { class: "lc-void", "aria-hidden": "true" }, "Void")));
     benchHost.replaceChildren(slip);
     for (const [id, row] of rows) row.btn.setAttribute("aria-pressed", String(id === c.card_id));
     editBtn.hidden = !m;

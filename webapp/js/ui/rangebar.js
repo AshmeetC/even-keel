@@ -59,8 +59,10 @@ export function rangeBar({ label, unit = "", decimals = 0, usual, points, tone =
       s("rect", { class: "rangebar__print", x: x0 + 6, y: top + 6, width: x1 - x0, height: BH }),
       s("rect", { class: "rangebar__band", x: x0, y: top, width: x1 - x0, height: BH }),
       s("path", { class: "rangebar__mid", d: `M${x(usual.value) - 7} ${top}h14l-7 10z` }));
-    const label = x1 - x0 > 150, lx1 = x0 + 12 + inWords.length * 8.4;      // the count printed on the block, and how far right it runs
-    if (label) svg.append(s("text", { class: "rangebar__in", x: x0 + 12, y: top + 22 }, inWords));
+    // the count printed on the block as an ink chip (legible on every tone), and the corner it keeps clear of dots
+    const chipW = inWords.length * 8.6 + 14, label = x1 - x0 > 150, lx1 = x0 + 6 + chipW + 5, ly1 = top + 7 + 21 + 5;
+    if (label) svg.append(s("rect", { class: "rangebar__inchip", x: x0 + 6, y: top + 7, width: chipW, height: 21 }),
+      s("text", { class: "rangebar__in", x: x0 + 13, y: top + 22 }, inWords));
     svg.append(
       s("text", { class: "rangebar__tick rangebar__tick--edge", x: x0, y: H - 6, "text-anchor": x0 < 40 ? "start" : "middle" }, f(usual.lo80)),
       s("text", { class: "rangebar__tick rangebar__tick--edge", x: x1, y: H - 6, "text-anchor": x1 > W - 40 ? "end" : "middle" }, f(usual.hi80)));
@@ -72,7 +74,7 @@ export function rangeBar({ label, unit = "", decimals = 0, usual, points, tone =
       for (let k = 0; k < 9; k++) {
         const y = mid + (k % 2 ? -1 : 1) * Math.ceil(k / 2) * (R * 2 + 3);
         if (y - r < top + 6 || y + r > top + BH - 6) continue;
-        if (label && xs[i] + r > x0 && xs[i] - r < lx1 && y - r < top + 32) continue;   // keep dots clear of the printed count
+        if (label && xs[i] + r > x0 && xs[i] - r < lx1 && y - r < ly1) continue;   // keep dots clear of the printed count
         if (placed.every(q => Math.hypot(q.x - xs[i], q.y - y) >= q.r + r + 2)) { ys[i] = y; break; }
       }
       placed.push({ x: xs[i], y: ys[i], r });

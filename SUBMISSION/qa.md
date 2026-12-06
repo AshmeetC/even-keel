@@ -1,4 +1,4 @@
-# Even Keel: the sixteen hardest questions
+# Even Keel: the nineteen hardest questions
 
 Two sentences each, true as written. **Rests on** gives the number and where it is written down. Final-test numbers
 lead; validation numbers are the selection split, where 6 to 14 candidates were compared. Never say "detects",
@@ -26,8 +26,8 @@ candidate episodes worth a second look, and one reading on its own is never an a
 seen a real band AF case (`features/RESULTS.md`).
 
 **4. You signed the cards with your own key. What does that prove?**
-It proves that each card's numbers match our research record and were not edited after signing. It does not prove
-that a result is right. The same team ran the research and holds the key, so it is not an outside audit, and the
+It shows each card is exactly what our key signed from our research record, our receipt that nothing changed since.
+It does not prove that a result is right, and with no trusted clock it does not date anything. The same team ran the research and holds the key, so it is not an outside audit, and the
 key is an unencrypted file on this laptop.
 *Rests on:* 21 cards, key `00435a6f8c8f74bb`, checked in this browser (`webapp/data/SCHEMA.md`, section 3).
 
@@ -51,7 +51,8 @@ it can flag candidate moments when your heart rate stepped up while you were sti
 The go/no-go rule was written before any result existed, and tuning after seeing the result is exactly what the rule
 prevents. Stopped by rule is not the same as shown never to work, so with more labelled nights it can be tried
 again under a new rule written first.
-*Rests on:* 0.58 [0.35, 0.81] against a required 0.65, 21 severe and 9 clear nights (`features/RESULTS.md`).
+*Rests on:* 0.58 [0.35, 0.81] against a required 0.65, 21 people with a high breathing-events index and 9 with a low
+one (30 people, one value each) (`features/RESULTS.md`; signed card `night-breathing-events-screen`).
 
 **9. Does the personal baseline predict anything?**
 No. Its skill over a plain own average comes almost entirely from sleep score, which is mostly the band's own formula
@@ -108,3 +109,26 @@ Breathe scores 30-second windows, so 0.863 [0.728, 0.987] is the number for what
 the same 8 people, and both are printed on the same signed card.
 *Rests on:* `sensitivity_w20` (marked primary) and `sensitivity_w30`, final test (`features/RESULTS.md`, Pacer check;
 `webapp/data/cards.json`).
+
+**17. The night says NO NIGHT FLAG, but further down your own band's resting heart rate is out of range. Why ignore it?**
+The night flag reads heart rate and beat-to-beat variation over the same fixed 0.5 to 4 h stretch of every night, plus
+breathing, skin temperature and blood oxygen, against 8 to 9 earlier nights; none moved 1.5 spreads or more past the usual, and a
+flag needs 2 to move together. The band's own resting heart rate and HRV are a different quantity, shown below against their own
+narrower range, where 2 of 3 sit outside it: worth a second look, and we say what moved, not why.
+*Rests on:* the morning of Sun Nov 29 on `#/`: resting heart rate 50.1 bpm above 44.1 to 49.6, HRV 79 ms below 83 to
+113, sleep score 55 as expected for 4 h 06 min; night check 0 of 5 moved (the wearer's `state.json`, not a signed card).
+
+**18. The newest night is a week old. Has the app stalled?**
+No: the map shows no readings from Nov 30 to Dec 3 (band off or not synced), and the screen letters that gap
+instead of filling it. Readings start again on Dec 3, but no newer night has come back from the Sensor Bio API yet;
+a sync brings newer nights, and the card would then lead with the newest one. (Only if the card still shows Nov 29.)
+*Rests on:* the Now map, "NOV 30 TO DEC 3, NO READINGS"; header "Newest reading Fri Dec 4, 8 PM"; newest night on
+file Sun Nov 29 (the wearer's `state.json`).
+
+**19. You say the stopping rule came before any result, but the stopped card says the ledger has no freeze for it.**
+The rule is in the protocol file, written before any data for that track was downloaded, and the card checks its hash
+against the file as it is now (they match). Unlike the other tracks it has no separate freeze line in the ledger, and
+it was run on open development data only, never sealed.
+*Rests on:* `research/protocol/nightbreath.json` ("registered 2026-12-05, before any data for this track was
+downloaded"); the card's provenance: `matches_file_now: true`, `in_ledger: false`, split `development`
+(`webapp/data/cards.json`).

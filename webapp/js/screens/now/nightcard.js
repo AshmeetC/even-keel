@@ -67,8 +67,12 @@ export function nightCard(ctx, off) {
   const claim = flag === false ? "No night flag." : head;
   const named = measureWords(channels);
   const flagNeeds = has(ou.min_agree) ? ` A flag needs ${fmt.int(ou.min_agree)} to move together.` : "";
+  // the line names its own rule (how far, in robust spreads), so it is not read as the 8-in-10 range further down the page
+  const ruleLine = has(ou.n_off) && has(ou.n_available) && has(ou.deviations)
+    ? `${flag ? "Flagged" : "Not flagged"}: ${fmt.int(ou.n_off)} of ${fmt.int(ou.n_available)} night measures moved ${fmt.num(ou.deviations, 1)} spreads or more past your usual`
+    : null;
   const detail = typeof flag === "boolean"
-    ? `${flag === false ? text.replace(/\.$/, "") : tail.replace(/\.$/, "")}${named ? ` (${named})` : ""}.${flagNeeds}`
+    ? `${ruleLine || (flag === false ? text.replace(/\.$/, "") : tail.replace(/\.$/, ""))}${named ? ` (${named})` : ""}.${flagNeeds}`
     : tail;
 
   // the date: the weekday only when the night ended this morning; any older night is set with its date and its age
@@ -94,7 +98,7 @@ export function nightCard(ctx, off) {
   }
   const debt = has(nn.debt_7d_h)
     ? h("p", { class: "now-card__debt" }, h("b", {}, `${fmt.num(nn.debt_7d_h, 1)} h`), ` short of a 7 h reference line over the last 7 days, ${fmt.plural(nn.debt_nights, "recorded night")}`,
-      has(mainShort) && Math.abs(mainShort - nn.debt_7d_h) >= 0.05 ? [", other sleep counted. ", h("a", { href: "#/nights?section=ledger" }, `Main sleeps alone: ${fmt.num(mainShort, 1)} h.`)] : ".")
+      has(mainShort) && Math.abs(mainShort - nn.debt_7d_h) >= 0.05 ? [", other sleep counted. ", h("a", { href: "#/nights?section=ledger" }, `Main sleeps alone: ${fmt.num(mainShort, 1)} h short.`)] : ".")
     : h("p", { class: "now-card__debt" }, h("b", {}, "Sleep debt: not available."), ` ${nn.debt_reason ? nn.debt_reason[0].toUpperCase() + nn.debt_reason.slice(1) + "." : ""}`);
   const stampWord = flag === true ? "Not an alert" : flag === false ? "Not an all-clear" : "Too early to say";
   const stampEl = wordStamp(stampWord, { cls: "now-card__stamp" });
@@ -166,7 +170,9 @@ function offUsualReceipt(ev, { night, full, nn, definition, built }) {
       h("dt", {}, MEASURE[k].name + (MEASURE[k].fixed && nn.matched_window_h ? `, ${fmt.num(nn.matched_window_h[0], 1)} to ${fmt.num(nn.matched_window_h[1], 1)} h into the night` : "")),
       row("this night", show(k, c.value)),
       has(c.usual) && row(`usual, from ${fmt.plural(c.n_earlier, "earlier night")}`, show(k, c.usual)),
-      has(c.deviation) && row(`moved ${dir[c.direction] || ""}, robust deviations`, `${fmt.num(c.deviation, 2)} of ${fmt.num(ou.deviations, 1)}`),
+      has(c.deviation) && (c.deviation < 0
+        ? row(`moved ${c.direction === "up" ? "down" : "up"} (counts only ${dir[c.direction] || ""})`, `${fmt.num(Math.abs(c.deviation), 2)}, not counted`)
+        : row(`moved ${dir[c.direction] || ""}, robust deviations`, `${fmt.num(c.deviation, 2)} of ${fmt.num(ou.deviations, 1)}`)),
       row("off", c.off ? "yes" : "no"));
   });
 

@@ -42,7 +42,8 @@ sit on a Bench stamped PROTOTYPE.
 - **Irregular rhythm**: on public ECG degraded to look like the band, 0.619 [0.319, 0.903] of AF-like bursts flagged
   (62 people), down from 0.815 on validation. It has never seen a real AF case on the band.
 - **Privacy**: sharing each night only as its change from your own average cut re-identification from 7 of 8 people
-  to 1 of 8 (chance is 1 of 8). That makes people harder to pick out, not anonymous.
+  to 1 of 8 (chance is 1 of 8), confirmed once on 8 held-back people. With so few people the rate afterwards could
+  still be as high as about one in two, so it means harder to pick out, not anonymous.
 - **Stopped by our own rules**: the night breathing-events screen we set out to build (0.58 [0.35, 0.81] against the
   0.65 it needed), forecasting heart measures (no skill beyond your own average), and recovering missed beats from
   the raw optical signal.
