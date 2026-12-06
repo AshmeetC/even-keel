@@ -9,7 +9,7 @@ import { fmt } from "../../js/ui/format.js";
 import { initReceipts, receiptTab } from "../../js/ui/receipt.js";
 import { pacer_score, THRESHOLD_5PCT_DEV } from "../../js/sb/index.js";
 import { lstsq } from "../../js/sb/_num.js";
-import { createReplay, mulberry32, RR_MIN, RR_MAX } from "../../js/screens/breathe/engine.js";
+import { createReplay, mulberry32, RR_MIN, RR_MAX, INHALE, breathPos } from "../../js/screens/breathe/engine.js";
 import { createLive } from "../../js/screens/breathe/live.js";
 
 const RATES = [4.5, 5, 5.5, 6, 6.5, 7];
@@ -157,15 +157,15 @@ export function mount(root, { state, evidence }) {
     breathPhase = frac(breathPhase + dtWall / T);                   // the disc always breathes at the current stage's rate, in real time
     const ph = breathPhase;
     if (!calm) {
-      disc.style.transform = `scale(${(0.42 + 0.58 * (1 - Math.cos(2 * Math.PI * ph)) / 2).toFixed(4)})`;
+      disc.style.transform = `scale(${(0.42 + 0.58 * (1 - Math.cos(2 * Math.PI * breathPos(ph))) / 2).toFixed(4)})`;
       ripples.forEach((el, i) => {
-        const p = frac(ph / 3 + i / 3 - 1 / 6);
+        const p = frac((ph - INHALE) / 3 + i / 3);
         el.style.transform = `scale(${(0.36 + 0.64 * p).toFixed(4)})`;
         el.style.opacity = Math.pow(1 - p, 1.4).toFixed(3);
       });
     }
     water.dataset.pose = calm ? "still" : "breathing";
-    const cue = ph < 0.5 ? "In" : "Out", left = (ph < 0.5 ? 0.5 - ph : 1 - ph) * T, count = String(Math.max(1, Math.ceil(left - 1e-6)));
+    const cue = ph < INHALE ? "In" : "Out", left = (ph < INHALE ? INHALE - ph : 1 - ph) * T, count = String(Math.max(1, Math.ceil(left - 1e-6)));
     if (cue !== shownCue) { shownCue = cue; cueWord.textContent = cue; }
     if (count !== shownCount) { shownCount = count; cueCount.textContent = count; }
   }
@@ -423,7 +423,12 @@ export function mount(root, { state, evidence }) {
      BELOW: the till receipt for this sweep, and what it would take to test it
      ===================================================================================== */
   const rRows = h("div", { class: "fr-rc__rows" }), rFoot = h("p", { class: "fr-rc__pick" }, "");
+  const heldP = h("p", {}, "");
+  function paintHeld() {                                               // the stage length can change with the chosen recording, so this is rebuilt with the receipt
+    heldP.textContent = `Each stage's verdict is the pacer check from the Breathe screen: it asks whether heartbeat timing rose and fell at the pacer's rate. On people it had never seen it was graded on 30-second and 20-second windows. Here it scores the last ${STAGE - SETTLE} seconds of each stage against the pass line for that length, set on development data${[30, 20].includes(WKEY) ? "" : "; that window length was never on the sealed test"}.`;
+  }
   function paintReceipt() {
+    paintHeld();
     const best = chosen();
     rRows.replaceChildren(
       h("span", { class: "br-slip__row" }, h("span", {}, "source"), h("span", {}, srcChip())),
@@ -451,7 +456,7 @@ export function mount(root, { state, evidence }) {
       slip,
       h("div", { class: "fr-col fr-col--held" },
         h("h3", {}, "Partly tested: did the heart follow?"),
-        h("p", {}, `Each stage's verdict is the pacer check from the Breathe screen: it asks whether heartbeat timing rose and fell at the pacer's rate. On people it had never seen it was graded on 30-second and 20-second windows. Here it scores the last ${STAGE - SETTLE} seconds of each stage against the pass line for that length, set on development data${[30, 20].includes(WKEY) ? "" : "; that window length was never on the sealed test"}.`),
+        heldP,
         h("div", { class: "claim" }, h("p", { class: "small" }, "The check's receipt, with its final-test numbers."), receiptTab("pacer"))),
       h("div", { class: "fr-col fr-col--proto" },
         h("h3", {}, "Not tested: is the peak really your rate?"),

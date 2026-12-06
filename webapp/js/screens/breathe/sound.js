@@ -1,4 +1,4 @@
-// BREATHE pacer sound, copied from proto/sound/pacer-sound.js (GRAFT_PLAN.md, graft C); only change: start(phase) starts mid-breath.
+// BREATHE pacer sound, copied from proto/sound/pacer-sound.js (GRAFT_PLAN.md, graft C); changes: start(phase) starts mid-breath; the swell peaks at 40% of the breath (4 s in, 6 s out at 6 a minute, like the phone).
 // pacer-sound.js — Synthesised breathing pacer & verdict audio using only the Web Audio API.
 // Zero audio files, zero downloads. Tuned for small laptop speakers in a noisy room at low volume.
 //
@@ -6,6 +6,7 @@
 //   createPacerSound(audioContext, options?)
 //     -> { setRate(bpm), start(), stop(), setVolume(0..1), mark(kind),
 //          setPreset(id), getPreset(), getPresets(), getState(), getAnalyser(), dispose() }
+import { INHALE, breathPos } from "./engine.js";
 
 const PRESETS = [
   {
@@ -46,9 +47,9 @@ export function perceptualGain(vol) {
   return Math.pow(v, 1.8) * 0.55;
 }
 
-/** Raised-cosine breath contour: 0 at start of inhale (ph = 0), 1 at peak (ph = 0.5), 0 at end of exhale (ph = 1). */
+/** Raised-cosine breath contour: 0 at start of inhale (ph = 0), 1 at peak (ph = INHALE, 0.4: 4 s in, 6 s out like the phone), 0 at end of exhale (ph = 1). */
 export function breathSwell(phase) {
-  return 0.5 * (1 - Math.cos(2 * Math.PI * phase));
+  return 0.5 * (1 - Math.cos(2 * Math.PI * breathPos(phase)));
 }
 
 /** Click-free AudioParam interruption anchored explicitly at time t so linearRampToValueAtTime never slopes from an older event. */
@@ -286,7 +287,7 @@ export function createPacerSound(audioContext, options = {}) {
 
       const calc = (ph) => {
         const s = breathSwell(ph);
-        const vel = Math.sin(2 * Math.PI * ph);
+        const vel = Math.sin(2 * Math.PI * breathPos(ph));
         const f0 = 293.66 + (392.0 - 293.66) * s; // D4 -> G4
         return {
           f0,
@@ -373,7 +374,7 @@ export function createPacerSound(audioContext, options = {}) {
 
       const calc = (ph) => {
         const s = breathSwell(ph);
-        const vel = Math.sin(2 * Math.PI * ph);
+        const vel = Math.sin(2 * Math.PI * breathPos(ph));
         return {
           bodyHz: 330 + 440 * s + 55 * vel,
           shimmerHz: 860 + 960 * s + 130 * vel,
@@ -438,7 +439,7 @@ export function createPacerSound(audioContext, options = {}) {
 
     const calc = (ph) => {
       const s = breathSwell(ph);
-      const vel = Math.sin(2 * Math.PI * ph);
+      const vel = Math.sin(2 * Math.PI * breathPos(ph));
       // D4 (293.66 Hz) -> F#4 (369.99 Hz); companion fifth A4 (440.00 Hz) -> C#5 (554.37 Hz)
       const f0 = 293.66 + (369.99 - 293.66) * s;
       return {
@@ -702,7 +703,7 @@ export function createPacerSound(audioContext, options = {}) {
     }
   }
 
-  // BREATHE: start(phase) begins mid-breath, in phase with the disc (same 0.5*(1-cos 2πph) contour, 50% in, 50% out).
+  // BREATHE: start(phase) begins mid-breath, in phase with the disc (same contour as the disc, 40% in, 60% out).
   function start(phase0) {
     if (disposed || running) return;
     running = true;
@@ -780,7 +781,7 @@ export function createPacerSound(audioContext, options = {}) {
       volume,
       preset,
       phase: ph,
-      inhale: ph < 0.5,
+      inhale: ph < INHALE,
       swell: breathSwell(ph),
       elapsedS: running ? Math.max(0, ctx.currentTime - startedAt) : 0,
       contextState: ctx.state,

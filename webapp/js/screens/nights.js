@@ -347,7 +347,9 @@ function longView(ctx, files, openProof, off) {
     const unit = habit?.n_day_pairs !== undefined ? "pairs of days" : "nights";
     const sentence = !pos ? "Your value is not placed on this curve." : windred && g?.group_range
       ? `Your ${HABIT_WORD[st.wearer_metric].toLowerCase()} of ${youLabel(st.wearer_metric, pos.your_value, habit?.clock)} (over ${days} ${unit}) falls inside the published range of the study's ${String(g.label).replace(/, median.*$/, "")} (${fmt.num(g.group_range.low, 2)} to ${fmt.num(g.group_range.high, 2)})${g.ratio === 1 ? ", the reference group" : ""}. These ratios compare groups of people in the study; they are not about you.`
-      : String(pos.sentence || "").replace(/p\.m\.\./g, "p.m.");
+      : String(pos.sentence || "").replace(/p\.m\.\./g, "p.m.")
+        // the module drops trailing zeros ("1.02 to 1.1"); print both ends of an interval to two places
+        .replace(/\b(\d+\.\d+) to (\d+\.\d+)\b/g, (_, a, b) => `${a.padEnd(a.indexOf(".") + 3, "0")} to ${b.padEnd(b.indexOf(".") + 3, "0")}`);
     const nTxt = typeof st.n === "number" ? `${fmt.int(st.n)} people` : String(st.n || "");
     const chart = h("figure", { class: "lv-chart" },
       h("div", { class: "lv-chart__top" },

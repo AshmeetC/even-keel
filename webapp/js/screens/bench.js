@@ -106,7 +106,7 @@ export default {
       const wallProtos = h("section", { class: "bn-wall bn-wall--protos", "aria-labelledby": "bn-h-protos" },
         h("div", { class: "bn-wall__head" },
           h("h2", { id: "bn-h-protos" }, "Prototypes"),
-          h("p", { class: "section__lede" }, "Working features on the wearer's own data, a recording, or the band live. Each one is stamped, because none has met a stranger yet.")),
+          h("p", { class: "section__lede" }, "Working features, run on the wearer's own data, a replayed band recording or a labelled simulation; the live-band routes are built but not yet run. Each one is stamped, because none has met a stranger yet.")),
         h("div", { class: "bn-grid" }, protos.map((e, i) => tile(e, protoSize(i, protos.length)))));
       const wallStudies = studies.length ? h("section", { class: "bn-wall bn-wall--studies", "aria-labelledby": "bn-h-studies" },
         h("div", { class: "bn-wall__head" },

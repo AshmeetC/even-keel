@@ -10,6 +10,11 @@ export const THIN_BEATS = 15, THIN_WINDOWS = 3;
 // The reference session rule (pacer_session's default, API.md and SCHEMA.md 2.8) lets 3 of 6 windows through; this app
 // uses the stricter thresholds.pacer_min_pass. Only single windows were tested.
 export const TESTED_MIN_PASS = 3;
+// The phone pacer (app\ios PacerClock, inhaleFraction 0.4) breathes 4 s in, 6 s out at 6 a minute; every web pacer matches it,
+// scaled to the chosen rate. Scoring is by rate only, so this changes what is drawn and heard, never a score.
+export const INHALE = 0.4;
+/** Clock phase (0..1 of one breath) to breath position: 0 = start of the in-breath, 0.5 = top of the in-breath, 1 = end of the out-breath. */
+export const breathPos = ph => ph < INHALE ? 0.5 * ph / INHALE : 0.5 + 0.5 * (ph - INHALE) / (1 - INHALE);
 const isNum = v => typeof v === "number" && Number.isFinite(v);
 
 /**

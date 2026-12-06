@@ -39,18 +39,26 @@ data is kept, so the app is still correct, just older. On stage: one sync at mos
 Only nights and the 5-minute readings come with a sync. Rhythm, night breathing and recordings come from the band's
 raw export, so they do not change.
 
+Sync here, before 6 PM, not on stage: the header's "Newest reading" and the yellow band on Now then show a recent
+time, and the night card on `#/?night=latest` shows the newest night. Then re-read the card's date, hours asleep and
+stamp into the pitch's opening words (`SUBMISSION/pitch.md`, 0:00).
+
 ## 4. Live stream with the stand-in phone (3 min)
 
 `-Rehearse` already started the stand-in phone: about 3 minutes of made-up beats, following a 6/min pacer.
 Open URL 2 and press **Start**.
 
-- Beats arrive about once a second and the six windows fill one by one; most should read FOLLOWED.
+- Beats arrive about once a second and the six windows fill one by one; most should read IN STEP, and the verdict
+  stamp should read FOLLOWING (the other verdict is NOT PICKED UP).
 - The stand-in's beats are marked `"simulated":true` by the server. **The screen must say SIMULATED.** If it shows
   "Band, live" for the stand-in, that screen has not picked up the mark yet: never run the stand-in during the
   pitch, and say "simulated" out loud if it is ever on screen.
 - When the stand-in stops, open `http://127.0.0.1:8770/api/live/sessions`: the session `ek-breathe-sim-...` is
   listed with `"simulated":true`. Simulated sessions are kept in `E:\sensorbio\out\live\simulated\`, never in the
   saved list.
+
+Do not run `toolsake_phone.py --kind rhythm` against the pitch server: simulated rhythm sessions stay listed
+until the server restarts.
 
 With the real phone, if it is in hand: type the laptop address and the token, run one rhythm check, and look for an
 `ek-rhythm-...` entry in `/api/live/sessions` and its file in `E:\sensorbio\out\live\` (each finished session is
@@ -98,9 +106,12 @@ tab after the restart**, or an open live page keeps a red "Stalled" chip from th
 open; Ctrl+C after the pitch stops the server. While it runs, anyone on the wifi can read the app (not change it):
 stop it when the pitch is over.
 
-## 8. The four stops (one 3-minute arc, from the judges' notes)
+## 8. Another arc: the four stops from the judges' review
 
-Say a few anchor numbers out loud; let the receipts on screen carry the intervals, and keep the brackets for Q&A.
+The script of record is `SUBMISSION/pitch.md` (night, live breathing, what failed, the void receipt, the verdict,
+the bench). This is the shorter arc a simulated judges' review suggested (`gemini/reviews/judges.md`); it adds Rhythm
+and drops the Bench. The team picks one by 3:00 PM and rehearses only that one. Either way, say a few anchor numbers
+out loud; let the receipts on screen carry the intervals, and keep the brackets for Q&A.
 
 1. **0:00 to 0:40, `#/?night=latest`, then `#/`.** The newest night and the line that says it is all the check is
    allowed to say. Scroll to the map's hatched NO READINGS sea, then the heart-forecast refusal (skill 0.000).
@@ -111,5 +122,6 @@ Say a few anchor numbers out loud; let the receipts on screen carry the interval
 4. **2:10 to 2:50, `#/lab?section=cards`, then `section=failed`, then `section=signature`.** Change one digit: VOID.
    The stopped breathing-events screen (0.58 against a 0.65 rule). Close on the spiral and one human sentence.
 
-Stay off Nights and Bench on stage; they are for the table afterwards, with Your band for anyone carrying their own
+With this arc, stay off Nights and Bench on stage; they are for the table afterwards, with Your band
+(`#/band?sample=1`: a synthetic sample, scored here, `0 REQUESTS` since it was loaded) for anyone carrying their own
 export file.

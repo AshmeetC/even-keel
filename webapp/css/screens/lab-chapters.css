@@ -246,7 +246,8 @@ html[data-motion="reduce"] .lc-slip__paper::after, html[data-motion="reduce"] .l
   .lc-ivrow__call::after { display: none; }
 }
 .lc-iv__open { display: grid; gap: var(--s3); padding-top: var(--s4); border-top: 2px dashed var(--ink-3); }
-.lc-iv__openk { font: 800 var(--fs-5)/1.3 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; max-width: none; }
+.lc-iv__openk { font: 800 var(--fs-5)/1.3 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; max-width: none;
+  justify-self: start; position: relative; z-index: 3; background: var(--paper); box-shadow: 0 0 0 3px var(--paper); }   /* the chance line passes behind it, as behind BEFORE and AFTER */
 .lc-iv__axis { position: relative; height: 26px; border-top: 3px solid var(--ink); font: 700 13px/1 var(--font-mono); color: var(--ink-2); }
 .lc-iv__axis span { position: absolute; top: 8px; left: var(--x); transform: translateX(-50%); }
 .lc-iv__axis span:first-child { transform: none; }

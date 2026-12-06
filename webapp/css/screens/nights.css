@@ -51,7 +51,9 @@
   .ni .screen__head--poster .screen__lede { font-size: 1.0625rem; max-width: 40ch; }
   .ni-index__item { min-height: 58px; padding-block: 12px; font-size: 1.625rem; }
   .ni-last { padding-top: var(--s5); }
-  .ni-last .ni-head { grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr); }
+  .ni-last .ni-head { grid-template-columns: minmax(0, 1fr) minmax(0, 300px); }
+  .ni-last .ni-head .section__lede { font-size: 1rem; }
+  .ni-last h2 { font-size: clamp(2.5rem, 1.2rem + 4.4vw, 4.5rem); }
 }
 .ni .xt-body { scroll-margin-top: calc(var(--bar-h) + 16px); }
 
@@ -228,6 +230,7 @@ html[data-motion="reduce"] .lv-prov { animation: none; }
 .lv-plot { fill: var(--paper-hi); stroke: var(--ink); stroke-width: 3; }
 .lv-fifth { fill: var(--heat-yellow); }
 .lv-fifth__label { font: 800 12px/1 var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; fill: var(--ink); paint-order: stroke; stroke: var(--heat-yellow); stroke-width: 5px; stroke-linejoin: round; }
+.lv-fifth__label.is-under { stroke: none; }
 .lv-ref { stroke: var(--ink); stroke-width: 3; }
 .lv-ref__label { font: 900 20px/1 var(--font-display); font-stretch: 66%; fill: var(--ink); }
 .lv-ref__word { font: 800 12px/1 var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; fill: var(--ink-2); }
@@ -348,6 +351,8 @@ html[data-motion="reduce"] .xt-progress.is-in .xt-verdict__stamp { animation: no
 .ni-receipt .nr-quote { padding: 8px 10px; background: var(--paper-lo); font-size: 0.8125rem; }
 .ni-receipt .nr-url { overflow-wrap: anywhere; }
 .ni-receipt dd { margin: 0; }
+/* a value and its interval stay on one line ("8 of 9", "-0.51 [-1.11 to -0.12]"); the words beside it wrap instead */
+.ni-receipt[data-receipt-key="nightly"] .receipt__row > :last-child { white-space: nowrap; }
 
 /* phone: the chosen curve first, the list of curves after it */
 @media (max-width: 1023px) {
@@ -356,5 +361,7 @@ html[data-motion="reduce"] .xt-progress.is-in .xt-verdict__stamp { animation: no
   .stamp.lv-prov { font-size: 1rem; margin-right: 2px; }
   .lv-dot__ratio.lv-dot__ratio--under { font-size: 14px; stroke-width: 4px; }
 }
+/* phone: the stamp drops under the title, so the title keeps the card's width instead of stacking four lines */
+@media (max-width: 639px) { .lv-chart__top { flex-wrap: wrap; } }
 .xt-receipt .receipt__head { grid-template-columns: minmax(0, 1fr); }
 .xt-receipt .receipt__head .stamp, .xt-receipt .xt-draft { justify-self: start; }

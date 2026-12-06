@@ -1,5 +1,5 @@
 {
-  "built": "2026-12-06T07:07",
+  "built": "2026-12-06T07:20",
   "note": "Built by proto/bench/build_manifest.py from every proto/*/bench.json plus entries the bench wrote for folders without one.",
   "items": [
     {
@@ -118,9 +118,9 @@
       "would_take_to_test": "Paced and unpaced sessions recorded on the band itself from people the check has never seen, scored blind against what each person was actually asked to breathe.",
       "url": "/proto/stage/?source=replay",
       "needs": "live band",
+      "needs_note": "a replay of a real band recording works now",
       "pitch_line": "This is the breathing check at room size: here on a replay of a real band recording, labelled on screen. With the phone app it takes the band's beats live, a route we have not run yet.",
       "source": "bench.json",
-      "needs_note": "a replay of a real band recording works now; built for a projector and a keyboard",
       "folder": "stage",
       "tone": "ink",
       "jumps": [
@@ -183,7 +183,7 @@
       "would_take_to_test": "Run the frozen re-identification attack on weekly cards built from the reserved group's nights (the card itself and its sleep line were not in the privacy test), and ask real wearers and the people they send it to whether a quiet card changes when they call.",
       "url": "/proto/trustcard/",
       "needs": "nothing",
-      "pitch_line": "Raw nights are a fingerprint, so this card only ever says how your week sat against your own usual. A week with nothing off is stamped NOT AN ALL-CLEAR: a quiet card is a reason to call, not a reason not to.",
+      "pitch_line": "Raw nights are a fingerprint, so this card only ever says how your week sat against your own usual. A week with nothing off is stamped NOT AN ALL-CLEAR: a quiet card is never a reason not to call.",
       "source": "bench.json",
       "folder": "trustcard",
       "tone": "yellow",

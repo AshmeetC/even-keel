@@ -54,16 +54,18 @@ newest night there in the same words. Never sync on stage.
 > minute. Every thirty seconds a window seals."
 
 > (about 0:31, a window seals: read whatever it says)
-> In step: "That one: in step." / Missed: "That one: missed. It prints that just as loudly."
+> IN STEP: "That one: in step." / DRIFTED OFF THE PACE: "That one drifted off the pace. It prints that just as
+> loudly."
 
 > (0:35) "It works from heartbeat timing alone. On held-out data from one public study, a thirty-second window
-> recognised paced breathing 0.863 of the time on the final test, interval 0.728 to 0.987, eight people. Nobody has
+> recognized paced breathing 0.863 of the time on the final test, interval 0.728 to 0.987, eight people. Nobody has
 > recorded paced breathing on this band yet, and the screen says so."
 
 **Fallback, no beats on Tab 2 at 0:22** (the link failed just now): click RECORDING, then 10x, then Start. A real
 recording from this band runs through the same check in 18 seconds, labelled REPLAY. Say instead:
 > "The phone link dropped, so here is a real recording from this band, replayed ten times faster through the same
-> check. Nobody paced their breathing in it, so watch what it prints." (read the stamp, either way)
+> check. No pacing rate was saved with it, so nobody knows whether the wearer was pacing: watch what it prints." (read
+> the stamp, either way)
 Then switch to the no-phone version below from 1:58.
 
 **Fallback, beats stop mid-session:** "The beats stopped arriving, and the screen says so instead of filling them
@@ -93,6 +95,10 @@ The receipt is stamped VOID.
 
 (1:55) Press **Restore the digit**.
 
+The card shown first is the Pacer check: 0.863 for 30-second windows in big type, and just under it 0.753 [0.544,
+0.918] for 20-second windows, the primary result written down before the test. If a judge points at the 0.753, see
+Q&A 16.
+
 **Fallback:** if the panel says the browser cannot verify, the address is not `127.0.0.1`. Say "This browser cannot
 check the signature, so it refuses to show a tick," and move on. A card with one digit already edited:
 `http://127.0.0.1:8770/#/lab?section=cards&tamper=1`.
@@ -102,7 +108,7 @@ check the signature, so it refuses to show a tick," and move on. A card with one
 
 > "Back on the wrist. Six windows, four must be in step." (the verdict lands at about 2:03: read it either way)
 > FOLLOWING: "[N] of six. Following. Measured from the gaps between beats, and that's all it claims."
-> NOT FOLLOWING: "[N] of six. Not following, and it is allowed to say no."
+> NOT PICKED UP: "[N] of six. Not picked up, and it is allowed to say no."
 
 **Fallback, the verdict is not there by 2:10:** "It is still checking. It will land during your questions, and
 we'll read it out." **Session ended early:** read the line the screen prints ("The phone ended this session at ...,
@@ -111,8 +117,8 @@ so there is no verdict").
 ### 2:15 to 3:00. The bench, and the close
 **Screen:** `Ctrl+1`, `http://127.0.0.1:8770/#/bench`
 
-> (2:15) "And everything we built but have not tested lives here, on the bench. Eight prototypes and seven studies,
-> and zero of the fifteen tested on people they have never seen. Each one is stamped, and says what a real test would
+> (2:15) "And everything we built but have not tested lives here, on the bench. Seven prototypes and seven studies,
+> and zero of the fourteen tested on people they have never seen. Each one is stamped, and says what a real test would
 > take. A shorter flash, for one, turns a stop-early rule for the band's 45-second readings into a C header for the
 > firmware. It has been tried on one wearer's saved readings and never on a band."
 
@@ -144,15 +150,16 @@ the first recording in the list) and check that it says REPLAY.
 **0:22 to 0:55** (`Ctrl+2`, press Start at 0:26; the six windows pass in 18 seconds):
 > "Live beats need the phone. Our app on Sensor Bio's SDK is [say the true one: *written and specified, and not
 > running tonight* / *built, but this network blocks it*]. So here is a real recording from this band, replayed ten
-> times faster through the same check. Nobody paced their breathing in it." (about 0:44, read the stamp) "It says
-> [FOLLOWING / NOT FOLLOWING]. On held-out data from one public study, a thirty-second window recognised paced
-> breathing 0.863 of the time on the final test, eight people; nobody has recorded paced breathing on this band yet."
+> times faster through the same check. No pacing rate was saved with it, so nobody knows whether the wearer was
+> pacing." (about 0:44, read the stamp) "It says [FOLLOWING / NOT PICKED UP]. On held-out data from one public
+> study, a thirty-second window recognized paced breathing 0.863 of the time on the final test, eight people; nobody
+> has recorded paced breathing on this band yet."
 
 **0:55 to 1:58:** the same two beats and words as the main script.
 
 **1:58 to 2:20** (`Ctrl+2`, click SIMULATED, keep 10x, press Start):
 > "These beats are made up, and the screen says SIMULATED. They follow the pacer, so the check should say so."
-> (about 2:17, read the stamp) "[FOLLOWING / NOT FOLLOWING]."
+> (about 2:17, read the stamp) "[FOLLOWING / NOT PICKED UP]."
 
 **2:20 to 3:00:** the bench words (trim the last sentence if late), then the closing line at 2:50.
 
@@ -171,8 +178,9 @@ close on the bench. Do not open Now, Nights or Rhythm on the projector.
 | Number | Source |
 |---|---|
 | 0.863 [0.728, 0.987], 8 people, one public study, not recorded on the band | `features/RESULTS.md`, Pacer check (final, sensitivity_w30) |
+| 0.753 [0.544, 0.918], 20 s windows, the pre-registered primary (on the card, not spoken) | `features/RESULTS.md`, Pacer check (final, sensitivity_w20) |
 | four of six windows on screen | `webapp/data/SCHEMA.md` 2.2 (`pacer_min_pass` 4) |
 | 0.58 [0.35, 0.81] against 0.65, 30 people (21 and 9) | `features/RESULTS.md`, completed negative results |
 | 21 signed cards, the team's own key, not an audit | `webapp/data/SCHEMA.md`, section 3 |
-| 8 prototypes, 7 studies, 0 of 15 tested | `webapp/proto/manifest.json` (Bench tally) |
+| 7 prototypes, 7 studies, 0 of 14 tested | `webapp/proto/manifest.json` (Bench tally; the 3 that left the bench are not counted) |
 | the night (date, hours asleep, 0 of 5 moved) | the wearer's own `state.json` on stage; read from the card |

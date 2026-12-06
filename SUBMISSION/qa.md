@@ -1,4 +1,4 @@
-# Even Keel: the fifteen hardest questions
+# Even Keel: the sixteen hardest questions
 
 Two sentences each, true as written. **Rests on** gives the number and where it is written down. Final-test numbers
 lead; validation numbers are the selection split, where 6 to 14 candidates were compared. Never say "detects",
@@ -101,3 +101,10 @@ sealed folders. Labels were decrypted only after all candidate runs had ended. E
 independent verifier tried to break each finalist before its single final run.
 *Rests on:* 54 candidates, 49 sealed validation runs, 13 one-time final runs, 965 ledger entries, about 70 worker
 agents (`webapp/data/program.json`; harness in `research/README.md`).
+
+**16. The pacer card says its primary result is 0.753. Why did you say 0.863?**
+The primary result written down before the test was for 20-second windows: 0.753 [0.544, 0.918] on the final test.
+Breathe scores 30-second windows, so 0.863 [0.728, 0.987] is the number for what the screen does. Both come from
+the same 8 people, and both are printed on the same signed card.
+*Rests on:* `sensitivity_w20` (marked primary) and `sensitivity_w30`, final test (`features/RESULTS.md`, Pacer check;
+`webapp/data/cards.json`).

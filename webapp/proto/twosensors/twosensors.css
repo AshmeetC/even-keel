@@ -167,6 +167,7 @@ html[data-motion="reduce"] .ts-verdict__word { animation: none !important; }
   .ts-tacho__cv { height: 260px; }
   .ts-verdict__word { font-size: clamp(3rem, 1rem + 10vw, 4.25rem); }
   /* each source row: its label on a line, then the choices sharing the width evenly, so a third choice never hangs alone */
+  .ts-seg { flex: 1 1 100%; align-items: stretch; }
   .ts-seg__k { flex-basis: 100%; margin: 0 0 6px; }
   .ts-seg__b { flex: 1 1 0; min-width: 0; justify-content: center; text-align: center; padding: 6px 8px; line-height: 1.05; }
 }

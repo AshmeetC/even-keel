@@ -17,7 +17,7 @@ import { linePath, quantile, median } from "../ui/chart.js";
 import { reveal } from "../ui/reveal.js";
 import { receiptTab, findReceipt } from "../ui/receipt.js";
 import { stamp } from "../ui/grades.js";
-import { createSession, createReplay, createSim, RR_MIN, RR_MAX, BREATH_S, BREATH_MIN_N, THIN_BEATS, TESTED_MIN_PASS } from "./breathe/engine.js";
+import { createSession, createReplay, createSim, RR_MIN, RR_MAX, BREATH_S, BREATH_MIN_N, THIN_BEATS, TESTED_MIN_PASS, INHALE, breathPos } from "./breathe/engine.js";
 import { createLive, createStrap } from "./breathe/live.js";
 import { loadLog, saveSession, clearLog, streak, counts } from "./breathe/log.js";
 import { createPacerSound } from "./breathe/sound.js";
@@ -137,15 +137,15 @@ export default {
     function paintPacer(t) {
       const T = 60 / S.rate, ph = frac(t / T), fast = running && S.speed > 1;
       if (!calm && !fast) {
-        disc.style.transform = `scale(${(0.42 + 0.58 * (1 - Math.cos(2 * Math.PI * ph)) / 2).toFixed(4)})`;
+        disc.style.transform = `scale(${(0.42 + 0.58 * (1 - Math.cos(2 * Math.PI * breathPos(ph))) / 2).toFixed(4)})`;
         ripples.forEach((el, k) => {        // one ring leaves the disc at the top of each breath in, and takes three breaths to cross the field
-          const p = frac((t - T / 2) / (3 * T) + k / 3);
+          const p = frac((t - INHALE * T) / (3 * T) + k / 3);
           el.style.transform = `scale(${(0.36 + 0.64 * p).toFixed(4)})`;
-          el.style.opacity = t < T / 2 && k === 0 ? "0" : (Math.pow(1 - p, 1.4)).toFixed(3);
+          el.style.opacity = t < INHALE * T && k === 0 ? "0" : (Math.pow(1 - p, 1.4)).toFixed(3);
         });
       }
       water.dataset.pose = calm ? "still" : fast ? "fast" : "breathing";
-      const cue = fast ? `${S.speed}×` : ph < 0.5 ? "In" : "Out", left = (ph < 0.5 ? 0.5 - ph : 1 - ph) * T;
+      const cue = fast ? `${S.speed}×` : ph < INHALE ? "In" : "Out", left = (ph < INHALE ? INHALE - ph : 1 - ph) * T;
       const count = fast ? "" : String(Math.max(1, Math.ceil(left - 1e-6)));
       if (cue !== shownCue) { shownCue = cue; cueWord.textContent = cue; }
       if (count !== shownCount) { shownCount = count; cueCount.textContent = count; }
@@ -172,7 +172,7 @@ export default {
       const x = t => m.l + (t / TOTAL) * (width - m.l - m.r);
       const svg = s("svg", { width, height: H, viewBox: `0 0 ${width} ${H}`, "aria-hidden": "true" });
       const T = 60 / S.rate, mid = m.t + plotH / 2, amp = plotH * 0.3, th = Math.max(10, plotH * 0.09);
-      const wave = t => mid + amp * Math.cos((2 * Math.PI * t) / T);       // up is breathing in
+      const wave = t => mid + amp * Math.cos(2 * Math.PI * breathPos(frac(t / T)));   // up is breathing in (4 parts in, 6 out)
       const cols = [], ribs = [];
       for (let k = 0; k < N; k++) {
         const col = s("rect", { class: "br-col", x: x(k * W), y: m.t, width: x((k + 1) * W) - x(k * W), height: plotH });

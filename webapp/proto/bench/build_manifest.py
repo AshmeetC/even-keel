@@ -138,16 +138,7 @@ ADDED = {
 
 # Fields the bench sets over a folder's own bench.json, so a rebuild never brings back an older or wrong line. Each was
 # also sent to that folder's owner; drop an entry here once their bench.json says the same thing.
-OVERRIDE = {
-    "stage": {
-        "url": "/proto/stage/?source=replay",
-        "needs_note": "a replay of a real band recording works now; built for a projector and a keyboard",
-        "pitch_line": "This is the breathing check at room size: here on a replay of a real band recording, labelled on screen. With the phone app it takes the band's beats live, a route we have not run yet.",
-    },
-    "findrate": {
-        "pitch_line": "Six a minute is the usual advice; this sweep finds the rate where your own heart swings most, using the pacer check from Breathe, and here the simulated heart peaks at five and the sweep finds it without being told.",
-    },
-}
+OVERRIDE = {}   # stage and findrate adopted the bench's lines in their own bench.json (round 3), so nothing is overridden now
 
 # Folders that are not prototypes: harnesses for app screens, and the backup deck.
 SKIP = {"bench", "cardcheck", "labchapters", "nights", "yourband", "deck"}

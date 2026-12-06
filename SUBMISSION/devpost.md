@@ -19,7 +19,7 @@ sit on a Bench stamped PROTOTYPE.
   score is never reassurance.
 - **Lab** shows every result with its interval, everything that failed, and 21 receipts signed with the team's key.
   Edit one digit and the receipt voids itself.
-- **Bench** holds 8 prototypes and 7 studies, none of them tested yet on people it has never seen.
+- **Bench** holds 7 prototypes and 7 studies, none of them tested yet on people it has never seen.
 - **Nights** and **Your band** cover the sleep ledger and a raw export scored in the browser, never uploaded.
 
 ## How we built it
@@ -35,8 +35,8 @@ sit on a Bench stamped PROTOTYPE.
 
 ## What held up, and what failed (final test, 95% interval)
 
-- **Pacer check**, 30-second window: 0.863 [0.728, 0.987] of paced breathing recognised (8 people, one public ECG
-  study; not yet recorded on the band).
+- **Pacer check**, 30-second window: 0.863 [0.728, 0.987] of paced breathing recognized (8 people, one public ECG
+  study; not yet recorded on the band). The pre-registered primary, 20-second windows: 0.753 [0.544, 0.918].
 - **Breathing rate** at slow rates: off by 0.873 [0.485, 1.378] breaths a minute on average (23 slow breathers), and
   about 3 a minute off overall.
 - **Irregular rhythm**: on public ECG degraded to look like the band, 0.619 [0.319, 0.903] of AF-like bursts flagged

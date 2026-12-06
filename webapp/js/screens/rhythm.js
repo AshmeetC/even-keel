@@ -264,11 +264,7 @@ function field(ctx, A, off, store, select, onSel) {
 
   const draw = W => {
     const phone = W < 640, ax = phone ? 28 : 44, shadow = 7, bw = phone ? 14 : 36, capW = A.stale ? (phone ? 14 : 36) : 0;
-    const plotW = W - ax - shadow, skyH = phone ? 112 : 86;
-    // on a laptop the block takes what is left of the first screen, so the whole field shows without scrolling
-    const boxTop = box.getBoundingClientRect().top + window.scrollY;
-    const blockH = phone ? 330 : Math.round(Math.max(window.innerHeight < 800 ? 180 : 250, Math.min(460, window.innerHeight - boxTop - skyH - 30 - 16)));
-    const H = skyH + blockH, axisH = 30;
+    const plotW = W - ax - shadow;
 
     // widths: watched time shares the block; a stretch never gets thinner than minW
     const minW = phone ? 9 : 22, avail = plotW - bw * (segs.length - 1) - capW, durs = segs.map(sg => Math.max(sg.t1 - sg.t0, HOUR)), w = new Array(segs.length).fill(0), fixed = new Set();
@@ -281,13 +277,27 @@ function field(ctx, A, off, store, select, onSel) {
     }
     let x0 = 0;
     segs.forEach((sg, k) => { sg.x0 = x0; sg.w = w[k]; x0 += w[k] + bw; });
+    px = new Float32Array(T.length); py = new Float32Array(T.length);
+    for (const i of A.scored) { const sg = segs[segOf[i]]; px[i] = sg.x0 + ((T[i] - sg.t0) / ((sg.t1 - sg.t0) || 1)) * sg.w + (sg.t1 === sg.t0 ? sg.w / 2 : 0); }
+
+    // the tags for readings above the line; two that would overlap stack, and the sky grows a row so the lower tag clears its dot
+    const tagW = phone ? 68 : 136, rights = [-Infinity, -Infinity];
+    const geo = A.crossed.map(i => {
+      const left = Math.max(0, Math.min(plotW - tagW, px[i] - tagW / 2)), level = left > rights[0] + 6 ? 0 : left > rights[1] + 6 ? 1 : 0;
+      rights[level] = left + tagW;
+      return { i, left, top: level * 32 };
+    });
+    const extra = geo.some(gk => gk.top > 0) ? 32 : 0, skyH = (phone ? 112 : 86) + extra;
+    // on a laptop the block takes what is left of the first screen, so the whole field shows without scrolling
+    const boxTop = box.getBoundingClientRect().top + window.scrollY;
+    const blockH = phone ? 330 : Math.round(Math.max((window.innerHeight < 800 ? 180 : 250) - extra, Math.min(460, window.innerHeight - boxTop - skyH - 30 - 16)));
+    const H = skyH + blockH, axisH = 30;
 
     // one straight scale for the score: the block's top edge is the line itself
     let k = blockH / (thr - (A.min - 0.45));
     if (A.max > thr && (A.max - thr) * k > skyH - 34) k = (skyH - 34) / (A.max - thr);
     const y = v => skyH - (v - thr) * k, lo = thr - blockH / k;
-    px = new Float32Array(T.length); py = new Float32Array(T.length);
-    for (const i of A.scored) { const sg = segs[segOf[i]]; px[i] = sg.x0 + ((T[i] - sg.t0) / ((sg.t1 - sg.t0) || 1)) * sg.w + (sg.t1 === sg.t0 ? sg.w / 2 : 0); py[i] = y(S[i]); }
+    for (const i of A.scored) py[i] = y(S[i]);
     // a reading above the line is drawn wholly above it (its red disc is 22px with a ring), never sunk into it
     for (const i of A.crossed) py[i] = Math.min(py[i], skyH - 17);
 
@@ -344,12 +354,6 @@ function field(ctx, A, off, store, select, onSel) {
     for (const i of A.scored) if (!r.asleep[i] && !A.crossedSet.has(i)) { g.beginPath(); g.arc(px[i], py[i], rw, 0, 6.2832); g.stroke(); }
 
     // overlay: the line's label, the readings above it (real buttons), the reading cursor
-    const tagW = phone ? 68 : 136, rights = [-Infinity, -Infinity];
-    const geo = A.crossed.map(i => {
-      const left = Math.max(0, Math.min(plotW - tagW, px[i] - tagW / 2)), level = left > rights[0] + 6 ? 0 : left > rights[1] + 6 ? 1 : 0;
-      rights[level] = left + tagW;
-      return { i, left, top: level * 32 };
-    });
     // the line's own label goes on whichever side has no reading above the line; with no free side it keeps only its name
     const freeL = geo.length ? Math.min(...geo.map(gk => gk.left)) - 10 : plotW, freeR = geo.length ? plotW - Math.max(...geo.map(gk => gk.left + tagW)) - 10 : plotW;
     const onRight = freeR > freeL && freeL < (phone ? 150 : 380), labelW = Math.min(phone ? 170 : 380, onRight ? freeR : freeL);

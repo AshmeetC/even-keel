@@ -316,7 +316,7 @@ function renderGet(ctx) {
       sim && h("span", { class: "chip chip--sim" }, "Simulated week"),
       h("h1", { class: "tc-h1 tc-h1--got" }, head),
       quiet
-        ? h("p", { class: "tc-got__line" }, "Not an all-clear. A quiet card is not proof someone is well. ", h("b", {}, "It is a reason to call, not a reason not to."))
+        ? h("p", { class: "tc-got__line" }, "Not an all-clear. A quiet card is not proof someone is well. ", h("b", {}, "It is never a reason not to call."))
         : h("p", { class: "tc-got__line" }, `${listAnd(sum.offNights.map(w => DAYS_LONG[w.dow]))}: two or more of ${from}'s night measures moved away from ${from}'s own usual at the same time. `, h("b", {}, "Off the usual range, not an alarm."), " It describes the nights. It never says why, and it is not a medical finding."),
       prototypeBadge()),
     h("div", { class: "tc-got__paper" }, cardEl(card, { received: true }),

@@ -68,6 +68,7 @@ export function drawCurve(W, st, pos, habit, { phone = false } = {}) {
     const lw = Math.max(l1.length, String(l2).length) * 7.6;
     const g = s("g", { class: "lv-fifth__label" });
     if (lw + 20 > xb - xa) {
+      g.classList.add("is-under");     // on paper, not on yellow: no yellow halo, so it does not read as highlighted text
       // too wide for the shaded band: printed under the axis, keyed by a yellow square, so no published point sits on it
       const ly = top + plotH + axisH + 8;
       svg.append(s("rect", { class: "lv-fifth", x: padL, y: ly - 11, width: 14, height: 14, stroke: "var(--ink)", "stroke-width": 2 }));

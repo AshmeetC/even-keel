@@ -71,6 +71,8 @@ Commands run from `C:\Users\DarkerCyan\sensorbio` unless stated.
       4:00 stop adding; 5:00 no rebuilds unless broken.
 - [ ] **By 3:00 PM choose the pitch version.** Use the main script if Link held LIVE for 5 minutes. Otherwise use
       "Complete version for when the phone link is not working" in `pitch.md`. Tell the presenter which one.
+      `webapp/REHEARSAL.md` section 8 holds a third, shorter arc from the simulated judges' review (Rhythm in, Bench
+      out); if the team prefers it, decide now and rehearse only that one.
 - [ ] On stage the phone app's "Simulated beats" setting is **off**. Simulated beats are never called live.
 
 ### Starting the demo and rehearsing

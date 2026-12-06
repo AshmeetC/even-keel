@@ -332,7 +332,7 @@ function usual(ctx, off) {
       val.replaceChildren(fmt.num(v, decimals), h("span", { class: "unit" }, unit));
       val.dataset.where = where;
       val.before(h("p", { class: "now-usual__k" }, `Newest night, ${fmt.day(last.date)}`));
-      val.after(h("p", { class: "now-usual__where", dataset: { where } }, h("b", {}, where === "inside" ? "Inside" : where === "above" ? "Above" : "Below"), ` the range. Usual centre ${fmt.num(u[k].value, decimals)} ${unit}.`));
+      val.after(h("p", { class: "now-usual__where", dataset: { where } }, h("b", {}, where === "inside" ? "Inside" : where === "above" ? "Above" : "Below"), ` the range. Usual center ${fmt.num(u[k].value, decimals)} ${unit}.`));
     }
     return b;
   });

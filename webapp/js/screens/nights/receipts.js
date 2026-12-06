@@ -15,7 +15,13 @@ const ci = (a, d = 2) => (Array.isArray(a) ? `${signed(a[0]).replace("+", "+")} 
 const plain = str => String(str ?? "")
   .replace(/;\s*shuffle p [0-9.]+/g, "")
   .replace(/The sealed confirmation in features\/RESULTS\.md/g, "The earlier sealed study")
+  .replace(/\b(\d+) open-half people\b/g, "$1 people from the development set")
   .replace(/\bopen-half\b/g, "development-set")
+  // the screen calls it the fixed window; the evidence file's older name for the same window is "matched"
+  .replace(/\bband minus matched\b/g, "band minus fixed window")
+  .replace(/\bmatched-window\b/g, "fixed-window")
+  .replace(/\ba matched window\b/g, "a fixed window")
+  .replace(/\bmatched window\b/g, "fixed window")
   .replace(/\bon the open half only\b/g, "on the development set only")
   .replace(/\bopen half\b/g, "development set")
   .replace(/artefact/g, "artifact");
@@ -42,7 +48,7 @@ export function nightlyReceipt(ev, built) {
   const p = ev.primary || {}, b = p.band_resting_hr || {}, m = p.matched_window_hr || {}, d = p.difference_band_minus_matched || {};
   const sm = ev.sample || {}, rd = ev.reading || {}, fr = ev.off_usual_flag_rate || {};
   const body = [
-    sec("What was asked", h("p", {}, ev.title)),
+    sec("What was asked", h("p", {}, plain(ev.title))),
     cut(),
     sec("Among the band wearers",
       h("dl", {},

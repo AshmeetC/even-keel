@@ -139,8 +139,11 @@ function breathing(out, o, sim) {
     const H = W < 500 ? 180 : 240, base = H - 28, bw = W / bins.length, x = v => ((v - lo) / (hi - lo)) * W;
     const svg = s("svg", { width: W, height: H, viewBox: `0 0 ${W} ${H}`, "aria-hidden": "true" },
       s("rect", { class: "bd-hist__band", x: x(p10), y: 0, width: Math.max(2, x(p90) - x(p10)), height: base }),
-      s("text", { class: "chart__label", x: x(p10) + 8, y: 18 }, "middle 80%"),
-      bins.map((bn, k) => s("rect", { class: "bd-hist__bar" + (med >= bn.x0 && med < bn.x0 + step ? " is-med" : ""), x: k * bw + 2, width: Math.max(1, bw - 4), y: base - (bn.n / top) * (base - 30), height: (bn.n / top) * (base - 30), style: { "--i": k } })),
+      // a narrow band cannot hold its own label: it goes to the left of the band instead, where there is room
+      x(p90) - x(p10) < 110 && x(p10) > 110 ? s("text", { class: "chart__label", x: x(p10) - 8, y: 18, "text-anchor": "end" }, "middle 80%")
+        : s("text", { class: "chart__label", x: x(p10) + 8, y: 18 }, "middle 80%"),
+      bins.map((bn, k) => { const bh = bn.n ? Math.max(4, (bn.n / top) * (base - 30)) : 0;     // a bin with a few readings stays visible
+        return s("rect", { class: "bd-hist__bar" + (med >= bn.x0 && med < bn.x0 + step ? " is-med" : ""), x: k * bw + 2, width: Math.max(1, bw - 4), y: base - bh, height: bh, style: { "--i": k } }, s("title", {}, `${fmt.plural(bn.n, "reading")} at ${fmt.num(bn.x0, 1)} to ${fmt.num(bn.x0 + step, 1)} breaths a minute`)); }),
       s("line", { class: "chart__axis", x1: 0, x2: W, y1: base, y2: base }),
       bins.map((bn, k) => (Number.isInteger(bn.x0) && bn.x0 % Math.max(1, Math.ceil((hi - lo) / (W < 500 ? 6 : 12))) === 0 ? s("text", { class: "chart__tick", x: k * bw, y: H - 6, "text-anchor": "middle" }, bn.x0) : null)));
     return svg;

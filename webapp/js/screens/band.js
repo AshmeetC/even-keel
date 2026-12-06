@@ -13,7 +13,7 @@ import { netWatch } from "./band/net.js";
 import { results, labReceipt, openLabReceipt } from "./band/sections.js";
 
 const SAMPLE_URL = new URL("../../data/exportlab_sample.csv", import.meta.url);
-// server.py serves no .csv yet, so a byte-identical copy rides along as .txt (delete it once server.py serves .csv)
+// a byte-identical copy rides along as .txt, tried if the .csv cannot be fetched
 const SAMPLE_COPY = new URL("./band/exportlab_sample.csv.txt", import.meta.url);
 const LAB_URL = new URL("../../data/exportlab.json", import.meta.url);
 const MAX_BYTES = 300 * 1024 * 1024;      // this page's own limit: past this a browser tab can run out of memory. Not a property of the engine.
@@ -188,8 +188,8 @@ export default {
       hold = holdIt;
       await ready;                                  // the worker's own code loads first, so it is not counted as the file's
       try {
-        let r = await fetch(SAMPLE_URL, { cache: "no-store" });
-        if (r.status === 404) r = await fetch(SAMPLE_COPY, { cache: "no-store" });
+        let r = await fetch(SAMPLE_URL, { cache: "no-store" }).catch(() => null);
+        if (!r || !r.ok) r = await fetch(SAMPLE_COPY, { cache: "no-store" });
         if (!r.ok) throw new Error(`the server answered ${r.status}`);
         const blob = await r.blob();
         // the count starts once the sample is in memory, as it does once your own file is chosen; the box says so

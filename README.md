@@ -10,7 +10,8 @@ Taken from [`features/RESULTS.md`](features/RESULTS.md) (full precision in `feat
 
 | Feature | Measure | Final test | Validation | People | Caveat (from RESULTS.md) |
 |---|---|---|---|---|---|
-| Pacer check (30 s window) | paced breathing recognised (sensitivity) | 0.863 [0.728, 0.987] | 0.927 [0.792, 1.000] | 8 final / 9 val paced people | It also accepts about a quarter of people whose heart rhythm naturally oscillates near 6 per minute, and nobody has yet recorded paced breathing on the band itself (all positives: one public ECG study). |
+| Pacer check (30 s window) | paced breathing recognized (sensitivity) | 0.863 [0.728, 0.987] | 0.927 [0.792, 1.000] | 8 final / 9 val paced people | It also accepts about a quarter of people whose heart rhythm naturally oscillates near 6 per minute, and nobody has yet recorded paced breathing on the band itself (all positives: one public ECG study). |
+| | paced breathing recognized, 20 s windows (the pre-registered primary) | 0.753 [0.544, 0.918] | 0.890 [0.709, 0.991] | 8 final / 9 val paced people | The app scores 30 s windows; both results are on the same signed card. |
 | | flagged while breathing freely or 1/min off the pacer | 0.027 [0.010, 0.066] | 0.054 [0.016, 0.091] | 8 final / 9 val | |
 | Breathing rate, no fitted parameters | mean error at slow rates (breaths/min, reference 9 or below) | 0.873 [0.485, 1.378] | 1.129 [0.456, 2.041] | 23 slow breathers of 64 final / 67 val | Accurate at slow rates but about 3/min off overall; every estimator fails above 20/min. Public recordings, not the band. |
 | | mean error, all rates (breaths/min) | 3.182 [2.507, 3.911] | 3.269 [2.479, 4.170] | 64 final / 67 val | |
