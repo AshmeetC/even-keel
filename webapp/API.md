@@ -25,11 +25,12 @@ needs (numpy, pandas, lightgbm). The server itself uses the standard library plu
 
 ### On a shared network (`--host` other than loopback)
 
-`--host 0.0.0.0` lets a phone on the same wifi reach the laptop, which the live relay needs. Whenever `--host` is not
+`--host 0.0.0.0` lets a phone on the same network reach the laptop, which the live relay needs (for the pitch, the
+network is the phone's own hotspot, with the laptop joined to it). Whenever `--host` is not
 a loopback address (`127.0.0.1`, `localhost`, `::1`), the server is **read-only for everyone but this laptop and
 the phone that knows the token**:
 
-| Call | From this laptop | From another device on the wifi |
+| Call | From this laptop | From another device on the network |
 |---|---|---|
 | `POST /api/sync` | accepted (still refused from another website, 403) | refused, 403 `"A sync can only be started on the laptop itself."` |
 | `POST /api/live/push` | token required (401 without it) | token required (401 without it) |
@@ -38,7 +39,7 @@ the phone that knows the token**:
 
 "This laptop" means a request from a loopback address or from one of the laptop's own addresses (found at start-up).
 If no `--live-token` is given, the server makes up an 8-character one for that run and prints it, so the relay is
-never open to anyone on the wifi. The token is compared in constant time and is scrubbed from log lines when it
+never open to anyone on the network. The token is compared in constant time and is scrubbed from log lines when it
 was given on the command line or in `$EK_LIVE_TOKEN`.
 
 **Reading is still open to everyone on that network**: the app shows the wearer's health data (the app,
@@ -46,8 +47,9 @@ was given on the command line or in `$EK_LIVE_TOKEN`.
 you trust, and stop the server afterwards.
 
 Windows Firewall on the pitch laptop allows Python on **Private** networks and **blocks it on Public** ones.
-`run_demo.ps1` warns when the wifi is marked Public; mark it Private (Settings, Network and Internet, the wifi's
-properties) or put laptop and phone on the phone's hotspot and mark that Private.
+The pitch network is the phone's own hotspot: the laptop joins it and marks that network Private (Settings, Network
+and Internet, the hotspot's properties, Network profile Private; no administrator needed), then starts
+`webapp\run_demo.ps1`. `run_demo.ps1` warns when the network is marked Public; mark it Private, Ctrl+C and run it again.
 
 Start the server about half a minute before it is needed. It warms up in the background (about 18 s, logged as
 `warm-up done`); a sync asked for before that still works and simply waits for it.
@@ -85,12 +87,13 @@ them here once a second; browsers read them as Server-Sent Events. Everything is
 are refused with 411), and `X-EK-Token: <token>` when the server has one. Body:
 
 ```
-{"session":"<1-64 of A-Z a-z 0-9 - _, new per recording>","seq":0,"t_ms":1796500000000,
+{"session":"<1-64 of A-Z a-z 0-9 - _, new per recording>","seq":1,"t_ms":1796500000000,
  "beats":[{"t_ms":1796499999412,"rr_ms":857}],"hr":70.1,"snr":12.3,"worn":true,"pacer_bpm":6,
  "event":"start","ppg":{"t0_ms":1796499999000,"hz":50,"green":[1003.1, ...]}}
 ```
 
-- Required: `session`, `seq` (whole number, +1 per push), `t_ms` (phone clock, Unix ms), `beats` (may be `[]`).
+- Required: `session`, `seq` (whole number, 0 or more; the phone starts at 1 for each session and adds 1 per new
+  payload, and a resent payload keeps its `seq`), `t_ms` (phone clock, Unix ms), `beats` (may be `[]`).
   Each beat: `t_ms` (Unix ms of the beat) and `rr_ms` (the interval ending at it, 1..10000; rounded to whole ms).
 - Optional, `null` or left out: `hr` (0..400), `snr`, `worn` (true/false), `pacer_bpm` (0..60), `event`
   (`"start"`, `"stop"`), `ppg` (at most 6000 samples). Unknown keys are ignored. `NaN` and `Infinity` are refused.
@@ -99,8 +102,10 @@ are refused with 411), and `X-EK-Token: <token>` when the server has one. Body:
   `"duplicate":true` when that `seq` was seen before (nothing is passed on). Refusals carry
   `{"ok":false,"error":"<sentence>"}` with 400 (bad body), 401 (token missing or wrong), 403 (sent by a web page
   on another site, only when there is no token), 411, 413.
-- Repeated `seq` is ignored; out-of-order `seq` is accepted and passed on as it arrives. A beat within 2 ms of one
-  already held is the same beat and is dropped, so **a push that failed can simply be folded into the next one**.
+- A repeated `seq` (same session) is accepted as a duplicate: `200`, `"duplicate":true`, `"accepted":0`, nothing
+  passed on (it still counts as a sign of life for `connected`). So **a push that failed is resent unchanged, with
+  the same `seq`**, whether or not the first try reached the server. Out-of-order `seq` is accepted and passed on as
+  it arrives. A beat within 2 ms of one already held is the same beat and is dropped.
 - A `session` id the server has not seen becomes the current session at once. Pushes for an older session are
   stored but not streamed.
 - `"simulated": true` (optional) marks a session of made-up beats. The stand-in phone (`tools\fake_phone.py`)
@@ -172,7 +177,8 @@ same file as the automatic save (replaced if saved again) and answers
 `state.json`'s `recordings[]`: `{"t_ms","dur_s","paced_bpm","beat_s","rr_ms","source":"live"}`, cut the way
 `build_state.py` cuts them (`t_ms` = first beat, `beat_s` counted from the first beat minus its interval, intervals
 outside 300..2000 ms left out; unlike `state.json` it is not cut at 300 s and has no precomputed `pacer`). Score
-it like a stored recording: six 30 s windows of `beat_s` from 0, `pacer_session(windows, paced_bpm, 30, 3)`.
+it like a stored recording: six 30 s windows of `beat_s` from 0, `pacer_session(windows, paced_bpm, 30, 4)`: following when at least 4 of the 6 windows pass
+(`state.json` `thresholds.pacer_min_pass` is 4, as in the app; `pacer.js`'s default `min_pass` of 3 is not the rule).
 404 when there is nothing to save, 403 from another website, 401 without the token on a shared network, 500 if
 the file cannot be written.
 
@@ -181,21 +187,27 @@ The server only relays. Whether the heart rhythm followed the pacer is worked ou
 
 ### For the phone app (not in the contract, but needed)
 
-- Info.plist: `NSAppTransportSecurity` → `NSAllowsLocalNetworking = YES` (plain `http://` to the laptop), and
+- Info.plist: `NSAppTransportSecurity` → `NSAllowsArbitraryLoads = YES` alone (plain `http://` to the laptop's
+  numeric address), as `app\ios\SensrCalm\Info.plist` ships it. Do not add `NSAllowsLocalNetworking` beside it
+  (iOS then ignores `NSAllowsArbitraryLoads` and the push fails with -1022). Also
   `NSLocalNetworkUsageDescription` (iOS asks once for local-network access; if refused, every push fails with a
   network error and nothing reaches the laptop: Settings → Privacy → Local Network to turn it back on).
 - The laptop address (`http://<laptop ip>:8770`, printed by the server at start-up) and the token are typed in on
   the phone; keep the token with the key in the Keychain, never in the source.
-- Keep a pending list: beats from a push that failed stay in it and go out in the next push; clear it on
-  `ok:true`. `seq` still goes up for every attempt. A 3 s request timeout and one request in flight at a time
-  are enough; never wait on the network inside the SDK callback.
+- Keep a queue of sealed payloads (one a second). A push that failed (network error, timeout, no JSON answer) is
+  resent unchanged: the same bytes, the same `seq` and `t_ms`; new beats go into later payloads behind it. `seq`
+  starts at 1 for each session and goes up by 1 per new payload, never per attempt; the server answers a repeat
+  as a duplicate. A 2 s request timeout and one request in flight at a time are enough; never wait on the network
+  inside the SDK callback (`app\ios\SPEC\CONTRACTS.md` 1.3 has the full rules).
 - Send `"event":"start"` with the first push (beats may be `[]`) and `"stop"` with the last, then pick a new
-  `session` id (a UUID is fine) for the next recording.
+  `session` id for the next recording, starting again at `seq` 1.
 - Send integer `t_ms` for beats and keep them identical when re-sending (de-duplication allows 2 ms).
   JSON cannot hold `NaN`: send `null` for a missing `hr` or `snr`.
 - Every response is HTTP/1.0 and closes the connection; that is expected.
-- Laptop side: Windows Firewall must allow Python on private networks, and venue wifi often blocks one device
-  from reaching another. If the phone cannot reach `/api/health` in Safari, put both on the phone's hotspot.
+- Laptop side: the plan is the phone's own hotspot, with the laptop joined to it and that network marked Private
+  (Windows Firewall allows Python on Private networks and blocks it on Public), started with
+  `webapp\run_demo.ps1` (`app\ios\SPEC\MAC_DAY.md`, L2). The phone checks `/api/health` in Safari first. Venue
+  wifi often keeps devices apart and is not used for the link.
 
 ### Trying it without the phone
 

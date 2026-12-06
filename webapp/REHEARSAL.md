@@ -1,10 +1,15 @@
 # Ten-minute check before going on stage
 
-Run this on the pitch laptop, on the venue wifi, at 5:15, after the last stage run, so it is done by 5:30 when the
+Run this on the pitch laptop, joined to the phone's own hotspot (as in `app/ios/SPEC/MAC_DAY.md`, H7 and L2), at 5:15, after the last stage run, so it is done by 5:30 when the
 projector goes up (`SUBMISSION/checklist.md`, step 5). Commands are run from `C:\Users\DarkerCyan\sensorbio`.
 Projector at 1440x900, browser zoom 100%.
 
 ## 1. Start (1 min)
+
+Network first. On the phone: Settings, Personal Hotspot, Allow Others to Join **On**, Maximize Compatibility **On**;
+stay on that screen until the laptop has joined (iOS drops an idle hotspot). On the laptop: join that hotspot, then
+Windows Settings, Network and Internet, the hotspot's properties, Network profile **Private** (the firewall allows
+Python on Private and blocks it on Public; no administrator needed). Its sync goes out over the phone's mobile data.
 
 Stop any other Even Keel server first (a server already on port 8770 makes the script stop with a message).
 
@@ -23,12 +28,12 @@ Check the banner:
 - `sync ready`. If it says `SYNC IS OFF`, the key or the earlier data is missing on this laptop: the app still shows
   the data already built, and the Sync button is hidden. Do not promise a sync in the pitch.
 - A red `PUBLIC network` warning means Windows Firewall blocks Python here and the phone cannot connect. Mark the
-  wifi Private (Settings, Network and Internet, the wifi, Private) and start again, or go to section 6.
+  hotspot network Private (Settings, Network and Internet, the hotspot's properties, Private), Ctrl+C and start again.
 
 ## 2. Phone can reach the laptop (1 min)
 
-On the phone, same wifi, open URL 3 in Safari. It must show `{"ok":true,...}`.
-If it spins or fails: the venue wifi probably keeps devices apart. Go to section 6 (hotspot).
+On the phone (the hotspot's host), open URL 3 in Safari (`http://172.20.10.x:8770/api/health`). It must show
+`{"ok":true,...}`. If it spins or fails: section 6.
 
 ## 3. Sync (1 min)
 
@@ -68,10 +73,11 @@ reads Start after 5 seconds.
   listed with `"simulated":true`. Simulated sessions are kept in `E:\sensorbio\out\live\simulated\`, never in the
   saved list.
 
-Do not run `toolsake_phone.py --kind rhythm` against the pitch server: simulated rhythm sessions stay listed
+Do not run `tools\fake_phone.py --kind rhythm` against the pitch server: simulated rhythm sessions stay listed
 until the server restarts.
 
-With the real phone, if it is in hand: type the laptop address and the token, run one rhythm check, and look for an
+With the real phone, only after the stand-in has stopped (it must never run while the real phone streams) and only if
+the band is off its charger (MAC_DAY: it charges 5:00 to 5:35, stream off): type the token, then the laptop address, run one rhythm check, and look for an
 `ek-rhythm-...` entry in `/api/live/sessions` and its file in `E:\sensorbio\out\live\` (each finished session is
 saved by itself after its stop, or 10 s of silence).
 
@@ -87,7 +93,7 @@ the first screen of the pitch.
   header's last lines) fall below the fold. Rehearse once in F11. On Stage mode (`/proto/stage/`), press **F**.
 - Reopen a pitch tab while it is in front by retyping its exact address (`Ctrl+L`, paste, Enter), not F5: a scrolled
   Lab tab rewrites its own address. Do not alt-tab away in its first seconds: the entrances run once.
-- On Breathe in the presenter's browser, press **Clear the log**, always, before -1:00.
+- On Breathe in the presenter's browser, press **Clear the log**, always, before -1:10 (when the wearer taps BEGIN).
 - In the F11 rehearsal, check two moves the script relies on: `Ctrl+L` drops the address bar down in full screen
   (the Tab 4 `&tamper=1` fallback), and F5 on Tab 7 replays the "0 OF 14 TESTED" stamp.
 - **The backup deck**: open `webapp\proto\deck\index.html` from disk in its **own window** (Ctrl+N, drag the file
@@ -100,13 +106,18 @@ the first screen of the pitch.
 
 ## 6. If the network fails
 
-- **Phone cannot reach the laptop**: turn on the phone's hotspot, join it with the laptop, mark that network
-  Private, then Ctrl+C and run `run_demo.ps1` again (the address changes; the token is new each run). Retype both
-  on the phone and repeat section 2.
-- **Judges scanning the QR code onto their phones over the wifi**: that is plain http from another device, so their
+- **Phone cannot reach the laptop**: check that the laptop is on the phone's hotspot (not the venue wifi; the
+  hotspot screen open on the phone), that the network is marked Private, and that the server is running. Then
+  Ctrl+C and run `run_demo.ps1` again (the token is new each run; the address too if the banner shows a new one).
+  Retype the token, then the address, on the phone and repeat section 2. On the phone's Link screen: -1009 = Local
+  Network permission (Settings, Privacy & Security, Local Network, Even Keel); -1004 = network not Private or server
+  down; -1001 = not on the hotspot; REFUSED = token typo.
+- **Judges wanting the app on their own phones**: the laptop is on the team phone's hotspot, not the venue wifi, so
+  their phones cannot reach it unless they join that hotspot. Even then it is plain http from another device, so their
   browser cannot check the Ed25519 signatures (Lab, Signed receipts says "needs https or localhost") and the camera
   in Two sensors is blocked. Do the signature and camera demos on the laptop at `127.0.0.1`; say so if asked.
-- **No internet at all**: everything but Sync works offline. Skip the sync and say the data is from the last sync
+- **No internet at all** (the phone's mobile data is down; the hotspot itself still carries the live link):
+  everything but Sync works offline. Skip the sync and say the data is from the last sync
   (the header shows when).
 - **Live stream dead on stage**: switch Breathe's source to RECORDING (a real recording from this band, replayed;
   the screen labels it) and carry on. Do not debug in front of the judges.
@@ -128,8 +139,8 @@ the wearer presses BEGIN), or an open live page
 keeps a red "Stalled" chip from the old server. Then, if the wearer agreed to show their nights, open the eighth
 tab, `http://127.0.0.1:8770/proto/attract/`: a silent loop of six posters from the app's data, for the projector
 from 5:30. F11 with it in front. Any plain key or a click on it opens the app in that tab (`Ctrl+number` and F11 do
-not); if that happens, `Ctrl+L`, retype the address, Enter. At -1:00, `Ctrl+2` to check Tab 2, then `Ctrl+1`. Leave
-the window open; Ctrl+C after the pitch stops the server. While it runs, anyone on the wifi can read the app (not change it):
+not); if that happens, `Ctrl+L`, retype the address, Enter. At -1:10, when the wearer taps BEGIN, `Ctrl+2` to check Tab 2, then `Ctrl+1`. Leave
+the window open; Ctrl+C after the pitch stops the server. While it runs, anyone on the hotspot can read the app (not change it):
 stop it when the pitch is over.
 
 ## 8. Another arc: the four stops from the judges' review

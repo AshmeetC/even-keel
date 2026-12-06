@@ -28,13 +28,14 @@ F5: scrolling Tab 3 rewrites its address to a later section, and a voided Tab 4 
 reload the wrong state. "The wearer" is the team member wearing the band and holding the phone, arm
 resting on the table. "The operator" drives the laptop.
 
-**Cue at -1:00 (the setup minute, as in `app/ios/SPEC/MAC_DAY.md`):** while the laptop is connected to the projector,
-the wearer presses BEGIN on the phone app's Breathe screen and starts breathing with the pacer. The operator
-presses `Ctrl+2` (this takes the loop off the screen): Tab 2 joins that session by itself; if it has not started
-within 5 seconds, the operator presses Start. Then `Ctrl+1`. A session lasts 3:00, so
-the six windows seal at about -0:30, 0:00, 0:30, 1:00, 1:30 and 2:00 on the pitch clock, and the verdict lands at
-about 2:03. If the pitch clock had to start at the same moment as BEGIN, everything on Tab 2 comes one minute later:
-read whatever window has just sealed, and read the verdict in the first question.
+**Cue at -1:10 (the setup minute, as in `app/ios/SPEC/MAC_DAY.md` and `TEST_PLAN.md`):** while the laptop is
+connected to the projector, the wearer taps BREATHE > BEGIN on the phone app. The settle takes 5 to 8 seconds, the
+pacer starts at about -1:00, and the wearer breathes with it. The operator presses `Ctrl+2` (this takes the loop off
+the screen): Tab 2 joins that session by itself and its button turns to Stop (never press it then); only if it still
+reads Start 5 seconds after the phone's pacer started does the operator press Start. Then `Ctrl+1`. A session lasts
+3:00 from the pacer, so the six windows seal at about -0:30, 0:00, 0:30, 1:00, 1:30 and 2:00 on the pitch clock, and
+the verdict lands at about 2:03. If the pitch clock had to start at the same moment as BEGIN, everything on Tab 2
+comes 1:10 later: read whatever window has just sealed, and read the verdict in the first question.
 
 ## Screen plan
 
