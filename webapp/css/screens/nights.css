@@ -47,6 +47,8 @@
 @media (min-width: 1024px) {
   .ni .screen__head--poster { padding-top: var(--s3); padding-bottom: var(--s4); row-gap: var(--s3); }
   .ni .screen__head--poster h1 { font-size: clamp(5rem, 1rem + 8.2vw, 10rem); }
+  /* the title is a sentence ("10 nights. 5.6 h a night."): two poster lines, about the height the one-word head had */
+  .ni .screen__head--poster h1.is-long { font-size: clamp(4rem, 0.5rem + 5.4vw, 7rem); line-height: 0.84; }
   .ni .screen__head--poster .screen__side { grid-template-columns: auto minmax(0, 1fr); align-items: end; column-gap: var(--s4); max-width: 720px; }
   .ni .screen__head--poster .screen__lede { font-size: 1.0625rem; max-width: 40ch; }
   .ni-index__item { min-height: 58px; padding-block: 12px; font-size: 1.625rem; }

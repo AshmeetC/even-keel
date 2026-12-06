@@ -59,6 +59,7 @@ function hero(ctx, off, slipHome, cardAbove = false) {
   }
   const latestHour = latest.t_ms ? Math.floor(latest.t_ms / 3600000) * 3600000 : 0;
   const mapLater = gridEnd && gridEnd.ms > latestHour ? gridEnd : null;
+  const endBpm = mapLater ? g.bpm[g.days.indexOf(mapLater.day)][mapLater.hour] : null;
   // one wording per referent: the newest hour on the map is said the way the top bar says it ("Fri Dec 4, 8 PM");
   // the bar's sync band keeps the only "N hours ago"
   const stampShort = ms => fmt.stamp(ms).replace(/^(\w+),/, "$1");
@@ -72,7 +73,7 @@ function hero(ctx, off, slipHome, cardAbove = false) {
       h("span", { class: "num now-latest__num", dataset: { len: String(ok ? fmt.num(latest.bpm).length : 3) } }, ok ? fmt.num(latest.bpm) : "n/a"),
       ok && h("span", { class: "now-latest__unit" }, "bpm")),
     h("p", { class: "now-latest__when" }, latest.t_ms ? h("b", {}, stampShort(latest.t_ms)) : "No readings yet"),
-    mapLater && h("p", { class: "micro now-latest__more" }, `Heart-rate-only readings follow on the map to ${mapEnd}.`));
+    mapLater && h("p", { class: "micro now-latest__more" }, `Heart-rate-only readings follow on the map to ${mapEnd}${endBpm !== null ? `; that hour's median is ${fmt.num(endBpm)} bpm, shown as the band reported it` : ""}.`));
 
   const words = h("div", { class: "now-hero__words" },
     latestBox,
@@ -95,7 +96,8 @@ function hero(ctx, off, slipHome, cardAbove = false) {
   let mark = null;
   if (ok && latest.t_ms) {
     const d = new Date(latest.t_ms), ymd = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`, r = days.indexOf(ymd);
-    if (r >= 0) mark = { r, c: d.getHours(), label: "Latest" };
+    // the pin carries its own value, so a cooler hour beside it (a heart-rate-only reading) is not read as the latest
+    if (r >= 0) mark = { r, c: d.getHours(), label: `Latest · ${fmt.num(latest.bpm)} bpm` };
   }
   let sel = null;
   if (ctx.query.cell) { const [d, hr] = ctx.query.cell.split("T"), r = days.indexOf(d); if (r >= 0) sel = { r, c: Number(hr) || 0 }; }   // ?cell=2026-11-25T14
@@ -123,7 +125,12 @@ function hero(ctx, off, slipHome, cardAbove = false) {
     let a = sea.at, b = sea.at + sea.n - 1;
     if (a > 0 && !has(rows[a - 1][23])) a--;                        // the gap began on the day before
     if (b < rows.length - 1 && !has(rows[b + 1][0])) b++;           // and ran into the day after
-    seaNote = a === b ? fmt.dayShort(days[a]) : `${fmt.dayShort(days[a])} to ${fmt.dayShort(days[b])}`;
+    // a gap that starts or ends partway through a day carries the hour, so it never seems to swallow a day with readings
+    // (the hours are the edges: the gap starts after the last reading on day a and ends where readings resume on day b)
+    const endA = rows[a].reduce((k, v, i) => (has(v) ? i : k), -1), startB = rows[b].findIndex(v => has(v));
+    const from = endA >= 0 ? `${fmt.dayShort(days[a])}, ${fmt.hourOfDay(endA + 1)}` : fmt.dayShort(days[a]);
+    const to = startB >= 0 ? `${fmt.dayShort(days[b])}, ${fmt.hourOfDay(startB)}` : fmt.dayShort(days[b]);
+    seaNote = from === to ? from : `${from} to ${to}`;
   }
   const build = () => {
     if (map) map.destroy();

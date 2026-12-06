@@ -82,7 +82,7 @@ ADDED = {
     },
     "explain": {
         "title": "Ten-second explainers",
-        "one_line": "Five looping posters, each explaining one idea with no narration: breathing read from heartbeat gaps, the pacer check, one in 2,000, the sealed test, and why a short night fools the lowest-stretch number.",
+        "one_line": "Five looping posters, each explaining one idea with no narration: breathing read from heartbeat gaps, the pacer check, one in 2,000, the sealed test, and how a figure read from a night's lowest stretch could move with night length (an illustration, not how the band works).",
         "status": "STUDY",
         "would_take_to_test": "Show each loop once to people who have never seen the app and ask them to say back what it means.",
         "url": "/proto/explain/",

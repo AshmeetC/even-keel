@@ -38,14 +38,16 @@ cards, Bench, C header (`/proto/dutycycle/?focus=code`).
 ### 0:00 to 0:22. A real night, read plainly
 **Screen:** Tab 1, `http://127.0.0.1:8770/#/`
 
-> "A real night from this band, last Sunday, November twenty-ninth: sleep from the Sensor Bio API, heartbeats from
-> the raw export. Slept four hours six minutes. None of five night measures moved, and that is all this check is
-> allowed to say."
-> (about 0:12, hand toward the map) "Behind it, every hour of this heart rate since November nineteenth, drawn as land:
-> blue valleys are the slow hours of sleep, and the stripes are days with no readings. This is Even Keel, the health
-> app that shows its receipts."
+> "Even Keel: the health app that shows its receipts. A real night from this band, last Sunday: sleep from the Sensor
+> Bio API, heartbeats from the raw export. Slept four hours six minutes. None of five night measures moved far enough
+> to flag, and that is all this check is allowed to say."
+> (about 0:14, hand toward the map) "Behind it, every hour of this heart rate since November nineteenth, drawn as land:
+> blue valleys are the slow hours of sleep, stripes are days with no readings."
 
-Say it at an even pace; it is about 70 words. The card's eyebrow reads "7 NIGHTS AGO": "last Sunday" owns that age
+Say it at an even pace; it is about 75 words. The screen's own words under NO NIGHT FLAG are "Not flagged: 0 of 5
+night measures moved 1.5 spreads or more past your usual". If a judge compares this with the "8-in-10 range" further
+down the page: that range is narrower (about 1.28 spreads either side), so a night can sit outside it without being
+flagged. The card's eyebrow reads "7 NIGHTS AGO": "last Sunday" owns that age
 out loud, and the striped NOV 30 TO DEC 3 NO READINGS band on the map shows the gap (if asked, Q&A 18). The night in
 these words is the card as it was built on Sunday Dec 6 at 7:36 AM. If the pre-show sync (checklist, before 6 PM)
 brought a newer night, read the card's own words instead: its date ("last night" or the weekday), hours asleep,
@@ -65,12 +67,14 @@ sentence: NO NIGHT FLAG sits about a screen and a half further down on that page
 > minute. Every thirty seconds a window seals."
 
 > (about 0:31, a window seals: read whatever it says)
-> IN STEP: "That one: in step." / DRIFTED OFF THE PACE: "That one drifted off the pace. It prints that just as
-> loudly."
+> IN STEP SO FAR or IN STEP AGAIN: "That one: in step." / DRIFTED OFF THE PACE: "That one drifted off the pace. It
+> prints that just as loudly." / STILL SETTLING IN: "None in step yet, and it says so instead of guessing." /
+> LISTENING (no window sealed yet): "First window still open." / SIGNAL PAUSED: use the "beats stop" fallback below.
 
 > (0:35) "It works from heartbeat timing alone. On held-out data from one public study, a thirty-second window
-> recognized paced breathing 0.863 of the time on the final test, interval 0.728 to 0.987, eight people. Nobody has
-> recorded paced breathing on this band yet, and the screen says so."
+> recognized paced breathing 0.863 of the time on the final test, interval 0.728 to 0.987, eight people. Until
+> tonight nobody had recorded paced breathing on this band, and tonight's session has no reference to check that
+> number against."
 
 **Fallback, no beats on Tab 2 at 0:22** (the link failed just now): click RECORDING, then 10x, then Start. A real
 recording from this band runs through the same check in 18 seconds, labelled REPLAY. Say instead:
@@ -90,9 +94,15 @@ That brings the yellow "WE WANTED THIS ONE TO WORK." into the top third with the
 coin-flip bar ("The range includes a coin flip") is about 200 px under the fold; two wheel notches show it if needed.
 
 > "This is the feature we came to build: a night breathing-events screen. Before we saw a single result, we wrote the
-> rule. It needed 0.65, where 0.5 is a coin flip. It reached 0.58, interval 0.35 to 0.81, on thirty people. It
-> missed the 0.65 it needed, so it is stopped; its range even includes a coin flip, and it gets a full page instead
-> of a quiet delete."
+> rule. It needed 0.65, where 0.5 is a coin flip. It reached 0.58, interval 0.35 to 0.81, on thirty people. So it
+> is stopped; its range even includes a coin flip, and it gets a full page instead of a quiet delete."
+> (about 1:17) "Along the way we found your export stamps beat times in packets of five; undoing that brings them to
+> within about 1.4 milliseconds of the band's own optical pulse during sleep, from about 35."
+
+The packet sentence is about 8 seconds and is not on this part of the page (it is under "What we learned about the
+band" further down, and in Q&A 12). If the clock is past 1:20 when the first part ends, drop it and go to the cards.
+Do not call the export wrong or faulty, and do not call 1.4 ms an accuracy: there is no ECG on the band, only its own
+optical signal (`webapp/data/beats_stopped.json`).
 
 **Fallback:** none needed (static receipts). If the page overshoots, the 0.58 receipt is the large one under the
 yellow headline.
@@ -125,6 +135,8 @@ check the signature, so it refuses to show a tick," and move on. A card with one
 > "Back on the wrist. Six windows, four must be in step." (the verdict lands at about 2:03: read it either way)
 > FOLLOWING: "[N] of six. Following. Measured from the gaps between beats, and that's all it claims."
 > NOT PICKED UP: "[N] of six. Not picked up, and it is allowed to say no."
+> NOT ENOUGH SIGNAL: "[N] of six windows had too few clean beats, so it refuses to judge rather than guess." (N is
+> the number in the line under the stamp, "[N] of 6 windows had fewer than ... usable beats".)
 
 **Fallback, the verdict is not there by 2:10:** "It is still checking. It will land during your questions, and
 we'll read it out." **Session ended early:** read the line the screen prints ("The phone ended this session at ...,
@@ -180,7 +192,8 @@ the first recording in the list) and check that it says REPLAY.
 > running tonight* / *built, but this network blocks it*]. So here is a real recording from this band, replayed ten
 > times faster through the same check. No pacing rate was saved with it, so nobody knows whether the wearer was
 > pacing." (about 0:44, read the stamp: expect NOT PICKED UP, 0 of 6, so say "It says not picked up, and it is
-> allowed to say no." Read FOLLOWING only if the screen prints it.) "On held-out data from one public
+> allowed to say no." Read FOLLOWING only if the screen prints it. NOT ENOUGH SIGNAL: "[N] of six windows had too
+> few clean beats, so it refuses to judge rather than guess.") "On held-out data from one public
 > study, a thirty-second window recognized paced breathing 0.863 of the time on the final test, eight people; nobody
 > has recorded paced breathing on this band yet."
 
@@ -188,7 +201,8 @@ the first recording in the list) and check that it says REPLAY.
 
 **1:58 to 2:20** (`Ctrl+2`, click SIMULATED, keep 10x, press Start):
 > "These beats are made up, and the screen says SIMULATED. They follow the pacer, so the check should say so."
-> (about 2:17, read the stamp) "[FOLLOWING / NOT PICKED UP]."
+> (about 2:17, read the stamp) "[FOLLOWING / NOT PICKED UP]." If it reads NOT ENOUGH SIGNAL: "[N] of six windows
+> had too few clean beats, so it refuses to judge rather than guess."
 
 **2:20 to 3:00:** the bench words, with the C header bookmark only if it is not yet 2:35 (otherwise trim the
 shorter-flash sentences), then the Bench bookmark and the closing line at 2:50.
@@ -217,3 +231,5 @@ close on the bench. Do not open Now, Nights or Rhythm on the projector.
 | 7 prototypes, 7 studies, 0 of 14 tested | `webapp/proto/manifest.json` (Bench tally; the 3 that left the bench are not counted) |
 | the night (date, hours asleep, 0 of 5 moved) | the wearer's own `state.json` on stage; read from the card (not on any signed card) |
 | the map's dates (from Nov 19; no readings Nov 30 to Dec 3) | the wearer's own `state.json`; read from the map |
+| packets of five; about 1.4 ms asleep (2.0 ms awake) from the band's own optical pulse onsets, against about 35 ms as delivered | `webapp/data/beats_stopped.json`, `what_we_learned_about_the_band` (450 of 764 open-half readings) |
+| 1.5 spreads (the night flag) against about 1.28 (the 8-in-10 range) | the Now card's own line; `webapp/js/screens/now.js` |

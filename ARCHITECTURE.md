@@ -66,8 +66,8 @@ flowchart LR
   WebCrypto against the pinned key id `00435a6f8c8f74bb`, and an edited digit voids the card. WebCrypto needs
   `localhost` or https: on plain http to a LAN address the screen says it cannot verify.
 - **Your band (Export Lab).** A raw export picked by the user is read and scored in a Web Worker in the browser
-  and is not uploaded. On our own wearer's 2,680 readings the same code matched our Python pipeline on every value
-  except one breathing rate, which is left empty.
+  and is not uploaded. On our own wearer's 2,680 readings the same JavaScript, run under Node (not in a browser), matched
+  our Python pipeline within a millionth on every value, with all 2,516 breathing rates present.
 
 ## Where the numbers on screen come from
 

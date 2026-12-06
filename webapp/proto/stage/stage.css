@@ -70,6 +70,8 @@ html, body { height: 100%; overflow: hidden; }
 .st-back--phone { display: none; }
 .st-keys__back { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 .st-proto p { min-width: 17ch; }
+.st-proto { flex: 1 1 auto; min-width: 0; }
+.st-proto p { flex: 1 1 auto; }
 .st-side { overflow: hidden; }
 @media (hover: hover) and (pointer: fine) { .st-back:hover { background: var(--heat-yellow); color: var(--ink); } }
 

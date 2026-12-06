@@ -24,6 +24,8 @@
    45
   ],
   "full_s": 45,
+  "hr_min_s": 20,
+  "guard_min_s": 30,
   "hr": "60000 / median interval; needs >= 5 beats",
   "hr_tol_bpm": 1.0,
   "breath": "sbfeatures.breath_rate on the truncated intervals (worn readings)",
@@ -429,5 +431,5 @@
   "rule_min_per_day": 83.1,
   "op_min_per_day": 111.5
  },
- "seconds": 106.4
+ "seconds": 94.2
 }

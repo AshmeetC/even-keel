@@ -6,7 +6,7 @@
 //
 // Contract (js/screens/lab/ext.js):  render(section, cardsDoc, ctx) -> cleanup
 // Stand-alone:                       mount(el, ctx) -> cleanup        (fetches data/cards.json itself)
-// URL state: ?card=<card_id> (the receipt on the bench)  ?tamper=1 (that receipt with one digit edited: voided)
+// URL state: ?card=<card_id> (the card laid out in full)  ?tamper=1 (that receipt with one digit edited: voided)
 //            ?verify=unsupported (rehearse a browser without Ed25519; shown as Simulated)
 import { h } from "../../../ui/dom.js";
 import { fmt } from "../../../ui/format.js";
@@ -99,7 +99,7 @@ export function render(section, doc, ctx) {
     return () => {};
   }
 
-  // the receipt on the bench: ?card=<id>, else the first final result of a feature
+  // the card laid out in full: ?card=<id>, else the first final result of a feature
   const pick = id => cards.find(c => c.card_id === id);
   let bench = pick(q.card) || cards.find(c => c.split === "final" && c.kind === "feature") || cards[0];
 
@@ -145,7 +145,7 @@ export function render(section, doc, ctx) {
       }))))),
     gaps(doc.manifest),
     h("p", { class: "lc-roll__manifest" }),
-    h("p", { class: "lc-roll__foot" }, "Tap a line to put that receipt on the bench.")));
+    h("p", { class: "lc-roll__foot" }, "Tap a line to lay that card out in full.")));
   const manifestLine = roll.querySelector(".lc-roll__manifest");
 
   const head = h("div", { class: "lc-head" },
@@ -239,7 +239,7 @@ export function render(section, doc, ctx) {
       row.mark.dataset.state = state;
       row.mark.textContent = state === "valid" ? "Signature checks out" : state === "unsupported" ? "Cannot verify here" : state === "void" ? "Void" : "Does not match";
       row.mark.title = state === "valid" ? `Signed by the team's key ${r.key_id}; matches the research registry record.` : res ? res.reason : "";
-      row.btn.setAttribute("aria-label", `${bench === null ? "" : ""}${row.btn.querySelector(".lc-roll__split").textContent}, ${row.btn.querySelector(".lc-roll__val").textContent}: ${row.mark.textContent}. Puts this receipt on the bench.`);
+      row.btn.setAttribute("aria-label", `${bench === null ? "" : ""}${row.btn.querySelector(".lc-roll__split").textContent}, ${row.btn.querySelector(".lc-roll__val").textContent}: ${row.mark.textContent}. Lays this card out in full.`);
     }
     section.dataset.state = r.status === "unsupported" ? "unsupported" : st.voided ? "void" : r.status;
     if (r.status === "unsupported") {

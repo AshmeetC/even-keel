@@ -118,6 +118,10 @@ export default {
       if (k === "unknown") return { chip: "Live, unknown sender", stripe: true, tag: true, who: "The heartbeat", from: "an unknown sender" };
       return { chip: "Band, live", stripe: false, tag: false, who: "Your heartbeat", from: "the band, live" };
     }
+    /** The real band through the real phone app: not simulated, not a replay, not a stranger. Only then do the band's own counts print. */
+    const bandLive = () => S.source === "live" && !!live.state.session && srcInfo().chip === "Band, live";
+    /** Beats received from the phone in this relay session (buf holds them, backfilled ones included). */
+    const beatsIn = () => (buf && buf.session === live.state.session ? buf.beats.length : 0);
 
     /* =====================================================================================
        THE WATER: the pacer. One blue field, ripples cut square by its edge.
@@ -268,7 +272,9 @@ export default {
        ===================================================================================== */
     const vNum = h("span", { class: "num br-verdict__num" }, "0"), vOf = h("p", { class: "br-verdict__of" }, "");
     const vWord = h("p", { class: "br-verdict__word" }, ""), vLine = h("p", { class: "br-verdict__line" }, ""), vTag = h("span", { class: "chip chip--sim" }, "");
-    const calmLine = h("p", { class: "br-verdict__calm" }, "Not yet tried on a paced session recorded with this band.");
+    const CALM_UNTRIED = "Not yet tried on a paced session recorded with this band.";
+    const CALM_LIVE = "First paced session from this band: the check's numbers come from one public study, not from this band.";
+    const calmLine = h("p", { class: "br-verdict__calm" }, CALM_UNTRIED);
     const verdict = h("div", { class: "br-verdict", role: "status", dataset: { tone: "idle", done: "0" } },
       h("div", { class: "br-verdict__count" }, vNum, vOf),
       h("div", { class: "br-verdict__say" }, vWord),
@@ -318,6 +324,8 @@ export default {
       vOf.textContent = `of ${N} windows in step`;
       vLine.textContent = line;
       vTag.textContent = info.chip; vTag.className = "chip" + (info.stripe ? " chip--sim" : ""); vTag.hidden = !info.tag;
+      const calmText = started && bandLive() ? CALM_LIVE : CALM_UNTRIED;
+      if (calmLine.textContent !== calmText) calmLine.textContent = calmText;
       verdict.dataset.tone = tone; verdict.dataset.done = done ? "1" : "0";
       if (text !== shownWord) {
         shownWord = text; vWord.replaceChildren(...text.split(/(?<=\.)\s+/).map(part => h("span", {}, part)));
@@ -340,7 +348,10 @@ export default {
       ticketFor = key;
       const info = srcInfo(), rec = recs[S.rec], v = sm.verdict || (sm.following ? "following" : "not_following");
       const row = (k, val) => h("span", { class: "br-slip__row" }, h("span", {}, k), h("span", {}, val));
-      const from = S.source === "replay" && rec ? `Replay of ${fmt.stamp(rec.t_ms)}` : info.chip;
+      // the real band names its path: the phone app is built on SensorBioSDK 7.0.0 (app\ios\BUILD_ON_MAC.md), the session id is the relay's own
+      const from = S.source === "replay" && rec ? `Replay of ${fmt.stamp(rec.t_ms)}`
+        : bandLive() ? `Band, live: Even Keel phone app on SensorBioSDK 7.0.0, session ${live.state.session}, ${fmt.plural(beatsIn(), "beat")} relayed`
+        : info.chip;
       const paper = h("div", { class: "br-slip__paper br-ticket__paper" },
         h("span", { class: "br-slip__row br-slip__row--head" }, h("b", {}, "Even Keel"), h("span", {}, "breathe")),
         row("printed", fmt.stamp(Date.now())),
@@ -555,7 +566,8 @@ export default {
     }
     function paintTag() {
       const info = srcInfo();
-      tag.textContent = info.chip + (water.dataset.stall === "1" ? ", signal paused" : ""); tag.className = "chip" + (info.stripe ? " chip--sim" : "");
+      const n = bandLive() ? beatsIn() : 0;                                              // only the real band's beats are counted on the chip
+      tag.textContent = info.chip + (n > 0 ? ` · ${fmt.plural(n, "beat")}` : "") + (water.dataset.stall === "1" ? ", signal paused" : ""); tag.className = "chip" + (info.stripe ? " chip--sim" : "");
       if (!push() || !flowing()) tick.hidden = true;                                     // the tick only stands while beats are really arriving
     }
     function paintGo() {

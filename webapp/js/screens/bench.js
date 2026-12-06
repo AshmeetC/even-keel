@@ -4,7 +4,7 @@
 //
 // The wall is read at runtime from proto/manifest.json (built by proto/bench/build_manifest.py from every proto/*/bench.json).
 // URL: #/bench?open=<folder> (highlights one tile and scrolls to it)  &pitch=1 (shows the presenter's line on every tile)
-//      &motion=reduce
+//      &close=1 (the pitch's closing image: 600 ms in, a stamp slams onto the black close line)  &motion=reduce
 import { h } from "../ui/dom.js";
 import { fmt } from "../ui/format.js";
 
@@ -21,6 +21,7 @@ export default {
     const off = [];
     let alive = true;
     const pitch = ctx.query.pitch === "1";
+    const close = ctx.query.close === "1";                               // the pitch's last image: a stamp slams onto the close line
     root.classList.add("bn");
     root.dataset.pitch = pitch ? "1" : "0";
     const boot = h("p", { class: "boot" }, "Reading the bench.");
@@ -60,7 +61,8 @@ export default {
             h("div", {}, h("dt", {}, "Study"), h("dd", {}, fmt.int(studies.length))),
             moved.length ? h("div", {}, h("dt", {}, "Left the bench"), h("dd", {}, fmt.int(moved.length))) : null,
             h("div", { class: "bn-tally__zero" }, h("dt", {}, "Tested on people it has never seen"), h("dd", {}, "0"))),
-          h("p", { class: "bn-tally__close" }, "Three true things, not ten comforting ones. Even Keel."),
+          h("p", { class: "bn-tally__close" }, "Three true things, not ten comforting ones. Even Keel.",
+            close ? h("span", { class: "stamp bn-close-stamp" }, `0 of ${fmt.int(onBench)} tested`) : null),
           h("p", { class: "bn-tally__foot" }, "Tap a line to find its tile.")));
 
       const head = h("header", { class: "bn-head" },

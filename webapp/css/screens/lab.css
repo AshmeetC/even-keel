@@ -405,8 +405,16 @@ html[data-motion="reduce"] .lab-sig__disc { clip-path: none; transition: none; }
 .lab-lead__stamp.stamp { --stamp-bg: var(--receipt); position: absolute; right: 18px; top: 18px; font-size: clamp(2.25rem, 1rem + 4vw, 5rem); opacity: 0; transform: rotate(-9deg) scale(2); transition: transform 320ms var(--ease-overshoot) 380ms, opacity 110ms ease 380ms; }
 .lab-lead.is-in .lab-lead__stamp { opacity: 1; transform: rotate(-9deg); }
 html[data-motion="reduce"] .lab-lead__stamp.stamp { opacity: 1; transform: rotate(-9deg); transition: none; }
+/* the miss, acted out once the plot is fully in view: the dot leaves the "needed" mark and settles on the result, then the coin-flip line stamps */
+.lab-lead .is-short .iv__track { container-type: inline-size; }
+.lab-lead .is-short .iv__dot { transform: translateX(calc(var(--dn, 0) * 100cqw)); transition: transform 700ms var(--ease-out) 300ms; }
+.lab-lead .is-short.is-in .iv__dot { transform: none; }
+.lab-lead .is-short + .lab-lead__coin { opacity: 0; transform: scale(1.8); transform-origin: 20% 50%; transition: transform 280ms var(--ease-overshoot) 1000ms, opacity 90ms ease 1000ms; }
+.lab-lead .is-short.is-in + .lab-lead__coin { opacity: 1; transform: none; }
+html[data-motion="reduce"] .lab-lead .is-short .iv__dot, html[data-motion="reduce"] .lab-lead .is-short + .lab-lead__coin { opacity: 1; transform: none; transition: none; }
 @media (max-width: 719px) { .lab-lead__stamp.stamp { position: static; justify-self: start; order: -1; } }
 @media (min-width: 1024px) {
+  .lab-lead { margin-top: var(--s5); }
   .lab-lead__paper { padding: 40px 40px 44px; }
   .lab-lead__head { padding-right: 34%; }
   .lab-lead__body { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); column-gap: var(--s7); }

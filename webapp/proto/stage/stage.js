@@ -125,7 +125,7 @@ async function boot() {
     return { fill, wd, sc, el: h("li", { class: "st-win", dataset: { s: "open" } }, fill, h("b", { class: "num" }, String(k + 1)), wd, sc) };
   });
   // the stamp is for this screen, not for the check inside it: the scoring is the pacer check graded on people it had never seen
-  const proto = () => h("div", { class: "st-proto" }, h("span", { class: "stamp st-proto__stamp" }, "Prototype"), h("p", {}, "The screen is the prototype. The check inside it is the tested one."));
+  const proto = () => h("div", { class: "st-proto" }, h("span", { class: "stamp st-proto__stamp" }, "Prototype"), h("p", {}, "Not yet tested. The screen is new; its check held up on one public study, not on this band."));
   const backHref = () => new URL("#/breathe", document.baseURI).href;
   const touch = matchMedia("(pointer: coarse)").matches;
   // on a laptop "Esc back" is itself the link back to Breathe; a phone, with no keys line, gets a plain button instead
@@ -215,7 +215,7 @@ async function boot() {
   function connText() {
     const st = live.state, quiet = st.lastBeatAt ? (performance.now() - st.lastBeatAt) / 1000 : null;
     if (S.source === "sim") return ["sim", `Simulated heart rhythm, not a person${S.speed > 1 ? `. ${S.speed}× speed` : ""}`];
-    if (S.source === "replay") { const r = recs[S.rec]; return ["sim", `Replay of a real band recording, ${r ? fmt.stamp(r.t_ms) : ""}${r && !has(r.paced_bpm) ? ", not paced" : ""}${S.speed > 1 ? `. ${S.speed}× speed` : ""}`]; }
+    if (S.source === "replay") { const r = recs[S.rec]; return ["sim", `Replay of a real band recording, ${r ? fmt.stamp(r.t_ms) : ""}${r && !has(r.paced_bpm) ? ", pacing not recorded" : ""}${S.speed > 1 ? `. ${S.speed}× speed` : ""}`]; }
     if (st.available === null) return ["wait", "Looking for the live relay"];
     if (st.available === false) return ["off", "No live relay on this server"];
     if (relaySim() && live.state.session) {
@@ -387,7 +387,7 @@ async function boot() {
       : simLive() ? "Simulated beats from a stand-in phone, not a person. The scoring is the real check."
       : S.source === "live" && !replayLive() ? "Live from the band, just now. One session on one person is a demonstration, not a test."
       : "This check has not yet been tried on a paced session recorded with this band.";
-    const extra = noSig ? "" : S.source === "replay" && rec && !has(rec.paced_bpm) ? "Nobody was following a pacer in this recording, so this is the expected answer." : S.source === "sim" ? "The beats were generated in the browser; the scoring is the real check." : "";
+    const extra = noSig ? "" : S.source === "replay" && rec && !has(rec.paced_bpm) ? "No pacer rate was saved with this recording, so nobody knows whether the wearer was pacing; this is neither a hit nor a miss." : S.source === "sim" ? "The beats were generated in the browser; the scoring is the real check." : "";
     const receipt = buildReceipt("pacer");
     if (receipt) { receipt.classList.add("sv-receipt"); receipt.querySelector(".receipt__close")?.remove(); }
     verdict.dataset.tone = yes ? "yes" : "no"; verdict.dataset.sig = noSig ? "0" : "1";

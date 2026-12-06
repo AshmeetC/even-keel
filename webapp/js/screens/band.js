@@ -84,7 +84,7 @@ export default {
       if (!p?.readings || !cols.length) { labStat.hidden = true; return; }
       const names = { hr: "heart rate", breath: "breathing rate", rhythm: "rhythm score", rhythm_learned: "learned rhythm score" };
       const gaps = cols.map(([k, c]) => [k, (c.outside_tolerance || 0) + (c.js_gave_no_value_where_python_has_one || 0)]).filter(([, n]) => n > 0);
-      const except = gaps.length ? ` except ${gaps.map(([k, n]) => fmt.plural(n, names[k] || k)).join(" and ")}` : "";
+      const except = gaps.length ? ` except ${gaps.map(([k, n]) => fmt.plural(n, names[k] || k)).join(" and ")}` : " within tolerance";
       labStat.replaceChildren(
         h("span", { class: "num" }, fmt.int(p.readings), h("span", { class: "unit" }, "readings")),
         h("p", {}, `of our wearer's own export, scored by the same code this page runs: every value matched our Python pipeline${except}`));

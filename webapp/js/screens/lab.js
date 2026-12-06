@@ -144,9 +144,11 @@ function hero(ctx, off, entries, index, beats) {
         h("span", { class: "lab-verdict__clip" }, h("span", { class: "num lab-verdict__n" }, fmt.int(tally[g]))), st);
     }));
 
-  // the roll counts graded ideas only; one more was stopped in open development, before any sealed test (see What failed)
+  // the roll counts graded ideas only; one more was stopped in open development, before any sealed test (see What failed).
+  // A stopped idea whose result says "open-split" was also stopped before any sealed test: count it, never imply it was sealed.
+  const openStopped = entries.filter(e => gradeFor(e.key).grade === "stopped" && OPEN_SPLIT.test(String(e.entry?.result || ""))).length;
   const beatsFoot = h("p", { class: "lab-roll__foot", hidden: true });
-  beats.then(doc => { if (!doc) return; beatsFoot.textContent = "+1 stopped before any sealed test: see What failed."; beatsFoot.hidden = false; });
+  beats.then(doc => { if (!doc) return; beatsFoot.textContent = `+1 more stopped. ${fmt.int(openStopped + 1)} of the stopped never reached a sealed test: see What failed.`; beatsFoot.hidden = false; });
   const roll = h("div", { class: "lab-roll" }, h("div", { class: "lab-roll__paper" },
     h("p", { class: "lab-roll__head" }, h("b", {}, "Even Keel"), h("span", {}, "lab tally")),
     h("p", { class: "lab-roll__meta" }, built ? `Printed from data built ${built}` : "Printed from the sealed results"),
@@ -293,6 +295,8 @@ function wall(ctx, off, entries, doms) {
 /* =====================================================================================
    2. WE TESTED THIS. IT MISSED ITS OWN RULE. SO THE APP DOES NOT SHOW IT.
    ===================================================================================== */
+// a result sentence that says it was scored on the open split was never sealed (cards.json: split "development", sealed_split false)
+const OPEN_SPLIT = /open[- ]split/i;
 function failFigure(rec, evidence) {
   const text = String(rec.entry.result || "");
   if (rec.key === "neg-heart-whatif") {                                      // the sealed number itself lives with the baseline feature
@@ -323,7 +327,7 @@ const ASKED = {
 /** The one we wanted most: the night breathing-events screen, as the largest STOPPED receipt on the page. */
 function leadReceipt(rec, ctx, off) {
   const fig = failFigure(rec, ctx.evidence) || {};
-  const text = String(rec.entry.result || ""), who = text.match(/\((\d+) severe vs (\d+) clear\)/);
+  const text = String(rec.entry.result || ""), who = text.match(/\((\d+) severe vs (\d+) clear\)/), open = OPEN_SPLIT.test(text);
   const coin = has(fig.lo) && fig.lo < 0.5 && fig.hi > 0.5;
   const sig = h("div", { class: "lab-lead__sig" });
   loadCardCheck(ctx.state).then(() => { const s = stampFor(cardStateFor(rec.key)); if (s) sig.replaceChildren(s); else sig.remove(); });
@@ -342,13 +346,19 @@ function leadReceipt(rec, ctx, off) {
           fig.plot || null,
           coin ? h("p", { class: "lab-lead__coin" }, "The range includes a coin flip.") : null),
         h("div", { class: "lab-lead__words" },
-          who ? h("p", { class: "lab-lead__who" }, `Scored on ${fmt.int(Number(who[1]) + Number(who[2]))} people: ${who[1]} with a high breathing-events index, ${who[2]} with a low one.`) : null,
+          who ? h("p", { class: "lab-lead__who" }, `Scored on ${fmt.int(Number(who[1]) + Number(who[2]))} people: ${who[1]} with a high breathing-events index, ${who[2]} with a low one.${open ? " On open development data; the rule stopped it before any sealed test." : ""}`) : null,
           h("p", { class: "lab-lead__cost" }, `At ${fig.num || "that level"} it could not tell the two groups apart well enough to show anyone.`),
           h("p", { class: "lab-lead__rule" }, "Stopped by its own go/no-go rule, written down before the result existed. Stopped by rule is not the same as shown never to work; it is why the app has no such screen."),
           sig,
           h("div", { class: "lab-lead__foot" }, receiptTab(rec.key), h("span", { class: "micro" }, "Wellness, not diagnosis.")))),
       big));
   off.push(reveal(el, { threshold: 0.2 }));
+  // the result falls short of its own rule: the dot starts on the "needed" mark and slides back to what came back (CSS)
+  if (fig.plot && fig.need && fig.num && Number.isFinite(Number(fig.need) - Number(fig.num))) {
+    fig.plot.style.setProperty("--dn", (Number(fig.need) - Number(fig.num)).toFixed(3));
+    fig.plot.classList.add("is-short");
+    off.push(reveal(fig.plot, { threshold: 0.75 }));
+  }
   return el;
 }
 
@@ -422,9 +432,10 @@ function failed(ctx, off, entries, beats) {
   const say = (n, early = 0) => {
     const ruled = cut.some(e => e.key === "neg-night-breathing") ? 1 : 0, empty = n - ruled;
     const parts = [];
-    if (ruled) parts.push("one tested idea was stopped by a rule written before its result");
+    const ruledOpen = OPEN_SPLIT.test(String(cut.find(e => e.key === "neg-night-breathing")?.entry?.result || ""));
+    if (ruled) parts.push(ruledOpen ? "one idea was stopped on open development data by a rule written before its result" : "one tested idea was stopped by a rule written before its result");
     if (empty) parts.push(`${word(empty)} ${parts.length ? "more" : fmt.plural(empty, "tested idea").replace(/^\S+ /, "")} ${empty === 1 ? "was" : "were"} stopped when the test came back empty`);
-    if (early) parts.push(`${word(early)} ${parts.length ? "more" : early === 1 ? "idea" : "ideas"} ${early === 1 ? "was" : "were"} stopped in open development, before any sealed test`);
+    if (early) parts.push(`${word(early)} ${parts.length ? "more" : early === 1 ? "idea" : "ideas"} ${early === 1 ? "was" : "were"} stopped in open development${ruledOpen ? " too" : ""}, before any sealed test`);
     const s = parts.length > 1 ? parts.slice(0, -1).join(", ") + ", and " + parts[parts.length - 1] : parts[0] || "";
     lede.textContent = s
       ? `${s[0].toUpperCase()}${s.slice(1)}. ${n + early === 1 ? "It gets" : "They get"} as much room here as the ones that held up, because what a wrist band cannot tell you is part of the product. Saying "we don't know" is part of looking after the person who trusts it.`
@@ -451,6 +462,8 @@ function failed(ctx, off, entries, beats) {
 // a short poster lead for each rule in program.json, read from its words; a rule this does not know prints without one
 const RULE_LEADS = [[/frozen/i, "Frozen first"], [/never seen|splits are by person/i, "Strangers only"], [/exactly one run|one run/i, "One final shot"],
   [/stop rules/i, "Stop rules first"], [/verifier|tried to break/i, "Try to break it"]];
+// the verifier was another agent in the team's own harness: never let "independent" read as an outside party (SCHEMA.md)
+const sayRule = r => String(r).replace(/^An independent verifier tried/i, "A separate verifier agent, which did not build the method, tried");
 const ruleLead = r => (RULE_LEADS.find(([re]) => re.test(r)) || [])[1] || null;
 function method(ctx, off) {
   const p = ctx.program, tracks = Object.entries(p.tracks || {});
@@ -498,7 +511,7 @@ function method(ctx, off) {
         chart)),
     (p.rules || []).length ? h("div", { class: "lab-rules" },
       h("h3", {}, `The ${fmt.int(p.rules.length)} rules`),
-      h("ol", {}, p.rules.map(r => { const lead = ruleLead(r); return h("li", {}, h("div", {}, lead ? h("b", { class: "lab-rules__lead" }, lead) : null, h("span", { class: "lab-rules__say" }, r))); }))) : null);
+      h("ol", {}, p.rules.map(r => { const lead = ruleLead(r); return h("li", {}, h("div", {}, lead ? h("b", { class: "lab-rules__lead" }, lead) : null, h("span", { class: "lab-rules__say" }, sayRule(r)))); }))) : null);
 }
 
 /* =====================================================================================

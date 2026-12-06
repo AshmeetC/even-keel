@@ -45,7 +45,14 @@
 .bn-tally__zero { margin-top: 6px; padding: 6px 8px 5px; background: var(--ink); color: var(--receipt); }
 .bn-tally__zero dd { font: 900 1.375rem/1 var(--font-display); }
 .bn-tally__close { margin-top: 10px; padding: 10px 10px 8px; background: var(--ink); color: var(--receipt); max-width: none; text-align: center; text-wrap: balance;
-  font: 900 1.375rem/1.02 var(--font-display); font-stretch: 66%; text-transform: uppercase; letter-spacing: 0.01em; }
+  font: 900 1.375rem/1.02 var(--font-display); font-stretch: 66%; text-transform: uppercase; letter-spacing: 0.01em; word-spacing: var(--ws-display); }
+/* ?close=1: the stamp slams onto the close line 600 ms in (transform and opacity only; settled under reduced motion) */
+.bn-close-stamp {
+  display: table; margin: 10px auto 2px; --stamp-bg: var(--ink); color: var(--heat-yellow); font-size: 1.5rem; word-spacing: var(--ws-display);
+  transform: rotate(-6deg); animation: bn-slam 280ms var(--ease-overshoot) 600ms both;
+}
+@keyframes bn-slam { from { transform: scale(1.8) rotate(-6deg); opacity: 0; } to { transform: scale(1) rotate(-6deg); opacity: 1; } }
+html[data-motion="reduce"] .bn-close-stamp { animation: none; }
 .bn-tally__foot { padding-top: 10px; text-align: center; color: var(--ink-3); max-width: none; }
 @media (hover: hover) and (pointer: fine) {
   .bn-tally__row:hover .bn-tally__name { background: var(--heat-yellow); }

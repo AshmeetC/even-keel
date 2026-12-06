@@ -49,7 +49,9 @@ stamp into the pitch's opening words (`SUBMISSION/pitch.md`, 0:00).
 Open URL 2 and press **Start**.
 
 - Beats arrive about once a second and the six windows fill one by one; most should read IN STEP, and the verdict
-  stamp should read FOLLOWING (the other verdict is NOT PICKED UP).
+  stamp should read FOLLOWING (the other verdicts are NOT PICKED UP and NOT ENOUGH SIGNAL). Between windows the black
+  band reads LISTENING, IN STEP SO FAR, IN STEP AGAIN, DRIFTED OFF THE PACE or STILL SETTLING IN; rehearse the
+  pitch's line for each (`SUBMISSION/pitch.md`, about 0:31 and 1:58).
 - The stand-in's beats are marked `"simulated":true` by the server. **The screen must say SIMULATED.** If it shows
   "Band, live" for the stand-in, that screen has not picked up the mark yet: never run the stand-in during the
   pitch, and say "simulated" out loud if it is ever on screen.

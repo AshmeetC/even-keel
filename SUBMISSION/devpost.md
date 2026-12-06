@@ -11,8 +11,8 @@ sit on a Bench stamped PROTOTYPE.
 
 ## What it does
 
-- **Now** reads a real night back plainly: hours asleep, and whether any of five night measures moved off your usual
-  range. Then it says "That is all this check is allowed to say."
+- **Now** reads a real night back plainly: hours asleep, and whether any of five night measures moved far enough past
+  your usual to flag. Then it says "That is all this check is allowed to say."
 - **Breathe** checks from heartbeat timing alone whether your heart rhythm follows a pacer, one 30-second window at
   a time, and stamps the result either way.
 - **Rhythm** flags candidate irregular-rhythm episodes worth a second look. One reading is never an alert, and a low
@@ -33,7 +33,7 @@ sit on a Bench stamped PROTOTYPE.
   method was frozen before it met sealed data and splits were by person. There were 49 sealed validation runs and 13
   one-time final tests, with stop rules written first.
 
-## What held up, and what failed (final test, 95% interval)
+## What held up, and what failed (final test where one was run; 95% interval)
 
 - **Pacer check**, 30-second window: 0.863 [0.728, 0.987] of paced breathing recognized (8 people, one public ECG
   study; not yet recorded on the band). The pre-registered primary, 20-second windows: 0.753 [0.544, 0.918].
@@ -44,8 +44,8 @@ sit on a Bench stamped PROTOTYPE.
 - **Privacy**: sharing each night only as its change from your own average cut re-identification from 7 of 8 people
   to 1 of 8 (chance is 1 of 8), confirmed once on 8 held-back people. With so few people the rate afterwards could
   still be as high as about one in two, so it means harder to pick out, not anonymous.
-- **Stopped by our own rules**: the night breathing-events screen we set out to build (0.58 [0.35, 0.81] against the
-  0.65 it needed), forecasting heart measures (no skill beyond your own average), and recovering missed beats from
+- **Stopped by our own rules**: the night breathing-events screen we set out to build (0.58 [0.35, 0.81] on open
+  development data, against the 0.65 it needed), forecasting heart measures (no skill beyond your own average), and recovering missed beats from
   the raw optical signal.
 
 ## What's next

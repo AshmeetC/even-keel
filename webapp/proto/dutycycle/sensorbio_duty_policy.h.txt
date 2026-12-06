@@ -26,12 +26,12 @@
 
 #include <stdint.h>
 
-#define SB_DUTY_STEP_S          5u   /* re-score every 5 s of LED-on time                        */
-#define SB_DUTY_MIN_S          20u   /* heart-rate rule: needs scores at 10, 15 and 20 s          */
-#define SB_DUTY_GUARD_MIN_S    30u   /* guarded rule: breathing has no value before 25 s          */
-#define SB_DUTY_MAX_S          45u   /* today's reading length; never exceeded                    */
-#define SB_DUTY_HR_TOL_X100   100u   /* 1.00 bpm, hundredths of a bpm                         */
-#define SB_DUTY_BR_TOL_X100   100u   /* 1.00 breaths a minute, hundredths                      */
+#define SB_DUTY_STEP_S           5u   /* re-score every 5 s of LED-on time                  */
+#define SB_DUTY_MIN_S           20u   /* heart-rate rule: needs scores at 10, 15 and 20 s   */
+#define SB_DUTY_GUARD_MIN_S     30u   /* guarded rule: needs breathing at 25 and 30 s       */
+#define SB_DUTY_MAX_S           45u   /* today's reading length; never exceeded             */
+#define SB_DUTY_HR_TOL_X100    100u   /* 1.00 bpm, in hundredths of a bpm                   */
+#define SB_DUTY_BR_TOL_X100    100u   /* 1.00 breaths a minute, in hundredths               */
 
 typedef enum { SB_DUTY_KEEP_ON = 0, SB_DUTY_STOP = 1 } sb_duty_t;
 

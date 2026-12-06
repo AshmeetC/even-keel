@@ -5,6 +5,8 @@ import { fmt } from "../../ui/format.js";
 import * as sb from "../../sb/index.js";
 
 const has = v => v !== null && v !== undefined && !Number.isNaN(v);
+// set by Breathe (js/screens/breathe.js) the first time a real, non-simulated phone session reaches this browser
+const phoneSeen = () => { try { return localStorage.getItem("evenkeel.phone.seen") === "1"; } catch { return false; } };
 // the frozen functions, said as the features the rest of the app names (a function not listed here is only counted)
 const FEATURE_OF = [[/^pacer/, "Pacer check"], [/^breath_rate/, "Breathing rate"], [/^rhythm|^threshold_from_unseen/, "Irregular rhythm"],
   [/^arousal/, "Arousal step"], [/^personal_baseline/, "Personal baseline"], [/^cut_bursts/, "Burst cutter"]];
@@ -26,6 +28,7 @@ export function signalPath(ctx) {
   const endpoints = String(src.computed || "").match(/\/v\d+\/[\w-]+/g) || [];
   const rawWhat = (String(src.raw_intervals || "").match(/\(([^)]+)\)/) || [])[1] || null;
   const fns = Object.keys(sb).filter(k => typeof sb[k] === "function");
+  const seen = phoneSeen();
   const built = has(m.generated_ms) ? fmt.stamp(m.generated_ms) : m.generated_local || null;
 
   const node = (cls, title, ...kids) => h("div", { class: `lab-node ${cls}` }, h("div", { class: "lab-node__box" }, h("h3", {}, title), kids));
@@ -48,8 +51,8 @@ export function signalPath(ctx) {
       has(program.raw_export_gb_approx) && h("p", { class: "lab-node__note" }, `About ${fmt.int(program.raw_export_gb_approx)} GB of raw export went through the research.`)),
 
     node("lab-node--sdk has-in is-dashed", "Sensor Bio SDK",
-      h("p", {}, "Documented to stream live beats to a phone app during a recording. Not yet run by us."),
-      h("p", {}, h("span", { class: "chip" }, "Not live on this screen")))),
+      h("p", {}, seen ? "Streams live beats to our phone app during a recording. A real session has reached this laptop." : "Documented to stream live beats to a phone app during a recording. Not yet run by us."),
+      h("p", {}, h("span", { class: "chip" }, seen ? "Live only on Breathe" : "Not live on this screen")))),
 
     stage("Stage 3: the tested features", node("lab-node--features has-in", "The tested features",
       h("i", { class: "lab-node__wire2", "aria-hidden": "true" }),
@@ -59,7 +62,9 @@ export function signalPath(ctx) {
 
     node("lab-node--phone has-in is-dashed", "Phone app",
       h("p", {}, "Written against the SDK to feed live beats to the same features."),
-      h("p", { class: "lab-node__note" }, "Never compiled or run yet, so nothing on these screens comes from it. The live route on Breathe needs it."))),
+      h("p", { class: "lab-node__note" }, seen
+        ? "Has streamed a Breathe session to this laptop. Only the live route on Breathe uses it; every tested result here comes from the recorded data."
+        : "Never compiled or run yet, so nothing on these screens comes from it. The live route on Breathe needs it."))),
 
     stage("Stage 4: this app", node("lab-node--app has-in", "This app",
       h("i", { class: "lab-node__wire2 is-dashed", "aria-hidden": "true" }),

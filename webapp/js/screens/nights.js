@@ -61,11 +61,16 @@ export default {
     };
     off.push(() => { if (sheet) sheet.close(); });
 
-    // head: the screen's one number is the newest night's hours asleep
+    // head: the title is a computed sentence (nights on file, mean hours asleep over the same nights); the stat is the newest night
     const newest = rows[rows.length - 1] || null;
+    const slept = rows.map(r => r.hours).filter(has);
+    const meanH = slept.length ? slept.reduce((a, b) => a + b, 0) / slept.length : null;
+    const md = d => fmt.day(d, { month: "short", day: "numeric" });
+    const span = !newest ? "" : rows.length < 2 ? md(newest.date) : rows[0].date.slice(0, 7) === newest.date.slice(0, 7)
+      ? `${md(rows[0].date)} to ${fmt.day(newest.date, { day: "numeric" })}` : `${md(rows[0].date)} to ${md(newest.date)}`;
     root.append(screenHead({
-      title: "Nights",
-      kicker: newest ? `${fmt.plural(rows.length, "night")} on file` : "No nights yet",
+      title: newest ? `${fmt.plural(rows.length, "night")}. ${has(meanH) ? `${fmt.num(meanH, 1)} h a night.` : ""}`.trim() : "Nights",
+      kicker: newest ? `Nights asleep, ${span}${slept.length < rows.length ? ` (average of ${fmt.int(slept.length)})` : ""}` : "No nights yet",
       lede: `Your nights, plainly: ${newest && daysOld(newest.date) === 0 ? "last night" : "your newest night"} beside your own usual, a running tab on the hours, where your habits sit in large studies, and a test you can run yourself.`,
       stat: newest && has(newest.hours) ? { value: fmt.num(newest.hours, 1), unit: "h", label: `asleep, night of ${day(newest.date)}`, tone: "blue" } : undefined,
     }));
