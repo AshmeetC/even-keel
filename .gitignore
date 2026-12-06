@@ -1,0 +1,28 @@
+.env
+.venv/
+__pycache__/
+*.pyc
+/data/
+/raw/
+/out/
+.playwright-mcp/
+
+# Hackathon data rule: never post raw files publicly. The wearer's own readings
+# and anything derived from other wearers stay out of the repository.
+webapp/data/state.json
+webapp/data/*.tmp
+webapp/shots/
+app/web/data/
+features/tests/vectors/
+features/tests/parity_frozen_report.json
+
+# working copies of the two looks and scratch output
+webapp_a/
+webapp_b/
+**/shots/
+gemini/out/
+.agy/
+
+appdata/*.csv
+appdata/**/*.csv
+

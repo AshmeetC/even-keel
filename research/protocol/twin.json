@@ -1,0 +1,118 @@
+{
+  "track": "twin",
+  "version": 1,
+  "registered": "2026-12-05, before any candidate was evaluated. The director had looked at within-person relationships on the open half of people only (10 people, 108 nights); the other people were not examined.",
+  "objective": "A personal response model. For each person and each night, forecast three things the band reports for that night: resting heart rate (bpm), resting heart-rate variability (ms) and sleep score. The forecast may use that person's earlier nights and days, what is known about the coming night as a decision (bedtime and hours asleep), the day before it (steps, activity), and a model fitted on other people. It must not use anything recorded during or after the night being forecast other than those decision inputs. Each forecast comes with an 80% interval.",
+  "why_decision_inputs": "The product asks 'what if I go to bed at X and sleep Y hours'. Scoring forecasts that are conditional on the bedtime and duration that actually happened is the testable form of that question. It measures association in observational data, not a causal effect, and results must be worded that way.",
+  "unit_of_independence": "subject",
+  "evidence": {
+    "labelled": "Real band data for everyone in the organization with at least 4 usable nights. People are split by a hash of the user id into an open half (dev) and a sealed half (val).",
+    "prospective": "The final test is nights that had not happened when candidates were frozen: forecasts are frozen first, the data is pulled afterwards. This is the access boundary for the final split."
+  },
+  "primary": {
+    "name": "skill_vs_own_average",
+    "direction": "max",
+    "definition": "For each target, 1 minus (mean absolute error of the candidate / mean absolute error of forecasting the person's own average of all earlier nights), over nights from each person's 4th usable night onward. Mean of the three targets within a subject, then mean over subjects. 95% interval by bootstrap over subjects. Zero means no better than the person's own average; negative means worse."
+  },
+  "secondary": [
+    {
+      "name": "interval_coverage_80",
+      "direction": "target",
+      "target": 0.8,
+      "definition": "Fraction of nights whose true value falls inside the 80% interval, mean over targets and subjects."
+    },
+    {
+      "name": "interval_width_ratio",
+      "direction": "min",
+      "definition": "Mean interval width divided by the width of an 80% interval built from the person's own earlier nights."
+    },
+    {
+      "name": "mae_resting_hr",
+      "direction": "min",
+      "definition": "Mean absolute error for resting heart rate in bpm, subject mean."
+    },
+    {
+      "name": "mae_resting_hrv",
+      "direction": "min",
+      "definition": "Mean absolute error for resting heart-rate variability in ms, subject mean."
+    },
+    {
+      "name": "mae_sleep_score",
+      "direction": "min",
+      "definition": "Mean absolute error for sleep score, subject mean."
+    },
+    {
+      "name": "seconds_per_1000_nights",
+      "direction": "min",
+      "definition": "Wall time of the evaluator's run divided by nights forecast."
+    }
+  ],
+  "pareto_axes": [
+    {
+      "name": "skill_vs_own_average",
+      "direction": "max"
+    },
+    {
+      "name": "interval_width_ratio",
+      "direction": "min"
+    },
+    {
+      "name": "seconds_per_1000_nights",
+      "direction": "min"
+    }
+  ],
+  "baseline_task": "twin-baseline-own-average",
+  "reject_margin": 0.03,
+  "promote_margin": 0.03,
+  "pareto_tolerance": 0.01,
+  "budgets": {
+    "val_evals_per_task": 2,
+    "final_evals_per_candidate": 1,
+    "time_limit_seconds": 600
+  },
+  "contract_checks": [
+    "determinism",
+    "causality_perturbation",
+    "three_forecasts_with_intervals_per_night"
+  ],
+  "causality_check": "The evaluator changes the recorded outcomes of a night and of every later night for a person, and requires that the forecast for that night does not change. The decision inputs for that night are left as they were.",
+  "finalists": "At most three promoted candidates by the primary metric, plus the simplest promoted one. Finalists are reproduced from their frozen folders by a verification worker who did not write them, then frozen before the prospective nights are pulled.",
+  "limitations": [
+    "About 19 people and 200 nights in total, so intervals on every number will be wide and small differences between candidates are not meaningful.",
+    "Two weeks per person cannot show slow changes or anything seasonal.",
+    "Conditional forecasts describe what tends to go together in these people. They are not evidence that changing bedtime or sleep would cause the forecast change.",
+    "The sleep score is the vendor's own formula and partly a function of the decision inputs, so skill on it is easier to obtain than on the heart measures. Report the three targets separately as well as together."
+  ],
+  "floor_tasks": [
+    "twin-group-average"
+  ],
+  "pareto_min_gain": 0.01,
+  "constraints": [
+    {
+      "metric": "interval_coverage_80",
+      "op": ">=",
+      "value": 0.7
+    },
+    {
+      "metric": "interval_coverage_80",
+      "op": "<=",
+      "value": 0.92
+    }
+  ],
+  "ratified_readings": [
+    "interval_width_ratio compares with 2 x 1.2816 x the standard deviation of the person's earlier nights.",
+    "The causality check also replaces the decision inputs and context of later nights, not only their outcomes.",
+    "A usable night is a main sleep with at least 3 hours in bed; the previous day's activity is the waking window before bedtime.",
+    "The own-average reference uses all earlier usable nights of the person.",
+    "The prospective final split is built as a later benchmark version containing every person; v1 has an empty final.",
+    "There are 18 people with at least 4 usable nights: 10 open with 108 nights, 8 sealed with 92 nights."
+  ],
+  "amendments": [
+    {
+      "when": "2026-12-05, before freeze",
+      "what": "Adjudication now compares a candidate with the reference r = the best primary value among the baseline and the floor tasks on the same split. Rule 1: worse than r by more than reject_margin is rejected. Rule 2: better than r by at least promote_margin, and meeting every constraint, is promoted. Rule 3: otherwise promoted only if non-dominated on the Pareto axes, better than r by at least pareto_min_gain, and meeting every constraint. Otherwise held. pareto_tolerance is no longer used. Contract checks also run at evaluate.",
+      "why": "A zero-width interval would have been unbeatable on the width axis, so a promotion requires interval coverage between 0.70 and 0.92.",
+      "known_at_the_time": "Made on 2026-12-05 before the protocol was frozen and before any competing candidate existed. Known at the time: the baseline's and the trivial comparator's scores on dev (and, from the benchmark verifier's own trial, on val), and the builders' and verifiers' reports. No other candidate had been evaluated."
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+ "alg": "Ed25519",
+ "key_id": "00435a6f8c8f74bb",
+ "public_key_b64": "MWby/B6ztQimfkB5inzS97nHuZRSq1jZiauXQq0GIWs=",
+ "public_key_hex": "3166f2fc1eb3b508a67e40798a7cd2f7b9c7b99452ab58d989ab9742ad06216b",
+ "jwk": {
+  "kty": "OKP",
+  "crv": "Ed25519",
+  "x": "MWby_B6ztQimfkB5inzS97nHuZRSq1jZiauXQq0GIWs"
+ },
+ "use": "Verifies the signatures on the Even Keel evidence cards (cards.json).",
+ "held_by": "The team's own signing key. The private half stays on the team's machine, outside the project.",
+ "not": "Not a third-party audit: the same team produced the results and holds the key."
+}

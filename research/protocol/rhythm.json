@@ -1,0 +1,121 @@
+{
+  "track": "rhythm",
+  "version": 1,
+  "registered": "2026-12-05, before any data for this track was downloaded and before any candidate existed.",
+  "objective": "From one band-format burst of beat-to-beat intervals (about 45 seconds awake, about 60 seconds asleep), score how likely the rhythm is irregularly irregular in the way atrial fibrillation is, as opposed to any other rhythm. A candidate scores each burst on its own: the score may depend only on that burst.",
+  "unit_of_independence": "subject",
+  "evidence": {
+    "labelled": "Public recordings with rhythm annotations, with intervals taken from annotated beats or from a pulse signal, cut into non-overlapping bursts. A burst is 'af' when at least 80% of it is annotated atrial fibrillation or flutter, 'not_af' when none of it is, and is left out otherwise. Not-af bursts are further tagged 'sinus', 'ectopy' (three or more ectopic beats) or 'other_arrhythmia'.",
+    "band_realism": "The band takes intervals from an optical sensor, which misses and adds beats and blurs timing. Each labelled burst from an ECG source is therefore supplied in a degraded form whose timing error and beat dropout rates are measured from real band data (open people only: the band's own intervals against intervals derived from its optical signal over the same seconds). The primary metric uses the degraded form; the clean form is reported alongside.",
+    "unlabelled": "Real band bursts, awake and asleep, open half and sealed half by person. Band wearers are young adults with no known arrhythmia, so flags on band data are presumed false, but that is an assumption."
+  },
+  "operating_point": "tau_band is the threshold at which 1 in 2000 band bursts in the evaluated split is flagged, every band person weighted equally, ties counted fractionally. That is roughly one flagged burst per person per week of wear.",
+  "primary": {
+    "name": "af_sensitivity_rate_matched",
+    "direction": "max",
+    "definition": "Fraction of 'af' bursts (degraded form) scoring above tau_band, computed after matching heart rate: public bursts are weighted so that, in 50 ms bins of the burst's median interval, 'af' bursts have the same heart-rate distribution as the band bursts that set tau_band (as the plug-in implements it). Mean within each subject, then over subjects that have 'af' bursts. 95% interval by bootstrap over subjects."
+  },
+  "secondary": [
+    {
+      "name": "af_sensitivity_at_band_budget",
+      "direction": "max",
+      "definition": "Fraction of 'af' bursts (degraded form) scoring above tau_band, mean within each subject, then mean over subjects that have 'af' bursts. 95% interval by bootstrap over subjects. Reported for information: it rewards recognising patients by their faster heart rate."
+    },
+    {
+      "name": "af_sensitivity_rate_matched_clean",
+      "direction": "max",
+      "definition": "The primary metric on the clean form of the same bursts."
+    },
+    {
+      "name": "sinus_flag_fraction_clean",
+      "direction": "min",
+      "definition": "Fraction of 'sinus' bursts (clean form) above tau_band, mean over subjects that have them."
+    },
+    {
+      "name": "auroc_af_vs_not",
+      "direction": "max",
+      "definition": "Area under the ROC curve for 'af' against 'not_af' bursts (degraded form), bootstrap over subjects."
+    },
+    {
+      "name": "ectopy_flag_fraction",
+      "direction": "min",
+      "definition": "Fraction of 'ectopy' bursts above tau_band, mean over subjects that have them."
+    },
+    {
+      "name": "sinus_flag_fraction",
+      "direction": "min",
+      "definition": "Fraction of 'sinus' bursts above tau_band, mean over subjects that have them."
+    },
+    {
+      "name": "seconds_per_1000_bursts",
+      "direction": "min",
+      "definition": "Wall time of the evaluator's run divided by bursts scored."
+    }
+  ],
+  "pareto_axes": [
+    {
+      "name": "af_sensitivity_rate_matched",
+      "direction": "max"
+    },
+    {
+      "name": "ectopy_flag_fraction",
+      "direction": "min"
+    },
+    {
+      "name": "seconds_per_1000_bursts",
+      "direction": "min"
+    }
+  ],
+  "baseline_task": "rhythm-baseline-nrmssd",
+  "floor_tasks": [
+    "rhythm-chance"
+  ],
+  "reject_margin": 0.05,
+  "promote_margin": 0.05,
+  "pareto_min_gain": 0.02,
+  "pareto_tolerance": 0.0,
+  "constraints": [
+    {
+      "metric": "sinus_flag_fraction",
+      "op": "<=",
+      "value": 0.01
+    },
+    {
+      "metric": "sinus_flag_fraction_clean",
+      "op": "<=",
+      "value": 0.01
+    }
+  ],
+  "budgets": {
+    "val_evals_per_task": 2,
+    "final_evals_per_candidate": 1,
+    "time_limit_seconds": 900
+  },
+  "contract_checks": [
+    "determinism",
+    "one_score_per_burst_no_nans",
+    "stateless_per_burst",
+    "device_blind"
+  ],
+  "finalists": "At most three promoted candidates by the primary metric, plus the simplest promoted one. Each finalist is first reproduced from its frozen folder by a verification worker who did not write it.",
+  "limitations": [
+    "Public rhythm databases are mostly older patients recorded by ECG; the degraded form is a model of the band's optical timing, not the band itself.",
+    "No band wearer is known to have the condition, so nothing here shows the band catching a real case.",
+    "This is a screen for candidate episodes on a wellness device. It is not a diagnosis and must never be worded as one.",
+    "In the degraded form, missed beats are drawn independently of the rhythm. In reality the weak, irregular pulses of the arrhythmia are missed more often by an optical sensor. A candidate that refuses bursts with many missing beats will therefore look better here than it would on a band; finalists are checked for this.",
+    "The simple textbook measures separate the rhythm well overall (AUROC about 0.87 to 0.93) and still score zero at the band threshold, because some real band bursts are more irregular than the arrhythmia itself. The contest is about telling the rhythm from the band's own artefacts."
+  ],
+  "ratified_readings": [
+    "Every burst, band bursts in sleep included, is cut to 45 seconds from the onset of its first interval, so that duration cannot identify band data.",
+    "The handling of band people with few bursts when setting tau_band, and every other build decision, is as recorded in the registered benchmark.json for rhythm v1.",
+    "Not-af bursts that cannot be typed (no beat labels in the source) are 'unknown' and are reported on their own."
+  ],
+  "amendments": [
+    {
+      "when": "2026-12-05, before freeze",
+      "what": "The primary metric is now the heart-rate-matched sensitivity; the unmatched one is kept as information. A second constraint was added: sinus bursts in the clean form must also be flagged no more than 1% of the time.",
+      "why": "The benchmark's verifier showed that a score using only heart rate reached 0.34 on the unmatched metric against 0.00 for the baseline: patients with the arrhythmia have faster hearts than the young band wearers who set the threshold, so the unmatched metric rewards telling populations apart. With heart rate matched, that shortcut falls to 0.05 or less.",
+      "known_at_the_time": "The build, verification and fix reports and the dev scores of the baseline (0.000 on both sensitivities, AUROC 0.87), the floor, and the builders' and verifiers' probes. No competing candidate existed."
+    }
+  ]
+}

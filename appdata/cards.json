@@ -1,0 +1,2823 @@
+{
+ "schema": "evenkeel.cards.v1",
+ "about": "Signed evidence cards. A valid signature means the card's content is what the team's key signed when the cards were minted from the research registry. It is not a third-party audit.",
+ "intended_use": "wellness, not diagnosis",
+ "signing": {
+  "alg": "Ed25519",
+  "key_id": "00435a6f8c8f74bb",
+  "public_key_file": "cards_public_key.json",
+  "signed": "every field of a card except 'signature'",
+  "canonical": "JSON, keys sorted, no spaces, UTF-8, numbers as JavaScript prints them (RFC 8785)",
+  "signature_encoding": "base64"
+ },
+ "checks_at_mint": {
+  "cards_feature": 17,
+  "cards_negative_result": 4,
+  "evaluation_found_in_ledger": 21,
+  "frozen_files_hash_equals_ledger_registration": 12,
+  "protocol_hash_equals_file_now": 18,
+  "protocol_hash_is_earlier_version_explained_by_ledger": 3,
+  "results_json_numbers_equal_registry": 40,
+  "ledger_lines_read": 965
+ },
+ "manifest": {
+  "manifest_version": 1,
+  "minted_at": "2026-12-06T10:42:48+00:00",
+  "intended_use": "wellness, not diagnosis",
+  "card_count": 21,
+  "cards": {
+   "pacer-check__pacecheck-r1-sinusoid-15070ff1__val": "a50a679cc8f17a1fac02cc8e6ec3ff2bf5277f1bd862aab7189c23a50af23693",
+   "pacer-check__pacecheck-r1-sinusoid-15070ff1__final": "e24eb4923e90b3d8fd5c82879cc97a92444bf8e9d52918c884f34c59fcb181cf",
+   "breathing-rate-no-fitted-parameters__breath-r1-ar-counting-7b825e28__val": "2a4b7ee55fc9b6df722ff4620e7e5e4cce1ac1f0ca11bd317453868e8c244e94",
+   "breathing-rate-no-fitted-parameters__breath-r1-ar-counting-7b825e28__final": "dbacf595128a4ba18740de1673f2a017e53a683a3c900218a0bee20029d700b1",
+   "breathing-rate-learned-python-only__breath-r1-spectral-harmonic-a9df5da9__val": "6b4781bf5bfaeeba0be0f2cdc4364eb822370001a96f9663f28f0a8dcb42bf47",
+   "breathing-rate-learned-python-only__breath-r1-spectral-harmonic-a9df5da9__final": "bb0a20b59ccf76d04db9ad6f16e463fc4b6b53c291d4201ac6291024850e7015",
+   "breathing-rate-learned-python-only__breath-r1-ppg-fusion-bb9fb86f__val": "664f08999094ea6d2a5a6450c03dd583e98d3bfde5f8dbe5ad5b0feaf5ea336f",
+   "breathing-rate-learned-python-only__breath-r1-ppg-fusion-bb9fb86f__final": "9c1fcfae6194dded79b16a0e558c0218c7a44a80ce33912594493fbd0dea380a",
+   "arousal-step-score__arousal-r1-temporal-4a4f2a70__val": "54e6740bb282eca0a3a1f9997f93f4962765ee2fa8495081c10a93ea2fb485cd",
+   "arousal-step-score__arousal-r1-temporal-4a4f2a70__final": "2a71829b58d1c975c2d55d6886d67929cbd153cd66477c5fd0db9092e957e62a",
+   "arousal-step-score__arousal-r1-freeform-d6b6cfa9__val": "55d22410c5a1b765231e22b6f434bfeae265df0c3af5ea8218369e8b06e05405",
+   "arousal-step-score__arousal-r1-freeform-d6b6cfa9__final": "0a04a9f986b4556c0639a60116eabae95fd7f4eaa68bd7c6f23f3e6732812880",
+   "irregular-rhythm-score__rhythm-r1-learned-band-negatives-6f545131__val": "8dfa47c76c05e92fee1f72696017f274be095739ec3623a3ef283a75406e88ca",
+   "irregular-rhythm-score__rhythm-r1-learned-band-negatives-6f545131__final": "a07392b75a4e521f319f70d178a2d83d0a192b2ee5ce2d581295d9a4d5b5ac91",
+   "irregular-rhythm-score__rhythm-r1-learned-band-negatives-68d96958__val": "7af6ee7481400ba71dad43507aa8feb740c398d88c64d9daf4e89ed82bebee74",
+   "irregular-rhythm-score__rhythm-r1-learned-band-negatives-68d96958__final": "e13e627b93752b7f2c8a488ad9891fca2e8bc7afb7d36d77531855b798b55057",
+   "personal-baseline__twin-r1-simplest-2b9e4c3b__val": "21a17b5b0fd2d8f7cf0a2e2d6d2bead6ab7e379dd52760a8f64e35e5271bc933",
+   "nightly-what-if-for-heart-measures__twin-r1-boosting-conformal-2e72ff29__val": "51c7d8f57389ccf654fea13e891be94d76d8aab22737dd2aa12390e8e119f2be",
+   "nightly-what-if-for-heart-measures__twin-r1-simplest-2b9e4c3b__val": "fa684be165797abc80e6efa4f654e436d4f683370ff3237643c5076aeb0e6968",
+   "nightly-what-if-for-heart-measures__twin-r1-state-space-b439918d__val": "c356b94f2d595eb659aa4178f1f80ceed8e39537229f8e94010241e637ccf6d6",
+   "night-breathing-events-screen__nightbreath-baseline-simple-a1b809f4__dev": "eaf638b1882ee06c7891e109c1ee9c5bced1ea6ab6ef90df4f0c4b2b20a17bd6"
+  },
+  "pending": [
+   {
+    "name": "Personal baseline",
+    "candidate_id": "twin-r1-simplest-2b9e4c3b",
+    "split": "final",
+    "reason": "the registry holds no result for this split yet"
+   }
+  ],
+  "not_carded": [
+   {
+    "name": "Burst cutter",
+    "kind": "feature",
+    "reason": "no tournament and no sealed result: nothing to sign"
+   },
+   {
+    "name": "Life events",
+    "kind": "negative_result",
+    "reason": "its evidence is a one-off analysis kept outside the research registry (no frozen candidate, no ledger evaluation), so there is no registry record to sign"
+   },
+   {
+    "name": "Fingerprint",
+    "kind": "negative_result",
+    "reason": "its evidence is a one-off analysis kept outside the research registry (no frozen candidate, no ledger evaluation), so there is no registry record to sign"
+   }
+  ],
+  "signature": {
+   "alg": "Ed25519",
+   "key_id": "00435a6f8c8f74bb",
+   "value": "DWvndfPwhPs343c9WDblR1enDiVsFuZ8HZFZ1NAfkJxwgjU3CSQikAYg6ACfwkmPopiOIsnbboTWBpLuenK9Dw=="
+  }
+ },
+ "cards": [
+  {
+   "card_version": 1,
+   "card_id": "pacer-check__pacecheck-r1-sinusoid-15070ff1__val",
+   "kind": "feature",
+   "feature_id": "pacer-check",
+   "feature": "Pacer check",
+   "candidate_id": "pacecheck-r1-sinusoid-15070ff1",
+   "track": "pacecheck",
+   "split": "validation",
+   "registry_split": "val",
+   "sealed_split": true,
+   "intended_use": "wellness, not diagnosis",
+   "code_sha256": "15070ff115c60908d327dadeb63a7df794044d0a838ab788f00d64e9595192bd",
+   "protocol_sha256": "50b90644fbcc28eee0f097a81adcf4e68eaf4c40207a2ca78c2963bfd8c1cdfc",
+   "evaluated_at": "2026-12-06T03:58:10+00:00",
+   "metrics": [
+    {
+     "label": "sensitivity_w30",
+     "key": "sensitivity_w30",
+     "primary": false,
+     "direction": "max",
+     "definition": "The same for 30-second windows.",
+     "value": 0.9269805330250718,
+     "ci95": [
+      0.7918453978899366,
+      1.0
+     ],
+     "n_people": 9,
+     "n_people_key": "counts.positive_w30.subjects",
+     "counts": {
+      "subjects": 9,
+      "trials": 394
+     }
+    },
+    {
+     "label": "sensitivity_w20",
+     "key": "sensitivity_w20",
+     "primary": true,
+     "direction": "max",
+     "definition": "Fraction of positive 20-second trials above tau, mean within each paced subject, then mean over paced subjects. 95% interval by bootstrap over subjects (positives and negatives resampled together by subject).",
+     "value": 0.8903219653984975,
+     "ci95": [
+      0.7092670922269978,
+      0.9909552845528455
+     ],
+     "n_people": 9,
+     "n_people_key": "counts.positive_w20.subjects",
+     "counts": {
+      "subjects": 9,
+      "trials": 394
+     }
+    },
+    {
+     "label": "wrong_rate_flag_fraction_w30",
+     "key": "wrong_rate_flag_fraction_w30",
+     "primary": false,
+     "direction": "min",
+     "definition": "Fraction of 'wrong_rate' 30-second negatives above the 30-second tau, mean over subjects.",
+     "value": 0.054338954071368004,
+     "ci95": [
+      0.01587200407955125,
+      0.09051847584456281
+     ],
+     "n_people": 9,
+     "n_people_key": "counts.wrong_rate_w30.subjects",
+     "counts": {
+      "subjects": 9,
+      "trials": 394
+     }
+    },
+    {
+     "label": "slow_rhythm_flag_fraction_w30",
+     "key": "slow_rhythm_flag_fraction_w30",
+     "primary": false,
+     "direction": "min",
+     "definition": "Fraction of 'slow_rhythm' 30-second negatives above the 30-second tau, mean over subjects that have them.",
+     "value": 0.25166666666666665,
+     "ci95": [
+      0.08787878787878788,
+      0.42424242424242425
+     ],
+     "n_people": 20,
+     "n_people_key": "counts.slow_rhythm_w30.subjects",
+     "counts": {
+      "subjects": 20,
+      "trials": 46
+     }
+    }
+   ],
+   "metrics_not_in_this_split": [],
+   "provenance": {
+    "code": {
+     "recipe": "sha256 over one line per file, files sorted by relative path (forward slashes), __pycache__ and *.pyc skipped; each line is: path, a zero byte, the sha256 hex of the file's bytes, a newline. Same recipe as the research harness, so it equals the tree_sha256 the ledger recorded at registration.",
+     "files": [
+      {
+       "path": "candidate.json",
+       "sha256": "c541feb98241affeb171022e4b41a281058d345a5a5ff2c2822fb6f8e03b3dba",
+       "bytes": 712
+      },
+      {
+       "path": "score.py",
+       "sha256": "29a79653b38ccba2fe07c6f154d10c1f1d3e3e73ecb326d7bf7ba290d666bcf5",
+       "bytes": 2265
+      }
+     ],
+     "registered_at": "2026-12-06T03:26:00+00:00",
+     "equals_ledger_tree_sha256": true
+    },
+    "protocol": {
+     "file": "research/protocol/pacecheck.json",
+     "sha256_at_evaluation": "50b90644fbcc28eee0f097a81adcf4e68eaf4c40207a2ca78c2963bfd8c1cdfc",
+     "file_sha256_now": "50b90644fbcc28eee0f097a81adcf4e68eaf4c40207a2ca78c2963bfd8c1cdfc",
+     "matches_file_now": true,
+     "in_ledger": true,
+     "ledger_recorded_at": "2026-12-06T03:50:46+00:00",
+     "note": "The protocol file on disk hashes to the value recorded for this evaluation."
+    },
+    "benchmark": {
+     "version": "v1",
+     "sha256": "ba3c5123c775f62d546e978fb5fce7a503e9077b57f50d14de4bfc557a5daea7"
+    },
+    "harness_sha256": "e9c208e664fb1a229855a12293fc8d5049bb3a6013a293b4c393545df4e4e49b",
+    "result_file": {
+     "path": "results/pacecheck-r1-sinusoid-15070ff1/val.json",
+     "sha256": "ff013b42fb209efcb1b67652954012acf6ed73a214341a8dad6fb7a2abf9934b"
+    },
+    "evaluation": {
+     "id": 98,
+     "started_at": "2026-12-06T03:57:44+00:00",
+     "ended_at": "2026-12-06T03:58:10+00:00",
+     "exit": "ok",
+     "ledger_line": 796,
+     "ledger_line_sha256": "8a40c96ec5778867b97afe8a9405eaec3d4e15ece4b9e48b8725863dfcd9d69c",
+     "result_file_finished_at": "2026-12-06T03:58:10+00:00"
+    },
+    "registry_status": "promoted"
+   },
+   "function": "pacer_score / pacer_session",
+   "what_it_does": "Says whether a window of beat intervals rises and falls at the pacer's breathing rate. Session: six 30 s windows, 'following' if at least 3 pass (4 for a stricter call). Window passes if score > threshold set at 5% false positives on the open dev negatives: 15 s 0.327, 20 s 0.268, 30 s 0.187, 45 s 0.111.",
+   "caveat": "It also accepts about a quarter of people whose heart rhythm naturally oscillates near 6 per minute, and nobody has yet recorded paced breathing on the band itself (all positives: one public ECG study).",
+   "safe_wording": "On held-out data from one public study, a 30-second window recognised breathing at the pacer rate in about 9 of 10 cases while flagging about 5% of people who were breathing freely or 1/min off the pacer.",
+   "do_not_claim": [
+    "That it works on your wrist or the band",
+    "that 20 s windows tell 5 from 6 breaths/min",
+    "that it scores half-hearted following",
+    "that it separates pacing from a natural 0.1 Hz rhythm."
+   ],
+   "signature": {
+    "alg": "Ed25519",
+    "key_id": "00435a6f8c8f74bb",
+    "value": "Db4cXmqdtwvrBHbCwK1qoElQS5Q0NQ7Y9VCKyBtXJJ9YdTPzQzO/KuUBnwWqvJyJfxEVZqZtIs+sovZmY1XmCw=="
+   }
+  },
+  {
+   "card_version": 1,
+   "card_id": "pacer-check__pacecheck-r1-sinusoid-15070ff1__final",
+   "kind": "feature",
+   "feature_id": "pacer-check",
+   "feature": "Pacer check",
+   "candidate_id": "pacecheck-r1-sinusoid-15070ff1",
+   "track": "pacecheck",
+   "split": "final",
+   "registry_split": "final",
+   "sealed_split": true,
+   "intended_use": "wellness, not diagnosis",
+   "code_sha256": "15070ff115c60908d327dadeb63a7df794044d0a838ab788f00d64e9595192bd",
+   "protocol_sha256": "50b90644fbcc28eee0f097a81adcf4e68eaf4c40207a2ca78c2963bfd8c1cdfc",
+   "evaluated_at": "2026-12-06T08:45:18+00:00",
+   "metrics": [
+    {
+     "label": "sensitivity_w30",
+     "key": "sensitivity_w30",
+     "primary": false,
+     "direction": "max",
+     "definition": "The same for 30-second windows.",
+     "value": 0.862622793872794,
+     "ci95": [
+      0.7284848484848484,
+      0.9871794871794872
+     ],
+     "n_people": 8,
+     "n_people_key": "counts.positive_w30.subjects",
+     "counts": {
+      "subjects": 8,
+      "trials": 304
+     }
+    },
+    {
+     "label": "sensitivity_w20",
+     "key": "sensitivity_w20",
+     "primary": true,
+     "direction": "max",
+     "definition": "Fraction of positive 20-second trials above tau, mean within each paced subject, then mean over paced subjects. 95% interval by bootstrap over subjects (positives and negatives resampled together by subject).",
+     "value": 0.7527337246087246,
+     "ci95": [
+      0.544096644096644,
+      0.9175951825951826
+     ],
+     "n_people": 8,
+     "n_people_key": "counts.positive_w20.subjects",
+     "counts": {
+      "subjects": 8,
+      "trials": 304
+     }
+    },
+    {
+     "label": "wrong_rate_flag_fraction_w30",
+     "key": "wrong_rate_flag_fraction_w30",
+     "primary": false,
+     "direction": "min",
+     "definition": "Fraction of 'wrong_rate' 30-second negatives above the 30-second tau, mean over subjects.",
+     "value": 0.02656687062937063,
+     "ci95": [
+      0.00974025974025974,
+      0.06645895770895771
+     ],
+     "n_people": 8,
+     "n_people_key": "counts.wrong_rate_w30.subjects",
+     "counts": {
+      "subjects": 8,
+      "trials": 304
+     }
+    },
+    {
+     "label": "slow_rhythm_flag_fraction_w30",
+     "key": "slow_rhythm_flag_fraction_w30",
+     "primary": false,
+     "direction": "min",
+     "definition": "Fraction of 'slow_rhythm' 30-second negatives above the 30-second tau, mean over subjects that have them.",
+     "value": 0.2625730994152047,
+     "ci95": [
+      0.12,
+      0.42291666666666666
+     ],
+     "n_people": 19,
+     "n_people_key": "counts.slow_rhythm_w30.subjects",
+     "counts": {
+      "subjects": 19,
+      "trials": 67
+     }
+    }
+   ],
+   "metrics_not_in_this_split": [],
+   "provenance": {
+    "code": {
+     "recipe": "sha256 over one line per file, files sorted by relative path (forward slashes), __pycache__ and *.pyc skipped; each line is: path, a zero byte, the sha256 hex of the file's bytes, a newline. Same recipe as the research harness, so it equals the tree_sha256 the ledger recorded at registration.",
+     "files": [
+      {
+       "path": "candidate.json",
+       "sha256": "c541feb98241affeb171022e4b41a281058d345a5a5ff2c2822fb6f8e03b3dba",
+       "bytes": 712
+      },
+      {
+       "path": "score.py",
+       "sha256": "29a79653b38ccba2fe07c6f154d10c1f1d3e3e73ecb326d7bf7ba290d666bcf5",
+       "bytes": 2265
+      }
+     ],
+     "registered_at": "2026-12-06T03:26:00+00:00",
+     "equals_ledger_tree_sha256": true
+    },
+    "protocol": {
+     "file": "research/protocol/pacecheck.json",
+     "sha256_at_evaluation": "50b90644fbcc28eee0f097a81adcf4e68eaf4c40207a2ca78c2963bfd8c1cdfc",
+     "file_sha256_now": "50b90644fbcc28eee0f097a81adcf4e68eaf4c40207a2ca78c2963bfd8c1cdfc",
+     "matches_file_now": true,
+     "in_ledger": true,
+     "ledger_recorded_at": "2026-12-06T03:50:46+00:00",
+     "note": "The protocol file on disk hashes to the value recorded for this evaluation."
+    },
+    "benchmark": {
+     "version": "v1",
+     "sha256": "ba3c5123c775f62d546e978fb5fce7a503e9077b57f50d14de4bfc557a5daea7"
+    },
+    "harness_sha256": "e9c208e664fb1a229855a12293fc8d5049bb3a6013a293b4c393545df4e4e49b",
+    "result_file": {
+     "path": "results/pacecheck-r1-sinusoid-15070ff1/final.json",
+     "sha256": "ba95e8b694a76c38022d630794dfd69b51ec5e85d00f900741f90567b3e1fa69"
+    },
+    "evaluation": {
+     "id": 123,
+     "started_at": "2026-12-06T08:44:55+00:00",
+     "ended_at": "2026-12-06T08:45:18+00:00",
+     "exit": "ok",
+     "ledger_line": 960,
+     "ledger_line_sha256": "dde3be96d7ab9daf5482f05d2de692719c2a0d7eb88dbf1ed1bb0f749346cfd8",
+     "result_file_finished_at": "2026-12-06T08:45:17+00:00"
+    },
+    "registry_status": "promoted"
+   },
+   "function": "pacer_score / pacer_session",
+   "what_it_does": "Says whether a window of beat intervals rises and falls at the pacer's breathing rate. Session: six 30 s windows, 'following' if at least 3 pass (4 for a stricter call). Window passes if score > threshold set at 5% false positives on the open dev negatives: 15 s 0.327, 20 s 0.268, 30 s 0.187, 45 s 0.111.",
+   "caveat": "It also accepts about a quarter of people whose heart rhythm naturally oscillates near 6 per minute, and nobody has yet recorded paced breathing on the band itself (all positives: one public ECG study).",
+   "safe_wording": "On held-out data from one public study, a 30-second window recognised breathing at the pacer rate in about 9 of 10 cases while flagging about 5% of people who were breathing freely or 1/min off the pacer.",
+   "do_not_claim": [
+    "That it works on your wrist or the band",
+    "that 20 s windows tell 5 from 6 breaths/min",
+    "that it scores half-hearted following",
+    "that it separates pacing from a natural 0.1 Hz rhythm."
+   ],
+   "signature": {
+    "alg": "Ed25519",
+    "key_id": "00435a6f8c8f74bb",
+    "value": "CuglwNqSNBr0EHh0TWFTqtCZJKYqZ+YgK9m0PBAPDTrd4U6u5ZBYyPE5KtI/63Jsg6tj0CMFmLS9VKAMTwe9Dw=="
+   }
+  },
+  {
+   "card_version": 1,
+   "card_id": "breathing-rate-no-fitted-parameters__breath-r1-ar-counting-7b825e28__val",
+   "kind": "feature",
+   "feature_id": "breathing-rate-no-fitted-parameters",
+   "feature": "Breathing rate, no fitted parameters",
+   "candidate_id": "breath-r1-ar-counting-7b825e28",
+   "track": "breath",
+   "split": "validation",
+   "registry_split": "val",
+   "sealed_split": true,
+   "intended_use": "wellness, not diagnosis",
+   "code_sha256": "7b825e2863e2b66d273eccfcf32edcd19a730c73363c82be3c5daf9340030391",
+   "protocol_sha256": "0a07525eca8094891047737a829be91f767fba575d38ffb846ec8f95ee0526fc",
+   "evaluated_at": "2026-12-06T01:27:10+00:00",
+   "metrics": [
+    {
+     "label": "mae_slow (breaths/min, reference <= 9)",
+     "key": "mae_slow",
+     "primary": false,
+     "direction": "min",
+     "definition": "The same error over bursts whose reference rate is 9 or below, over subjects that have such bursts.",
+     "value": 1.1286346412716055,
+     "ci95": [
+      0.4556793297051188,
+      2.040813911915872
+     ],
+     "n_people": 23,
+     "n_people_key": "n_subjects_slow",
+     "counts": {
+      "n_subjects_slow": 23,
+      "n_bursts_slow": 493
+     }
+    },
+    {
+     "label": "mae_all (breaths/min)",
+     "key": "mae_all",
+     "primary": true,
+     "direction": "min",
+     "definition": "Absolute error in breaths per minute for every burst that has a reference; a declined burst is scored as if the answer were 15. Mean within each subject, then mean over subjects. 95% interval by bootstrap over subjects.",
+     "value": 3.2687042262328494,
+     "ci95": [
+      2.4791146315430086,
+      4.170237394654125
+     ],
+     "n_people": 67,
+     "n_people_key": "n_subjects",
+     "counts": {
+      "n_subjects": 67,
+      "n_bursts": 1653
+     }
+    },
+    {
+     "label": "mae_slow, optical route",
+     "key": "by_rr_source.ppg.mae_slow",
+     "primary": false,
+     "direction": null,
+     "definition": null,
+     "value": 2.0634390336935793,
+     "ci95": [
+      0.7944460267005723,
+      3.5748966942148765
+     ],
+     "n_people": 11,
+     "n_people_key": "by_rr_source.ppg.n_subjects_slow",
+     "counts": {
+      "n_subjects_slow": 11,
+      "n_bursts_slow": 61
+     }
+    }
+   ],
+   "metrics_not_in_this_split": [],
+   "provenance": {
+    "code": {
+     "recipe": "sha256 over one line per file, files sorted by relative path (forward slashes), __pycache__ and *.pyc skipped; each line is: path, a zero byte, the sha256 hex of the file's bytes, a newline. Same recipe as the research harness, so it equals the tree_sha256 the ledger recorded at registration.",
+     "files": [
+      {
+       "path": "candidate.json",
+       "sha256": "d4b7b6211b353f4f34b4731f715d3e6aeaeb534c810bd34170c9d378f058830d",
+       "bytes": 556
+      },
+      {
+       "path": "predict.py",
+       "sha256": "d14ed48a200be8e7ad6fe129d857ff73a95f753c851e327231e33b75f25a031d",
+       "bytes": 1448
+      },
+      {
+       "path": "rrest.py",
+       "sha256": "3f5203d95e64a15780b700dc2978c6e91f187268d79bee1869158a753ca03ebf",
+       "bytes": 7287
+      }
+     ],
+     "registered_at": "2026-12-06T00:58:21+00:00",
+     "equals_ledger_tree_sha256": true
+    },
+    "protocol": {
+     "file": "research/protocol/breath.json",
+     "sha256_at_evaluation": "0a07525eca8094891047737a829be91f767fba575d38ffb846ec8f95ee0526fc",
+     "file_sha256_now": "22ded13528bbc26a9fb1a8adeda09d1ce88ebf03183de6fe641d69dea7f4f1d0",
+     "matches_file_now": false,
+     "in_ledger": true,
+     "ledger_recorded_at": "2026-12-06T01:19:55+00:00",
+     "note": "This evaluation ran under the earlier frozen protocol; the protocol was amended afterwards (ledger 2026-12-06T03:34:39+00:00): Finalists: add two simpler verified candidates (spectral-harmonic-a9df5da9, ar-counting-7b825e28) for reporting, no selection after final; made after val and verification, before any final evaluation. See the amendments entry in the protocol file.",
+     "amended_at": "2026-12-06T03:34:39+00:00"
+    },
+    "benchmark": {
+     "version": "v1",
+     "sha256": "920739c7f96dd34bfa0d114dd26c4a9d1a496c58c3171e02e235c3fefeee9055"
+    },
+    "harness_sha256": "63479e5fdca53a3533eb4cd06abed65a6f8c6fccfc945903268bca0561d68210",
+    "result_file": {
+     "path": "results/breath-r1-ar-counting-7b825e28/val.json",
+     "sha256": "a2c875586082f3606da98db90179f55d71dc8fbecfd6f4ec645db17423ae805a"
+    },
+    "evaluation": {
+     "id": 42,
+     "started_at": "2026-12-06T01:26:09+00:00",
+     "ended_at": "2026-12-06T01:27:10+00:00",
+     "exit": "ok",
+     "ledger_line": 322,
+     "ledger_line_sha256": "9815bda84fb8af9581d860c22ba11fcefb219d1f4284528076023dfe248deb4c",
+     "result_file_finished_at": "2026-12-06T01:27:10+00:00"
+    },
+    "registry_status": "promoted"
+   },
+   "function": "breath_rate",
+   "what_it_does": "Breaths per minute from one 45 s burst of intervals: median of breath counting, zero crossings and an AR model. Numpy / plain JS.",
+   "caveat": "Accurate at slow rates but about 3/min off overall; every estimator fails above 20/min. Public recordings, not the band.",
+   "safe_wording": "Breathing rate from 45 seconds of heartbeat timing, within about 1 breath per minute at slow rates on held-out public recordings.",
+   "do_not_claim": [
+    "Accuracy at normal or fast breathing",
+    "accuracy on the band (never checked against a reference on the band)."
+   ],
+   "signature": {
+    "alg": "Ed25519",
+    "key_id": "00435a6f8c8f74bb",
+    "value": "yCItBA4tr7wjCH1+OBvJAn1kVlDd1A7s9K5Hwie8S1anem4yUBPvOL5UksH1e/OIy7Vt4la/hTE7Zglll4FrAw=="
+   }
+  },
+  {
+   "card_version": 1,
+   "card_id": "breathing-rate-no-fitted-parameters__breath-r1-ar-counting-7b825e28__final",
+   "kind": "feature",
+   "feature_id": "breathing-rate-no-fitted-parameters",
+   "feature": "Breathing rate, no fitted parameters",
+   "candidate_id": "breath-r1-ar-counting-7b825e28",
+   "track": "breath",
+   "split": "final",
+   "registry_split": "final",
+   "sealed_split": true,
+   "intended_use": "wellness, not diagnosis",
+   "code_sha256": "7b825e2863e2b66d273eccfcf32edcd19a730c73363c82be3c5daf9340030391",
+   "protocol_sha256": "22ded13528bbc26a9fb1a8adeda09d1ce88ebf03183de6fe641d69dea7f4f1d0",
+   "evaluated_at": "2026-12-06T03:45:44+00:00",
+   "metrics": [
+    {
+     "label": "mae_slow (breaths/min, reference <= 9)",
+     "key": "mae_slow",
+     "primary": false,
+     "direction": "min",
+     "definition": "The same error over bursts whose reference rate is 9 or below, over subjects that have such bursts.",
+     "value": 0.8731197999483982,
+     "ci95": [
+      0.48522270139281004,
+      1.3779480998571605
+     ],
+     "n_people": 23,
+     "n_people_key": "n_subjects_slow",
+     "counts": {
+      "n_subjects_slow": 23,
+      "n_bursts_slow": 392
+     }
+    },
+    {
+     "label": "mae_all (breaths/min)",
+     "key": "mae_all",
+     "primary": true,
+     "direction": "min",
+     "definition": "Absolute error in breaths per minute for every burst that has a reference; a declined burst is scored as if the answer were 15. Mean within each subject, then mean over subjects. 95% interval by bootstrap over subjects.",
+     "value": 3.182114346527426,
+     "ci95": [
+      2.5067898663853607,
+      3.910680676012655
+     ],
+     "n_people": 64,
+     "n_people_key": "n_subjects",
+     "counts": {
+      "n_subjects": 64,
+      "n_bursts": 1466
+     }
+    },
+    {
+     "label": "mae_slow, optical route",
+     "key": "by_rr_source.ppg.mae_slow",
+     "primary": false,
+     "direction": null,
+     "definition": null,
+     "value": 0.9518277056277057,
+     "ci95": [
+      0.5064435064935063,
+      1.4689535714285715
+     ],
+     "n_people": 8,
+     "n_people_key": "by_rr_source.ppg.n_subjects_slow",
+     "counts": {
+      "n_subjects_slow": 8,
+      "n_bursts_slow": 37
+     }
+    }
+   ],
+   "metrics_not_in_this_split": [],
+   "provenance": {
+    "code": {
+     "recipe": "sha256 over one line per file, files sorted by relative path (forward slashes), __pycache__ and *.pyc skipped; each line is: path, a zero byte, the sha256 hex of the file's bytes, a newline. Same recipe as the research harness, so it equals the tree_sha256 the ledger recorded at registration.",
+     "files": [
+      {
+       "path": "candidate.json",
+       "sha256": "d4b7b6211b353f4f34b4731f715d3e6aeaeb534c810bd34170c9d378f058830d",
+       "bytes": 556
+      },
+      {
+       "path": "predict.py",
+       "sha256": "d14ed48a200be8e7ad6fe129d857ff73a95f753c851e327231e33b75f25a031d",
+       "bytes": 1448
+      },
+      {
+       "path": "rrest.py",
+       "sha256": "3f5203d95e64a15780b700dc2978c6e91f187268d79bee1869158a753ca03ebf",
+       "bytes": 7287
+      }
+     ],
+     "registered_at": "2026-12-06T00:58:21+00:00",
+     "equals_ledger_tree_sha256": true
+    },
+    "protocol": {
+     "file": "research/protocol/breath.json",
+     "sha256_at_evaluation": "22ded13528bbc26a9fb1a8adeda09d1ce88ebf03183de6fe641d69dea7f4f1d0",
+     "file_sha256_now": "22ded13528bbc26a9fb1a8adeda09d1ce88ebf03183de6fe641d69dea7f4f1d0",
+     "matches_file_now": true,
+     "in_ledger": true,
+     "ledger_recorded_at": "2026-12-06T03:34:39+00:00",
+     "note": "The protocol file on disk hashes to the value recorded for this evaluation."
+    },
+    "benchmark": {
+     "version": "v1",
+     "sha256": "920739c7f96dd34bfa0d114dd26c4a9d1a496c58c3171e02e235c3fefeee9055"
+    },
+    "harness_sha256": "e9c208e664fb1a229855a12293fc8d5049bb3a6013a293b4c393545df4e4e49b",
+    "result_file": {
+     "path": "results/breath-r1-ar-counting-7b825e28/final.json",
+     "sha256": "08521a5677e3b0951814856af2b2cdd933328b9bac59ae2f4726ad5bf6116632"
+    },
+    "evaluation": {
+     "id": 90,
+     "started_at": "2026-12-06T03:44:25+00:00",
+     "ended_at": "2026-12-06T03:45:44+00:00",
+     "exit": "ok",
+     "ledger_line": 747,
+     "ledger_line_sha256": "711e803b2e3dbe735c940b3a91f8c6a3c39ceef7b22a4d50af384c308927d37e",
+     "result_file_finished_at": "2026-12-06T03:45:44+00:00"
+    },
+    "registry_status": "promoted"
+   },
+   "function": "breath_rate",
+   "what_it_does": "Breaths per minute from one 45 s burst of intervals: median of breath counting, zero crossings and an AR model. Numpy / plain JS.",
+   "caveat": "Accurate at slow rates but about 3/min off overall; every estimator fails above 20/min. Public recordings, not the band.",
+   "safe_wording": "Breathing rate from 45 seconds of heartbeat timing, within about 1 breath per minute at slow rates on held-out public recordings.",
+   "do_not_claim": [
+    "Accuracy at normal or fast breathing",
+    "accuracy on the band (never checked against a reference on the band)."
+   ],
+   "signature": {
+    "alg": "Ed25519",
+    "key_id": "00435a6f8c8f74bb",
+    "value": "weQrT+vO1p5ir/MFyRI8dk/04aygsA7RYrfiLZXVdVM8BdJIUAgfDeju/8h+EVMIXxRigLocdosxPTdowkiiBA=="
+   }
+  },
+  {
+   "card_version": 1,
+   "card_id": "breathing-rate-learned-python-only__breath-r1-spectral-harmonic-a9df5da9__val",
+   "kind": "feature",
+   "feature_id": "breathing-rate-learned-python-only",
+   "feature": "Breathing rate, learned (Python only)",
+   "candidate_id": "breath-r1-spectral-harmonic-a9df5da9",
+   "track": "breath",
+   "split": "validation",
+   "registry_split": "val",
+   "sealed_split": true,
+   "intended_use": "wellness, not diagnosis",
+   "code_sha256": "a9df5da9736d2b1b87200045e209a21c3cb576340ff39673548716080114f9e3",
+   "protocol_sha256": "0a07525eca8094891047737a829be91f767fba575d38ffb846ec8f95ee0526fc",
+   "evaluated_at": "2026-12-06T01:23:35+00:00",
+   "metrics": [
+    {
+     "label": "spectral_harmonic mae_all",
+     "key": "mae_all",
+     "primary": true,
+     "direction": "min",
+     "definition": "Absolute error in breaths per minute for every burst that has a reference; a declined burst is scored as if the answer were 15. Mean within each subject, then mean over subjects. 95% interval by bootstrap over subjects.",
+     "value": 2.4468014536232126,
+     "ci95": [
+      1.7971530690603725,
+      3.2110591091524427
+     ],
+     "n_people": 67,
+     "n_people_key": "n_subjects",
+     "counts": {
+      "n_subjects": 67,
+      "n_bursts": 1653
+     }
+    },
+    {
+     "label": "spectral_harmonic mae_slow",
+     "key": "mae_slow",
+     "primary": false,
+     "direction": "min",
+     "definition": "The same error over bursts whose reference rate is 9 or below, over subjects that have such bursts.",
+     "value": 1.8504228603445527,
+     "ci95": [
+      0.8417419402412643,
+      3.14860371835037
+     ],
+     "n_people": 23,
+     "n_people_key": "n_subjects_slow",
+     "counts": {
+      "n_subjects_slow": 23,
+      "n_bursts_slow": 493
+     }
+    }
+   ],
+   "metrics_not_in_this_split": [],
+   "provenance": {
+    "code": {
+     "recipe": "sha256 over one line per file, files sorted by relative path (forward slashes), __pycache__ and *.pyc skipped; each line is: path, a zero byte, the sha256 hex of the file's bytes, a newline. Same recipe as the research harness, so it equals the tree_sha256 the ledger recorded at registration.",
+     "files": [
+      {
+       "path": "candidate.json",
+       "sha256": "1163c60706b57cc8c75e0e8ec84598d70dfc4144587e82bb758f25e5caa872cd",
+       "bytes": 589
+      },
+      {
+       "path": "config.json",
+       "sha256": "e0a2ef4fe93ed366c0a72cfb57ae8933cca5d368d07778346f5a2b69da625d61",
+       "bytes": 316
+      },
+      {
+       "path": "core.py",
+       "sha256": "5d49b861a6054c64d5ebbe376f439b2f5c0f20dbac0eb0693d8a7c32925afbfe",
+       "bytes": 1990
+      },
+      {
+       "path": "feats.py",
+       "sha256": "11bbb4d14f267bf2b700460f363b5074660e36e7f42705b818cd3d223bf05f0c",
+       "bytes": 2205
+      },
+      {
+       "path": "predict.py",
+       "sha256": "d20d65185ee8a9684d20a9bc64bb73011911908735f1b612c038b7b0b794277a",
+       "bytes": 1866
+      },
+      {
+       "path": "selector.txt",
+       "sha256": "4dd836a90eb389ffd7d64ccd51006d270234a102ebf0329ea36e0a8309cd08be",
+       "bytes": 535336
+      }
+     ],
+     "registered_at": "2026-12-06T00:55:37+00:00",
+     "equals_ledger_tree_sha256": true
+    },
+    "protocol": {
+     "file": "research/protocol/breath.json",
+     "sha256_at_evaluation": "0a07525eca8094891047737a829be91f767fba575d38ffb846ec8f95ee0526fc",
+     "file_sha256_now": "22ded13528bbc26a9fb1a8adeda09d1ce88ebf03183de6fe641d69dea7f4f1d0",
+     "matches_file_now": false,
+     "in_ledger": true,
+     "ledger_recorded_at": "2026-12-06T01:19:55+00:00",
+     "note": "This evaluation ran under the earlier frozen protocol; the protocol was amended afterwards (ledger 2026-12-06T03:34:39+00:00): Finalists: add two simpler verified candidates (spectral-harmonic-a9df5da9, ar-counting-7b825e28) for reporting, no selection after final; made after val and verification, before any final evaluation. See the amendments entry in the protocol file.",
+     "amended_at": "2026-12-06T03:34:39+00:00"
+    },
+    "benchmark": {
+     "version": "v1",
+     "sha256": "920739c7f96dd34bfa0d114dd26c4a9d1a496c58c3171e02e235c3fefeee9055"
+    },
+    "harness_sha256": "63479e5fdca53a3533eb4cd06abed65a6f8c6fccfc945903268bca0561d68210",
+    "result_file": {
+     "path": "results/breath-r1-spectral-harmonic-a9df5da9/val.json",
+     "sha256": "62f8f78d19e8b143a10784889f7fa2c35b9968587d036729718864009a8e8b96"
+    },
+    "evaluation": {
+     "id": 35,
+     "started_at": "2026-12-06T01:23:01+00:00",
+     "ended_at": "2026-12-06T01:23:35+00:00",
+     "exit": "ok",
+     "ledger_line": 283,
+     "ledger_line_sha256": "7a5b5ba5f389d00751edc79dd071c6e63e3aa7700c493db9398015d93c197658",
+     "result_file_finished_at": "2026-12-06T01:23:35+00:00"
+    },
+    "registry_status": "promoted"
+   },
+   "function": "breath_rate_learned",
+   "what_it_does": "Same interface; a LightGBM model picks the breathing peak. ppg_fusion also uses the 50 Hz optical signal.",
+   "caveat": "They learned what metronome-paced slow breathing looks like in one ECG dataset; on other slow breathing they read about 2/min high, a few people 10+. ppg_fusion keeps its author's clean_rr time-axis bug (inflates rates when beats are missed).",
+   "safe_wording": "Better overall accuracy than the no-fit estimator on held-out public recordings; use the no-fit one for slow breathing.",
+   "do_not_claim": [
+    "Slow-breathing accuracy on optical or unpaced data",
+    "anything on the band."
+   ],
+   "signature": {
+    "alg": "Ed25519",
+    "key_id": "00435a6f8c8f74bb",
+    "value": "r9X0qCPEM2lVlXCACWYSD61VAJIW7MZWJoEcBf7ZWN7erqNsu4xUCMIVpJ3mWH4tbFtsYgSfqhd2JFl141ViBw=="
+   }
+  },
+  {
+   "card_version": 1,
+   "card_id": "breathing-rate-learned-python-only__breath-r1-spectral-harmonic-a9df5da9__final",
+   "kind": "feature",
+   "feature_id": "breathing-rate-learned-python-only",
+   "feature": "Breathing rate, learned (Python only)",
+   "candidate_id": "breath-r1-spectral-harmonic-a9df5da9",
+   "track": "breath",
+   "split": "final",
+   "registry_split": "final",
+   "sealed_split": true,
+   "intended_use": "wellness, not diagnosis",
+   "code_sha256": "a9df5da9736d2b1b87200045e209a21c3cb576340ff39673548716080114f9e3",
+   "protocol_sha256": "22ded13528bbc26a9fb1a8adeda09d1ce88ebf03183de6fe641d69dea7f4f1d0",
+   "evaluated_at": "2026-12-06T03:44:24+00:00",
+   "metrics": [
+    {
+     "label": "spectral_harmonic mae_all",
+     "key": "mae_all",
+     "primary": true,
+     "direction": "min",
+     "definition": "Absolute error in breaths per minute for every burst that has a reference; a declined burst is scored as if the answer were 15. Mean within each subject, then mean over subjects. 95% interval by bootstrap over subjects.",
+     "value": 2.136678890594106,
+     "ci95": [
+      1.6771264281133096,
+      2.614465493993899
+     ],
+     "n_people": 64,
+     "n_people_key": "n_subjects",
+     "counts": {
+      "n_subjects": 64,
+      "n_bursts": 1466
+     }
+    },
+    {
+     "label": "spectral_harmonic mae_slow",
+     "key": "mae_slow",
+     "primary": false,
+     "direction": "min",
+     "definition": "The same error over bursts whose reference rate is 9 or below, over subjects that have such bursts.",
+     "value": 1.5717006323474152,
+     "ci95": [
+      0.7053812911725954,
+      2.73459131446896
+     ],
+     "n_people": 23,
+     "n_people_key": "n_subjects_slow",
+     "counts": {
+      "n_subjects_slow": 23,
+      "n_bursts_slow": 392
+     }
+    }
+   ],
+   "metrics_not_in_this_split": [],
+   "provenance": {
+    "code": {
+     "recipe": "sha256 over one line per file, files sorted by relative path (forward slashes), __pycache__ and *.pyc skipped; each line is: path, a zero byte, the sha256 hex of the file's bytes, a newline. Same recipe as the research harness, so it equals the tree_sha256 the ledger recorded at registration.",
+     "files": [
+      {
+       "path": "candidate.json",
+       "sha256": "1163c60706b57cc8c75e0e8ec84598d70dfc4144587e82bb758f25e5caa872cd",
+       "bytes": 589
+      },
+      {
+       "path": "config.json",
+       "sha256": "e0a2ef4fe93ed366c0a72cfb57ae8933cca5d368d07778346f5a2b69da625d61",
+       "bytes": 316
+      },
+      {
+       "path": "core.py",
+       "sha256": "5d49b861a6054c64d5ebbe376f439b2f5c0f20dbac0eb0693d8a7c32925afbfe",
+       "bytes": 1990
+      },
+      {
+       "path": "feats.py",
+       "sha256": "11bbb4d14f267bf2b700460f363b5074660e36e7f42705b818cd3d223bf05f0c",
+       "bytes": 2205
+      },
+      {
+       "path": "predict.py",
+       "sha256": "d20d65185ee8a9684d20a9bc64bb73011911908735f1b612c038b7b0b794277a",
+       "bytes": 1866
+      },
+      {
+       "path": "selector.txt",
+       "sha256": "4dd836a90eb389ffd7d64ccd51006d270234a102ebf0329ea36e0a8309cd08be",
+       "bytes": 535336
+      }
+     ],
+     "registered_at": "2026-12-06T00:55:37+00:00",
+     "equals_ledger_tree_sha256": true
+    },
+    "protocol": {
+     "file": "research/protocol/breath.json",
+     "sha256_at_evaluation": "22ded13528bbc26a9fb1a8adeda09d1ce88ebf03183de6fe641d69dea7f4f1d0",
+     "file_sha256_now": "22ded13528bbc26a9fb1a8adeda09d1ce88ebf03183de6fe641d69dea7f4f1d0",
+     "matches_file_now": true,
+     "in_ledger": true,
+     "ledger_recorded_at": "2026-12-06T03:34:39+00:00",
+     "note": "The protocol file on disk hashes to the value recorded for this evaluation."
+    },
+    "benchmark": {
+     "version": "v1",
+     "sha256": "920739c7f96dd34bfa0d114dd26c4a9d1a496c58c3171e02e235c3fefeee9055"
+    },
+    "harness_sha256": "e9c208e664fb1a229855a12293fc8d5049bb3a6013a293b4c393545df4e4e49b",
+    "result_file": {
+     "path": "results/breath-r1-spectral-harmonic-a9df5da9/final.json",
+     "sha256": "98b422f83fce5fe6b62392090e4a195eea9f4178bfdfaa903db268416175089f"
+    },
+    "evaluation": {
+     "id": 89,
+     "started_at": "2026-12-06T03:43:31+00:00",
+     "ended_at": "2026-12-06T03:44:24+00:00",
+     "exit": "ok",
+     "ledger_line": 743,
+     "ledger_line_sha256": "bb9176416d50821df5d5aafdf4302d229870e59e87e131caeb8cba42979e6f56",
+     "result_file_finished_at": "2026-12-06T03:44:24+00:00"
+    },
+    "registry_status": "promoted"
+   },
+   "function": "breath_rate_learned",
+   "what_it_does": "Same interface; a LightGBM model picks the breathing peak. ppg_fusion also uses the 50 Hz optical signal.",
+   "caveat": "They learned what metronome-paced slow breathing looks like in one ECG dataset; on other slow breathing they read about 2/min high, a few people 10+. ppg_fusion keeps its author's clean_rr time-axis bug (inflates rates when beats are missed).",
+   "safe_wording": "Better overall accuracy than the no-fit estimator on held-out public recordings; use the no-fit one for slow breathing.",
+   "do_not_claim": [
+    "Slow-breathing accuracy on optical or unpaced data",
+    "anything on the band."
+   ],
+   "signature": {
+    "alg": "Ed25519",
+    "key_id": "00435a6f8c8f74bb",
+    "value": "7+/VSn9VxRlM4S1BtMue4P2xpzw+g1XyU1TB6sbP6oVIN7JkS17Cp36ArjzYsbp9omYUP+jfj3IAVi4tLkb8BA=="
+   }
+  },
+  {
+   "card_version": 1,
+   "card_id": "breathing-rate-learned-python-only__breath-r1-ppg-fusion-bb9fb86f__val",
+   "kind": "feature",
+   "feature_id": "breathing-rate-learned-python-only",
+   "feature": "Breathing rate, learned (Python only)",
+   "candidate_id": "breath-r1-ppg-fusion-bb9fb86f",
+   "track": "breath",
+   "split": "validation",
+   "registry_split": "val",
+   "sealed_split": true,
+   "intended_use": "wellness, not diagnosis",
+   "code_sha256": "bb9fb86fb4eda0d5c362ce687ae445150a1ec1928929b89ecd0bdf009116df89",
+   "protocol_sha256": "0a07525eca8094891047737a829be91f767fba575d38ffb846ec8f95ee0526fc",
+   "evaluated_at": "2026-12-06T01:23:00+00:00",
+   "metrics": [
+    {
+     "label": "ppg_fusion mae_all",
+     "key": "mae_all",
+     "primary": true,
+     "direction": "min",
+     "definition": "Absolute error in breaths per minute for every burst that has a reference; a declined burst is scored as if the answer were 15. Mean within each subject, then mean over subjects. 95% interval by bootstrap over subjects.",
+     "value": 2.152032754289342,
+     "ci95": [
+      1.5159915925311203,
+      2.9340075007998396
+     ],
+     "n_people": 67,
+     "n_people_key": "n_subjects",
+     "counts": {
+      "n_subjects": 67,
+      "n_bursts": 1653
+     }
+    },
+    {
+     "label": "ppg_fusion mae_slow",
+     "key": "mae_slow",
+     "primary": false,
+     "direction": "min",
+     "definition": "The same error over bursts whose reference rate is 9 or below, over subjects that have such bursts.",
+     "value": 1.5492562843968638,
+     "ci95": [
+      0.6141307837013433,
+      2.685747003782914
+     ],
+     "n_people": 23,
+     "n_people_key": "n_subjects_slow",
+     "counts": {
+      "n_subjects_slow": 23,
+      "n_bursts_slow": 493
+     }
+    }
+   ],
+   "metrics_not_in_this_split": [],
+   "provenance": {
+    "code": {
+     "recipe": "sha256 over one line per file, files sorted by relative path (forward slashes), __pycache__ and *.pyc skipped; each line is: path, a zero byte, the sha256 hex of the file's bytes, a newline. Same recipe as the research harness, so it equals the tree_sha256 the ledger recorded at registration.",
+     "files": [
+      {
+       "path": "candidate.json",
+       "sha256": "9b1f856ebab87f12fa3c12a7ab2488afd4837ff16c14ab7bd762e28799c261e0",
+       "bytes": 956
+      },
+      {
+       "path": "feats.py",
+       "sha256": "4ab3f9853ac13d4c843c18337bf9316296804b3b4fabf6f4dfd843882fbf21d2",
+       "bytes": 4445
+      },
+      {
+       "path": "model_ibi.txt",
+       "sha256": "8cbd479e5468a17908f8da2be2941dbb73d9aed42d5b7c90c82b487013c27941",
+       "bytes": 895490
+      },
+      {
+       "path": "model_ppg.txt",
+       "sha256": "dcfed889d9ba8cf20ba77a44eb1825a62d87ec7ce5d2b92a3654571d1f9fff9d",
+       "bytes": 897900
+      },
+      {
+       "path": "peaks.py",
+       "sha256": "d4e5324abcfb8351a72e00980d4f76f32de243b1a89a7acd56d7dd5355fe1635",
+       "bytes": 3514
+      },
+      {
+       "path": "predict.py",
+       "sha256": "a412c0f14d2f6bb6769fd3a8ab4aa7a9870879dc991b4da9bebeb828678b13f7",
+       "bytes": 2481
+      }
+     ],
+     "registered_at": "2026-12-06T00:55:28+00:00",
+     "equals_ledger_tree_sha256": true
+    },
+    "protocol": {
+     "file": "research/protocol/breath.json",
+     "sha256_at_evaluation": "0a07525eca8094891047737a829be91f767fba575d38ffb846ec8f95ee0526fc",
+     "file_sha256_now": "22ded13528bbc26a9fb1a8adeda09d1ce88ebf03183de6fe641d69dea7f4f1d0",
+     "matches_file_now": false,
+     "in_ledger": true,
+     "ledger_recorded_at": "2026-12-06T01:19:55+00:00",
+     "note": "This evaluation ran under the earlier frozen protocol; the protocol was amended afterwards (ledger 2026-12-06T03:34:39+00:00): Finalists: add two simpler verified candidates (spectral-harmonic-a9df5da9, ar-counting-7b825e28) for reporting, no selection after final; made after val and verification, before any final evaluation. See the amendments entry in the protocol file.",
+     "amended_at": "2026-12-06T03:34:39+00:00"
+    },
+    "benchmark": {
+     "version": "v1",
+     "sha256": "920739c7f96dd34bfa0d114dd26c4a9d1a496c58c3171e02e235c3fefeee9055"
+    },
+    "harness_sha256": "63479e5fdca53a3533eb4cd06abed65a6f8c6fccfc945903268bca0561d68210",
+    "result_file": {
+     "path": "results/breath-r1-ppg-fusion-bb9fb86f/val.json",
+     "sha256": "6ceae159460cb95a8c94461d04bb2609457dcdf7eae7e6c8f8ec00991a8112b1"
+    },
+    "evaluation": {
+     "id": 34,
+     "started_at": "2026-12-06T01:22:26+00:00",
+     "ended_at": "2026-12-06T01:23:00+00:00",
+     "exit": "ok",
+     "ledger_line": 277,
+     "ledger_line_sha256": "af83c3d4bec58bf84f83d7d8ff8f996d38ffa936d04ed259dc4a2031aea58229",
+     "result_file_finished_at": "2026-12-06T01:23:00+00:00"
+    },
+    "registry_status": "promoted"
+   },
+   "function": "breath_rate_learned",
+   "what_it_does": "Same interface; a LightGBM model picks the breathing peak. ppg_fusion also uses the 50 Hz optical signal.",
+   "caveat": "They learned what metronome-paced slow breathing looks like in one ECG dataset; on other slow breathing they read about 2/min high, a few people 10+. ppg_fusion keeps its author's clean_rr time-axis bug (inflates rates when beats are missed).",
+   "safe_wording": "Better overall accuracy than the no-fit estimator on held-out public recordings; use the no-fit one for slow breathing.",
+   "do_not_claim": [
+    "Slow-breathing accuracy on optical or unpaced data",
+    "anything on the band."
+   ],
+   "signature": {
+    "alg": "Ed25519",
+    "key_id": "00435a6f8c8f74bb",
+    "value": "7Suohp8+p2jEJ12AGQF/rW8MrXugUR1vgdQhYJC2MSnDloqc6fTewz3HRfW3JW7LSoYjsmepPPKRhBtIEbcwDA=="
+   }
+  },
+  {
+   "card_version": 1,
+   "card_id": "breathing-rate-learned-python-only__breath-r1-ppg-fusion-bb9fb86f__final",
+   "kind": "feature",
+   "feature_id": "breathing-rate-learned-python-only",
+   "feature": "Breathing rate, learned (Python only)",
+   "candidate_id": "breath-r1-ppg-fusion-bb9fb86f",
+   "track": "breath",
+   "split": "final",
+   "registry_split": "final",
+   "sealed_split": true,
+   "intended_use": "wellness, not diagnosis",
+   "code_sha256": "bb9fb86fb4eda0d5c362ce687ae445150a1ec1928929b89ecd0bdf009116df89",
+   "protocol_sha256": "22ded13528bbc26a9fb1a8adeda09d1ce88ebf03183de6fe641d69dea7f4f1d0",
+   "evaluated_at": "2026-12-06T03:38:49+00:00",
+   "metrics": [
+    {
+     "label": "ppg_fusion mae_all",
+     "key": "mae_all",
+     "primary": true,
+     "direction": "min",
+     "definition": "Absolute error in breaths per minute for every burst that has a reference; a declined burst is scored as if the answer were 15. Mean within each subject, then mean over subjects. 95% interval by bootstrap over subjects.",
+     "value": 1.7066934259825273,
+     "ci95": [
+      1.2865915860734043,
+      2.172208949260883
+     ],
+     "n_people": 64,
+     "n_people_key": "n_subjects",
+     "counts": {
+      "n_subjects": 64,
+      "n_bursts": 1466
+     }
+    },
+    {
+     "label": "ppg_fusion mae_slow",
+     "key": "mae_slow",
+     "primary": false,
+     "direction": "min",
+     "definition": "The same error over bursts whose reference rate is 9 or below, over subjects that have such bursts.",
+     "value": 1.511082976476083,
+     "ci95": [
+      0.5215137664764867,
+      2.9858827772939414
+     ],
+     "n_people": 23,
+     "n_people_key": "n_subjects_slow",
+     "counts": {
+      "n_subjects_slow": 23,
+      "n_bursts_slow": 392
+     }
+    }
+   ],
+   "metrics_not_in_this_split": [],
+   "provenance": {
+    "code": {
+     "recipe": "sha256 over one line per file, files sorted by relative path (forward slashes), __pycache__ and *.pyc skipped; each line is: path, a zero byte, the sha256 hex of the file's bytes, a newline. Same recipe as the research harness, so it equals the tree_sha256 the ledger recorded at registration.",
+     "files": [
+      {
+       "path": "candidate.json",
+       "sha256": "9b1f856ebab87f12fa3c12a7ab2488afd4837ff16c14ab7bd762e28799c261e0",
+       "bytes": 956
+      },
+      {
+       "path": "feats.py",
+       "sha256": "4ab3f9853ac13d4c843c18337bf9316296804b3b4fabf6f4dfd843882fbf21d2",
+       "bytes": 4445
+      },
+      {
+       "path": "model_ibi.txt",
+       "sha256": "8cbd479e5468a17908f8da2be2941dbb73d9aed42d5b7c90c82b487013c27941",
+       "bytes": 895490
+      },
+      {
+       "path": "model_ppg.txt",
+       "sha256": "dcfed889d9ba8cf20ba77a44eb1825a62d87ec7ce5d2b92a3654571d1f9fff9d",
+       "bytes": 897900
+      },
+      {
+       "path": "peaks.py",
+       "sha256": "d4e5324abcfb8351a72e00980d4f76f32de243b1a89a7acd56d7dd5355fe1635",
+       "bytes": 3514
+      },
+      {
+       "path": "predict.py",
+       "sha256": "a412c0f14d2f6bb6769fd3a8ab4aa7a9870879dc991b4da9bebeb828678b13f7",
+       "bytes": 2481
+      }
+     ],
+     "registered_at": "2026-12-06T00:55:28+00:00",
+     "equals_ledger_tree_sha256": true
+    },
+    "protocol": {
+     "file": "research/protocol/breath.json",
+     "sha256_at_evaluation": "22ded13528bbc26a9fb1a8adeda09d1ce88ebf03183de6fe641d69dea7f4f1d0",
+     "file_sha256_now": "22ded13528bbc26a9fb1a8adeda09d1ce88ebf03183de6fe641d69dea7f4f1d0",
+     "matches_file_now": true,
+     "in_ledger": true,
+     "ledger_recorded_at": "2026-12-06T03:34:39+00:00",
+     "note": "The protocol file on disk hashes to the value recorded for this evaluation."
+    },
+    "benchmark": {
+     "version": "v1",
+     "sha256": "920739c7f96dd34bfa0d114dd26c4a9d1a496c58c3171e02e235c3fefeee9055"
+    },
+    "harness_sha256": "e9c208e664fb1a229855a12293fc8d5049bb3a6013a293b4c393545df4e4e49b",
+    "result_file": {
+     "path": "results/breath-r1-ppg-fusion-bb9fb86f/final.json",
+     "sha256": "34e35c74b1a2433a9fa13a408819cb96e5091effa299dad9f42a09d2d9ee17b4"
+    },
+    "evaluation": {
+     "id": 86,
+     "started_at": "2026-12-06T03:37:58+00:00",
+     "ended_at": "2026-12-06T03:38:49+00:00",
+     "exit": "ok",
+     "ledger_line": 731,
+     "ledger_line_sha256": "d269d2b8ba438213ebeb2ad7ddb4a181cb0537cbf1464daa11226054d100e21f",
+     "result_file_finished_at": "2026-12-06T03:38:49+00:00"
+    },
+    "registry_status": "promoted"
+   },
+   "function": "breath_rate_learned",
+   "what_it_does": "Same interface; a LightGBM model picks the breathing peak. ppg_fusion also uses the 50 Hz optical signal.",
+   "caveat": "They learned what metronome-paced slow breathing looks like in one ECG dataset; on other slow breathing they read about 2/min high, a few people 10+. ppg_fusion keeps its author's clean_rr time-axis bug (inflates rates when beats are missed).",
+   "safe_wording": "Better overall accuracy than the no-fit estimator on held-out public recordings; use the no-fit one for slow breathing.",
+   "do_not_claim": [
+    "Slow-breathing accuracy on optical or unpaced data",
+    "anything on the band."
+   ],
+   "signature": {
+    "alg": "Ed25519",
+    "key_id": "00435a6f8c8f74bb",
+    "value": "ow7OXXBX9UffNTo54KsfCNpkAjNydi9vvFVzK9ksVoCS+Rbwx5pBK2FatVDZukqX5jCPDt19xzPUNlk4LfMlAA=="
+   }
+  },
+  {
+   "card_version": 1,
+   "card_id": "arousal-step-score__arousal-r1-temporal-4a4f2a70__val",
+   "kind": "feature",
+   "feature_id": "arousal-step-score",
+   "feature": "Arousal step score",
+   "candidate_id": "arousal-r1-temporal-4a4f2a70",
+   "track": "arousal",
+   "split": "validation",
+   "registry_split": "val",
+   "sealed_split": true,
+   "intended_use": "wellness, not diagnosis",
+   "code_sha256": "4a4f2a70558a3401eac60969068bc6c93adefa18e9ffe19bc218b9656982426d",
+   "protocol_sha256": "02789e5110e43bcf4658cd41e920209831c34145533723870df249d5a317b61b",
+   "evaluated_at": "2026-12-06T03:15:27+00:00",
+   "metrics": [
+    {
+     "label": "temporal AUROC stress vs rest",
+     "key": "auroc_stress_vs_rest",
+     "primary": true,
+     "direction": "max",
+     "definition": "Within each subject and replicate, the area under the ROC curve for sustained_stress bursts against seated_rest bursts, using still bursts only. Averaged over replicates within the subject, then over subjects that have both states. 95% interval by bootstrap over subjects.",
+     "value": 0.6937370600414079,
+     "ci95": [
+      0.5872153209109731,
+      0.8041407867494823
+     ],
+     "n_people": 23,
+     "n_people_key": "auroc_stress_vs_rest.n_subjects",
+     "counts": {
+      "n_periods": 31,
+      "n_subject_replicates": 76,
+      "n_subjects": 23
+     }
+    },
+    {
+     "label": "temporal stress flagged at 5% rest",
+     "key": "stress_sensitivity_at_5pct",
+     "primary": false,
+     "direction": "max",
+     "definition": "Fraction of sustained_stress periods with at least one still burst above tau_rest, per subject, then mean over subjects. A period counts only in replicates where it has a still burst.",
+     "value": 0.25133333333333335,
+     "ci95": [
+      0.11282051282051281,
+      0.4263888888888889
+     ],
+     "n_people": 25,
+     "n_people_key": "stress_sensitivity_at_5pct.n_subjects",
+     "counts": {
+      "n_period_replicates": 137,
+      "n_periods": 33,
+      "n_subjects": 25
+     }
+    }
+   ],
+   "metrics_not_in_this_split": [
+    {
+     "label": "temporal AUROC, unseen dataset",
+     "key": "wesad_auroc_stress_vs_rest"
+    }
+   ],
+   "provenance": {
+    "code": {
+     "recipe": "sha256 over one line per file, files sorted by relative path (forward slashes), __pycache__ and *.pyc skipped; each line is: path, a zero byte, the sha256 hex of the file's bytes, a newline. Same recipe as the research harness, so it equals the tree_sha256 the ledger recorded at registration.",
+     "files": [
+      {
+       "path": "candidate.json",
+       "sha256": "4c29e17077707f1579ea877e1c10392c58a7141ef2ac86efb3a0e22bb9b680fd",
+       "bytes": 645
+      },
+      {
+       "path": "score.py",
+       "sha256": "d7ebd594eba1d39817a9bf90b6f17b1a87700a1d3adf6cfab14ec94b23c6cb57",
+       "bytes": 1907
+      }
+     ],
+     "registered_at": "2026-12-06T02:10:18+00:00",
+     "equals_ledger_tree_sha256": true
+    },
+    "protocol": {
+     "file": "research/protocol/arousal.json",
+     "sha256_at_evaluation": "02789e5110e43bcf4658cd41e920209831c34145533723870df249d5a317b61b",
+     "file_sha256_now": "02789e5110e43bcf4658cd41e920209831c34145533723870df249d5a317b61b",
+     "matches_file_now": true,
+     "in_ledger": true,
+     "ledger_recorded_at": "2026-12-06T02:47:14+00:00",
+     "note": "The protocol file on disk hashes to the value recorded for this evaluation."
+    },
+    "benchmark": {
+     "version": "v2",
+     "sha256": "a7e27949aa74cb707a52afe9178f26b6dff8a9c9e6c250364703709f05899736"
+    },
+    "harness_sha256": "e9c208e664fb1a229855a12293fc8d5049bb3a6013a293b4c393545df4e4e49b",
+    "result_file": {
+     "path": "results/arousal-r1-temporal-4a4f2a70/val.json",
+     "sha256": "190f51efa12a8bb6b563cb8267cc79550c74004d4a20aedd3d3c18a080f663ba"
+    },
+    "evaluation": {
+     "id": 72,
+     "started_at": "2026-12-06T03:14:50+00:00",
+     "ended_at": "2026-12-06T03:15:27+00:00",
+     "exit": "ok",
+     "ledger_line": 613,
+     "ledger_line_sha256": "344e78daec3d20c34e14681d8efc644933736e0d61202210a55687071d626b5f",
+     "result_file_finished_at": "2026-12-06T03:15:27+00:00"
+    },
+    "registry_status": "promoted"
+   },
+   "function": "arousal_step_scores",
+   "what_it_does": "Heart-rate rise (bpm) since the previous still reading; flag when above the threshold that flagged 5% of quiet rest on dev (temporal 15.21, freeform 15.30 bpm).",
+   "caveat": "Weak, stressor-dependent signal from a different wrist device: it mostly catches the start of a stressful stretch, also fires on standing up and on noisy readings, and the first reading after a gap always scores 0.",
+   "safe_wording": "It can flag candidate moments when your heart rate stepped up while you were still.",
+   "do_not_claim": [
+    "That it detects or measures stress, anxiety or panic",
+    "a continuous arousal level",
+    "a calibrated 'one alert a day' rate",
+    "use of HRV",
+    "band accuracy at the lab-device level."
+   ],
+   "signature": {
+    "alg": "Ed25519",
+    "key_id": "00435a6f8c8f74bb",
+    "value": "iJq7ApmfQpGybINI0y4QCnu1u0pt6npx5ROYpvBiXEfi0+dj21zEbIvqc4tYYcou1Fh0JU6rYlkvKVdjAPglAw=="
+   }
+  },
+  {
+   "card_version": 1,
+   "card_id": "arousal-step-score__arousal-r1-temporal-4a4f2a70__final",
+   "kind": "feature",
+   "feature_id": "arousal-step-score",
+   "feature": "Arousal step score",
+   "candidate_id": "arousal-r1-temporal-4a4f2a70",
+   "track": "arousal",
+   "split": "final",
+   "registry_split": "final",
+   "sealed_split": true,
+   "intended_use": "wellness, not diagnosis",
+   "code_sha256": "4a4f2a70558a3401eac60969068bc6c93adefa18e9ffe19bc218b9656982426d",
+   "protocol_sha256": "02789e5110e43bcf4658cd41e920209831c34145533723870df249d5a317b61b",
+   "evaluated_at": "2026-12-06T04:10:38+00:00",
+   "metrics": [
+    {
+     "label": "temporal AUROC stress vs rest",
+     "key": "auroc_stress_vs_rest",
+     "primary": true,
+     "direction": "max",
+     "definition": "Within each subject and replicate, the area under the ROC curve for sustained_stress bursts against seated_rest bursts, using still bursts only. Averaged over replicates within the subject, then over subjects that have both states. 95% interval by bootstrap over subjects.",
+     "value": 0.5734413580246913,
+     "ci95": [
+      0.4820061728395062,
+      0.6653395061728394
+     ],
+     "n_people": 18,
+     "n_people_key": "auroc_stress_vs_rest.n_subjects",
+     "counts": {
+      "n_periods": 28,
+      "n_subject_replicates": 72,
+      "n_subjects": 18
+     }
+    },
+    {
+     "label": "temporal stress flagged at 5% rest",
+     "key": "stress_sensitivity_at_5pct",
+     "primary": false,
+     "direction": "max",
+     "definition": "Fraction of sustained_stress periods with at least one still burst above tau_rest, per subject, then mean over subjects. A period counts only in replicates where it has a still burst.",
+     "value": 0.21500000000000002,
+     "ci95": [
+      0.085,
+      0.41500000000000004
+     ],
+     "n_people": 20,
+     "n_people_key": "stress_sensitivity_at_5pct.n_subjects",
+     "counts": {
+      "n_period_replicates": 134,
+      "n_periods": 30,
+      "n_subjects": 20
+     }
+    },
+    {
+     "label": "temporal AUROC, unseen dataset",
+     "key": "wesad_auroc_stress_vs_rest",
+     "primary": false,
+     "direction": null,
+     "definition": null,
+     "value": 0.7402777777777777,
+     "ci95": [
+      0.5777777777777778,
+      0.8569444444444444
+     ],
+     "n_people": 12,
+     "n_people_key": "wesad_auroc_stress_vs_rest.n_subjects",
+     "counts": {
+      "n_periods": 12,
+      "n_subject_replicates": 46,
+      "n_subjects": 12
+     }
+    }
+   ],
+   "metrics_not_in_this_split": [],
+   "provenance": {
+    "code": {
+     "recipe": "sha256 over one line per file, files sorted by relative path (forward slashes), __pycache__ and *.pyc skipped; each line is: path, a zero byte, the sha256 hex of the file's bytes, a newline. Same recipe as the research harness, so it equals the tree_sha256 the ledger recorded at registration.",
+     "files": [
+      {
+       "path": "candidate.json",
+       "sha256": "4c29e17077707f1579ea877e1c10392c58a7141ef2ac86efb3a0e22bb9b680fd",
+       "bytes": 645
+      },
+      {
+       "path": "score.py",
+       "sha256": "d7ebd594eba1d39817a9bf90b6f17b1a87700a1d3adf6cfab14ec94b23c6cb57",
+       "bytes": 1907
+      }
+     ],
+     "registered_at": "2026-12-06T02:10:18+00:00",
+     "equals_ledger_tree_sha256": true
+    },
+    "protocol": {
+     "file": "research/protocol/arousal.json",
+     "sha256_at_evaluation": "02789e5110e43bcf4658cd41e920209831c34145533723870df249d5a317b61b",
+     "file_sha256_now": "02789e5110e43bcf4658cd41e920209831c34145533723870df249d5a317b61b",
+     "matches_file_now": true,
+     "in_ledger": true,
+     "ledger_recorded_at": "2026-12-06T02:47:14+00:00",
+     "note": "The protocol file on disk hashes to the value recorded for this evaluation."
+    },
+    "benchmark": {
+     "version": "v2",
+     "sha256": "a7e27949aa74cb707a52afe9178f26b6dff8a9c9e6c250364703709f05899736"
+    },
+    "harness_sha256": "e9c208e664fb1a229855a12293fc8d5049bb3a6013a293b4c393545df4e4e49b",
+    "result_file": {
+     "path": "results/arousal-r1-temporal-4a4f2a70/final.json",
+     "sha256": "52e26e385999ad7a302eed6817e77dcae6d56ffff3b1f29d2b9bdd59bc45d72e"
+    },
+    "evaluation": {
+     "id": 102,
+     "started_at": "2026-12-06T04:09:46+00:00",
+     "ended_at": "2026-12-06T04:10:38+00:00",
+     "exit": "ok",
+     "ledger_line": 826,
+     "ledger_line_sha256": "987a65d4ec6b73091ba195737bfd70415632f2441b7ea8279b122876b7f59a63",
+     "result_file_finished_at": "2026-12-06T04:10:38+00:00"
+    },
+    "registry_status": "promoted"
+   },
+   "function": "arousal_step_scores",
+   "what_it_does": "Heart-rate rise (bpm) since the previous still reading; flag when above the threshold that flagged 5% of quiet rest on dev (temporal 15.21, freeform 15.30 bpm).",
+   "caveat": "Weak, stressor-dependent signal from a different wrist device: it mostly catches the start of a stressful stretch, also fires on standing up and on noisy readings, and the first reading after a gap always scores 0.",
+   "safe_wording": "It can flag candidate moments when your heart rate stepped up while you were still.",
+   "do_not_claim": [
+    "That it detects or measures stress, anxiety or panic",
+    "a continuous arousal level",
+    "a calibrated 'one alert a day' rate",
+    "use of HRV",
+    "band accuracy at the lab-device level."
+   ],
+   "signature": {
+    "alg": "Ed25519",
+    "key_id": "00435a6f8c8f74bb",
+    "value": "lrWpGZCcM68O2S9qGg1/1hAZmeUZd2ebD41PAh5JLUmzPgu+m7szKtlxiAQpYyVy0nGxmbv9B/aKp86H1a+PBQ=="
+   }
+  },
+  {
+   "card_version": 1,
+   "card_id": "arousal-step-score__arousal-r1-freeform-d6b6cfa9__val",
+   "kind": "feature",
+   "feature_id": "arousal-step-score",
+   "feature": "Arousal step score",
+   "candidate_id": "arousal-r1-freeform-d6b6cfa9",
+   "track": "arousal",
+   "split": "validation",
+   "registry_split": "val",
+   "sealed_split": true,
+   "intended_use": "wellness, not diagnosis",
+   "code_sha256": "d6b6cfa95f2d4ed52529741649bd66947ef67d92d8901a17d8af5ac8853469d4",
+   "protocol_sha256": "02789e5110e43bcf4658cd41e920209831c34145533723870df249d5a317b61b",
+   "evaluated_at": "2026-12-06T03:18:54+00:00",
+   "metrics": [
+    {
+     "label": "freeform AUROC stress vs rest",
+     "key": "auroc_stress_vs_rest",
+     "primary": true,
+     "direction": "max",
+     "definition": "Within each subject and replicate, the area under the ROC curve for sustained_stress bursts against seated_rest bursts, using still bursts only. Averaged over replicates within the subject, then over subjects that have both states. 95% interval by bootstrap over subjects.",
+     "value": 0.6354986197377501,
+     "ci95": [
+      0.5119565217391304,
+      0.7592218771566598
+     ],
+     "n_people": 23,
+     "n_people_key": "auroc_stress_vs_rest.n_subjects",
+     "counts": {
+      "n_periods": 31,
+      "n_subject_replicates": 76,
+      "n_subjects": 23
+     }
+    }
+   ],
+   "metrics_not_in_this_split": [
+    {
+     "label": "freeform AUROC, unseen dataset",
+     "key": "wesad_auroc_stress_vs_rest"
+    }
+   ],
+   "provenance": {
+    "code": {
+     "recipe": "sha256 over one line per file, files sorted by relative path (forward slashes), __pycache__ and *.pyc skipped; each line is: path, a zero byte, the sha256 hex of the file's bytes, a newline. Same recipe as the research harness, so it equals the tree_sha256 the ledger recorded at registration.",
+     "files": [
+      {
+       "path": "candidate.json",
+       "sha256": "e48d71f047551c0aa697cd934270732345967248d1114e82743d071de3d86a0e",
+       "bytes": 590
+      },
+      {
+       "path": "score.py",
+       "sha256": "86517efbf483e7d91fc1e0a9795bea5bafa1b70d2203e59b496ace39644f8d2d",
+       "bytes": 3167
+      }
+     ],
+     "registered_at": "2026-12-06T02:25:30+00:00",
+     "equals_ledger_tree_sha256": true
+    },
+    "protocol": {
+     "file": "research/protocol/arousal.json",
+     "sha256_at_evaluation": "02789e5110e43bcf4658cd41e920209831c34145533723870df249d5a317b61b",
+     "file_sha256_now": "02789e5110e43bcf4658cd41e920209831c34145533723870df249d5a317b61b",
+     "matches_file_now": true,
+     "in_ledger": true,
+     "ledger_recorded_at": "2026-12-06T02:47:14+00:00",
+     "note": "The protocol file on disk hashes to the value recorded for this evaluation."
+    },
+    "benchmark": {
+     "version": "v2",
+     "sha256": "a7e27949aa74cb707a52afe9178f26b6dff8a9c9e6c250364703709f05899736"
+    },
+    "harness_sha256": "e9c208e664fb1a229855a12293fc8d5049bb3a6013a293b4c393545df4e4e49b",
+    "result_file": {
+     "path": "results/arousal-r1-freeform-d6b6cfa9/val.json",
+     "sha256": "3e3222a78837b19d1a02ff20526007b44efc1fc63be39fe653710d9965700dc8"
+    },
+    "evaluation": {
+     "id": 76,
+     "started_at": "2026-12-06T03:18:07+00:00",
+     "ended_at": "2026-12-06T03:18:54+00:00",
+     "exit": "ok",
+     "ledger_line": 635,
+     "ledger_line_sha256": "4de416cba820c37a26580de936c72c473a55c2d5d35ba76a449bb94fdaf15c81",
+     "result_file_finished_at": "2026-12-06T03:18:54+00:00"
+    },
+    "registry_status": "promoted"
+   },
+   "function": "arousal_step_scores",
+   "what_it_does": "Heart-rate rise (bpm) since the previous still reading; flag when above the threshold that flagged 5% of quiet rest on dev (temporal 15.21, freeform 15.30 bpm).",
+   "caveat": "Weak, stressor-dependent signal from a different wrist device: it mostly catches the start of a stressful stretch, also fires on standing up and on noisy readings, and the first reading after a gap always scores 0.",
+   "safe_wording": "It can flag candidate moments when your heart rate stepped up while you were still.",
+   "do_not_claim": [
+    "That it detects or measures stress, anxiety or panic",
+    "a continuous arousal level",
+    "a calibrated 'one alert a day' rate",
+    "use of HRV",
+    "band accuracy at the lab-device level."
+   ],
+   "signature": {
+    "alg": "Ed25519",
+    "key_id": "00435a6f8c8f74bb",
+    "value": "binGgT3EBBRAhKPvoSGIJcwElEscSEkIaSG8UuG3B6JjZ+jq/XpWToo2epeFD3LFChhzVT1xw2uCXJlFpydzDA=="
+   }
+  },
+  {
+   "card_version": 1,
+   "card_id": "arousal-step-score__arousal-r1-freeform-d6b6cfa9__final",
+   "kind": "feature",
+   "feature_id": "arousal-step-score",
+   "feature": "Arousal step score",
+   "candidate_id": "arousal-r1-freeform-d6b6cfa9",
+   "track": "arousal",
+   "split": "final",
+   "registry_split": "final",
+   "sealed_split": true,
+   "intended_use": "wellness, not diagnosis",
+   "code_sha256": "d6b6cfa95f2d4ed52529741649bd66947ef67d92d8901a17d8af5ac8853469d4",
+   "protocol_sha256": "02789e5110e43bcf4658cd41e920209831c34145533723870df249d5a317b61b",
+   "evaluated_at": "2026-12-06T04:11:35+00:00",
+   "metrics": [
+    {
+     "label": "freeform AUROC stress vs rest",
+     "key": "auroc_stress_vs_rest",
+     "primary": true,
+     "direction": "max",
+     "definition": "Within each subject and replicate, the area under the ROC curve for sustained_stress bursts against seated_rest bursts, using still bursts only. Averaged over replicates within the subject, then over subjects that have both states. 95% interval by bootstrap over subjects.",
+     "value": 0.6165123456790124,
+     "ci95": [
+      0.5194444444444444,
+      0.7182098765432099
+     ],
+     "n_people": 18,
+     "n_people_key": "auroc_stress_vs_rest.n_subjects",
+     "counts": {
+      "n_periods": 28,
+      "n_subject_replicates": 72,
+      "n_subjects": 18
+     }
+    },
+    {
+     "label": "freeform AUROC, unseen dataset",
+     "key": "wesad_auroc_stress_vs_rest",
+     "primary": false,
+     "direction": null,
+     "definition": null,
+     "value": 0.7472222222222222,
+     "ci95": [
+      0.6583333333333333,
+      0.8333333333333331
+     ],
+     "n_people": 12,
+     "n_people_key": "wesad_auroc_stress_vs_rest.n_subjects",
+     "counts": {
+      "n_periods": 12,
+      "n_subject_replicates": 46,
+      "n_subjects": 12
+     }
+    }
+   ],
+   "metrics_not_in_this_split": [],
+   "provenance": {
+    "code": {
+     "recipe": "sha256 over one line per file, files sorted by relative path (forward slashes), __pycache__ and *.pyc skipped; each line is: path, a zero byte, the sha256 hex of the file's bytes, a newline. Same recipe as the research harness, so it equals the tree_sha256 the ledger recorded at registration.",
+     "files": [
+      {
+       "path": "candidate.json",
+       "sha256": "e48d71f047551c0aa697cd934270732345967248d1114e82743d071de3d86a0e",
+       "bytes": 590
+      },
+      {
+       "path": "score.py",
+       "sha256": "86517efbf483e7d91fc1e0a9795bea5bafa1b70d2203e59b496ace39644f8d2d",
+       "bytes": 3167
+      }
+     ],
+     "registered_at": "2026-12-06T02:25:30+00:00",
+     "equals_ledger_tree_sha256": true
+    },
+    "protocol": {
+     "file": "research/protocol/arousal.json",
+     "sha256_at_evaluation": "02789e5110e43bcf4658cd41e920209831c34145533723870df249d5a317b61b",
+     "file_sha256_now": "02789e5110e43bcf4658cd41e920209831c34145533723870df249d5a317b61b",
+     "matches_file_now": true,
+     "in_ledger": true,
+     "ledger_recorded_at": "2026-12-06T02:47:14+00:00",
+     "note": "The protocol file on disk hashes to the value recorded for this evaluation."
+    },
+    "benchmark": {
+     "version": "v2",
+     "sha256": "a7e27949aa74cb707a52afe9178f26b6dff8a9c9e6c250364703709f05899736"
+    },
+    "harness_sha256": "e9c208e664fb1a229855a12293fc8d5049bb3a6013a293b4c393545df4e4e49b",
+    "result_file": {
+     "path": "results/arousal-r1-freeform-d6b6cfa9/final.json",
+     "sha256": "36d262ccb0c620405eed13d7381698b724d06a816381d2509b8da43f65517159"
+    },
+    "evaluation": {
+     "id": 103,
+     "started_at": "2026-12-06T04:10:38+00:00",
+     "ended_at": "2026-12-06T04:11:35+00:00",
+     "exit": "ok",
+     "ledger_line": 830,
+     "ledger_line_sha256": "36032f03a23c0f7b3cc1778e554d425860cc10c1be0a85c474ca68d3b7cb502b",
+     "result_file_finished_at": "2026-12-06T04:11:35+00:00"
+    },
+    "registry_status": "promoted"
+   },
+   "function": "arousal_step_scores",
+   "what_it_does": "Heart-rate rise (bpm) since the previous still reading; flag when above the threshold that flagged 5% of quiet rest on dev (temporal 15.21, freeform 15.30 bpm).",
+   "caveat": "Weak, stressor-dependent signal from a different wrist device: it mostly catches the start of a stressful stretch, also fires on standing up and on noisy readings, and the first reading after a gap always scores 0.",
+   "safe_wording": "It can flag candidate moments when your heart rate stepped up while you were still.",
+   "do_not_claim": [
+    "That it detects or measures stress, anxiety or panic",
+    "a continuous arousal level",
+    "a calibrated 'one alert a day' rate",
+    "use of HRV",
+    "band accuracy at the lab-device level."
+   ],
+   "signature": {
+    "alg": "Ed25519",
+    "key_id": "00435a6f8c8f74bb",
+    "value": "whs/I2coahJNfNNa35WZ859sfvQGKNMO0XdHSYMp9m1Jzw7JSYGxj/HdeqXsUebQxAhNzaHqfdWAlNX6bpF+Dg=="
+   }
+  },
+  {
+   "card_version": 1,
+   "card_id": "irregular-rhythm-score__rhythm-r1-learned-band-negatives-6f545131__val",
+   "kind": "feature",
+   "feature_id": "irregular-rhythm-score",
+   "feature": "Irregular rhythm score",
+   "candidate_id": "rhythm-r1-learned-band-negatives-6f545131",
+   "track": "rhythm",
+   "split": "validation",
+   "registry_split": "val",
+   "sealed_split": true,
+   "intended_use": "wellness, not diagnosis",
+   "code_sha256": "6f5451312cdfacec3417ca3288a8781518596e8fb19d06171f9d6e8b34147ed0",
+   "protocol_sha256": "d40b821288e3afdd9ebf383267e966021de05891cba10668c059c36fa99bb767",
+   "evaluated_at": "2026-12-06T04:48:08+00:00",
+   "metrics": [
+    {
+     "label": "learned: AF bursts flagged at 1-in-2000 band budget",
+     "key": "af_sensitivity_rate_matched",
+     "primary": true,
+     "direction": "max",
+     "definition": "Fraction of 'af' bursts (degraded form) scoring above tau_band, computed after matching heart rate: public bursts are weighted so that, in 50 ms bins of the burst's median interval, 'af' bursts have the same heart-rate distribution as the band bursts that set tau_band (as the plug-in implements it). Mean within each subject, then over subjects that have 'af' bursts. 95% interval by bootstrap over subjects.",
+     "value": 0.814982853754497,
+     "ci95": [
+      0.7007333942409094,
+      0.9213153493642721
+     ],
+     "n_people": 57,
+     "n_people_key": "af_sensitivity_rate_matched.n_subjects",
+     "counts": {
+      "n_band_people": 6,
+      "n_bursts": 8099,
+      "n_subjects": 57
+     }
+    },
+    {
+     "label": "learned: normal-rhythm bursts flagged",
+     "key": "sinus_flag_fraction",
+     "primary": false,
+     "direction": "min",
+     "definition": "Fraction of 'sinus' bursts above tau_band, mean over subjects that have them.",
+     "value": 0.0016385160672705325,
+     "ci95": [
+      0.00013706140350877192,
+      0.004893398422953322
+     ],
+     "n_people": 38,
+     "n_people_key": "sinus_flag_fraction.n_subjects",
+     "counts": {
+      "n_band_people": 6,
+      "n_bursts": 3469,
+      "n_subjects": 38
+     }
+    }
+   ],
+   "metrics_not_in_this_split": [],
+   "provenance": {
+    "code": {
+     "recipe": "sha256 over one line per file, files sorted by relative path (forward slashes), __pycache__ and *.pyc skipped; each line is: path, a zero byte, the sha256 hex of the file's bytes, a newline. Same recipe as the research harness, so it equals the tree_sha256 the ledger recorded at registration.",
+     "files": [
+      {
+       "path": "candidate.json",
+       "sha256": "a59ea46513108bbe752ac04136de1ab91c5a1fef5f228baa9aa93f17d3e0c916",
+       "bytes": 817
+      },
+      {
+       "path": "features.py",
+       "sha256": "8e4dcc8f88892945cef4c1826923b2c220884f317d54ac5a744a2e46542964b7",
+       "bytes": 5584
+      },
+      {
+       "path": "model.txt",
+       "sha256": "5c0f67f0cc8d753079e8c53a7f932c5f8f1fabe0d7f64034b399b38bab5fd46c",
+       "bytes": 554890
+      },
+      {
+       "path": "score.py",
+       "sha256": "3d9dc602090a829679d332e48a0acbbed30d89c53cf7e49e88d1342bbc3994ac",
+       "bytes": 1459
+      }
+     ],
+     "registered_at": "2026-12-06T04:13:41+00:00",
+     "equals_ledger_tree_sha256": true
+    },
+    "protocol": {
+     "file": "research/protocol/rhythm.json",
+     "sha256_at_evaluation": "d40b821288e3afdd9ebf383267e966021de05891cba10668c059c36fa99bb767",
+     "file_sha256_now": "d40b821288e3afdd9ebf383267e966021de05891cba10668c059c36fa99bb767",
+     "matches_file_now": true,
+     "in_ledger": true,
+     "ledger_recorded_at": "2026-12-06T04:10:10+00:00",
+     "note": "The protocol file on disk hashes to the value recorded for this evaluation."
+    },
+    "benchmark": {
+     "version": "v1",
+     "sha256": "3ba30f36f33b77befad98547e3ec5805a72bd1b86a451edf9bc5e6630c2484a7"
+    },
+    "harness_sha256": "e9c208e664fb1a229855a12293fc8d5049bb3a6013a293b4c393545df4e4e49b",
+    "result_file": {
+     "path": "results/rhythm-r1-learned-band-negatives-6f545131/val.json",
+     "sha256": "6b28a865a7639761da1ecb180369cabb16ba7730f9393ee0e990cdeab6a2cd20"
+    },
+    "evaluation": {
+     "id": 108,
+     "started_at": "2026-12-06T04:39:25+00:00",
+     "ended_at": "2026-12-06T04:48:08+00:00",
+     "exit": "ok",
+     "ledger_line": 864,
+     "ledger_line_sha256": "e2c3a479f8a3624d0ae0301475c7a800ab76dbcdeb03d65e8f71bb9c0f7fdd2a",
+     "result_file_finished_at": "2026-12-06T04:48:08+00:00"
+    },
+    "registry_status": "promoted"
+   },
+   "function": "rhythm_score / rhythm_score_learned",
+   "what_it_does": "AF-likeness of one 45 s burst. No-fit: entropy of successive differences (fallback / sanity check). Learned: 59 features + LightGBM, no default threshold. No-fit dev threshold (1 in 2000 open dev band bursts): 2.26353 (brittle: sits on ties).",
+   "caveat": "Never shown on a real band AF case. Learned threshold must be set on band wearers the model never saw: score their bursts, take the person-weighted 1-in-2000 level (threshold_from_unseen_wearers), refit as wearers grow, report its spread; never reuse dev 0.38.",
+   "safe_wording": "On public ECG recordings degraded to mimic the band, this wellness screen flagged about 4 in 5 bursts of AF-like rhythm on validation (about 3 in 5 on the final test); it points to candidate irregular-rhythm episodes worth checking, it is not a diagnosis.",
+   "do_not_claim": [
+    "That it detects or diagnoses AF",
+    "any sensitivity on the band",
+    "reassurance from a low score",
+    "alerts from a single burst (require persistence)."
+   ],
+   "signature": {
+    "alg": "Ed25519",
+    "key_id": "00435a6f8c8f74bb",
+    "value": "9X64yNs9Yi+LJdFnzbFz5i1PfoscgPk6c0nMFqnNtJeo5PR7UNHF0u8auFancBaNFfa5rZ7qMMMmjvlDc59vAQ=="
+   }
+  },
+  {
+   "card_version": 1,
+   "card_id": "irregular-rhythm-score__rhythm-r1-learned-band-negatives-6f545131__final",
+   "kind": "feature",
+   "feature_id": "irregular-rhythm-score",
+   "feature": "Irregular rhythm score",
+   "candidate_id": "rhythm-r1-learned-band-negatives-6f545131",
+   "track": "rhythm",
+   "split": "final",
+   "registry_split": "final",
+   "sealed_split": true,
+   "intended_use": "wellness, not diagnosis",
+   "code_sha256": "6f5451312cdfacec3417ca3288a8781518596e8fb19d06171f9d6e8b34147ed0",
+   "protocol_sha256": "d40b821288e3afdd9ebf383267e966021de05891cba10668c059c36fa99bb767",
+   "evaluated_at": "2026-12-06T08:41:54+00:00",
+   "metrics": [
+    {
+     "label": "learned: AF bursts flagged at 1-in-2000 band budget",
+     "key": "af_sensitivity_rate_matched",
+     "primary": true,
+     "direction": "max",
+     "definition": "Fraction of 'af' bursts (degraded form) scoring above tau_band, computed after matching heart rate: public bursts are weighted so that, in 50 ms bins of the burst's median interval, 'af' bursts have the same heart-rate distribution as the band bursts that set tau_band (as the plug-in implements it). Mean within each subject, then over subjects that have 'af' bursts. 95% interval by bootstrap over subjects.",
+     "value": 0.6188875971394333,
+     "ci95": [
+      0.31851611892267284,
+      0.9033129672396848
+     ],
+     "n_people": 62,
+     "n_people_key": "af_sensitivity_rate_matched.n_subjects",
+     "counts": {
+      "n_band_people": 4,
+      "n_bursts": 8457,
+      "n_subjects": 62
+     }
+    },
+    {
+     "label": "learned: normal-rhythm bursts flagged",
+     "key": "sinus_flag_fraction",
+     "primary": false,
+     "direction": "min",
+     "definition": "Fraction of 'sinus' bursts above tau_band, mean over subjects that have them.",
+     "value": 0.004606801100816774,
+     "ci95": [
+      0.00013513513513513514,
+      0.020901027077497664
+     ],
+     "n_people": 38,
+     "n_people_key": "sinus_flag_fraction.n_subjects",
+     "counts": {
+      "n_band_people": 4,
+      "n_bursts": 3632,
+      "n_subjects": 38
+     }
+    }
+   ],
+   "metrics_not_in_this_split": [],
+   "provenance": {
+    "code": {
+     "recipe": "sha256 over one line per file, files sorted by relative path (forward slashes), __pycache__ and *.pyc skipped; each line is: path, a zero byte, the sha256 hex of the file's bytes, a newline. Same recipe as the research harness, so it equals the tree_sha256 the ledger recorded at registration.",
+     "files": [
+      {
+       "path": "candidate.json",
+       "sha256": "a59ea46513108bbe752ac04136de1ab91c5a1fef5f228baa9aa93f17d3e0c916",
+       "bytes": 817
+      },
+      {
+       "path": "features.py",
+       "sha256": "8e4dcc8f88892945cef4c1826923b2c220884f317d54ac5a744a2e46542964b7",
+       "bytes": 5584
+      },
+      {
+       "path": "model.txt",
+       "sha256": "5c0f67f0cc8d753079e8c53a7f932c5f8f1fabe0d7f64034b399b38bab5fd46c",
+       "bytes": 554890
+      },
+      {
+       "path": "score.py",
+       "sha256": "3d9dc602090a829679d332e48a0acbbed30d89c53cf7e49e88d1342bbc3994ac",
+       "bytes": 1459
+      }
+     ],
+     "registered_at": "2026-12-06T04:13:41+00:00",
+     "equals_ledger_tree_sha256": true
+    },
+    "protocol": {
+     "file": "research/protocol/rhythm.json",
+     "sha256_at_evaluation": "d40b821288e3afdd9ebf383267e966021de05891cba10668c059c36fa99bb767",
+     "file_sha256_now": "d40b821288e3afdd9ebf383267e966021de05891cba10668c059c36fa99bb767",
+     "matches_file_now": true,
+     "in_ledger": true,
+     "ledger_recorded_at": "2026-12-06T04:10:10+00:00",
+     "note": "The protocol file on disk hashes to the value recorded for this evaluation."
+    },
+    "benchmark": {
+     "version": "v1",
+     "sha256": "3ba30f36f33b77befad98547e3ec5805a72bd1b86a451edf9bc5e6630c2484a7"
+    },
+    "harness_sha256": "e9c208e664fb1a229855a12293fc8d5049bb3a6013a293b4c393545df4e4e49b",
+    "result_file": {
+     "path": "results/rhythm-r1-learned-band-negatives-6f545131/final.json",
+     "sha256": "60bf3da7f5077be15957139b485655a1cc2d1d571cec9a17b63b3dda5f2a8bb5"
+    },
+    "evaluation": {
+     "id": 120,
+     "started_at": "2026-12-06T08:34:50+00:00",
+     "ended_at": "2026-12-06T08:41:54+00:00",
+     "exit": "ok",
+     "ledger_line": 948,
+     "ledger_line_sha256": "213074dab236308b6c1c6be6730e89d4e4154553c8e5f0ced46f74a94c167a93",
+     "result_file_finished_at": "2026-12-06T08:41:54+00:00"
+    },
+    "registry_status": "promoted"
+   },
+   "function": "rhythm_score / rhythm_score_learned",
+   "what_it_does": "AF-likeness of one 45 s burst. No-fit: entropy of successive differences (fallback / sanity check). Learned: 59 features + LightGBM, no default threshold. No-fit dev threshold (1 in 2000 open dev band bursts): 2.26353 (brittle: sits on ties).",
+   "caveat": "Never shown on a real band AF case. Learned threshold must be set on band wearers the model never saw: score their bursts, take the person-weighted 1-in-2000 level (threshold_from_unseen_wearers), refit as wearers grow, report its spread; never reuse dev 0.38.",
+   "safe_wording": "On public ECG recordings degraded to mimic the band, this wellness screen flagged about 4 in 5 bursts of AF-like rhythm on validation (about 3 in 5 on the final test); it points to candidate irregular-rhythm episodes worth checking, it is not a diagnosis.",
+   "do_not_claim": [
+    "That it detects or diagnoses AF",
+    "any sensitivity on the band",
+    "reassurance from a low score",
+    "alerts from a single burst (require persistence)."
+   ],
+   "signature": {
+    "alg": "Ed25519",
+    "key_id": "00435a6f8c8f74bb",
+    "value": "QnQ8KjC5CBt8RPc1b6LVuO5+vouAHR5q7YSeMHgOH3pPbe4UB6RP2FQ3hdtkwedOdYETOcPw3jVSGtmGHTs4Aw=="
+   }
+  },
+  {
+   "card_version": 1,
+   "card_id": "irregular-rhythm-score__rhythm-r1-learned-band-negatives-68d96958__val",
+   "kind": "feature",
+   "feature_id": "irregular-rhythm-score",
+   "feature": "Irregular rhythm score",
+   "candidate_id": "rhythm-r1-learned-band-negatives-68d96958",
+   "track": "rhythm",
+   "split": "validation",
+   "registry_split": "val",
+   "sealed_split": true,
+   "intended_use": "wellness, not diagnosis",
+   "code_sha256": "68d96958463d16fc76536cef11a7949f07a49b3aa7c385f98a896d550ec946a2",
+   "protocol_sha256": "d40b821288e3afdd9ebf383267e966021de05891cba10668c059c36fa99bb767",
+   "evaluated_at": "2026-12-06T04:49:31+00:00",
+   "metrics": [
+    {
+     "label": "no-fit: AF bursts flagged",
+     "key": "af_sensitivity_rate_matched",
+     "primary": true,
+     "direction": "max",
+     "definition": "Fraction of 'af' bursts (degraded form) scoring above tau_band, computed after matching heart rate: public bursts are weighted so that, in 50 ms bins of the burst's median interval, 'af' bursts have the same heart-rate distribution as the band bursts that set tau_band (as the plug-in implements it). Mean within each subject, then over subjects that have 'af' bursts. 95% interval by bootstrap over subjects.",
+     "value": 0.6324531283329969,
+     "ci95": [
+      0.3634394493633855,
+      0.8507783516473036
+     ],
+     "n_people": 57,
+     "n_people_key": "af_sensitivity_rate_matched.n_subjects",
+     "counts": {
+      "n_band_people": 6,
+      "n_bursts": 8099,
+      "n_subjects": 57
+     }
+    }
+   ],
+   "metrics_not_in_this_split": [],
+   "provenance": {
+    "code": {
+     "recipe": "sha256 over one line per file, files sorted by relative path (forward slashes), __pycache__ and *.pyc skipped; each line is: path, a zero byte, the sha256 hex of the file's bytes, a newline. Same recipe as the research harness, so it equals the tree_sha256 the ledger recorded at registration.",
+     "files": [
+      {
+       "path": "candidate.json",
+       "sha256": "74155031c80fd4d122558974ee9fa14e9eb96ba283d61d675d255f6458d89ac0",
+       "bytes": 469
+      },
+      {
+       "path": "score.py",
+       "sha256": "0de75d7bd8c8a96f521cc0e402b1fb079d5c090fee7c514dc525845df2130b51",
+       "bytes": 1313
+      }
+     ],
+     "registered_at": "2026-12-06T04:14:17+00:00",
+     "equals_ledger_tree_sha256": true
+    },
+    "protocol": {
+     "file": "research/protocol/rhythm.json",
+     "sha256_at_evaluation": "d40b821288e3afdd9ebf383267e966021de05891cba10668c059c36fa99bb767",
+     "file_sha256_now": "d40b821288e3afdd9ebf383267e966021de05891cba10668c059c36fa99bb767",
+     "matches_file_now": true,
+     "in_ledger": true,
+     "ledger_recorded_at": "2026-12-06T04:10:10+00:00",
+     "note": "The protocol file on disk hashes to the value recorded for this evaluation."
+    },
+    "benchmark": {
+     "version": "v1",
+     "sha256": "3ba30f36f33b77befad98547e3ec5805a72bd1b86a451edf9bc5e6630c2484a7"
+    },
+    "harness_sha256": "e9c208e664fb1a229855a12293fc8d5049bb3a6013a293b4c393545df4e4e49b",
+    "result_file": {
+     "path": "results/rhythm-r1-learned-band-negatives-68d96958/val.json",
+     "sha256": "f0ee6ebaaccea9131e463dfa7b4cabefd5f37adade5ca909d8cd5dbe0d293cff"
+    },
+    "evaluation": {
+     "id": 109,
+     "started_at": "2026-12-06T04:48:09+00:00",
+     "ended_at": "2026-12-06T04:49:31+00:00",
+     "exit": "ok",
+     "ledger_line": 870,
+     "ledger_line_sha256": "044b2d676cd0908dc303eee6fb13ba8517d95533f2bcd58b7261ffa1c3c89330",
+     "result_file_finished_at": "2026-12-06T04:49:31+00:00"
+    },
+    "registry_status": "promoted"
+   },
+   "function": "rhythm_score / rhythm_score_learned",
+   "what_it_does": "AF-likeness of one 45 s burst. No-fit: entropy of successive differences (fallback / sanity check). Learned: 59 features + LightGBM, no default threshold. No-fit dev threshold (1 in 2000 open dev band bursts): 2.26353 (brittle: sits on ties).",
+   "caveat": "Never shown on a real band AF case. Learned threshold must be set on band wearers the model never saw: score their bursts, take the person-weighted 1-in-2000 level (threshold_from_unseen_wearers), refit as wearers grow, report its spread; never reuse dev 0.38.",
+   "safe_wording": "On public ECG recordings degraded to mimic the band, this wellness screen flagged about 4 in 5 bursts of AF-like rhythm on validation (about 3 in 5 on the final test); it points to candidate irregular-rhythm episodes worth checking, it is not a diagnosis.",
+   "do_not_claim": [
+    "That it detects or diagnoses AF",
+    "any sensitivity on the band",
+    "reassurance from a low score",
+    "alerts from a single burst (require persistence)."
+   ],
+   "signature": {
+    "alg": "Ed25519",
+    "key_id": "00435a6f8c8f74bb",
+    "value": "w9MJoZEoGiVlncrd/Wcu9Ts/dBojmTf7L1UVaRWpvV0k0Gev0i8RIkvPVvbEA3+BR3+ickC4a+GpK806j9wECw=="
+   }
+  },
+  {
+   "card_version": 1,
+   "card_id": "irregular-rhythm-score__rhythm-r1-learned-band-negatives-68d96958__final",
+   "kind": "feature",
+   "feature_id": "irregular-rhythm-score",
+   "feature": "Irregular rhythm score",
+   "candidate_id": "rhythm-r1-learned-band-negatives-68d96958",
+   "track": "rhythm",
+   "split": "final",
+   "registry_split": "final",
+   "sealed_split": true,
+   "intended_use": "wellness, not diagnosis",
+   "code_sha256": "68d96958463d16fc76536cef11a7949f07a49b3aa7c385f98a896d550ec946a2",
+   "protocol_sha256": "d40b821288e3afdd9ebf383267e966021de05891cba10668c059c36fa99bb767",
+   "evaluated_at": "2026-12-06T08:44:45+00:00",
+   "metrics": [
+    {
+     "label": "no-fit: AF bursts flagged",
+     "key": "af_sensitivity_rate_matched",
+     "primary": true,
+     "direction": "max",
+     "definition": "Fraction of 'af' bursts (degraded form) scoring above tau_band, computed after matching heart rate: public bursts are weighted so that, in 50 ms bins of the burst's median interval, 'af' bursts have the same heart-rate distribution as the band bursts that set tau_band (as the plug-in implements it). Mean within each subject, then over subjects that have 'af' bursts. 95% interval by bootstrap over subjects.",
+     "value": 0.376207678488503,
+     "ci95": [
+      0.15965510563616167,
+      0.8149342989018437
+     ],
+     "n_people": 62,
+     "n_people_key": "af_sensitivity_rate_matched.n_subjects",
+     "counts": {
+      "n_band_people": 4,
+      "n_bursts": 8457,
+      "n_subjects": 62
+     }
+    }
+   ],
+   "metrics_not_in_this_split": [],
+   "provenance": {
+    "code": {
+     "recipe": "sha256 over one line per file, files sorted by relative path (forward slashes), __pycache__ and *.pyc skipped; each line is: path, a zero byte, the sha256 hex of the file's bytes, a newline. Same recipe as the research harness, so it equals the tree_sha256 the ledger recorded at registration.",
+     "files": [
+      {
+       "path": "candidate.json",
+       "sha256": "74155031c80fd4d122558974ee9fa14e9eb96ba283d61d675d255f6458d89ac0",
+       "bytes": 469
+      },
+      {
+       "path": "score.py",
+       "sha256": "0de75d7bd8c8a96f521cc0e402b1fb079d5c090fee7c514dc525845df2130b51",
+       "bytes": 1313
+      }
+     ],
+     "registered_at": "2026-12-06T04:14:17+00:00",
+     "equals_ledger_tree_sha256": true
+    },
+    "protocol": {
+     "file": "research/protocol/rhythm.json",
+     "sha256_at_evaluation": "d40b821288e3afdd9ebf383267e966021de05891cba10668c059c36fa99bb767",
+     "file_sha256_now": "d40b821288e3afdd9ebf383267e966021de05891cba10668c059c36fa99bb767",
+     "matches_file_now": true,
+     "in_ledger": true,
+     "ledger_recorded_at": "2026-12-06T04:10:10+00:00",
+     "note": "The protocol file on disk hashes to the value recorded for this evaluation."
+    },
+    "benchmark": {
+     "version": "v1",
+     "sha256": "3ba30f36f33b77befad98547e3ec5805a72bd1b86a451edf9bc5e6630c2484a7"
+    },
+    "harness_sha256": "e9c208e664fb1a229855a12293fc8d5049bb3a6013a293b4c393545df4e4e49b",
+    "result_file": {
+     "path": "results/rhythm-r1-learned-band-negatives-68d96958/final.json",
+     "sha256": "b5ca8b7f849a7633b9648ef811b2b2b1cccdc263d5f4b4407ec09053fb3af3f3"
+    },
+    "evaluation": {
+     "id": 122,
+     "started_at": "2026-12-06T08:43:48+00:00",
+     "ended_at": "2026-12-06T08:44:45+00:00",
+     "exit": "ok",
+     "ledger_line": 956,
+     "ledger_line_sha256": "8136c20b40d7de0a04d4169400f06fd2b5aad0a2a873d854a55cfae59fb210bd",
+     "result_file_finished_at": "2026-12-06T08:44:45+00:00"
+    },
+    "registry_status": "promoted"
+   },
+   "function": "rhythm_score / rhythm_score_learned",
+   "what_it_does": "AF-likeness of one 45 s burst. No-fit: entropy of successive differences (fallback / sanity check). Learned: 59 features + LightGBM, no default threshold. No-fit dev threshold (1 in 2000 open dev band bursts): 2.26353 (brittle: sits on ties).",
+   "caveat": "Never shown on a real band AF case. Learned threshold must be set on band wearers the model never saw: score their bursts, take the person-weighted 1-in-2000 level (threshold_from_unseen_wearers), refit as wearers grow, report its spread; never reuse dev 0.38.",
+   "safe_wording": "On public ECG recordings degraded to mimic the band, this wellness screen flagged about 4 in 5 bursts of AF-like rhythm on validation (about 3 in 5 on the final test); it points to candidate irregular-rhythm episodes worth checking, it is not a diagnosis.",
+   "do_not_claim": [
+    "That it detects or diagnoses AF",
+    "any sensitivity on the band",
+    "reassurance from a low score",
+    "alerts from a single burst (require persistence)."
+   ],
+   "signature": {
+    "alg": "Ed25519",
+    "key_id": "00435a6f8c8f74bb",
+    "value": "t8/c4K9leOvdJJN+zWuasNvRB6ty3VKttNOj7e/Av0LF+yuNCdkM8pWwdP+Y/5QoX+E4excCTIEPhGzRb5evAg=="
+   }
+  },
+  {
+   "card_version": 1,
+   "card_id": "personal-baseline__twin-r1-simplest-2b9e4c3b__val",
+   "kind": "feature",
+   "feature_id": "personal-baseline",
+   "feature": "Personal baseline",
+   "candidate_id": "twin-r1-simplest-2b9e4c3b",
+   "track": "twin",
+   "split": "validation",
+   "registry_split": "val",
+   "sealed_split": true,
+   "intended_use": "wellness, not diagnosis",
+   "code_sha256": "2b9e4c3bcdce0b09b2dfd7ab36865f6f44c99885e398f2e19d155b566de01ddf",
+   "protocol_sha256": "6f37cd3d4f4f4c27f2280356c5964309591a3c95882007f1de8cc9c6a2c162bd",
+   "evaluated_at": "2026-12-06T01:21:00+00:00",
+   "metrics": [
+    {
+     "label": "skill vs own average (all three)",
+     "key": "skill_vs_own_average",
+     "primary": true,
+     "direction": "max",
+     "definition": "For each target, 1 minus (mean absolute error of the candidate / mean absolute error of forecasting the person's own average of all earlier nights), over nights from each person's 4th usable night onward. Mean of the three targets within a subject, then mean over subjects. 95% interval by bootstrap over subjects. Zero means no better than the person's own average; negative means worse.",
+     "value": 0.2353108185447911,
+     "ci95": [
+      0.1878594055743233,
+      0.2746215915164988
+     ],
+     "n_people": 8,
+     "n_people_key": "skill_vs_own_average.n_subjects",
+     "counts": {
+      "n_nights": 68,
+      "n_subjects": 8,
+      "n_target_nights": 204
+     }
+    },
+    {
+     "label": "skill_sleep_score",
+     "key": "skill_sleep_score",
+     "primary": false,
+     "direction": null,
+     "definition": null,
+     "value": 0.7059324556343732,
+     "ci95": [
+      0.5635782167229699,
+      0.8238647745494964
+     ],
+     "n_people": 8,
+     "n_people_key": "skill_sleep_score.n_subjects",
+     "counts": {
+      "n_nights": 68,
+      "n_subjects": 8,
+      "n_target_nights": 68
+     }
+    },
+    {
+     "label": "skill_resting_hr",
+     "key": "skill_resting_hr",
+     "primary": false,
+     "direction": null,
+     "definition": null,
+     "value": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "n_people": 8,
+     "n_people_key": "skill_resting_hr.n_subjects",
+     "counts": {
+      "n_nights": 68,
+      "n_subjects": 8,
+      "n_target_nights": 68
+     }
+    },
+    {
+     "label": "share inside the 80% range",
+     "key": "interval_coverage_80",
+     "primary": false,
+     "direction": "target",
+     "definition": "Fraction of nights whose true value falls inside the 80% interval, mean over targets and subjects.",
+     "value": 0.7743425555925556,
+     "ci95": [
+      0.7514487826987827,
+      0.7969125781625781
+     ],
+     "n_people": 8,
+     "n_people_key": "interval_coverage_80.n_subjects",
+     "counts": {
+      "n_nights": 68,
+      "n_subjects": 8,
+      "n_target_nights": 204
+     }
+    }
+   ],
+   "metrics_not_in_this_split": [],
+   "provenance": {
+    "code": {
+     "recipe": "sha256 over one line per file, files sorted by relative path (forward slashes), __pycache__ and *.pyc skipped; each line is: path, a zero byte, the sha256 hex of the file's bytes, a newline. Same recipe as the research harness, so it equals the tree_sha256 the ledger recorded at registration.",
+     "files": [
+      {
+       "path": "candidate.json",
+       "sha256": "a5c18379e9192ff469011d2d08e2a28c014587eaf051cda4545516b293e5372d",
+       "bytes": 1062
+      },
+      {
+       "path": "forecast.py",
+       "sha256": "6bfe06223ea6242e013cc9da32cafea1ec916743334c93c57ba94ac30805fe97",
+       "bytes": 2197
+      },
+      {
+       "path": "params.json",
+       "sha256": "c29f5b5060b872d29a2b88b7e285fd08215aa44a0006841156740601503e67b8",
+       "bytes": 492
+      }
+     ],
+     "registered_at": "2026-12-06T00:53:24+00:00",
+     "equals_ledger_tree_sha256": true
+    },
+    "protocol": {
+     "file": "research/protocol/twin.json",
+     "sha256_at_evaluation": "6f37cd3d4f4f4c27f2280356c5964309591a3c95882007f1de8cc9c6a2c162bd",
+     "file_sha256_now": "6f37cd3d4f4f4c27f2280356c5964309591a3c95882007f1de8cc9c6a2c162bd",
+     "matches_file_now": true,
+     "in_ledger": true,
+     "ledger_recorded_at": "2026-12-06T01:19:55+00:00",
+     "note": "The protocol file on disk hashes to the value recorded for this evaluation."
+    },
+    "benchmark": {
+     "version": "v1",
+     "sha256": "c4a2c1842fbf6f1e673562368172b92aa7fbdb524f3b93ce7c684b7833b1273d"
+    },
+    "harness_sha256": "63479e5fdca53a3533eb4cd06abed65a6f8c6fccfc945903268bca0561d68210",
+    "result_file": {
+     "path": "results/twin-r1-simplest-2b9e4c3b/val.json",
+     "sha256": "2009fd07d3556aafe1fe6cf9bd9b564325d363c9d5e32eea7fcd465ce10a2625"
+    },
+    "evaluation": {
+     "id": 30,
+     "started_at": "2026-12-06T01:20:50+00:00",
+     "ended_at": "2026-12-06T01:21:00+00:00",
+     "exit": "ok",
+     "ledger_line": 254,
+     "ledger_line_sha256": "30944a73afb19d1b5fd3b35f0fe16f60be2368c50088df64d207e6832dc22c9c",
+     "result_file_finished_at": "2026-12-06T01:21:00+00:00"
+    },
+    "registry_status": "promoted"
+   },
+   "function": "personal_baseline",
+   "what_it_does": "Own running average with an 80% range for nightly resting HR, HRV and sleep score; sleep score adjusted by 15.3 points per hour asleep up to 7 h.",
+   "caveat": "All the skill is sleep score, which is mostly the band's own formula applied to hours asleep; resting HR and HRV are no better than the plain own average. Association, not cause.",
+   "safe_wording": "Your usual range for resting heart rate, HRV and sleep score, from your own recent nights.",
+   "do_not_claim": [
+    "That it predicts tomorrow's heart measures",
+    "that sleeping longer causes a better score or a healthier heart."
+   ],
+   "signature": {
+    "alg": "Ed25519",
+    "key_id": "00435a6f8c8f74bb",
+    "value": "H77cj6ax+uJT+Raig2dVrAFZzwhlOUKdW4iapuzgFaZOEcuXO54I4MgWyy9U83wbINwnQni7hU8SQCRAlkYMAA=="
+   }
+  },
+  {
+   "card_version": 1,
+   "card_id": "nightly-what-if-for-heart-measures__twin-r1-boosting-conformal-2e72ff29__val",
+   "kind": "negative_result",
+   "feature_id": "nightly-what-if-for-heart-measures",
+   "feature": "Nightly what-if for heart measures",
+   "candidate_id": "twin-r1-boosting-conformal-2e72ff29",
+   "track": "twin",
+   "split": "validation",
+   "registry_split": "val",
+   "sealed_split": true,
+   "intended_use": "wellness, not diagnosis",
+   "code_sha256": "2e72ff2916cd0c04574c7a5b92a69574792696834e30372cc7ec42643b8deead",
+   "protocol_sha256": "6f37cd3d4f4f4c27f2280356c5964309591a3c95882007f1de8cc9c6a2c162bd",
+   "evaluated_at": "2026-12-06T01:24:23+00:00",
+   "metrics": [
+    {
+     "label": "skill_vs_own_average",
+     "key": "skill_vs_own_average",
+     "primary": true,
+     "direction": "max",
+     "definition": "For each target, 1 minus (mean absolute error of the candidate / mean absolute error of forecasting the person's own average of all earlier nights), over nights from each person's 4th usable night onward. Mean of the three targets within a subject, then mean over subjects. 95% interval by bootstrap over subjects. Zero means no better than the person's own average; negative means worse.",
+     "value": 0.17156066358519573,
+     "ci95": [
+      0.11206369859748232,
+      0.22141209679439158
+     ],
+     "n_people": 8,
+     "n_people_key": "skill_vs_own_average.n_subjects",
+     "counts": {
+      "n_nights": 68,
+      "n_subjects": 8,
+      "n_target_nights": 204
+     }
+    },
+    {
+     "label": "skill_resting_hr",
+     "key": "skill_resting_hr",
+     "primary": false,
+     "direction": null,
+     "definition": null,
+     "value": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "n_people": 8,
+     "n_people_key": "skill_resting_hr.n_subjects",
+     "counts": {
+      "n_nights": 68,
+      "n_subjects": 8,
+      "n_target_nights": 68
+     }
+    },
+    {
+     "label": "skill_resting_hrv",
+     "key": "skill_resting_hrv",
+     "primary": false,
+     "direction": null,
+     "definition": null,
+     "value": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "n_people": 8,
+     "n_people_key": "skill_resting_hrv.n_subjects",
+     "counts": {
+      "n_nights": 68,
+      "n_subjects": 8,
+      "n_target_nights": 68
+     }
+    }
+   ],
+   "metrics_not_in_this_split": [],
+   "provenance": {
+    "code": {
+     "recipe": "sha256 over one line per file, files sorted by relative path (forward slashes), __pycache__ and *.pyc skipped; each line is: path, a zero byte, the sha256 hex of the file's bytes, a newline. Same recipe as the research harness, so it equals the tree_sha256 the ledger recorded at registration.",
+     "files": [
+      {
+       "path": "candidate.json",
+       "sha256": "5c5da7ea84072b75a6733473d7c1ed49496de772b18dd2a375333441106ec6f4",
+       "bytes": 903
+      },
+      {
+       "path": "feats.py",
+       "sha256": "a8bedc45753fbc1e674d73d8cd42b8cd6ceab869e7c39e722124ace57b758412",
+       "bytes": 3553
+      },
+      {
+       "path": "forecast.py",
+       "sha256": "67260fec63287fdbb022bfbd6bc28e206aaa4b6dd0af003577ad97a276d49312",
+       "bytes": 2923
+      },
+      {
+       "path": "params.json",
+       "sha256": "42ac5aa31f9c0f91e520e9debba85fe2e9f836e5c0b767d91832492b24073c45",
+       "bytes": 185496
+      },
+      {
+       "path": "twinpredict.py",
+       "sha256": "2df1dffc2750608affc2e40bf82f90d693074e118dd6ba7cb881d3585a8c022e",
+       "bytes": 549
+      }
+     ],
+     "registered_at": "2026-12-06T00:55:53+00:00",
+     "equals_ledger_tree_sha256": true
+    },
+    "protocol": {
+     "file": "research/protocol/twin.json",
+     "sha256_at_evaluation": "6f37cd3d4f4f4c27f2280356c5964309591a3c95882007f1de8cc9c6a2c162bd",
+     "file_sha256_now": "6f37cd3d4f4f4c27f2280356c5964309591a3c95882007f1de8cc9c6a2c162bd",
+     "matches_file_now": true,
+     "in_ledger": true,
+     "ledger_recorded_at": "2026-12-06T01:19:55+00:00",
+     "note": "The protocol file on disk hashes to the value recorded for this evaluation."
+    },
+    "benchmark": {
+     "version": "v1",
+     "sha256": "c4a2c1842fbf6f1e673562368172b92aa7fbdb524f3b93ce7c684b7833b1273d"
+    },
+    "harness_sha256": "63479e5fdca53a3533eb4cd06abed65a6f8c6fccfc945903268bca0561d68210",
+    "result_file": {
+     "path": "results/twin-r1-boosting-conformal-2e72ff29/val.json",
+     "sha256": "f5aa98ec68b570dd89e9b5dfedaf920cf8e006ca8fcb1f53875c78c42307ab2d"
+    },
+    "evaluation": {
+     "id": 38,
+     "started_at": "2026-12-06T01:24:12+00:00",
+     "ended_at": "2026-12-06T01:24:23+00:00",
+     "exit": "ok",
+     "ledger_line": 300,
+     "ledger_line_sha256": "234785db9b090625cc63d038dcb32a344b5c03b987b10612947c7bede04c2e33",
+     "result_file_finished_at": "2026-12-06T01:24:23+00:00"
+    },
+    "registry_status": "promoted"
+   },
+   "statement": "No skill beyond a person's own average: resting HR and HRV skill 0.000 on sealed val (8 people, 68 nights) for every promoted model; ceiling audit: stop at this sample size.",
+   "do_not_claim": [],
+   "signature": {
+    "alg": "Ed25519",
+    "key_id": "00435a6f8c8f74bb",
+    "value": "ClpSrkVRd3/zhtB0wJjmZRzSPIxUFCvE5RiBLKPc08aD71VUTszIYLjYMQ0iDP7OY1UwRXXaydtI7BAw8JJiAQ=="
+   }
+  },
+  {
+   "card_version": 1,
+   "card_id": "nightly-what-if-for-heart-measures__twin-r1-simplest-2b9e4c3b__val",
+   "kind": "negative_result",
+   "feature_id": "nightly-what-if-for-heart-measures",
+   "feature": "Nightly what-if for heart measures",
+   "candidate_id": "twin-r1-simplest-2b9e4c3b",
+   "track": "twin",
+   "split": "validation",
+   "registry_split": "val",
+   "sealed_split": true,
+   "intended_use": "wellness, not diagnosis",
+   "code_sha256": "2b9e4c3bcdce0b09b2dfd7ab36865f6f44c99885e398f2e19d155b566de01ddf",
+   "protocol_sha256": "6f37cd3d4f4f4c27f2280356c5964309591a3c95882007f1de8cc9c6a2c162bd",
+   "evaluated_at": "2026-12-06T01:21:00+00:00",
+   "metrics": [
+    {
+     "label": "skill_vs_own_average",
+     "key": "skill_vs_own_average",
+     "primary": true,
+     "direction": "max",
+     "definition": "For each target, 1 minus (mean absolute error of the candidate / mean absolute error of forecasting the person's own average of all earlier nights), over nights from each person's 4th usable night onward. Mean of the three targets within a subject, then mean over subjects. 95% interval by bootstrap over subjects. Zero means no better than the person's own average; negative means worse.",
+     "value": 0.2353108185447911,
+     "ci95": [
+      0.1878594055743233,
+      0.2746215915164988
+     ],
+     "n_people": 8,
+     "n_people_key": "skill_vs_own_average.n_subjects",
+     "counts": {
+      "n_nights": 68,
+      "n_subjects": 8,
+      "n_target_nights": 204
+     }
+    },
+    {
+     "label": "skill_resting_hr",
+     "key": "skill_resting_hr",
+     "primary": false,
+     "direction": null,
+     "definition": null,
+     "value": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "n_people": 8,
+     "n_people_key": "skill_resting_hr.n_subjects",
+     "counts": {
+      "n_nights": 68,
+      "n_subjects": 8,
+      "n_target_nights": 68
+     }
+    },
+    {
+     "label": "skill_resting_hrv",
+     "key": "skill_resting_hrv",
+     "primary": false,
+     "direction": null,
+     "definition": null,
+     "value": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "n_people": 8,
+     "n_people_key": "skill_resting_hrv.n_subjects",
+     "counts": {
+      "n_nights": 68,
+      "n_subjects": 8,
+      "n_target_nights": 68
+     }
+    }
+   ],
+   "metrics_not_in_this_split": [],
+   "provenance": {
+    "code": {
+     "recipe": "sha256 over one line per file, files sorted by relative path (forward slashes), __pycache__ and *.pyc skipped; each line is: path, a zero byte, the sha256 hex of the file's bytes, a newline. Same recipe as the research harness, so it equals the tree_sha256 the ledger recorded at registration.",
+     "files": [
+      {
+       "path": "candidate.json",
+       "sha256": "a5c18379e9192ff469011d2d08e2a28c014587eaf051cda4545516b293e5372d",
+       "bytes": 1062
+      },
+      {
+       "path": "forecast.py",
+       "sha256": "6bfe06223ea6242e013cc9da32cafea1ec916743334c93c57ba94ac30805fe97",
+       "bytes": 2197
+      },
+      {
+       "path": "params.json",
+       "sha256": "c29f5b5060b872d29a2b88b7e285fd08215aa44a0006841156740601503e67b8",
+       "bytes": 492
+      }
+     ],
+     "registered_at": "2026-12-06T00:53:24+00:00",
+     "equals_ledger_tree_sha256": true
+    },
+    "protocol": {
+     "file": "research/protocol/twin.json",
+     "sha256_at_evaluation": "6f37cd3d4f4f4c27f2280356c5964309591a3c95882007f1de8cc9c6a2c162bd",
+     "file_sha256_now": "6f37cd3d4f4f4c27f2280356c5964309591a3c95882007f1de8cc9c6a2c162bd",
+     "matches_file_now": true,
+     "in_ledger": true,
+     "ledger_recorded_at": "2026-12-06T01:19:55+00:00",
+     "note": "The protocol file on disk hashes to the value recorded for this evaluation."
+    },
+    "benchmark": {
+     "version": "v1",
+     "sha256": "c4a2c1842fbf6f1e673562368172b92aa7fbdb524f3b93ce7c684b7833b1273d"
+    },
+    "harness_sha256": "63479e5fdca53a3533eb4cd06abed65a6f8c6fccfc945903268bca0561d68210",
+    "result_file": {
+     "path": "results/twin-r1-simplest-2b9e4c3b/val.json",
+     "sha256": "2009fd07d3556aafe1fe6cf9bd9b564325d363c9d5e32eea7fcd465ce10a2625"
+    },
+    "evaluation": {
+     "id": 30,
+     "started_at": "2026-12-06T01:20:50+00:00",
+     "ended_at": "2026-12-06T01:21:00+00:00",
+     "exit": "ok",
+     "ledger_line": 254,
+     "ledger_line_sha256": "30944a73afb19d1b5fd3b35f0fe16f60be2368c50088df64d207e6832dc22c9c",
+     "result_file_finished_at": "2026-12-06T01:21:00+00:00"
+    },
+    "registry_status": "promoted"
+   },
+   "statement": "No skill beyond a person's own average: resting HR and HRV skill 0.000 on sealed val (8 people, 68 nights) for every promoted model; ceiling audit: stop at this sample size.",
+   "do_not_claim": [],
+   "signature": {
+    "alg": "Ed25519",
+    "key_id": "00435a6f8c8f74bb",
+    "value": "GX4O0/CWjfJdW2kX9Lqv4d3y6mYmOOXtv8mWZRfUdXqEuAsX4I+mwCjKImBUgRL9w07t0/be3rPA3POJ/XqLCA=="
+   }
+  },
+  {
+   "card_version": 1,
+   "card_id": "nightly-what-if-for-heart-measures__twin-r1-state-space-b439918d__val",
+   "kind": "negative_result",
+   "feature_id": "nightly-what-if-for-heart-measures",
+   "feature": "Nightly what-if for heart measures",
+   "candidate_id": "twin-r1-state-space-b439918d",
+   "track": "twin",
+   "split": "validation",
+   "registry_split": "val",
+   "sealed_split": true,
+   "intended_use": "wellness, not diagnosis",
+   "code_sha256": "b439918d3e1550da2141990783e15ed95c423c0721e9d11bd2aaf49e13ad7bfd",
+   "protocol_sha256": "6f37cd3d4f4f4c27f2280356c5964309591a3c95882007f1de8cc9c6a2c162bd",
+   "evaluated_at": "2026-12-06T01:25:02+00:00",
+   "metrics": [
+    {
+     "label": "skill_vs_own_average",
+     "key": "skill_vs_own_average",
+     "primary": true,
+     "direction": "max",
+     "definition": "For each target, 1 minus (mean absolute error of the candidate / mean absolute error of forecasting the person's own average of all earlier nights), over nights from each person's 4th usable night onward. Mean of the three targets within a subject, then mean over subjects. 95% interval by bootstrap over subjects. Zero means no better than the person's own average; negative means worse.",
+     "value": 0.23728500789368004,
+     "ci95": [
+      0.19034698508002978,
+      0.2767063579553619
+     ],
+     "n_people": 8,
+     "n_people_key": "skill_vs_own_average.n_subjects",
+     "counts": {
+      "n_nights": 68,
+      "n_subjects": 8,
+      "n_target_nights": 204
+     }
+    },
+    {
+     "label": "skill_resting_hr",
+     "key": "skill_resting_hr",
+     "primary": false,
+     "direction": null,
+     "definition": null,
+     "value": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "n_people": 8,
+     "n_people_key": "skill_resting_hr.n_subjects",
+     "counts": {
+      "n_nights": 68,
+      "n_subjects": 8,
+      "n_target_nights": 68
+     }
+    },
+    {
+     "label": "skill_resting_hrv",
+     "key": "skill_resting_hrv",
+     "primary": false,
+     "direction": null,
+     "definition": null,
+     "value": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "n_people": 8,
+     "n_people_key": "skill_resting_hrv.n_subjects",
+     "counts": {
+      "n_nights": 68,
+      "n_subjects": 8,
+      "n_target_nights": 68
+     }
+    }
+   ],
+   "metrics_not_in_this_split": [],
+   "provenance": {
+    "code": {
+     "recipe": "sha256 over one line per file, files sorted by relative path (forward slashes), __pycache__ and *.pyc skipped; each line is: path, a zero byte, the sha256 hex of the file's bytes, a newline. Same recipe as the research harness, so it equals the tree_sha256 the ledger recorded at registration.",
+     "files": [
+      {
+       "path": "candidate.json",
+       "sha256": "55c3f36129dcb1407c89bb38c2a1c769ccebd18107fdb1ef939fe9a1619bd748",
+       "bytes": 1098
+      },
+      {
+       "path": "forecast.py",
+       "sha256": "ba784c891936e75cc7d35547b210774d69ba36b22b1083e183cf1a6c0f200045",
+       "bytes": 3538
+      },
+      {
+       "path": "params.json",
+       "sha256": "4b7a90047a9c4ea3dd7ad4c86b3d9421927283959330800abfd4b2be61fcc7d3",
+       "bytes": 770
+      }
+     ],
+     "registered_at": "2026-12-06T00:57:07+00:00",
+     "equals_ledger_tree_sha256": true
+    },
+    "protocol": {
+     "file": "research/protocol/twin.json",
+     "sha256_at_evaluation": "6f37cd3d4f4f4c27f2280356c5964309591a3c95882007f1de8cc9c6a2c162bd",
+     "file_sha256_now": "6f37cd3d4f4f4c27f2280356c5964309591a3c95882007f1de8cc9c6a2c162bd",
+     "matches_file_now": true,
+     "in_ledger": true,
+     "ledger_recorded_at": "2026-12-06T01:19:55+00:00",
+     "note": "The protocol file on disk hashes to the value recorded for this evaluation."
+    },
+    "benchmark": {
+     "version": "v1",
+     "sha256": "c4a2c1842fbf6f1e673562368172b92aa7fbdb524f3b93ce7c684b7833b1273d"
+    },
+    "harness_sha256": "63479e5fdca53a3533eb4cd06abed65a6f8c6fccfc945903268bca0561d68210",
+    "result_file": {
+     "path": "results/twin-r1-state-space-b439918d/val.json",
+     "sha256": "a51f5caa0bdcb94809bbbc6c290e46671f87f98bbc0ac44771addaa3eff17dd5"
+    },
+    "evaluation": {
+     "id": 40,
+     "started_at": "2026-12-06T01:24:52+00:00",
+     "ended_at": "2026-12-06T01:25:02+00:00",
+     "exit": "ok",
+     "ledger_line": 310,
+     "ledger_line_sha256": "68a548fdca14a8abbe4e688e5ceb3abecfd4b9c746f3230234287875a764089f",
+     "result_file_finished_at": "2026-12-06T01:25:02+00:00"
+    },
+    "registry_status": "promoted"
+   },
+   "statement": "No skill beyond a person's own average: resting HR and HRV skill 0.000 on sealed val (8 people, 68 nights) for every promoted model; ceiling audit: stop at this sample size.",
+   "do_not_claim": [],
+   "signature": {
+    "alg": "Ed25519",
+    "key_id": "00435a6f8c8f74bb",
+    "value": "5j2g/TuLUdiNjL4QWUbjMTMGFfnjTuxqz77kMlxT6eBMo0mY08UoOHtupjclchbl0d0eYhV8ARQeF6TRQ9IjCQ=="
+   }
+  },
+  {
+   "card_version": 1,
+   "card_id": "night-breathing-events-screen__nightbreath-baseline-simple-a1b809f4__dev",
+   "kind": "negative_result",
+   "feature_id": "night-breathing-events-screen",
+   "feature": "Night breathing-events screen",
+   "candidate_id": "nightbreath-baseline-simple-a1b809f4",
+   "track": "nightbreath",
+   "split": "development",
+   "registry_split": "dev",
+   "sealed_split": false,
+   "intended_use": "wellness, not diagnosis",
+   "code_sha256": "a1b809f4c482cef6a69fc3b1f35da4279dcbd128a823ea6c5cc5229adc9e1851",
+   "protocol_sha256": "b90f6ef53ed26964001228482e9a6e3c6808c10a80ce89fa985a730718da7608",
+   "evaluated_at": "2026-12-06T03:04:32+00:00",
+   "metrics": [
+    {
+     "label": "night_auroc",
+     "key": "night_auroc",
+     "primary": true,
+     "direction": "max",
+     "definition": "Area under the ROC curve of the night index for subjects with an index of 15 or more against subjects below 5, one value per subject (the mean over that subject's nights and replicates). 95% interval by bootstrap over subjects.",
+     "value": 0.5767195767195767,
+     "ci95": [
+      0.35,
+      0.8055555555555556
+     ],
+     "n_people": 30,
+     "n_people_key": "night_auroc.n_severe + night_auroc.n_clear",
+     "counts": {
+      "n_clear": 9,
+      "n_severe": 21
+     }
+    }
+   ],
+   "metrics_not_in_this_split": [],
+   "provenance": {
+    "code": {
+     "recipe": "sha256 over one line per file, files sorted by relative path (forward slashes), __pycache__ and *.pyc skipped; each line is: path, a zero byte, the sha256 hex of the file's bytes, a newline. Same recipe as the research harness, so it equals the tree_sha256 the ledger recorded at registration.",
+     "files": [
+      {
+       "path": "candidate.json",
+       "sha256": "ef891f718e9e3758ab3d4bf5f25ac4222ffa0d81c7093fa2be208931a6bbb764",
+       "bytes": 501
+      },
+      {
+       "path": "score.py",
+       "sha256": "4c2f4e302f5c5733313bfd93f2a9d2d85ce08a7ef58e9c55d5546949da8b967a",
+       "bytes": 1963
+      }
+     ],
+     "registered_at": "2026-12-06T03:02:55+00:00",
+     "equals_ledger_tree_sha256": true
+    },
+    "protocol": {
+     "file": "research/protocol/nightbreath.json",
+     "sha256_at_evaluation": "b90f6ef53ed26964001228482e9a6e3c6808c10a80ce89fa985a730718da7608",
+     "file_sha256_now": "b90f6ef53ed26964001228482e9a6e3c6808c10a80ce89fa985a730718da7608",
+     "matches_file_now": true,
+     "in_ledger": false,
+     "ledger_recorded_at": null,
+     "note": "The protocol file on disk hashes to the value recorded for this evaluation. The ledger has no freeze event for this track."
+    },
+    "benchmark": {
+     "version": "v1",
+     "sha256": "5b5bf98474b3a37a31168b3f9de68a113879d61d0c819b114b93eee6195c1bf1"
+    },
+    "harness_sha256": "e9c208e664fb1a229855a12293fc8d5049bb3a6013a293b4c393545df4e4e49b",
+    "result_file": {
+     "path": "results/nightbreath-baseline-simple-a1b809f4/dev.json",
+     "sha256": "8a1b15fba2c67cc54b3a528c0e8a10f31b4116432b065b3ce84bd01715004bfd"
+    },
+    "evaluation": {
+     "id": 64,
+     "started_at": "2026-12-06T03:03:21+00:00",
+     "ended_at": "2026-12-06T03:04:32+00:00",
+     "exit": "ok",
+     "ledger_line": 567,
+     "ledger_line_sha256": "94852e7d192d614db5b92ccf374baf378fa10579df3988a1a7be5faaf782ed69",
+     "result_file_finished_at": "2026-12-06T03:04:32+00:00"
+    },
+    "registry_status": null
+   },
+   "statement": "Stopped by its pre-registered go/no-go rule (open-split night AUROC must reach 0.65): reference method 0.58 [0.35, 0.81] (21 severe vs 9 clear); no tournament.",
+   "do_not_claim": [],
+   "signature": {
+    "alg": "Ed25519",
+    "key_id": "00435a6f8c8f74bb",
+    "value": "q8QfJ91kLELVyfuzIRFQ5SVuOi9mnj6ytmiq4OpncFrk7NLeuAei6gSP6Yb4jj+g46JvwfDnIINtuHKFHdc6CA=="
+   }
+  }
+ ]
+}

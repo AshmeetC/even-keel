@@ -1,0 +1,13 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>frame</title>
+<!-- Used by tools/shot.py for widths under 500 px: Chrome will not lay a window out narrower than that,
+     so the page is shown in a frame of the true width. ?w=390&h=844&u=<encoded url> -->
+<style>html, body { margin: 0; background: #000; overflow: hidden; } iframe { display: block; border: 0; }</style>
+<iframe id="f" title="page"></iframe>
+<script>
+  const q = new URLSearchParams(location.search), f = document.getElementById("f");
+  f.style.width = (q.get("w") || 390) + "px";
+  f.style.height = (q.get("h") || 844) + "px";
+  f.src = q.get("u") || "/";
+</script>

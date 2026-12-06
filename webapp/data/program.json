@@ -1,0 +1,57 @@
+{
+ "note": "Counts from the research registry on 2026-12-06. Worker agents and tokens are the director's tally (approximate).",
+ "tracks": {
+  "twin": {
+   "candidates": 7,
+   "dev": 7,
+   "val": 7,
+   "final": 0
+  },
+  "breath": {
+   "candidates": 17,
+   "dev": 14,
+   "val": 14,
+   "final": 5
+  },
+  "arousal": {
+   "candidates": 10,
+   "dev": 10,
+   "val": 10,
+   "final": 3
+  },
+  "pacecheck": {
+   "candidates": 6,
+   "dev": 6,
+   "val": 6,
+   "final": 2
+  },
+  "rhythm": {
+   "candidates": 12,
+   "dev": 12,
+   "val": 12,
+   "final": 3
+  },
+  "nightbreath": {
+   "candidates": 2,
+   "dev": 2,
+   "val": 0,
+   "final": 0
+  }
+ },
+ "tasks": 35,
+ "ledger_entries": 965,
+ "candidates": 54,
+ "sealed_validation_runs": 49,
+ "one_time_final_runs": 13,
+ "worker_agents_approx": 70,
+ "worker_tokens_approx_millions": 12,
+ "bands_in_org": 50,
+ "raw_export_gb_approx": 13,
+ "rules": [
+  "Every method was frozen before it met the sealed data.",
+  "People in the sealed tests were never seen during development; splits are by person.",
+  "Each finalist got exactly one run on the final test.",
+  "Stop rules were written down before results existed; one whole line of work was stopped by its own rule.",
+  "An independent verifier tried to break every finalist before its final test."
+ ]
+}

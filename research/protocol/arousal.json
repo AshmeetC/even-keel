@@ -1,0 +1,136 @@
+{
+  "track": "arousal",
+  "version": 2,
+  "registered": "Version 1 was written on 2026-12-05 before any candidate existed and was never frozen. Version 2 replaces it on the same day, after the benchmark build, its verification and two audits on the open dev split, and before any competing candidate was built or evaluated. What was known when version 2 was written is listed under 'known_when_written'.",
+  "objective": "From band-format awake data, score how aroused a person is while they are physically still, so that sustained acute stress can be told apart from quiet rest. Band format: one burst of beat-to-beat intervals lasting about 45 seconds every 5 minutes, with a flag saying whether the person moved in the 10 minutes before the burst. A candidate gives every burst a score (higher means more aroused). Scores must be causal within a stream: a burst's score may depend only on that burst and on earlier bursts of the same person and replicate. Scores must not depend on recognising which device or dataset a stream came from.",
+  "unit_of_independence": "subject",
+  "evidence": {
+    "labelled": "Public wrist datasets with labelled stress, rest and exercise, cut down to band format with 5 phase offsets per subject as replicates, averaged within the subject before any statistic.",
+    "unlabelled": "Real band data from the organization, open half and sealed half by person. It measures how often a candidate fires in ordinary life."
+  },
+  "scored_bursts": "Only still bursts are scored: bursts whose moving flag is false. Moving bursts stay in the inputs as context but never count as flagged, as rest, or as stress. The inputs carry the moving flag and no other movement measure.",
+  "states": {
+    "seated_rest": "Quiet seated or lying segments only: baseline, seated rest between tasks, meditation. Not within 10 minutes after a stress, hyperventilation or exercise period.",
+    "sustained_stress": "A labelled stress task lasting at least 120 seconds (for example a speech, an interview, a Stroop or arithmetic block of that length). A burst belongs to the period if at least 20 of its seconds fall inside it.",
+    "anticipation": "Preparation phases before a stress task. Reported separately.",
+    "brief_stress": "Labelled stress tasks shorter than 120 seconds. Reported separately.",
+    "hyperventilation": "Hyperventilation provocation. Reported separately.",
+    "everyday": "Labelled non-stress activity that is not quiet rest: standing, typing, reading, amusement clips, questionnaires and unlabelled gaps between tasks.",
+    "exercise_recovery": "Still bursts within 10 minutes after labelled exercise.",
+    "band": "Real band bursts, unlabelled."
+  },
+  "primary": {
+    "name": "auroc_stress_vs_rest",
+    "direction": "max",
+    "definition": "Within each subject and replicate, the area under the ROC curve for sustained_stress bursts against seated_rest bursts, using still bursts only. Averaged over replicates within the subject, then over subjects that have both states. 95% interval by bootstrap over subjects."
+  },
+  "operating_points": {
+    "tau_rest": "The threshold at which 5% of seated_rest still bursts in the evaluated split are flagged, every subject weighted equally, ties counted fractionally.",
+    "tau_band": "The threshold at which the median band person in the evaluated split has 7 flagged episodes per week of awake wear (one a day). Flagged still bursts no more than 15 minutes apart are one episode; each awake burst stands for the time to the next, capped at 10 minutes; a week is 112 awake hours."
+  },
+  "secondary": [
+    {
+      "name": "stress_sensitivity_at_5pct",
+      "direction": "max",
+      "definition": "Fraction of sustained_stress periods with at least one still burst above tau_rest, per subject, then mean over subjects. A period counts only in replicates where it has a still burst."
+    },
+    {
+      "name": "stress_sensitivity_at_one_a_day",
+      "direction": "max",
+      "definition": "The same fraction at tau_band: what share of labelled stress periods would be flagged if the band were allowed one flag a day in ordinary life."
+    },
+    {
+      "name": "everyday_flag_fraction",
+      "direction": "min",
+      "definition": "Fraction of everyday still bursts above tau_rest, mean over subjects."
+    },
+    {
+      "name": "exercise_recovery_flag_fraction",
+      "direction": "min",
+      "definition": "Fraction of exercise_recovery still bursts above tau_rest, mean over subjects with exercise labels."
+    },
+    {
+      "name": "band_flag_rate_per_week",
+      "direction": "min",
+      "definition": "Flagged episodes per person-week of awake wear on band people at tau_rest, median over people."
+    },
+    {
+      "name": "seconds_per_1000_bursts",
+      "direction": "min",
+      "definition": "Wall time of the evaluator's run divided by bursts scored."
+    }
+  ],
+  "also_reported": [
+    "anticipation, brief_stress and hyperventilation: AUROC against seated_rest and sensitivity at tau_rest",
+    "every metric by source dataset",
+    "WESAD as a separate final-only pool"
+  ],
+  "pareto_axes": [
+    {
+      "name": "auroc_stress_vs_rest",
+      "direction": "max"
+    },
+    {
+      "name": "everyday_flag_fraction",
+      "direction": "min"
+    },
+    {
+      "name": "exercise_recovery_flag_fraction",
+      "direction": "min"
+    },
+    {
+      "name": "seconds_per_1000_bursts",
+      "direction": "min"
+    }
+  ],
+  "baseline_task": "arousal-baseline-engine",
+  "floor_tasks": [
+    "arousal-chance"
+  ],
+  "reject_margin": 0.05,
+  "promote_margin": 0.05,
+  "pareto_min_gain": 0.02,
+  "pareto_tolerance": 0.0,
+  "constraints": [],
+  "budgets": {
+    "val_evals_per_task": 2,
+    "final_evals_per_candidate": 1,
+    "time_limit_seconds": 900
+  },
+  "contract_checks": [
+    "determinism",
+    "causality_perturbation",
+    "device_blind",
+    "one_score_per_burst_no_nans"
+  ],
+  "finalists": "At most three promoted candidates by the primary metric, plus the simplest promoted one. Each finalist is first reproduced from its frozen folder by a verification worker who did not write it.",
+  "known_when_written": [
+    "On version 1, the baseline rule scored at chance on dev (sensitivity 0.066 against 0.058 for random scores; AUROC 0.51).",
+    "Audit of the signal chain (dev only): in version 1, 'rest' included standing, typing and reading, where heart rate is about 10 bpm above seated baseline, and stress periods included preparation phases and tasks of about 30 seconds that a 5-minute schedule mostly misses. Movement before a burst was lower in stress than in rest because people sit during tasks, so a score built only from stillness reached sensitivity 0.20: a laboratory artefact.",
+    "Audit of the ceiling (dev only): a causal model on heart-rate dynamics with the previous one to three bursts, using no movement input, reached AUROC about 0.77 and sensitivity about 0.25 with whole-subject cross-validation; label permutation tests were significant. The sensitivity metric swung by about 0.06 between models with the same AUROC.",
+    "The benchmark verifier ran the version 1 baseline on the sealed val split in a trial (primary 0.004). No other use of val or final was made."
+  ],
+  "why_these_changes": "Scoring still bursts only matches the product ('aroused while still') and removes the stillness artefact. Seated rest is the fair comparison for a detector of arousal at rest, and firing on ordinary activity is now measured on its own axis instead of being mixed into rest. Sustained tasks are the ones a 5-minute schedule can observe. AUROC is the primary metric because it was far more stable than a tail sensitivity on this little data; the two operating points are kept as secondary metrics because a product needs a threshold.",
+  "limitations": [
+    "Public stress datasets are small, so intervals are wide. The margins are screening thresholds, not significance tests.",
+    "Laboratory stress stands in for the target state; no dataset here contains panic attacks.",
+    "Public data comes from a different wrist device than the band. Wrist-derived heart rate agreed with chest ECG at rest; wrist-derived variability did not.",
+    "The same subjects are in the same splits as in version 1, and the dev split was studied closely before version 2 was written. Val and final remain unseen by any candidate.",
+    "The band operating point (one flag a day) can be gamed by recognising the device from stream length, so stress_sensitivity_at_one_a_day is reported for information only and must be read together with a check that the candidate does not use time since the start of the stream."
+  ],
+  "ratified_readings": [
+    "A segment that a dataset names 'baseline' or 'meditation' counts as seated_rest even where posture is not stated (physionet and stress_predict baselines); 'rest' or 'relaxation' between tasks with no stated posture is 'everyday'. Most seated rest in the benchmark therefore rests on the word 'baseline', not on documented posture.",
+    "The WESAD baseline is documented as seated or standing with reading material and counts as 'everyday'; WESAD meditation is seated_rest.",
+    "Public replicates are presented with rotated start, and about half of them in reversed order with jittered times, so that a burst's position in the session cannot reveal its state. In a reversed replicate, 'earlier bursts' are later in real time. Scores built on a rise in heart rate are therefore tested partly on time running backward, which makes the primary metric conservative for them.",
+    "A burst belonging to several segments takes the state with priority sustained stress, hyperventilation, brief stress, anticipation, exercise, everyday, seated rest. Rest or everyday bursts within 600 s after a stress task are 'post_stress' and are not scored as rest.",
+    "seconds_per_1000_bursts is one wall-time measurement and varies two to three times with machine load; it only separates candidates that differ by an order of magnitude."
+  ],
+  "amendments": [
+    {
+      "when": "2026-12-05, before freeze of version 2",
+      "what": "stress_sensitivity_at_one_a_day was removed from the Pareto axes and exercise_recovery_flag_fraction added. It is still computed and reported.",
+      "why": "The benchmark's verifier and maintainer showed that a score using no heart information, only how long a stream is (public streams last hours, band streams last weeks), reaches 0.47 on that metric against 0.01 for chance, because the band threshold can be gamed by recognising the device. The device-blind check does not catch it. The primary metric is unaffected.",
+      "known_at_the_time": "The v2 build, verification and fix reports; the dev-split results that eight round-1 candidates' authors reported for themselves (all about 0.69 on the primary). No candidate had been evaluated on the sealed val or final split of version 2."
+    }
+  ]
+}

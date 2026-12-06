@@ -1,0 +1,334 @@
+/* Shared components. Class names are the contract: see DESIGN.md before renaming anything. */
+
+/* ---------- PANEL: dark glass, lit by the data inside it. (.window is the old name; both work.) ---------- */
+.panel, .window {
+  position: relative; isolation: isolate; border-radius: var(--r-glass); color: var(--ink);
+  background: var(--glass); box-shadow: var(--e-glass);
+}
+.panel::before, .window::before {          /* the hairline gradient edge */
+  content: ""; position: absolute; inset: 0; z-index: 2; border-radius: inherit; padding: 1px; pointer-events: none; background: var(--glass-edge);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+          mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.panel::after, .window::after {            /* grain, and a warm glow rising from the bottom-right corner */
+  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+  background: radial-gradient(60% 80% at 100% 100%, rgba(255, 107, 44, 0.16), transparent 70%), radial-gradient(50% 70% at 0% 0%, rgba(95, 44, 224, 0.22), transparent 70%), var(--grain-soft);
+}
+.panel--pad { padding: var(--s5); }
+@media (min-width: 1024px) { .panel--pad { padding: var(--s6) var(--s7); } }
+
+/* ---------- Buttons ---------- */
+.btn {
+  position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 44px; padding: 0 18px; border-radius: var(--r-pill);
+  font: 640 var(--fs-4)/1 var(--font-display); font-stretch: 104%; white-space: nowrap;
+  background: var(--ink); color: var(--night-1);
+  transition: transform var(--t-press) var(--ease-out), background-color var(--t-fast) ease, box-shadow var(--t-fast) ease;
+}
+.btn:active { transform: scale(0.97); }
+.btn--quiet, .btn--onwindow.btn--quiet { background: rgba(196, 192, 236, 0.08); color: var(--ink); box-shadow: inset 0 0 0 1px var(--rule-strong); }
+.btn--onwindow { background: var(--ink); color: var(--night-1); }
+.btn[disabled], .btn[aria-disabled="true"] { opacity: 0.55; cursor: default; }
+.btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.btn.is-busy svg { animation: spin 0.7s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover { box-shadow: var(--glow-hot); }
+  .btn--quiet:hover { background: rgba(196, 192, 236, 0.16); box-shadow: inset 0 0 0 1px var(--ink-2); }
+}
+
+/* Segmented switch (two or three options) */
+.seg { display: inline-flex; padding: 3px; border-radius: var(--r-pill); background: rgba(7, 9, 24, 0.6); box-shadow: inset 0 0 0 1px var(--rule); }
+.seg button { position: relative; min-height: 38px; padding: 0 16px; border-radius: var(--r-pill); font: 600 var(--fs-5)/1 var(--font-display); color: var(--ink-2); transition: background-color var(--t-fast) ease, color var(--t-fast) ease, transform var(--t-press) var(--ease-out); }
+.seg button::after { content: ""; position: absolute; inset: -4px 0; }
+.seg button:active { transform: scale(0.97); }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--night-1); }
+
+/* Status chip: a plain fact about the data, not a grade */
+.chip { display: inline-flex; align-items: center; gap: 8px; min-height: 30px; padding: 0 12px; border-radius: var(--r-pill); font-size: var(--fs-5); line-height: 1; color: var(--ink-2); background: rgba(7, 9, 24, 0.55); box-shadow: inset 0 0 0 1px var(--rule); white-space: nowrap; }
+.chip::before { content: ""; width: 8px; height: 8px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--warn); }
+.chip--fresh::before { background: var(--ok); box-shadow: 0 0 10px var(--ok); }
+.chip--label::before { display: none; }
+.chip--sim { color: var(--ink); font-weight: 700; letter-spacing: 0.06em; background: repeating-linear-gradient(135deg, transparent 0 5px, rgba(196, 192, 236, 0.16) 5px 6px), rgba(7, 9, 24, 0.55); }
+.chip--sim::before { display: none; }
+
+/* ---------- CLAIM + RECEIPT TAB: any statement that can be opened ---------- */
+.claim { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; }
+.claim > p, .claim > span { flex: 1 1 16rem; }
+.receipt-tab {                 /* a slip of warm paper poking out of the dark, torn along its lower edge */
+  --zz: 4px;
+  position: relative; display: inline-flex; align-items: center; gap: 9px; flex: none;
+  height: 38px; padding: 0 14px 5px; margin-bottom: 2px;
+  font: 700 0.8125rem/1 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--paper-ink);
+  filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.6)) drop-shadow(0 0 14px rgba(255, 180, 46, 0.16));
+  transform: rotate(-1.5deg); transition: transform var(--t-fast) var(--ease-out), filter var(--t-fast) ease;
+}
+.receipt-tab::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; background: var(--grain-ink), linear-gradient(180deg, #FBF6E9, var(--paper) 60%, var(--paper-2));
+  -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / calc(2 * var(--zz)) 100%;
+          mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / calc(2 * var(--zz)) 100%;
+}
+.receipt-tab::after { content: ""; position: absolute; inset: -5px -4px; }   /* 44px touch target */
+.receipt-tab > span:first-child::after { content: ""; display: inline-block; width: 0.5em; height: 0.5em; margin-left: 0.55em; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translateY(-0.2em) rotate(45deg); opacity: 0.7; }
+.receipt-tab__grade { padding-left: 9px; border-left: 1.5px dashed var(--paper-rule); font-weight: 800; }
+.receipt-tab__grade[data-grade="held"] { color: var(--stamp-held); }
+.receipt-tab__grade[data-grade="weak"] { color: var(--stamp-weak); }
+.receipt-tab__grade[data-grade="stopped"] { color: var(--stamp-stopped); }
+.receipt-tab:active { transform: rotate(-1.5deg) translateY(2px) scale(0.98); }
+@media (hover: hover) and (pointer: fine) {
+  .receipt-tab:hover { transform: rotate(0deg) translateY(-3px); filter: drop-shadow(0 14px 14px rgba(0, 0, 0, 0.6)) drop-shadow(0 0 22px rgba(255, 180, 46, 0.32)); }
+}
+
+/* ---------- STAMP: the grade, in stamp ink on paper ---------- */
+.stamp {
+  display: inline-block; padding: 6px 11px 5px; border: 2.5px solid currentColor; border-radius: 6px;
+  font: 800 1.0625rem/1 var(--font-display); font-stretch: 112%; letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap;
+  transform: rotate(-7deg); box-shadow: inset 0 0 0 1.5px var(--paper), inset 0 0 0 2.5px currentColor; mix-blend-mode: multiply;
+  -webkit-mask: radial-gradient(circle at 22% 30%, #0000 0 1.1px, #000 1.6px) 0 0 / 9px 7px, radial-gradient(circle at 70% 75%, #0000 0 0.9px, #000 1.4px) 3px 2px / 11px 9px;
+          mask: radial-gradient(circle at 22% 30%, #0000 0 1.1px, #000 1.6px) 0 0 / 9px 7px, radial-gradient(circle at 70% 75%, #0000 0 0.9px, #000 1.4px) 3px 2px / 11px 9px;
+  -webkit-mask-composite: source-in; mask-composite: intersect;
+}
+.stamp[data-grade="held"] { color: var(--stamp-held); }
+.stamp[data-grade="weak"] { color: var(--stamp-weak); }
+.stamp[data-grade="stopped"] { color: var(--stamp-stopped); }
+.stamp[data-grade="none"] { color: var(--paper-ink-3); }
+.stamp--sm { font-size: 0.75rem; padding: 4px 7px 3px; border-width: 2px; box-shadow: none; transform: rotate(-4deg); }
+.stamp--xl { font-size: clamp(1.5rem, 1.2rem + 1.4vw, 2.25rem); padding: 10px 18px 8px; border-width: 4px; border-radius: 9px; box-shadow: inset 0 0 0 2.5px var(--paper), inset 0 0 0 4px currentColor; }
+@keyframes stamp-in { from { opacity: 0; transform: rotate(-7deg) scale(1.9); } to { opacity: 1; transform: rotate(-7deg) scale(1); } }
+
+/* ---------- PAPER: the material of proof. Anything on it uses paper inks. ---------- */
+.on-paper { color: var(--paper-ink); background: var(--grain-ink), linear-gradient(100deg, var(--paper-2), #FBF6E9 12%, var(--paper) 52%, #F8F1E2 88%, var(--paper-2)); }
+.on-paper .small, .on-paper p { color: var(--paper-ink-2); }
+.on-paper .micro { color: var(--paper-ink-3); }
+
+/* ---------- RECEIPT: the proof, printed ---------- */
+.sheet { position: fixed; inset: 0; z-index: 80; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: transparent; color: inherit; overflow: hidden; }
+.sheet::backdrop { background: transparent; }
+.sheet__scrim { position: absolute; inset: 0; background: radial-gradient(60% 50% at 50% 100%, rgba(255, 107, 44, 0.16), transparent 70%), rgba(3, 4, 12, 0.78); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); opacity: 0; transition: opacity var(--t-sheet) var(--ease-drawer); }
+.sheet__feed {
+  position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; pointer-events: none;
+  padding: 0 10px; transform: translateY(104%); transition: transform var(--t-sheet) var(--ease-drawer);
+  filter: drop-shadow(0 -14px 40px rgba(0, 0, 0, 0.7)) drop-shadow(0 0 60px rgba(255, 180, 46, 0.12));
+}
+.sheet__feed > * { pointer-events: auto; }
+.sheet.is-open .sheet__scrim { opacity: 1; }
+.sheet.is-open .sheet__feed { transform: none; }
+.sheet.is-dragging .sheet__feed, .sheet.is-dragging .sheet__scrim { transition: none; }
+.sheet.is-closing .sheet__feed, .sheet.is-closing .sheet__scrim { transition-duration: 300ms; }
+@media (min-width: 720px) { .sheet__feed { top: 0; align-items: center; padding: 24px; } }
+
+.receipt {
+  --zz: 7px;
+  position: relative; width: min(100%, 440px); max-height: min(90dvh, 900px); display: flex; flex-direction: column;
+  color: var(--paper-ink); background: var(--grain-ink), linear-gradient(100deg, var(--paper-2), #FBF6E9 10%, var(--paper) 50%, #F9F2E3 90%, var(--paper-2));
+  font: 500 0.9375rem/1.42 var(--font-mono); font-variant-numeric: tabular-nums;
+  -webkit-mask: conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / calc(2 * var(--zz)) 51% repeat-x, linear-gradient(#000 0 0) bottom / 100% 50% no-repeat;
+          mask: conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / calc(2 * var(--zz)) 51% repeat-x, linear-gradient(#000 0 0) bottom / 100% 50% no-repeat;
+}
+@media (min-width: 720px) {
+  .receipt {
+    -webkit-mask: conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / calc(2 * var(--zz)) 51% repeat-x, conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / calc(2 * var(--zz)) 51% repeat-x;
+            mask: conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / calc(2 * var(--zz)) 51% repeat-x, conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / calc(2 * var(--zz)) 51% repeat-x;
+  }
+}
+.receipt__grab { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 22px 22px 8px; cursor: grab; touch-action: none; }
+.receipt__grab:active { cursor: grabbing; }
+.receipt__brand { font: 800 1rem/1 var(--font-display); font-stretch: 116%; letter-spacing: 0.04em; text-transform: uppercase; }
+.receipt__close { position: relative; min-height: 34px; padding: 0 12px; font: 700 0.8125rem/1 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; box-shadow: inset 0 0 0 1.5px var(--paper-ink); border-radius: 4px; transition: transform var(--t-press) var(--ease-out), background-color var(--t-fast) ease, color var(--t-fast) ease; }
+.receipt__close::after { content: ""; position: absolute; inset: -6px; }
+.receipt__close:active { transform: scale(0.96); }
+@media (hover: hover) and (pointer: fine) { .receipt__close:hover { background: var(--paper-ink); color: var(--paper); } }
+.receipt__roll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 4px 22px calc(28px + env(safe-area-inset-bottom, 0px)); scrollbar-width: thin; scrollbar-color: var(--paper-ink-3) transparent; }
+.receipt__print { animation: print-lines 820ms steps(28, end) 180ms both; }
+@keyframes print-lines { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
+.receipt h2 { font: 700 1.25rem/1.15 var(--font-mono); letter-spacing: 0.02em; text-transform: uppercase; text-wrap: balance; padding-right: 8px; }
+.receipt h3 { font: 700 0.8125rem/1.3 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 4px; color: var(--paper-ink-2); }
+.receipt p { max-width: none; }
+.receipt__head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; align-items: start; padding-top: 6px; }
+.receipt__head .stamp { margin: 6px 2px 0 0; animation: stamp-in 280ms var(--ease-overshoot) 1020ms both; }
+.receipt__meta { grid-column: 1 / -1; font-size: 0.8125rem; color: var(--paper-ink-3); overflow-wrap: anywhere; }
+.receipt__cut { border: 0; border-top: 1.5px dashed var(--paper-rule); margin: 14px 0 12px; }
+.receipt__item { padding: 7px 0; border-bottom: 1px dotted var(--paper-rule); }
+.receipt__item:last-child { border-bottom: 0; }
+.receipt__item dt { font-weight: 700; overflow-wrap: anywhere; }
+.receipt .who { color: var(--paper-ink-3); font-size: 0.8125rem; }
+.receipt__row { display: flex; align-items: baseline; gap: 6px; }
+.receipt__row::before { content: ""; order: 1; flex: 1 1 auto; min-width: 12px; border-bottom: 1.5px dotted var(--paper-rule); transform: translateY(-3px); }
+.receipt__row > span:first-child { order: 0; color: var(--paper-ink-2); }
+.receipt__row > span:last-child { order: 2; text-align: right; font-weight: 700; }
+.receipt__quote { padding: 10px 12px; background: rgba(27, 25, 48, 0.07); border-radius: var(--r-cut); }
+.receipt__grade { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; align-items: center; }
+.receipt__barcode { height: 46px; margin: 16px 0 6px; background: var(--paper-ink); }
+.receipt__foot { text-align: center; font-size: 0.8125rem; color: var(--paper-ink-3); }
+html[data-motion="reduce"] .receipt__print, html[data-motion="reduce"] .receipt__head .stamp { animation: none; }
+
+/* ---------- RANGE BAR: one person's own 80% range, lit, with their nights placed on it ---------- */
+.rangebar { display: grid; gap: var(--s3) var(--s6); align-items: center; }
+.rangebar__label { display: grid; gap: 6px; }
+.rangebar__label h3 { color: var(--ink-2); font-weight: 560; }
+.rangebar__value { font-size: var(--fs-num); }
+.rangebar__plot { position: relative; min-width: 0; outline-offset: 6px; border-radius: 8px; cursor: crosshair; touch-action: pan-y; }
+.rangebar__plot svg { width: 100%; height: 92px; overflow: visible; }
+.rangebar__track { opacity: 0.26; }
+.rangebar__band { transform-box: fill-box; transform-origin: center; filter: drop-shadow(0 0 12px rgba(242, 53, 124, 0.55)) drop-shadow(0 0 30px rgba(255, 107, 44, 0.3)); }
+.rangebar__mid { stroke: var(--ink); stroke-width: 2; stroke-linecap: round; }
+.rangebar__tick { font: 500 13px/1 var(--font-text); fill: var(--ink-3); font-variant-numeric: tabular-nums; }
+.rangebar__tick--edge { fill: var(--ink); font-weight: 700; }
+.rangebar__dot { fill: var(--ink); stroke: var(--night-0); stroke-width: 2.5; transform-box: fill-box; transform-origin: center; }
+.rangebar__dot.is-latest { stroke-width: 3; }
+.rangebar__dot.is-active { fill: var(--heat-6); }
+.rangebar__halo { fill: none; stroke: var(--heat-6); stroke-width: 1.5; opacity: 0; transition: opacity var(--t-fast) ease; }
+.rangebar__halo.is-active { opacity: 1; }
+.rangebar__read { min-height: 3em; font-size: var(--fs-4); color: var(--ink-2); }
+.rangebar__read b { color: var(--ink); }
+@media (min-width: 900px) {
+  .rangebar { grid-template-columns: minmax(200px, 3fr) minmax(0, 6fr) minmax(210px, 3fr); }
+  .rangebar__read { min-height: 0; }
+}
+/* entrance, once, when the bar scrolls into view: the band lights up from its middle, then the nights drop in */
+.reveal .rangebar__band { transform: scaleX(0); opacity: 0; transition: transform 700ms var(--ease-out), opacity 300ms ease; }
+.reveal .rangebar__dot { opacity: 0; transform: translateY(-16px); transition: opacity 240ms ease, transform 460ms var(--ease-overshoot); transition-delay: calc(280ms + var(--i, 0) * 36ms); }
+.reveal:not(.is-in) .rangebar__halo { opacity: 0; }
+.reveal.is-in .rangebar__band { transform: none; opacity: 1; }
+.reveal.is-in .rangebar__dot { opacity: 1; transform: none; }
+
+/* ---------- Slider: a thermal track with a glass thumb ---------- */
+.slider { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 48px; margin: 0; background: transparent; cursor: grab; touch-action: pan-y; }
+.slider:active { cursor: grabbing; }
+.slider::-webkit-slider-runnable-track { height: 10px; border-radius: 5px; background: linear-gradient(90deg, transparent var(--fill, 50%), rgba(3, 4, 12, 0.68) var(--fill, 50%)), var(--heat-ramp); box-shadow: inset 0 0 0 1px var(--rule), 0 0 22px rgba(242, 53, 124, 0.3); }
+.slider::-moz-range-track { height: 10px; border-radius: 5px; background: rgba(3, 4, 12, 0.78); box-shadow: inset 0 0 0 1px var(--rule); }
+.slider::-moz-range-progress { height: 10px; border-radius: 5px; background: var(--heat-ramp); }
+.slider::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 34px; height: 34px; margin-top: -12px; border-radius: 50%; background: radial-gradient(circle, var(--night-0) 0 5px, var(--ink) 6px); box-shadow: 0 0 0 5px rgba(245, 242, 252, 0.16), 0 0 26px rgba(255, 244, 190, 0.6), 0 6px 14px rgba(0, 0, 0, 0.6); transition: transform var(--t-press) var(--ease-out); }
+.slider::-moz-range-thumb { width: 30px; height: 30px; border: 0; border-radius: 50%; background: radial-gradient(circle, var(--night-0) 0 5px, var(--ink) 6px); box-shadow: 0 0 0 5px rgba(245, 242, 252, 0.16), 0 0 26px rgba(255, 244, 190, 0.6); }
+.slider:active::-webkit-slider-thumb { transform: scale(1.14); }
+.slider:focus-visible { outline: none; }
+.slider:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--heat-6); outline-offset: 5px; }
+.slider:focus-visible::-moz-range-thumb { outline: 2px solid var(--heat-6); outline-offset: 5px; }
+
+/* ---------- Chart furniture: lines of light on night. Gradients come from heatGradient() in js/ui/heat.js ---------- */
+.chart { position: relative; }
+.chart svg { width: 100%; height: auto; overflow: visible; }
+.chart__grid { stroke: var(--rule); stroke-width: 1; }
+.chart__axis { stroke: var(--rule-strong); stroke-width: 1; }
+.chart__tick { font: 500 13px/1 var(--font-text); fill: var(--ink-3); font-variant-numeric: tabular-nums; }
+.chart__label { font: 700 13px/1 var(--font-text); fill: var(--ink); }
+.chart__line { fill: none; stroke: var(--line, var(--ink)); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.chart__line--glow { filter: drop-shadow(0 0 8px rgba(242, 53, 124, 0.7)) drop-shadow(0 0 22px rgba(255, 107, 44, 0.35)); }
+.chart__band { stroke: none; opacity: 0.2; }
+.chart__dot { fill: var(--night-0); stroke: var(--ink); stroke-width: 2; }
+.chart__dot.is-active { fill: var(--heat-6); stroke: var(--heat-6); }
+
+.legend-heat { display: grid; gap: 6px; min-width: 150px; font-size: var(--fs-5); color: var(--ink-2); }
+.legend-heat__bar { height: 8px; border-radius: 4px; background: var(--heat-ramp); box-shadow: 0 0 18px rgba(242, 53, 124, 0.45); }
+.legend-heat__ticks { display: flex; justify-content: space-between; font-variant-numeric: tabular-nums; }
+
+/* Hover readout that follows the pointer (one shared element, #tip) */
+.tip { position: fixed; z-index: 90; left: 0; top: 0; max-width: 260px; padding: 9px 12px; border-radius: 12px; background: rgba(12, 15, 37, 0.92); color: var(--ink-2); font-size: var(--fs-5); line-height: 1.35; pointer-events: none; box-shadow: inset 0 0 0 1px var(--rule-strong), var(--e-float); will-change: transform; }
+.tip b { color: var(--ink); font-family: var(--font-display); font-stretch: 80%; font-weight: 720; font-size: 1.5em; font-variant-numeric: tabular-nums; }
+.tip[hidden] { display: none; }
+
+/* ---------- THERMAL MAP: js/ui/thermal.js. A lit heat field with true contour lines, full bleed. ---------- */
+.thermal { position: relative; overflow: hidden; background: var(--night-0); --map-top: 0px; --map-bottom: 30px; }
+.thermal__plot { position: absolute; left: 0; right: 0; top: var(--map-top); bottom: var(--map-bottom); }
+.thermal__void { position: absolute; inset: 0; opacity: 0.55; background: radial-gradient(circle, rgba(196, 192, 236, 0.5) 0 1px, transparent 1.6px) 0 0 / calc(100% / var(--cols)) calc(100% / var(--rows)); }
+.thermal__plot canvas { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
+.thermal__bloom { filter: blur(34px) saturate(1.7) brightness(1.25); opacity: 0.7; transform: scale(1.04); animation: thermal-breathe 9s ease-in-out 3s infinite alternate; }
+.thermal__glow { filter: blur(12px) saturate(1.4); opacity: 0.18; mix-blend-mode: screen; }
+@keyframes thermal-breathe { to { opacity: 0.45; } }
+.thermal__lines { mix-blend-mode: screen; }
+.thermal__sweep { position: absolute; inset: -10% -40%; pointer-events: none; mix-blend-mode: overlay; opacity: 0;
+  background: linear-gradient(105deg, transparent 42%, rgba(255, 244, 190, 0.55) 49%, rgba(255, 255, 255, 0.8) 50%, rgba(255, 244, 190, 0.55) 51%, transparent 58%);
+  animation: thermal-sweep 1300ms var(--ease-in-out) 1750ms 1 both; }
+@keyframes thermal-sweep { 0% { transform: translateX(-70%); opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } 100% { transform: translateX(70%); opacity: 0; } }
+.thermal__grain { position: absolute; inset: 0; pointer-events: none; background: var(--grain); opacity: 0.22; mix-blend-mode: overlay; }
+.thermal__shade { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(3, 4, 12, 0.72), transparent 16%), radial-gradient(120% 90% at 50% 40%, transparent 55%, rgba(3, 4, 12, 0.5)); }
+.thermal__lab { position: absolute; font-size: 12px; line-height: 1; color: var(--ink-2); white-space: nowrap; pointer-events: none; font-variant-numeric: tabular-nums; text-shadow: 0 1px 3px var(--night-0), 0 0 10px var(--night-0); animation: thermal-fade 600ms ease 1100ms backwards; }
+@keyframes thermal-fade { from { opacity: 0; } }
+.thermal__lab--day { right: 8px; transform: translateY(-50%); padding: 3px 7px; border-radius: 999px; background: rgba(3, 4, 12, 0.5); text-shadow: none; }
+.thermal__lab--level { transform: translate(-50%, -50%); padding: 3px 6px; border-radius: 999px; background: rgba(3, 4, 12, 0.62); color: var(--ink); font-weight: 700; font-size: 11px; text-shadow: none; animation-delay: 1900ms; }
+.thermal__lab--gap { left: 74%; transform: translate(-50%, -50%); color: var(--ink-3); letter-spacing: 0.04em; }
+.thermal__axis { position: absolute; left: 0; right: 0; bottom: 0; height: var(--map-bottom); border-top: 1px solid var(--rule); background: var(--night-0); }
+.thermal__axis span { position: absolute; top: 0; height: 100%; display: flex; align-items: center; padding-left: 8px; border-left: 1px solid var(--rule-strong); font-size: 12px; color: var(--ink-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.thermal__hit { position: absolute; inset: 0; cursor: crosshair; touch-action: pan-y; }
+.thermal__hit:focus-visible { outline-offset: -4px; }
+.thermal__cross { position: absolute; pointer-events: none; background: rgba(245, 242, 252, 0.5); opacity: 0; transition: opacity var(--t-fast) ease; }
+.thermal__cross--h { left: 0; right: 0; top: 0; height: 1px; }
+.thermal__cross--v { top: 0; bottom: 0; left: 0; width: 1px; }
+.thermal__pin { position: absolute; left: 0; top: 0; width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%; pointer-events: none; box-shadow: 0 0 0 2px var(--ink), 0 0 0 7px rgba(245, 242, 252, 0.2), 0 0 24px rgba(255, 255, 255, 0.7); opacity: 0; transition: opacity var(--t-fast) ease; }
+.thermal.is-probing .thermal__cross, .thermal.is-probing .thermal__pin { opacity: 1; }
+/* the latest reading: a ripple where it sits in the fortnight */
+.thermal__now { position: absolute; width: 0; height: 0; pointer-events: none; }
+.thermal__now i { position: absolute; left: -7px; top: -7px; width: 14px; height: 14px; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 3px rgba(3, 4, 12, 0.7), 0 0 22px 4px rgba(255, 255, 255, 0.85); }
+.thermal__now b { position: absolute; left: -60px; top: -60px; width: 120px; height: 120px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px rgba(245, 242, 252, 0.9), 0 0 18px rgba(245, 242, 252, 0.35); opacity: 0; transform: scale(0.12); animation: thermal-ripple 3600ms cubic-bezier(0.2, 0.6, 0.35, 1) 900ms infinite; }
+.thermal__now b:nth-of-type(2) { animation-delay: 2100ms; }
+.thermal__now b:nth-of-type(3) { animation-delay: 3300ms; }
+@keyframes thermal-ripple { 0% { transform: scale(0.12); opacity: 0.95; } 100% { transform: scale(1); opacity: 0; } }
+.thermal__now span { position: absolute; right: 18px; top: -9px; padding: 3px 8px; border-radius: 999px; font-size: 12px; line-height: 1; font-weight: 700; white-space: nowrap; color: var(--night-0); background: var(--ink); }
+.thermal__none { position: absolute; inset: 0; display: grid; place-items: center; padding: var(--s6); text-align: center; color: var(--ink-2); }
+html[data-motion="reduce"] .thermal__bloom { animation: none; }
+html[data-motion="reduce"] .thermal__sweep { display: none; }
+html[data-motion="reduce"] .thermal__now b { animation: none; opacity: 0.6; transform: scale(0.5); }
+html[data-motion="reduce"] .thermal__now b:nth-of-type(n+2) { display: none; }
+@media (min-width: 1024px) {
+  .thermal { --map-bottom: 34px; }
+  .thermal__lab { font-size: 13px; }
+  .thermal__lab--day { right: 12px; }
+  .thermal__lab--day:first-child { display: none; }      /* it sits under the sync pill */
+  .thermal__lab--gap { left: 89%; }
+  .thermal__axis span { font-size: 13px; padding-left: 10px; }
+  .thermal__now b { left: -90px; top: -90px; width: 180px; height: 180px; }
+}
+@media (max-width: 1023px) { .thermal__lab--day:nth-of-type(3n + 2), .thermal__lab--day:nth-of-type(3n) { display: none; } }
+
+/* ---------- Empty state (placeholder screens use it): a glass panel with rings still being drawn ---------- */
+.empty { position: relative; isolation: isolate; overflow: hidden; display: grid; justify-items: start; gap: var(--s4); margin-top: var(--s5); padding: var(--s7) var(--s5); border-radius: var(--r-glass); background: var(--glass); box-shadow: var(--e-glass), inset 0 0 0 1px var(--rule); }
+.empty::before { content: ""; position: absolute; z-index: -1; right: -18%; top: 50%; width: min(86vw, 640px); aspect-ratio: 1; transform: translateY(-50%);
+  background: repeating-radial-gradient(circle at 50% 50%, transparent 0 21px, rgba(255, 107, 44, 0.5) 21px 22.5px, transparent 22.5px 44px, rgba(242, 53, 124, 0.45) 44px 45.5px, transparent 45.5px 67px, rgba(95, 44, 224, 0.6) 67px 68.5px);
+  -webkit-mask: radial-gradient(circle at 50% 50%, #000 12%, transparent 68%); mask: radial-gradient(circle at 50% 50%, #000 12%, transparent 68%);
+  animation: empty-turn 60s linear infinite; }
+.empty::after { content: ""; position: absolute; z-index: -1; right: 6%; top: 50%; width: 220px; height: 220px; margin-top: -110px; border-radius: 50%; background: radial-gradient(circle, rgba(255, 180, 46, 0.5), rgba(242, 53, 124, 0.25) 45%, transparent 70%); filter: blur(30px); }
+@keyframes empty-turn { to { transform: translateY(-50%) scale(1.12); } }
+.empty svg { width: 44px; height: 44px; fill: none; stroke: var(--heat-5); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 10px rgba(255, 107, 44, 0.7)); }
+.empty h2 { font-size: clamp(1.5rem, 1.3rem + 1vw, 2.125rem); }
+.empty p { color: var(--ink-2); max-width: 46ch; }
+.empty li { max-width: 640px; }
+@media (min-width: 1024px) { .empty { padding: var(--s8) var(--s7); min-height: 380px; align-content: center; } }
+
+/* ---------- REFUSAL: "we tested this, it failed", printed on paper and stamped ---------- */
+.refusal { --zz: 7px; position: relative; display: grid; gap: var(--s3) var(--s6); align-items: center; padding: var(--s6) var(--s5) calc(var(--s6) + 8px); filter: var(--e-paper); }
+.refusal::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--grain-ink), linear-gradient(100deg, var(--paper-2), #FBF6E9 8%, var(--paper) 50%, #F9F2E3 92%, var(--paper-2));
+  -webkit-mask: conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / calc(2 * var(--zz)) 51% repeat-x, conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / calc(2 * var(--zz)) 51% repeat-x;
+          mask: conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / calc(2 * var(--zz)) 51% repeat-x, conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / calc(2 * var(--zz)) 51% repeat-x; }
+.refusal { color: var(--paper-ink); }
+.refusal h3 { font: 700 clamp(1.125rem, 1rem + 0.7vw, 1.5rem)/1.2 var(--font-mono); letter-spacing: 0.01em; text-transform: uppercase; }
+.refusal p { color: var(--paper-ink-2); font: 500 var(--fs-4)/1.5 var(--font-mono); max-width: 70ch; }
+.refusal__mark { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s5); }
+.refusal :focus-visible { outline-color: var(--paper-ink); }
+.refusal .receipt-tab { filter: none; box-shadow: none; }
+.refusal .receipt-tab::before { background: transparent; -webkit-mask: none; mask: none; box-shadow: inset 0 0 0 1.5px var(--paper-ink); border-radius: 4px; }
+.refusal .receipt-tab { height: 40px; padding-bottom: 0; transform: none; }
+.refusal .receipt-tab:focus-visible { outline: 2px solid var(--paper-ink); }
+@media (min-width: 900px) { .refusal { grid-template-columns: minmax(0, 1fr) auto; padding: var(--s7) var(--s8); } }
+/* (the paper is clipped, not the element itself: an element that clips itself to nothing never reports as in view) */
+.reveal.refusal::before { clip-path: inset(0 0 100% 0); }
+.reveal.refusal > * { opacity: 0; }
+.reveal.refusal.is-in::before { clip-path: inset(0 0 0 0); transition: clip-path 720ms steps(18, end); }
+.reveal.refusal.is-in > * { opacity: 1; transition: opacity 360ms ease 420ms; }
+.reveal.refusal .stamp { opacity: 0; }
+.reveal.refusal.is-in .stamp { opacity: 1; animation: stamp-in 300ms var(--ease-overshoot) 760ms backwards; }
+html[data-motion="reduce"] .reveal.refusal::before { clip-path: none; }
+html[data-motion="reduce"] .reveal.refusal .stamp { opacity: 1; animation: none; }
+
+/* generic one-shot reveals. .reveal-fade: opacity only (data marks). .reveal-rise: a panel settling into place. */
+.reveal-fade { opacity: 0; transition: opacity 480ms ease; }
+.reveal-fade.is-in { opacity: 1; }
+.reveal-rise { opacity: 0; transform: translateY(26px) scale(0.985); transition: opacity 520ms ease, transform var(--t-enter) var(--ease-out); }
+.reveal-rise.is-in { opacity: 1; transform: none; }
+
+/* ---------- SETTLE: one-shot entrances are switched off once they are over (app.js, reveal(), openSheet() add .is-settled),
+   so the final state never depends on frames arriving. Add every new one-shot entrance to this list. ---------- */
+.screen.is-settled, .is-settled .thermal__lab, .is-settled .thermal__sweep { animation: none; }
+.reveal.is-settled .rangebar__band, .reveal.is-settled .rangebar__dot, .reveal-fade.is-settled, .reveal-rise.is-settled, .reveal.refusal.is-settled::before, .reveal.refusal.is-settled > * { transition: none; }
+.reveal.refusal.is-settled .stamp { animation: none; }
+.sheet.is-settled .sheet__feed, .sheet.is-settled .sheet__scrim { transition: none; }
+.sheet.is-settled .receipt__print, .sheet.is-settled .receipt__head .stamp { animation: none; }

@@ -1,0 +1,30 @@
+// GRADES: the one editorial table in the app. A grade is a judgment on the sealed numbers in evidence.json,
+// written once here so every screen stamps the same thing. No numbers in these sentences: numbers come from the data.
+import { h } from "./dom.js";
+
+export const GRADE_LABEL = { held: "Held up", weak: "Weak", stopped: "Stopped", none: "Not graded" };
+
+export const GRADES = {
+  "pacer":               { grade: "held",    why: "Kept its accuracy on people it had never seen. Nobody has yet recorded paced breathing on the band itself." },
+  "breath":              { grade: "held",    why: "Held up at slow breathing rates on people it had never seen. Much less exact at normal rates." },
+  "breath-learned":      { grade: "held",    why: "Kept its overall accuracy on the final test. Runs in Python only, so this app does not use it." },
+  "arousal":             { grade: "weak",    why: "On the final test its interval reaches down to a coin flip. Shown only as a candidate moment, never as a stress measure." },
+  "rhythm":              { grade: "held",    why: "Kept its false-flag budget on people it had never seen. It has never been shown a real episode on the band." },
+  "baseline":            { grade: "held",    why: "The sleep-score part held up on sealed validation; the final test is still pending. For heart measures it adds nothing to your own average." },
+  "bursts":              { grade: "none",    why: "A fixed rule for cutting the data stream into readings. Nothing to test." },
+  "neg-heart-whatif":    { grade: "stopped", why: "Nothing beat a person's own average, so the app does not forecast heart measures." },
+  "neg-night-breathing": { grade: "stopped", why: "Stopped by its own rule, written down before the results existed. The app has no such screen." },
+  "neg-life-events":     { grade: "stopped", why: "The effect came from how the band computes the number, not from the body. Not shown." },
+  "fingerprint":         { grade: "held",    why: "Confirmed on the half of the data held in reserve." },
+};
+
+/** gradeFor("baseline") -> {grade: "held"|"weak"|"stopped"|"none", label, why} */
+export function gradeFor(key) {
+  const g = GRADES[key] || { grade: "none", why: "No grade recorded for this entry." };
+  return { ...g, label: GRADE_LABEL[g.grade] };
+}
+/** stamp("held") or stamp("baseline") -> <span class="stamp" data-grade="held">Held up</span> */
+export function stamp(gradeOrKey, { small = false } = {}) {
+  const grade = GRADE_LABEL[gradeOrKey] ? gradeOrKey : gradeFor(gradeOrKey).grade;
+  return h("span", { class: "stamp" + (small ? " stamp--sm" : ""), dataset: { grade } }, GRADE_LABEL[grade]);
+}

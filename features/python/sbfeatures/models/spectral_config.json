@@ -1,0 +1,26 @@
+{
+ "features": [
+  "hr",
+  "q",
+  "nbeats",
+  "logtot",
+  "frac_slow",
+  "frac_fast",
+  "sdnn_log",
+  "n_peaks",
+  "f",
+  "rank",
+  "lp_rel",
+  "lp_abs",
+  "pfrac",
+  "h2",
+  "sub2",
+  "width",
+  "is_slow",
+  "lp_rel_slowbest",
+  "lp_rel_fastbest",
+  "h3",
+  "acorr"
+ ],
+ "slow_boost": 0.1
+}

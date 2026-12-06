@@ -1,0 +1,112 @@
+{
+  "track": "breath",
+  "version": 1,
+  "registered": "2026-12-05, before any candidate was evaluated",
+  "objective": "Estimate breathing rate in breaths per minute from one band-format burst: 45 to 60 seconds of beat-to-beat intervals (input 'ibi') and, optionally, the optical pulse signal at 50 Hz for the same seconds (input 'ppg'). The product use is checking that guided slow breathing worked, so accuracy at slow rates matters as much as accuracy overall. A candidate may decline to answer for a burst.",
+  "unit_of_independence": "subject",
+  "evidence": {
+    "labelled": "Public recordings with a reference breathing signal or annotated breaths, cut into bursts and resampled to band format. The reference rate for a burst is computed from the reference signal over the same seconds."
+  },
+  "primary": {
+    "name": "mae_all",
+    "direction": "min",
+    "definition": "Absolute error in breaths per minute for every burst that has a reference; a declined burst is scored as if the answer were 15. Mean within each subject, then mean over subjects. 95% interval by bootstrap over subjects."
+  },
+  "secondary": [
+    {
+      "name": "mae_slow",
+      "direction": "min",
+      "definition": "The same error over bursts whose reference rate is 9 or below, over subjects that have such bursts."
+    },
+    {
+      "name": "slow_call_balanced_accuracy",
+      "direction": "max",
+      "definition": "Balanced accuracy of calling a burst slow (estimate at or below 8) against the reference being at or below 8."
+    },
+    {
+      "name": "coverage",
+      "direction": "max",
+      "definition": "Fraction of bursts answered."
+    },
+    {
+      "name": "mae_answered",
+      "direction": "min",
+      "definition": "Error over answered bursts only."
+    },
+    {
+      "name": "seconds_per_1000_bursts",
+      "direction": "min",
+      "definition": "Wall time of the evaluator's run divided by bursts scored."
+    }
+  ],
+  "pareto_axes": [
+    {
+      "name": "mae_all",
+      "direction": "min"
+    },
+    {
+      "name": "mae_slow",
+      "direction": "min"
+    },
+    {
+      "name": "seconds_per_1000_bursts",
+      "direction": "min"
+    }
+  ],
+  "baseline_task": "breath-baseline-engine",
+  "reject_margin": 0.5,
+  "promote_margin": 0.5,
+  "pareto_tolerance": 0.1,
+  "budgets": {
+    "val_evals_per_task": 2,
+    "final_evals_per_candidate": 1,
+    "time_limit_seconds": 900
+  },
+  "contract_checks": [
+    "determinism",
+    "one_answer_per_burst"
+  ],
+  "reporting": "Results are reported separately for candidates that use only 'ibi' and those that also use 'ppg', because the first works on every data route and the second only where raw optical data is available.",
+  "finalists": "The three promoted candidates with the best primary metric on val, which include the best that uses only 'ibi' (breath-r1-ppg-fusion-bb9fb86f, breath-r2-combine-b-fe2d23ab, breath-r2-combine-b-6e4f163c), plus two simpler verified candidates added by amendment for reporting: breath-r1-spectral-harmonic-a9df5da9 (one fitted selector) and breath-r1-ar-counting-7b825e28 (no fitted parameters, best slow-rate error on val). All five are evaluated once on final and all five results are reported; no choice among them is made from the final results.",
+  "limitations": [
+    "Reference breathing in public data is mostly spontaneous and often from patients; slow paced breathing is under-represented unless a dataset with it is found.",
+    "Beat intervals in public data are derived from other sensors than the band's, so the band's own timing error is not represented."
+  ],
+  "floor_tasks": [
+    "breath-constant-15"
+  ],
+  "pareto_min_gain": 0.1,
+  "constraints": [
+    {
+      "metric": "mae_slow",
+      "op": "<=",
+      "value": 2.0
+    },
+    {
+      "metric": "coverage",
+      "op": ">=",
+      "value": 0.8
+    }
+  ],
+  "ratified_readings": [
+    "The intervals input is the field rr_ms; candidate.json declares it as 'ibi'. Every burst is 45 seconds.",
+    "slow_call_balanced_accuracy and coverage are pooled over bursts; mae metrics are means within subject, then over subjects.",
+    "mae_slow is taken over subjects that have slow bursts.",
+    "Bursts whose reference was ambiguous were removed when the benchmark was built (about 65% of windows), so the benchmark covers regular breathing.",
+    "Results are reported separately for candidates using only intervals and those also using the optical signal."
+  ],
+  "amendments": [
+    {
+      "when": "2026-12-05, before freeze",
+      "what": "Adjudication now compares a candidate with the reference r = the best primary value among the baseline and the floor tasks on the same split. Rule 1: worse than r by more than reject_margin is rejected. Rule 2: better than r by at least promote_margin, and meeting every constraint, is promoted. Rule 3: otherwise promoted only if non-dominated on the Pareto axes, better than r by at least pareto_min_gain, and meeting every constraint. Otherwise held. pareto_tolerance is no longer used. Contract checks also run at evaluate.",
+      "why": "Always answering 15 scored better than the baseline on mae_all (4.46 against 5.26 on dev) while being useless at slow rates, so a promotion needs the slow-rate constraint and must beat the constant too.",
+      "known_at_the_time": "Made on 2026-12-05 before the protocol was frozen and before any competing candidate existed. Known at the time: the baseline's and the trivial comparator's scores on dev (and, from the benchmark verifier's own trial, on val), and the builders' and verifiers' reports. No other candidate had been evaluated."
+    },
+    {
+      "when": "2026-12-05, after val and before any final evaluation",
+      "what": "Two finalists were added to the three the original rule selects, and the rule now says that every finalist's final result is reported with no selection afterwards.",
+      "why": "Independent verification showed that the learned estimators' slow-rate accuracy comes mostly from one dataset of metronome-paced breathing; on slow breathing that does not look like that dataset they are biased upward by about 2 breaths a minute or more, on optical and ECG intervals alike, while the estimator with no fitted parameters is not. The product's use is slow breathing on an optical band, so the final report needs the simple estimators beside the learned ones.",
+      "known_at_the_time": "All val results (see the registry), the verifiers' reports on six finalists and bases, and the band reality check. No final evaluation had been run for this track."
+    }
+  ]
+}

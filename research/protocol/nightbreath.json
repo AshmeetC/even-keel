@@ -1,0 +1,47 @@
+{
+  "track": "nightbreath",
+  "version": 1,
+  "registered": "2026-12-05, before any data for this track was downloaded and before any candidate existed.",
+  "objective": "From one night of band-format sleep data (a burst of about 60 seconds of beat-to-beat intervals every 2 minutes, in time order), produce (a) a score for each burst saying how likely those seconds contain disordered breathing (an apnea or hypopnea), and (b) one index for the night. Screening is retrospective, so a candidate may use the whole night when scoring any burst, but nothing from other nights or other people at run time.",
+  "unit_of_independence": "subject",
+  "evidence": {
+    "labelled": "Public sleep recordings with scored respiratory events, with intervals from ECG or from an optical signal, cut to the band's sleep schedule: 60 seconds kept, 60 seconds dropped, with 2 phase offsets per night as replicates averaged within the subject. A burst is an 'event' burst when at least 10 of its seconds overlap a scored apnea or hypopnea. Each night has an apnea-hypopnea index (events per hour) from the scoring.",
+    "unlabelled": "Real band nights, open half and sealed half by person. Band wearers are young adults with no known sleep disorder."
+  },
+  "classes": "Severe-enough: index of 15 or more. Clear: index below 5. Between 5 and 15 is borderline, left out of the primary metric and reported separately.",
+  "primary": {
+    "name": "night_auroc",
+    "direction": "max",
+    "definition": "Area under the ROC curve of the night index for subjects with an index of 15 or more against subjects below 5, one value per subject (the mean over that subject's nights and replicates). 95% interval by bootstrap over subjects."
+  },
+  "secondary": [
+    {"name": "burst_auroc", "direction": "max", "definition": "Within each subject that has both event and non-event bursts, area under the ROC curve of the burst scores; mean over those subjects."},
+    {"name": "index_spearman", "direction": "max", "definition": "Rank correlation between the night index and the scored apnea-hypopnea index across all subjects, borderline included."},
+    {"name": "sensitivity_at_90_specificity", "direction": "max", "definition": "Share of subjects with an index of 15 or more whose night index exceeds the threshold that 10% of clear subjects exceed."},
+    {"name": "band_night_flag_fraction", "direction": "min", "definition": "Share of band person-nights whose night index exceeds that same threshold, mean over band people."},
+    {"name": "seconds_per_100_nights", "direction": "min", "definition": "Wall time of the evaluator's run divided by nights scored."}
+  ],
+  "pareto_axes": [
+    {"name": "night_auroc", "direction": "max"},
+    {"name": "burst_auroc", "direction": "max"},
+    {"name": "band_night_flag_fraction", "direction": "min"},
+    {"name": "seconds_per_100_nights", "direction": "min"}
+  ],
+  "baseline_task": "nightbreath-baseline-simple",
+  "floor_tasks": ["nightbreath-chance"],
+  "reject_margin": 0.05,
+  "promote_margin": 0.05,
+  "pareto_min_gain": 0.02,
+  "pareto_tolerance": 0.0,
+  "constraints": [],
+  "budgets": {"val_evals_per_task": 2, "final_evals_per_candidate": 1, "time_limit_seconds": 900},
+  "contract_checks": ["determinism", "one_score_per_burst_and_one_index_per_night", "no_cross_night_dependence", "device_blind"],
+  "finalists": "At most three promoted candidates by the primary metric, plus the simplest promoted one. Each finalist is first reproduced from its frozen folder by a verification worker who did not write it.",
+  "go_no_go": "Before any tournament, the benchmark builder reports whether a simple reference method separates the classes at all on the open split in band format. If the open-split night_auroc of every simple method tried is below 0.65, the director stops the track and records why.",
+  "limitations": [
+    "A 60-second burst is short compared with the 20 to 60 second cycle of repeated breathing events, and half of every night is not observed.",
+    "Public sleep recordings are mostly patients referred for testing; band wearers are healthy young adults, so nothing here shows the band catching a real case.",
+    "The band has no breathing or oxygen reference in this track; oxygen-related signals from its red and infrared light are left for a later version.",
+    "This is screening research on a wellness device, never a diagnosis."
+  ]
+}

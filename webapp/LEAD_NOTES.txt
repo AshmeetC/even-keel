@@ -1,0 +1,12 @@
+Things that are not in `DESIGN.md`, or that deserve emphasis:
+
+1. **I edited `tools\shot.py` and added `tools\frame.html`.** For widths under 500 the tool now shows the page inside a frame of the true width. Shooting my server with a different copy of `shot.py` at 390 will still give the cropped 500 px layout.
+2. **Headless Chrome starves frames.** Timers fast-forward, but CSS and WAAPI animations barely advance, so a one-shot entrance can be caught half-done or still hidden in a screenshot. That is why the "Settle" rule exists: use `animate()`, `run()`, `countUp()`, `typewriter()` or `reveal()`, and list any new CSS entrance in the SETTLE block at the end of `components.css`. The screen settles 3.3 s after render, so shoot with `--wait` of 4000 or more.
+3. **Never hide an element with `clip-path` on itself and then `reveal()` it.** Chrome's IntersectionObserver never reports it as in view. The refusal slip clips its `::before` instead.
+4. **CSS beats SVG presentation attributes.** `.chart__line` takes its stroke from the `--line` custom property; a `stroke` attribute is ignored.
+5. **`HEAT_DOMAIN` is now 45–105 and `HEAT_STOPS` changed.** Any screen calling `heat()` or `heatFromRR()` gets the new colours; if you show a legend, say "or less" and "or more".
+6. **Heat is no longer confined to a dark "window".** `.window` is kept as an alias of `.panel`. `hatchDefs()` still exists in `dom.js` but nothing uses it; do not bring hatching back.
+7. **The latest-reading marker uses the viewer's time zone** (as `fmt.stamp` does) to find its row and hour. If the laptop's zone differs from the wearer's, the marker shifts.
+8. **The hero words overlay the map's lower-left.** That reads well because those rows are empty in the current data; see `falls_short` for what happens after a sync.
+9. **On a laptop the bar is fixed over the page.** Screens that are not full-bleed must start with `.screen__head`, which clears it.
+10. **`app.js` now sets `data-stale` on `#syncbox`** (drives the hollow amber or solid green dot) and adds `.is-settled` to the screen root. Routing and data loading are unchanged.

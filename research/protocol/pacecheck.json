@@ -1,0 +1,127 @@
+{
+  "track": "pacecheck",
+  "version": 1,
+  "registered": "2026-12-05, after a pilot on the open dev split of the breath benchmark and before any use of its sealed splits for this question. What the pilot showed is listed under 'known_when_written'.",
+  "objective": "A product paces a person's breathing at a known rate f (between about 4.5 and 6.5 breaths a minute) and wants to know from wrist data whether they are following it. A trial is: a window of beat-to-beat intervals of length W seconds, the pacer rate f, and, where available, a reference window of the same person breathing freely. A candidate returns a score for 'this person is breathing at f during this window'. Each trial is scored on its own.",
+  "unit_of_independence": "subject",
+  "evidence": {
+    "labelled": "The breath benchmark's public data with the same subjects in the same splits. Positives: metronome-paced windows tested at their true rate. Negatives of three kinds: 'free' (anyone not being paced, tested at a pacer rate drawn from the paced rates), 'wrong_rate' (a paced window tested at a pacer rate at least 1 breath a minute away from the truth), and 'slow_rhythm' (a free window from someone breathing at 10 a minute or faster whose intervals nonetheless oscillate mainly near 0.1 Hz, the natural blood-pressure rhythm that mimics slow breathing; identified when the benchmark is built, from the reference breathing signal and the intervals, without any candidate). Windows of 15, 20, 30 and 45 seconds are cut from the start of each burst."
+  },
+  "operating_point": "For each window length, tau is the threshold at which 5% of all negative trials of that length are flagged, every subject weighted equally, ties counted fractionally.",
+  "primary": {
+    "name": "sensitivity_w20",
+    "direction": "max",
+    "definition": "Fraction of positive 20-second trials above tau, mean within each paced subject, then mean over paced subjects. 95% interval by bootstrap over subjects (positives and negatives resampled together by subject)."
+  },
+  "secondary": [
+    {
+      "name": "sensitivity_w15",
+      "direction": "max",
+      "definition": "The same for 15-second windows."
+    },
+    {
+      "name": "sensitivity_w30",
+      "direction": "max",
+      "definition": "The same for 30-second windows."
+    },
+    {
+      "name": "sensitivity_w45",
+      "direction": "max",
+      "definition": "The same for 45-second windows."
+    },
+    {
+      "name": "sensitivity_w20_at_1pct",
+      "direction": "max",
+      "definition": "The primary with tau set to flag 1% of negatives."
+    },
+    {
+      "name": "slow_rhythm_flag_fraction_w30",
+      "direction": "min",
+      "definition": "Fraction of 'slow_rhythm' 30-second negatives above the 30-second tau, mean over subjects that have them."
+    },
+    {
+      "name": "wrong_rate_flag_fraction_w30",
+      "direction": "min",
+      "definition": "Fraction of 'wrong_rate' 30-second negatives above the 30-second tau, mean over subjects."
+    },
+    {
+      "name": "auroc_w20",
+      "direction": "max",
+      "definition": "Area under the ROC curve over all 20-second trials, bootstrap over subjects."
+    },
+    {
+      "name": "seconds_per_1000_trials",
+      "direction": "min",
+      "definition": "Wall time of the evaluator's run divided by trials scored."
+    }
+  ],
+  "pareto_axes": [
+    {
+      "name": "sensitivity_w20",
+      "direction": "max"
+    },
+    {
+      "name": "slow_rhythm_flag_fraction_w30",
+      "direction": "min"
+    },
+    {
+      "name": "seconds_per_1000_trials",
+      "direction": "min"
+    }
+  ],
+  "baseline_task": "pacecheck-baseline-blind",
+  "floor_tasks": [
+    "pacecheck-chance"
+  ],
+  "reject_margin": 0.05,
+  "promote_margin": 0.05,
+  "pareto_min_gain": 0.02,
+  "pareto_tolerance": 0.0,
+  "constraints": [
+    {
+      "metric": "wrong_rate_flag_fraction_w30",
+      "op": "<=",
+      "value": 0.15
+    }
+  ],
+  "budgets": {
+    "val_evals_per_task": 2,
+    "final_evals_per_candidate": 1,
+    "time_limit_seconds": 900
+  },
+  "contract_checks": [
+    "determinism",
+    "one_score_per_trial_no_nans",
+    "stateless_per_trial"
+  ],
+  "baseline_definition": "pacecheck-baseline-blind estimates the breathing rate without using f (the tournament's parameter-free estimator, breath-r1-ar-counting-7b825e28) and scores a trial as minus the absolute difference between that estimate and f.",
+  "finalists": "At most two promoted candidates by the primary metric, plus the simplest promoted one. Each finalist is first reproduced from its frozen folder by a verification worker who did not write it.",
+  "known_when_written": [
+    "Pilot on the breath dev split (18 paced people, 744 paced bursts, 140 people as negatives): scoring a window by the share of interval variance explained by a sinusoid at f gave sensitivity at 5% false positives of 99% at 45 s, 97% at 30 s, 93% at 20 s and 84% at 15 s, against 72% at 20 s and 42% at 15 s for estimating the rate blind.",
+    "The pilot's weakness: people breathing at a normal rate whose intervals oscillate mainly near 0.1 Hz were flagged 32% of the time at 45 s.",
+    "All paced data comes from one dataset with ECG-derived intervals and regular, curated pacing. There is no real optical-sensor recording of paced breathing in the public data."
+  ],
+  "limitations": [
+    "Positives come from one public dataset: about 18 paced people in dev and fewer in each sealed split, so intervals will be wide.",
+    "Negatives are people breathing freely, not people who were being paced and ignored it.",
+    "Intervals are from ECG. The band's intervals come from an optical sensor; they agreed closely with intervals re-derived from its optical signal, but nobody has recorded paced breathing on the band yet.",
+    "The breath benchmark's sealed validation split has already been used to rank breathing-rate estimators. This track asks a different question of the same people; the pilot used dev only.",
+    "Every positive comes from one dataset, whose people can be partly recognised without looking at the pacer rate. Sensitivity against 'free' negatives from other datasets is therefore optimistic; the wrong-rate trials, which come from the same people, are the fair control, and finalists are checked for specificity to the pacer rate.",
+    "No candidate so far separates paced breathing at about 6 a minute from the natural 0.1 Hz rhythm using intervals alone: about a quarter to a third of such negatives are accepted at 30 seconds."
+  ],
+  "ratified_readings": [
+    "Beat times in every trial carry added timing noise up to a common floor of about 15 ms, and all sources are written in one format, so that the paced dataset cannot be recognised by how cleanly its intervals were timed. This makes every candidate score lower than on the raw data.",
+    "'Oscillate mainly near 0.1 Hz' means: the dominant peak of the 45-second burst lies between 0.08 and 0.12 Hz and at least half of the power between 0.04 and 0.5 Hz lies between 0.07 and 0.13 Hz. The 15, 20 and 30 second windows inherit their burst's label.",
+    "Free negatives whose reference breathing rate is within 1 breath a minute of the tested pacer rate are left out.",
+    "Wrong-rate trials are part of the pool of negatives that sets tau.",
+    "Every trial has a reference window; a candidate may ignore it."
+  ],
+  "amendments": [
+    {
+      "when": "2026-12-05, before freeze",
+      "what": "Readings ratified as above. No metric, margin or constraint was changed.",
+      "why": "The benchmark's verifier showed that, because every positive comes from one dataset, a detector that ignores the pacer rate entirely can still score well above chance (0.40 on the primary before the fix, 0.26 after) by recognising that dataset's people and timing. The fix removed the timing and format cues; the remaining cue is that those people have a strong breathing-related rhythm in general. The wrong-rate constraint is the control for this, since wrong-rate trials come from the same people: a score that is not specific to the pacer rate fails it.",
+      "known_at_the_time": "The build, verification and fix reports; dev results of the baseline (0.51, fails the wrong-rate constraint at 0.29), the floor, the pilot method and the three round-1 workers' candidates as they reported them (about 0.89 to 0.91 with wrong-rate 0.05 to 0.09). No sealed evaluation had been run for this track."
+    }
+  ]
+}

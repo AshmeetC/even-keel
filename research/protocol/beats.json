@@ -1,0 +1,93 @@
+{
+  "track": "beats",
+  "version": 1,
+  "registered": "2026-12-06, written by the benchmark builder before any candidate (reference candidates included) had been scored on any split. The band measurements listed under 'known_when_written' had been made.",
+  "objective": "The band's firmware reports beat-to-beat intervals for only part of each optical burst. From one 40-second reading of the raw optical signal (one channel, 50 Hz) and the intervals the device reported for it, return the reading's beat intervals: more complete than the device's, and no less accurate. Each reading is processed on its own.",
+  "unit_of_independence": "person",
+  "evidence": {
+    "labelled": "Public recordings that have an optical pulse signal and a simultaneous ECG (wrist: PPG-DaLiA, WESAD; finger: BIDMC, MIMIC PERform AF, MARSH), cut into 40-second readings and put through the same preparation as band readings. Truth is the ECG's beat times shifted by one constant per record to the optical pulse. The device-reported series of a public reading is simulated from the band's reporting behaviour measured on open band people: whether the device reports nothing for a reading, and otherwise which intervals it reports, as a function of the signal quality around each pulse, the time in the burst and whether the previous interval was reported; wrist sources use the band's awake behaviour, finger sources its asleep behaviour.",
+    "band": "Real band readings (green channel), awake and asleep, open people in dev and reserved people in val and final. No ECG exists on the band, so band measures are descriptive. In a keyed half of band readings a run of about 8 seconds of device intervals is hidden from the candidate and kept in the labels.",
+    "rhythm": "MIMIC PERform AF labels each person as in atrial fibrillation or not. The already-frozen irregular-rhythm model (features/python/sbfeatures/rhythm_learned.py) is applied at a fixed threshold to the returned intervals and to the device-style intervals of the same readings."
+  },
+  "operating_point": "A returned interval is correct if, after one constant time offset per reading (chosen in the candidate's favour between -0.25 and +0.25 s), both its ends lie within 0.10 s of the ends of one true interval and its length is within 50 ms of that interval's; each true interval can be claimed once. Any other returned interval is false. Completeness is judged at a ceiling on the share of returned intervals that are false: at most 0.05, and at most 0.02 above the device-style series scored the same way.",
+  "primary": {
+    "name": "interval_recall",
+    "direction": "max",
+    "definition": "Of the true intervals (consecutive ECG-timed beats 300 to 2000 ms apart, inside the reading), the share returned correctly; pooled over a person's readings, then mean over public people. 95% interval by bootstrap over people. It counts only if the constraints hold, which is what makes it an operating point rather than a ranking score: a candidate cannot buy recall with false intervals."
+  },
+  "secondary": [
+    {"name": "false_interval_share", "direction": "min", "definition": "False returned intervals / returned intervals, pooled within person, mean over public people (a person with nothing returned counts 0)."},
+    {"name": "false_share_excess_over_device", "direction": "min", "definition": "false_interval_share minus the same quantity for the device-style series of the same readings."},
+    {"name": "recall_gain_over_device", "direction": "max", "definition": "interval_recall minus the device-style series' interval_recall on the same readings (paired; bootstrap over people)."},
+    {"name": "recall_in_device_gaps", "direction": "max", "definition": "Of the true intervals the device-style series lacks, the share the candidate returns correctly; pooled within person, mean over people who have such intervals."},
+    {"name": "wrist_interval_recall", "direction": "max", "definition": "The primary on wrist recordings only (PPG-DaLiA, WESAD), the sensor site of the band; with wrist_recall_gain_over_device and wrist_false_interval_share."},
+    {"name": "interval_recall_strict", "direction": "max", "definition": "The primary with the length tolerance tightened to 20 ms (one optical sample)."},
+    {"name": "interval_mae_ms", "direction": "min", "definition": "Mean absolute difference between returned and true interval length over correct intervals, pooled within person, mean over people; interval_mae_excess_over_device_ms is the difference from the device-style series."},
+    {"name": "af_flag_share_returned", "direction": "max", "definition": "Share of readings from people labelled as in atrial fibrillation whose returned intervals score above the fixed threshold 1.276 of the frozen irregular-rhythm model (fewer than 20 intervals: not flagged); mean within person, then over those people. Reported next to af_flag_share_device (device-style intervals) and af_flag_share_truth (true intervals); af_flag_gain is returned minus device."},
+    {"name": "nonaf_flag_share_returned", "direction": "min", "definition": "The same for people labelled as not in atrial fibrillation; nonaf_flag_excess is returned minus device."},
+    {"name": "band_coverage_returned", "direction": "max", "definition": "Band readings without hidden intervals: share of the 40 s covered by returned intervals, mean within band person, then over people; next to band_coverage_device and band_coverage_gain, also by mode (awake, asleep). Descriptive."},
+    {"name": "band_device_intervals_kept", "direction": "max", "definition": "Band readings without hidden intervals: of the device's own 300-2000 ms intervals, the share returned within the same tolerances (agreement where both exist); with band_kept_interval_mae_ms. Descriptive."},
+    {"name": "band_hidden_device_recall", "direction": "max", "definition": "Band readings with hidden intervals: of the hidden device intervals, the share returned within the same tolerances. Descriptive; an upper bound for real gaps, because hidden intervals lie where the firmware could read the signal."},
+    {"name": "band_flag_share_returned", "direction": "min", "definition": "Share of band readings the frozen irregular-rhythm model scores above 1.276 with the returned intervals, next to band_flag_share_device; also by mode. A flag rate on unlabelled wearers, not a false-alarm rate."},
+    {"name": "seconds_per_1000_readings", "direction": "min", "definition": "Wall time of the evaluator's run divided by readings processed."}
+  ],
+  "tables_point_only": "interval_recall, the device-style series' recall and false_interval_share by median true interval (heart rate), by reading signal quality, by the share of true intervals the device-style series lacked, by source, by sensor site and by rhythm label.",
+  "claims": {
+    "can_support_a_claim_about_public_recordings_only": ["interval_recall", "false_interval_share", "recall_gain_over_device", "recall_in_device_gaps", "wrist_interval_recall", "interval_recall_strict", "interval_mae_ms", "af_flag_share_*", "nonaf_flag_share_*"],
+    "can_support_a_descriptive_statement_about_the_band": ["band_coverage_*: how much of a reading the returned intervals cover, not that they are right", "band_device_intervals_kept: agreement with the firmware where both exist", "band_hidden_device_recall: the method re-derives intervals the firmware itself reported, from the optical signal, when they are hidden", "band_flag_share_*: how often the frozen rhythm model would flag band readings"],
+    "cannot_be_claimed_for_the_band": ["that returned band intervals in device gaps are true beats", "any recall, false-interval share or timing error on the band", "any sensitivity or specificity for irregular rhythm on the band"]
+  },
+  "pareto_axes": [
+    {"name": "interval_recall", "direction": "max"},
+    {"name": "false_interval_share", "direction": "min"},
+    {"name": "seconds_per_1000_readings", "direction": "min"}
+  ],
+  "baseline_task": "beats-baseline-passthrough",
+  "floor_tasks": ["beats-floor-interpolate"],
+  "baseline_definition": "beats-baseline-passthrough returns the device-reported intervals unchanged. beats-floor-interpolate also fills every gap with equal intervals of about the device's median length without looking at the optical signal: the completeness that needs no measurement. A candidate is judged against the better of the two.",
+  "reject_margin": 0.05,
+  "promote_margin": 0.05,
+  "pareto_min_gain": 0.02,
+  "pareto_tolerance": 0.0,
+  "constraints": [
+    {"metric": "false_interval_share", "op": "<=", "value": 0.05},
+    {"metric": "false_share_excess_over_device", "op": "<=", "value": 0.02},
+    {"metric": "interval_mae_excess_over_device_ms", "op": "<=", "value": 3.0},
+    {"metric": "nonaf_flag_excess", "op": "<=", "value": 0.02}
+  ],
+  "budgets": {
+    "val_evals_per_task": 2,
+    "final_evals_per_candidate": 1,
+    "time_limit_seconds": 900
+  },
+  "contract_checks": ["determinism", "valid_interval_rows", "stateless_per_reading"],
+  "go_no_go": {
+    "written": "Before any candidate, reference candidates included, was scored.",
+    "rule": "A tournament is run only if all four hold on the open dev split. (1) Head-room: the device-style series' interval_recall is at most 0.85. (2) Recoverable: a reference built on the standard published detector with no fitted parameters (beats-ref-elgendi, beats-ref-elgendi-onset or beats-ref-elgendi-gapfill) raises interval_recall by at least 0.05 over the better of pass-through and floor while its false_interval_share stays at or below 0.15 (three times the ceiling; reaching the ceiling is the tournament's task). (3) Realism: in each mode, the simulated device coverage of public dev readings is within 0.10 of the band's real mean coverage on open people and the Kolmogorov-Smirnov distance between the two coverage distributions is at most 0.25. (4) Band sanity: the same reference recovers at least half of the hidden device intervals on open band readings (band_hidden_device_recall >= 0.5).",
+    "if_not": "If (1) fails the device already reports nearly everything recoverable; if (2) fails the optical signal does not yield the missing beats by standard means; if (3) fails public readings do not stand in for the band and the benchmark must be rebuilt before anything is run; if (4) fails the detector does not reproduce the firmware on the band itself. Each is reported as the result."
+  },
+  "finalists": "At most three promoted candidates by the primary metric, plus the simplest promoted one. Each finalist is first reproduced from its frozen folder by a verification worker who did not write it.",
+  "known_when_written": [
+    "Open band people (11): the device's intervals cover a person-mean 0.69 of an asleep-mode 40 s reading (median reading 0.92; 13% of readings have no interval at all) and 0.28 of an awake-mode reading (median 0.17; 27% have none).",
+    "The firmware times beats at the pulse onset: its beat times coincide with onsets found by the published detector on the inverted signal (lag about -0.01 s; interval agreement about 1.5 ms robust SD asleep, 3.3 ms awake), not with systolic peaks (about 12 ms).",
+    "About a quarter (asleep) to a third (awake) of device intervals have no matching interval from that detector; without ECG it cannot be said which side is right.",
+    "The probability that the device reports an optical interval rises with the pulse's resemblance to the reading's median pulse (asleep: about 0.14 in the lowest quality bin to 0.73 in the highest) and is far higher when the previous interval was reported (0.81 against 0.37)."
+  ],
+  "limitations": [
+    "The device-style series of public readings is a model of the band's reporting behaviour, conditioned on signal quality, time in the burst and the previous interval; it is not the firmware. Its timing is the reference detector's on the same signal, so the simulated device is never less precise than that detector.",
+    "The band's awake behaviour may be driven by motion sensing that the export does not contain (no accelerometer). Applied to public wrist recordings it reproduces how often the device stays silent, not why.",
+    "Public wrist recordings are from another device (Empatica E4, whose signal is already processed); finger recordings are from bedside monitors in intensive care. All are made to match the band in rate, length, band-pass, orientation, scale and number format; their noise is not matched. Reading-quality distributions by source are in benchmark.json.",
+    "Truth comes from ECG beat detection (an automatic detector for three of five sources). A real pulse the ECG detector missed counts as a false interval for a candidate but never for the device-style series, which is derived from the truth. This biases against candidates.",
+    "Rhythm labels exist for 35 people from one intensive-care dataset (19 in atrial fibrillation), split three ways: the downstream measures have wide intervals and say nothing about the band.",
+    "No band wearer has ECG. Whether intervals a candidate adds in band gaps are real beats cannot be checked here; only coverage, agreement with the firmware and recovery of hidden firmware intervals can.",
+    "Only the green channel is used. The band's red and infrared channels (asleep mode) are not given: no public recording with ECG has them.",
+    "The threshold 1.276 for the frozen rhythm model is a fixed comparison point taken from that model's own documentation, not an operating point calibrated for any population here."
+  ],
+  "ratified_readings": [
+    "Every reading is the first 40 seconds of an optical burst (awake bursts are about 42 s, asleep about 58 s), so length cannot identify band mode.",
+    "A band person is written as several files of at most 30 readings; the unit of independence is the label field 'person'.",
+    "A reading may have no returned intervals. It then contributes no correct and no false intervals.",
+    "Returned intervals that match a true interval crossing the edge of the reading are neither correct nor false."
+  ],
+  "amendments": []
+}

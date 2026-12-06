@@ -1,0 +1,6 @@
+httpx[http2]
+numpy
+scipy
+pandas
+matplotlib
+pyarrow

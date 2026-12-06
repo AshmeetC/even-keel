@@ -1,0 +1,161 @@
+{
+ "made_local": "2026-12-06 10:51Z",
+ "synthetic": {
+  "known": {
+   "readings": 10,
+   "asleep": null,
+   "not_worn": 1,
+   "days": 2,
+   "nights": 0,
+   "recordings": 1,
+   "rhythm_flags": 1,
+   "arousal_flags": 1
+  },
+  "sample": {
+   "bytes": 1934110,
+   "counts": {
+    "readings": 575,
+    "asleep": null,
+    "not_worn": 12,
+    "days": 3,
+    "nights": 0,
+    "recordings": 1,
+    "rhythm_flags": 0,
+    "arousal_flags": 2
+   },
+   "ms": 701,
+   "rhythm_learned_available": true
+  }
+ },
+ "parity": {
+  "files": 5,
+  "bytes": 15990317,
+  "readings": 2680,
+  "tolerance": 0.000001,
+  "columns": {
+   "hr": {
+    "compared": 2680,
+    "largest_difference": 0,
+    "outside_tolerance": 0,
+    "js_gave_no_value_where_python_has_one": 0,
+    "published_values_that_differ": 0
+   },
+   "breath": {
+    "compared": 2515,
+    "largest_difference": 9.414691248821327e-14,
+    "outside_tolerance": 0,
+    "js_gave_no_value_where_python_has_one": 1,
+    "published_values_that_differ": 1
+   },
+   "rhythm": {
+    "compared": 2675,
+    "largest_difference": 4.440892098500626e-16,
+    "outside_tolerance": 0,
+    "js_gave_no_value_where_python_has_one": 0,
+    "published_values_that_differ": 0
+   },
+   "rhythm_learned": {
+    "compared": 2675,
+    "largest_difference": 0,
+    "outside_tolerance": 0,
+    "js_gave_no_value_where_python_has_one": 0,
+    "published_values_that_differ": 0
+   }
+  },
+  "arousal": {
+   "compared": 2675,
+   "largest_difference": 0
+  },
+  "days": 13,
+  "recordings": 6,
+  "pacer_scores": {
+   "compared": 108,
+   "largest_difference": 3.3306690738754696e-15
+  },
+  "app_view": {
+   "equal": true,
+   "readings": 2680,
+   "asleep": 1934,
+   "days": 13,
+   "rhythm_flags_checked": true
+  }
+ },
+ "speed": {
+  "machine": "this laptop, Node v22.14.0",
+  "files": 5,
+  "megabytes": 15.99,
+  "readings": 2680,
+  "first_run_ms": {
+   "parse": 262,
+   "prepare_and_score": 2471
+  },
+  "best_of_3_ms": {
+   "parse": 258,
+   "prepare": 133,
+   "score": 2257,
+   "total": 2650
+  },
+  "parse_megabytes_per_second": 62,
+  "readings_per_second": 1187,
+  "largest_single_file": {
+   "megabytes": 5.95,
+   "readings": 2016,
+   "total_ms": 1915
+  },
+  "through_worker_ms": 2938,
+  "worker_readings": 2680,
+  "rhythm_learned_included": true,
+  "python_same_work_seconds": 18.3
+ },
+ "files": {
+  "module": "features/js/exportlab.js",
+  "worker": "features/js/exportlab_worker.js",
+  "needs": [
+   "bursts.js",
+   "breath.js",
+   "rhythm.js",
+   "arousal.js",
+   "pacer.js",
+   "_num.js",
+   "_sig.js",
+   "rhythm_learned.js (optional)",
+   "models/rhythm_model.js (with rhythm_learned.js)"
+  ],
+  "sample": "appdata/exportlab_sample.csv (synthetic; no person's data)"
+ },
+ "not_checked": [
+  "a person using the file picker or dragging a file in (this test runs the worker under Node worker_threads; browser_check, if present, is a one-off scripted run in a browser)",
+  "browsers other than the one named in browser_check",
+  "exports from other firmware or dashboard versions, or from any band but the team's",
+  "files larger than the wearer's own",
+  "accuracy of any score on the band (see features/RESULTS.md)"
+ ],
+ "known_issues": [
+  "breath: on 1 of the 2516 readings where Python gives a value, the JavaScript estimator stopped with an error and the reading is left empty (js/_num.js roots(): \"hqr: too many iterations\")"
+ ],
+ "browser_check": {
+  "when_local": "2026-12-06",
+  "browser": "Chrome 158 (driven by script)",
+  "how": "the synthetic sample (appdata/exportlab_sample.csv, 1.93 MB) was wrapped in a File and posted to features/js/exportlab_worker.js started as a module worker",
+  "result": {
+   "readings": 575,
+   "not_worn": 12,
+   "days": 3,
+   "recordings": 1,
+   "arousal_flags": 2,
+   "rhythm_flags": 0,
+   "rhythm_learned_available": true,
+   "progress_messages": 14,
+   "stages": [
+    "read",
+    "prepare",
+    "score"
+   ],
+   "total_ms_first_run": 651,
+   "total_ms_second_run": 589
+  },
+  "network": "13 requests, all GET to the local test server (the page, the modules, the sample); nothing was posted anywhere",
+  "console": "0 errors, 0 warnings",
+  "same_counts_as_node": true
+ }
+}

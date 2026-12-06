@@ -1,0 +1,53 @@
+# XcodeGen spec for Sensr Calm. On the Mac:
+#   brew install xcodegen
+#   cd app/ios && xcodegen generate && open SensrCalm.xcodeproj
+# Modeled on the SensorBioSDK v7.0.0 ExampleApp/project.yml; the only structural
+# difference is that the SDK comes from the GitHub URL at an exact version
+# instead of the example's local `path: ..`.
+name: SensrCalm
+options:
+  bundleIdPrefix: io.hackathon.team18
+  createIntermediateGroups: true
+  deploymentTarget:
+    iOS: "18.0"
+
+packages:
+  SensorBioSDK:
+    url: https://github.com/GetSensr-io/mobile_sensorbio_sdk_ios_binary.git
+    exactVersion: 7.0.0
+
+settings:
+  base:
+    # Same as the example app: Swift 5 language mode (the SDK itself is Swift 6;
+    # Swift 6 mode turns this app's Combine/Task code into a wall of errors).
+    SWIFT_VERSION: "5"
+    IPHONEOS_DEPLOYMENT_TARGET: "18.0"
+    # Same as the example app: headers inside SensorBioSDK.xcframework #error
+    # without one of the FX_PLATFORM_* defines.
+    GCC_PREPROCESSOR_DEFINITIONS: "$(inherited) FX_PLATFORM_UNIX=1"
+
+targets:
+  SensrCalm:
+    type: application
+    platform: iOS
+    sources:
+      - path: SensrCalm
+        excludes:
+          - Info.plist
+    dependencies:
+      - package: SensorBioSDK
+        product: SensorBioSDK
+    settings:
+      base:
+        PRODUCT_NAME: SensrCalm
+        # Must be unique per Apple account. If Xcode says it is taken, change
+        # "team18" to something personal (and keep it the same on every rebuild).
+        PRODUCT_BUNDLE_IDENTIFIER: io.hackathon.team18.sensrcalm
+        INFOPLIST_FILE: SensrCalm/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        TARGETED_DEVICE_FAMILY: "1"
+        CODE_SIGN_STYLE: Automatic
+        # Put your Team ID here to survive `xcodegen generate`, or pick the team
+        # in Xcode > target > Signing & Capabilities after each generate.
+        # DEVELOPMENT_TEAM: ABCDE12345
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon

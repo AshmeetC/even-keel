@@ -1,0 +1,7 @@
+Fonts in this folder are licensed under the SIL Open Font License 1.1 (full text: OFL-LICENSE.txt).
+
+Atkinson Hyperlegible  - Copyright 2020 Braille Institute of America, Inc.
+Archivo (variable)     - Copyright 2020 The Archivo Project Authors (https://github.com/Omnibus-Type/Archivo)
+Inconsolata (variable) - Copyright 2006 The Inconsolata Project Authors (https://github.com/cyrealtype/Inconsolata)
+
+Latin subsets as served by Google Fonts, self-hosted so the app needs no network.

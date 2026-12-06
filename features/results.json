@@ -1,0 +1,594 @@
+{
+ "note": "Numbers read from E:/sensorbio/research/results/<candidate>/{val,final}.json (sealed splits). ci95 = bootstrap over people. The band is a wellness device: features flag candidate episodes; they do not detect or diagnose.",
+ "features": [
+  {
+   "name": "Pacer check",
+   "py": "pacer_score / pacer_session",
+   "candidate": "pacecheck-r1-sinusoid-15070ff1",
+   "does": "Says whether a window of beat intervals rises and falls at the pacer's breathing rate. Session: six 30 s windows, 'following' if at least 3 pass (4 for a stricter call). Window passes if score > threshold set at 5% false positives on the open dev negatives: 15 s 0.327, 20 s 0.268, 30 s 0.187, 45 s 0.111.",
+   "numbers": [
+    {
+     "metric": "sensitivity_w30",
+     "candidate": "pacecheck-r1-sinusoid-15070ff1",
+     "people": "paced people: 9 val, 8 final",
+     "val": {
+      "value": 0.9269805330250718,
+      "ci95": [
+       0.7918453978899366,
+       1.0
+      ],
+      "n_people_split": 67
+     },
+     "final": {
+      "value": 0.862622793872794,
+      "ci95": [
+       0.7284848484848484,
+       0.9871794871794872
+      ],
+      "n_people_split": 64
+     }
+    },
+    {
+     "metric": "sensitivity_w20",
+     "candidate": "pacecheck-r1-sinusoid-15070ff1",
+     "people": "paced people: 9 val, 8 final",
+     "val": {
+      "value": 0.8903219653984975,
+      "ci95": [
+       0.7092670922269978,
+       0.9909552845528455
+      ],
+      "n_people_split": 67
+     },
+     "final": {
+      "value": 0.7527337246087246,
+      "ci95": [
+       0.544096644096644,
+       0.9175951825951826
+      ],
+      "n_people_split": 64
+     }
+    },
+    {
+     "metric": "wrong_rate_flag_fraction_w30",
+     "candidate": "pacecheck-r1-sinusoid-15070ff1",
+     "people": "paced people: 9 val, 8 final",
+     "val": {
+      "value": 0.054338954071368004,
+      "ci95": [
+       0.01587200407955125,
+       0.09051847584456281
+      ],
+      "n_people_split": 67
+     },
+     "final": {
+      "value": 0.02656687062937063,
+      "ci95": [
+       0.00974025974025974,
+       0.06645895770895771
+      ],
+      "n_people_split": 64
+     }
+    },
+    {
+     "metric": "slow_rhythm_flag_fraction_w30",
+     "candidate": "pacecheck-r1-sinusoid-15070ff1",
+     "people": "people with a natural 0.1 Hz rhythm",
+     "val": {
+      "value": 0.25166666666666665,
+      "ci95": [
+       0.08787878787878788,
+       0.42424242424242425
+      ],
+      "n_people_split": 67
+     },
+     "final": {
+      "value": 0.2625730994152047,
+      "ci95": [
+       0.12,
+       0.42291666666666666
+      ],
+      "n_people_split": 64
+     }
+    }
+   ],
+   "caveat": "It also accepts about a quarter of people whose heart rhythm naturally oscillates near 6 per minute, and nobody has yet recorded paced breathing on the band itself (all positives: one public ECG study).",
+   "slide": "On held-out data from one public study, a 30-second window recognised breathing at the pacer rate in about 9 of 10 cases while flagging about 5% of people who were breathing freely or 1/min off the pacer.",
+   "do_not_claim": "That it works on your wrist or the band; that 20 s windows tell 5 from 6 breaths/min; that it scores half-hearted following; that it separates pacing from a natural 0.1 Hz rhythm."
+  },
+  {
+   "name": "Breathing rate, no fitted parameters",
+   "py": "breath_rate",
+   "candidate": "breath-r1-ar-counting-7b825e28",
+   "does": "Breaths per minute from one 45 s burst of intervals: median of breath counting, zero crossings and an AR model. Numpy / plain JS.",
+   "numbers": [
+    {
+     "metric": "mae_slow (breaths/min, reference <= 9)",
+     "candidate": "breath-r1-ar-counting-7b825e28",
+     "people": "23 slow breathers of 67 val / 64 final",
+     "val": {
+      "value": 1.1286346412716055,
+      "ci95": [
+       0.4556793297051188,
+       2.040813911915872
+      ],
+      "n_people_split": 67
+     },
+     "final": {
+      "value": 0.8731197999483982,
+      "ci95": [
+       0.48522270139281004,
+       1.3779480998571605
+      ],
+      "n_people_split": 64
+     }
+    },
+    {
+     "metric": "mae_all (breaths/min)",
+     "candidate": "breath-r1-ar-counting-7b825e28",
+     "people": "67 val / 64 final",
+     "val": {
+      "value": 3.2687042262328494,
+      "ci95": [
+       2.4791146315430086,
+       4.170237394654125
+      ],
+      "n_people_split": 67
+     },
+     "final": {
+      "value": 3.182114346527426,
+      "ci95": [
+       2.5067898663853607,
+       3.910680676012655
+      ],
+      "n_people_split": 64
+     }
+    },
+    {
+     "metric": "mae_slow, optical route",
+     "candidate": "breath-r1-ar-counting-7b825e28",
+     "people": "optical-interval subjects only",
+     "val": {
+      "value": 2.0634390336935793,
+      "ci95": [
+       0.7944460267005723,
+       3.5748966942148765
+      ],
+      "n_people_split": 67
+     },
+     "final": {
+      "value": 0.9518277056277057,
+      "ci95": [
+       0.5064435064935063,
+       1.4689535714285715
+      ],
+      "n_people_split": 64
+     }
+    }
+   ],
+   "caveat": "Accurate at slow rates but about 3/min off overall; every estimator fails above 20/min. Public recordings, not the band.",
+   "slide": "Breathing rate from 45 seconds of heartbeat timing, within about 1 breath per minute at slow rates on held-out public recordings.",
+   "do_not_claim": "Accuracy at normal or fast breathing; accuracy on the band (never checked against a reference on the band)."
+  },
+  {
+   "name": "Breathing rate, learned (Python only)",
+   "py": "breath_rate_learned",
+   "candidate": "breath-r1-spectral-harmonic-a9df5da9 / breath-r1-ppg-fusion-bb9fb86f",
+   "does": "Same interface; a LightGBM model picks the breathing peak. ppg_fusion also uses the 50 Hz optical signal.",
+   "numbers": [
+    {
+     "metric": "spectral_harmonic mae_all",
+     "candidate": "breath-r1-spectral-harmonic-a9df5da9",
+     "people": "67 val / 64 final",
+     "val": {
+      "value": 2.4468014536232126,
+      "ci95": [
+       1.7971530690603725,
+       3.2110591091524427
+      ],
+      "n_people_split": 67
+     },
+     "final": {
+      "value": 2.136678890594106,
+      "ci95": [
+       1.6771264281133096,
+       2.614465493993899
+      ],
+      "n_people_split": 64
+     }
+    },
+    {
+     "metric": "spectral_harmonic mae_slow",
+     "candidate": "breath-r1-spectral-harmonic-a9df5da9",
+     "people": "23 slow breathers",
+     "val": {
+      "value": 1.8504228603445527,
+      "ci95": [
+       0.8417419402412643,
+       3.14860371835037
+      ],
+      "n_people_split": 67
+     },
+     "final": {
+      "value": 1.5717006323474152,
+      "ci95": [
+       0.7053812911725954,
+       2.73459131446896
+      ],
+      "n_people_split": 64
+     }
+    },
+    {
+     "metric": "ppg_fusion mae_all",
+     "candidate": "breath-r1-ppg-fusion-bb9fb86f",
+     "people": "67 val / 64 final",
+     "val": {
+      "value": 2.152032754289342,
+      "ci95": [
+       1.5159915925311203,
+       2.9340075007998396
+      ],
+      "n_people_split": 67
+     },
+     "final": {
+      "value": 1.7066934259825273,
+      "ci95": [
+       1.2865915860734043,
+       2.172208949260883
+      ],
+      "n_people_split": 64
+     }
+    },
+    {
+     "metric": "ppg_fusion mae_slow",
+     "candidate": "breath-r1-ppg-fusion-bb9fb86f",
+     "people": "23 slow breathers",
+     "val": {
+      "value": 1.5492562843968638,
+      "ci95": [
+       0.6141307837013433,
+       2.685747003782914
+      ],
+      "n_people_split": 67
+     },
+     "final": {
+      "value": 1.511082976476083,
+      "ci95": [
+       0.5215137664764867,
+       2.9858827772939414
+      ],
+      "n_people_split": 64
+     }
+    }
+   ],
+   "caveat": "They learned what metronome-paced slow breathing looks like in one ECG dataset; on other slow breathing they read about 2/min high, a few people 10+. ppg_fusion keeps its author's clean_rr time-axis bug (inflates rates when beats are missed).",
+   "slide": "Better overall accuracy than the no-fit estimator on held-out public recordings; use the no-fit one for slow breathing.",
+   "do_not_claim": "Slow-breathing accuracy on optical or unpaced data; anything on the band."
+  },
+  {
+   "name": "Arousal step score",
+   "py": "arousal_step_scores",
+   "candidate": "arousal-r1-temporal-4a4f2a70 / arousal-r1-freeform-d6b6cfa9",
+   "does": "Heart-rate rise (bpm) since the previous still reading; flag when above the threshold that flagged 5% of quiet rest on dev (temporal 15.21, freeform 15.30 bpm).",
+   "numbers": [
+    {
+     "metric": "temporal AUROC stress vs rest",
+     "candidate": "arousal-r1-temporal-4a4f2a70",
+     "people": "23 val / 18 final subjects",
+     "val": {
+      "value": 0.6937370600414079,
+      "ci95": [
+       0.5872153209109731,
+       0.8041407867494823
+      ],
+      "n_periods": 31,
+      "n_subject_replicates": 76,
+      "n_subjects": 23,
+      "n_people_split": null
+     },
+     "final": {
+      "value": 0.5734413580246913,
+      "ci95": [
+       0.4820061728395062,
+       0.6653395061728394
+      ],
+      "n_periods": 28,
+      "n_subject_replicates": 72,
+      "n_subjects": 18,
+      "n_people_split": null
+     }
+    },
+    {
+     "metric": "temporal stress flagged at 5% rest",
+     "candidate": "arousal-r1-temporal-4a4f2a70",
+     "people": "25 val / 20 final",
+     "val": {
+      "value": 0.25133333333333335,
+      "ci95": [
+       0.11282051282051281,
+       0.4263888888888889
+      ],
+      "n_period_replicates": 137,
+      "n_periods": 33,
+      "n_subjects": 25,
+      "n_people_split": null
+     },
+     "final": {
+      "value": 0.21500000000000002,
+      "ci95": [
+       0.085,
+       0.41500000000000004
+      ],
+      "n_period_replicates": 134,
+      "n_periods": 30,
+      "n_subjects": 20,
+      "n_people_split": null
+     }
+    },
+    {
+     "metric": "temporal AUROC, unseen dataset",
+     "candidate": "arousal-r1-temporal-4a4f2a70",
+     "people": "12 unseen WESAD subjects",
+     "val": "not in this split",
+     "final": {
+      "value": 0.7402777777777777,
+      "ci95": [
+       0.5777777777777778,
+       0.8569444444444444
+      ],
+      "n_periods": 12,
+      "n_subject_replicates": 46,
+      "n_subjects": 12,
+      "n_people_split": null
+     }
+    },
+    {
+     "metric": "freeform AUROC stress vs rest",
+     "candidate": "arousal-r1-freeform-d6b6cfa9",
+     "people": "23 val / 18 final subjects",
+     "val": {
+      "value": 0.6354986197377501,
+      "ci95": [
+       0.5119565217391304,
+       0.7592218771566598
+      ],
+      "n_periods": 31,
+      "n_subject_replicates": 76,
+      "n_subjects": 23,
+      "n_people_split": null
+     },
+     "final": {
+      "value": 0.6165123456790124,
+      "ci95": [
+       0.5194444444444444,
+       0.7182098765432099
+      ],
+      "n_periods": 28,
+      "n_subject_replicates": 72,
+      "n_subjects": 18,
+      "n_people_split": null
+     }
+    },
+    {
+     "metric": "freeform AUROC, unseen dataset",
+     "candidate": "arousal-r1-freeform-d6b6cfa9",
+     "people": "12 unseen WESAD subjects",
+     "val": "not in this split",
+     "final": {
+      "value": 0.7472222222222222,
+      "ci95": [
+       0.6583333333333333,
+       0.8333333333333331
+      ],
+      "n_periods": 12,
+      "n_subject_replicates": 46,
+      "n_subjects": 12,
+      "n_people_split": null
+     }
+    }
+   ],
+   "caveat": "Weak, stressor-dependent signal from a different wrist device: it mostly catches the start of a stressful stretch, also fires on standing up and on noisy readings, and the first reading after a gap always scores 0.",
+   "slide": "It can flag candidate moments when your heart rate stepped up while you were still.",
+   "do_not_claim": "That it detects or measures stress, anxiety or panic; a continuous arousal level; a calibrated 'one alert a day' rate; use of HRV; band accuracy at the lab-device level."
+  },
+  {
+   "name": "Irregular rhythm score",
+   "py": "rhythm_score / rhythm_score_learned",
+   "candidate": "rhythm-r1-learned-band-negatives-68d96958 (no fit) / -6f545131 (learned)",
+   "does": "AF-likeness of one 45 s burst. No-fit: entropy of successive differences (fallback / sanity check). Learned: 59 features + LightGBM, no default threshold. No-fit dev threshold (1 in 2000 open dev band bursts): 2.26353 (brittle: sits on ties).",
+   "numbers": [
+    {
+     "metric": "learned: AF bursts flagged at 1-in-2000 band budget",
+     "candidate": "rhythm-r1-learned-band-negatives-6f545131",
+     "people": "57 val / 62 final public subjects; 6 / 4 band people set the threshold",
+     "val": {
+      "value": 0.814982853754497,
+      "ci95": [
+       0.7007333942409094,
+       0.9213153493642721
+      ],
+      "n_band_people": 6,
+      "n_bursts": 8099,
+      "n_subjects": 57,
+      "n_people_split": null
+     },
+     "final": {
+      "value": 0.6188875971394333,
+      "ci95": [
+       0.31851611892267284,
+       0.9033129672396848
+      ],
+      "n_band_people": 4,
+      "n_bursts": 8457,
+      "n_subjects": 62,
+      "n_people_split": null
+     }
+    },
+    {
+     "metric": "learned: normal-rhythm bursts flagged",
+     "candidate": "rhythm-r1-learned-band-negatives-6f545131",
+     "people": "38 sinus subjects",
+     "val": {
+      "value": 0.0016385160672705325,
+      "ci95": [
+       0.00013706140350877192,
+       0.004893398422953322
+      ],
+      "n_band_people": 6,
+      "n_bursts": 3469,
+      "n_subjects": 38,
+      "n_people_split": null
+     },
+     "final": {
+      "value": 0.004606801100816774,
+      "ci95": [
+       0.00013513513513513514,
+       0.020901027077497664
+      ],
+      "n_band_people": 4,
+      "n_bursts": 3632,
+      "n_subjects": 38,
+      "n_people_split": null
+     }
+    },
+    {
+     "metric": "no-fit: AF bursts flagged",
+     "candidate": "rhythm-r1-learned-band-negatives-68d96958",
+     "people": "57 val / 62 final; 6 / 4 band people",
+     "val": {
+      "value": 0.6324531283329969,
+      "ci95": [
+       0.3634394493633855,
+       0.8507783516473036
+      ],
+      "n_band_people": 6,
+      "n_bursts": 8099,
+      "n_subjects": 57,
+      "n_people_split": null
+     },
+     "final": {
+      "value": 0.376207678488503,
+      "ci95": [
+       0.15965510563616167,
+       0.8149342989018437
+      ],
+      "n_band_people": 4,
+      "n_bursts": 8457,
+      "n_subjects": 62,
+      "n_people_split": null
+     }
+    }
+   ],
+   "caveat": "Never shown on a real band AF case. Learned threshold must be set on band wearers the model never saw: score their bursts, take the person-weighted 1-in-2000 level (threshold_from_unseen_wearers), refit as wearers grow, report its spread; never reuse dev 0.38.",
+   "slide": "On public ECG recordings degraded to mimic the band, this wellness screen flagged about 4 in 5 bursts of AF-like rhythm on validation (about 3 in 5 on the final test); it points to candidate irregular-rhythm episodes worth checking, it is not a diagnosis.",
+   "do_not_claim": "That it detects or diagnoses AF; any sensitivity on the band; reassurance from a low score; alerts from a single burst (require persistence)."
+  },
+  {
+   "name": "Personal baseline",
+   "py": "personal_baseline",
+   "candidate": "twin-r1-simplest-2b9e4c3b",
+   "does": "Own running average with an 80% range for nightly resting HR, HRV and sleep score; sleep score adjusted by 15.3 points per hour asleep up to 7 h.",
+   "numbers": [
+    {
+     "metric": "skill vs own average (all three)",
+     "candidate": "twin-r1-simplest-2b9e4c3b",
+     "people": "8 people, 68 nights",
+     "val": {
+      "value": 0.2353108185447911,
+      "ci95": [
+       0.1878594055743233,
+       0.2746215915164988
+      ],
+      "n_nights": 68,
+      "n_subjects": 8,
+      "n_target_nights": 204,
+      "n_people_split": 8
+     },
+     "final": "final pending"
+    },
+    {
+     "metric": "skill_sleep_score",
+     "candidate": "twin-r1-simplest-2b9e4c3b",
+     "people": "8 people, 68 nights",
+     "val": {
+      "value": 0.7059324556343732,
+      "ci95": [
+       0.5635782167229699,
+       0.8238647745494964
+      ],
+      "n_nights": 68,
+      "n_subjects": 8,
+      "n_target_nights": 68,
+      "n_people_split": 8
+     },
+     "final": "final pending"
+    },
+    {
+     "metric": "skill_resting_hr",
+     "candidate": "twin-r1-simplest-2b9e4c3b",
+     "people": "8 people, 68 nights",
+     "val": {
+      "value": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "n_nights": 68,
+      "n_subjects": 8,
+      "n_target_nights": 68,
+      "n_people_split": 8
+     },
+     "final": "final pending"
+    },
+    {
+     "metric": "share inside the 80% range",
+     "candidate": "twin-r1-simplest-2b9e4c3b",
+     "people": "8 people, 68 nights",
+     "val": {
+      "value": 0.7743425555925556,
+      "ci95": [
+       0.7514487826987827,
+       0.7969125781625781
+      ],
+      "n_nights": 68,
+      "n_subjects": 8,
+      "n_target_nights": 204,
+      "n_people_split": 8
+     },
+     "final": "final pending"
+    }
+   ],
+   "caveat": "All the skill is sleep score, which is mostly the band's own formula applied to hours asleep; resting HR and HRV are no better than the plain own average. Association, not cause.",
+   "slide": "Your usual range for resting heart rate, HRV and sleep score, from your own recent nights.",
+   "do_not_claim": "That it predicts tomorrow's heart measures; that sleeping longer causes a better score or a healthier heart."
+  },
+  {
+   "name": "Burst cutter",
+   "py": "cut_bursts",
+   "candidate": "engine.py rule (no tournament)",
+   "does": "Splits a (time, interval) stream into bursts wherever beats are more than 30 s apart, as the band data arrives.",
+   "numbers": [],
+   "caveat": "Does not filter intervals; engine.py drops <300 ms and >2000 ms afterwards.",
+   "slide": "-",
+   "do_not_claim": "-"
+  }
+ ],
+ "completed_negative_results": [
+  {
+   "name": "Nightly what-if for heart measures",
+   "result": "No skill beyond a person's own average: resting HR and HRV skill 0.000 on sealed val (8 people, 68 nights) for every promoted model; ceiling audit: stop at this sample size."
+  },
+  {
+   "name": "Night breathing-events screen",
+   "result": "Stopped by its pre-registered go/no-go rule (open-split night AUROC must reach 0.65): reference method 0.58 [0.35, 0.81] (21 severe vs 9 clear); no tournament."
+  },
+  {
+   "name": "Life events",
+   "result": "On short nights the band's own resting HR rises (sealed half, 8 people, p 0.0005) but not over a matched window (p 0.3943): an artefact of how the band computes it, not a change in the body."
+  },
+  {
+   "name": "Fingerprint",
+   "result": "Confirmed on the reserved half: physiology identifies a person from other nights, top-1 0.94 [0.81, 1.00], chance 0.125, 8 people, p 0.0001."
+  }
+ ]
+}
