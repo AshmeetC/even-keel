@@ -1,0 +1,240 @@
+<!doctype html>
+<!--
+  EVEN KEEL TEN-SECOND EXPLAINERS — INDEX
+  Five self-contained looping explainers in Even Keel's Heat Poster language.
+  Each explainer lands in 10 seconds without narration, animates composite-only
+  properties (transform, opacity, clip-path), and includes a labelled still fallback.
+-->
+<html lang="en" data-motion="full">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ten-second explainers — Even Keel</title>
+<style>
+@font-face { font-family: "Archivo"; src: url("../../fonts/archivo-var-latin.woff2") format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
+@font-face { font-family: "Inconsolata"; src: url("../../fonts/inconsolata-var-latin.woff2") format("woff2"); font-weight: 200 900; font-stretch: 50% 200%; font-display: swap; }
+@font-face { font-family: "Atkinson Hyperlegible"; src: url("../../fonts/atkinson-hyperlegible-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Atkinson Hyperlegible"; src: url("../../fonts/atkinson-hyperlegible-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+
+:root {
+  --paper: #F2E8D3;
+  --paper-hi: #FBF5E6;
+  --paper-lo: #E6D9BE;
+  --receipt: #FFFCF2;
+  --ink: #0C0A08;
+  --ink-2: #3B3328;
+  --ink-3: #5F5444;
+  --on-ink: #FBF5E6;
+  --on-ink-2: #CFC3AA;
+  --heat-blue: #1F3FE0;
+  --heat-pink: #E0218A;
+  --heat-red: #FF3D2E;
+  --heat-orange: #FF8A1F;
+  --heat-yellow: #FFD21F;
+  --stamp-held: #0B6B41;
+  --font-display: "Archivo", "Bahnschrift", "Arial Narrow", system-ui, sans-serif;
+  --font-text: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "Inconsolata", "Consolas", ui-monospace, monospace;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --gutter: clamp(16px, 2.8vw, 40px);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--paper); overflow-x: clip; }
+body {
+  margin: 0; min-height: 100svh; background: var(--paper); color: var(--ink);
+  font: 400 1.0625rem/1.48 var(--font-text); -webkit-font-smoothing: antialiased;
+  display: grid; grid-template-rows: auto auto 1fr auto;
+}
+body::after {
+  content: ""; position: fixed; inset: 0; z-index: 200; pointer-events: none; opacity: 0.5; mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.27 0 0 0 0 0.16 0 0 0 0.55 -0.12'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+h1, h2, p { margin: 0; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; box-shadow: 0 0 0 6px var(--heat-yellow); }
+
+.bar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px;
+  min-height: 58px; padding: 8px var(--gutter); background: var(--paper); border-bottom: 3px solid var(--ink);
+}
+.brand {
+  display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink);
+  font: 900 1.4rem/1 var(--font-display); font-stretch: 66%; text-transform: uppercase; letter-spacing: 0.01em;
+}
+.brand__mark { width: 28px; height: 28px; flex: none; }
+.bar__tag { font: 700 0.85rem/1 var(--font-mono); color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.06em; }
+
+.hero {
+  padding: 20px var(--gutter) 20px; border-bottom: 3px solid var(--ink);
+  display: grid; gap: 14px 40px; align-items: end;
+}
+@media (min-width: 1024px) {
+  .hero { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+}
+.hero h1 {
+  font: 900 clamp(3rem, 6.8vw, 6.4rem)/0.82 var(--font-display); font-stretch: 62%;
+  text-transform: uppercase; letter-spacing: -0.025em;
+}
+.hero__right { display: grid; gap: 10px; }
+.hero__lede { font-size: 1.12rem; color: var(--ink-2); max-width: 50ch; }
+.hero__lede code { white-space: nowrap; font-family: var(--font-mono); font-weight: 700; }
+.hero__note {
+  padding: 10px 13px; background: var(--heat-yellow); color: var(--ink);
+  box-shadow: inset 0 0 0 2.5px var(--ink), 5px 5px 0 var(--ink);
+  font: 700 0.84rem/1.4 var(--font-mono);
+}
+
+/* Poster sheet grid (5 items: 3 top + 2 wider bottom on laptop, clean ink dividers) */
+.sheet {
+  display: grid; grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 760px) {
+  .sheet { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1180px) {
+  .sheet { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .item:nth-child(1) { grid-column: span 2; }
+  .item:nth-child(2) { grid-column: span 2; }
+  .item:nth-child(3) { grid-column: span 2; }
+  .item:nth-child(4) { grid-column: span 3; }
+  .item:nth-child(5) { grid-column: span 3; }
+}
+
+.item {
+  display: flex; flex-direction: column; gap: 12px; padding: 20px var(--gutter) 22px;
+  text-decoration: none; color: inherit; border-bottom: 3px solid var(--ink);
+  transition: background-color 150ms ease;
+}
+@media (min-width: 760px) and (max-width: 1179px) {
+  .item { border-right: 3px solid var(--ink); }
+  .item:nth-child(2n) { border-right: 0; }
+  .item:last-child { grid-column: 1 / -1; border-right: 0; border-bottom: 0; }
+}
+@media (min-width: 1180px) {
+  .item { border-right: 3px solid var(--ink); }
+  .item:nth-child(3), .item:nth-child(5) { border-right: 0; }
+  .item:nth-child(4), .item:nth-child(5) { border-bottom: 0; }
+}
+@media (hover: hover) and (pointer: fine) {
+  .item:hover { background: var(--paper-hi); }
+  .item:hover .item__swatch { transform: translate(-2px, -2px); }
+}
+
+.item__top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.item__swatch {
+  display: inline-flex; align-items: baseline; gap: 8px; padding: 8px 12px;
+  box-shadow: inset 0 0 0 2.5px var(--ink), 5px 5px 0 var(--ink);
+  transition: transform 150ms var(--ease-out);
+}
+.item__swatch b {
+  font: 900 1.9rem/0.82 var(--font-display); font-stretch: 62%; font-variant-numeric: tabular-nums;
+}
+.item__swatch span {
+  font: 800 0.78rem/1 var(--font-mono); text-transform: uppercase; letter-spacing: 0.06em;
+}
+.sw--blue   { background: var(--heat-blue); color: var(--on-ink); }
+.sw--yellow { background: var(--heat-yellow); color: var(--ink); }
+.sw--red    { background: var(--heat-red); color: var(--ink); }
+.sw--ink    { background: var(--ink); color: var(--heat-yellow); box-shadow: 5px 5px 0 var(--heat-yellow); }
+.sw--orange { background: var(--heat-orange); color: var(--ink); }
+
+.item__file { font: 800 0.82rem/1 var(--font-mono); color: var(--ink-3); }
+.item h2 {
+  font: 900 clamp(2rem, 2.8vw, 2.8rem)/0.86 var(--font-display); font-stretch: 64%;
+  text-transform: uppercase; letter-spacing: -0.02em;
+}
+.item__desc { color: var(--ink-2); flex: 1 1 auto; max-width: 52ch; }
+.item__meta {
+  padding-top: 10px; border-top: 2px dashed var(--ink);
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 14px;
+  font: 700 0.82rem/1.35 var(--font-mono);
+}
+.item__meta span:last-child { color: var(--ink-3); }
+
+.foot {
+  padding: 14px var(--gutter); border-top: 3px solid var(--ink); background: var(--ink); color: var(--on-ink);
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px;
+  font: 600 0.84rem/1.4 var(--font-mono);
+}
+.foot a { color: var(--heat-yellow); text-decoration: none; border-bottom: 2px solid var(--heat-yellow); }
+</style>
+</head>
+<body>
+<header class="bar">
+  <a class="brand" href="../../index.html">
+    <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true">
+      <rect width="32" height="32" fill="currentColor"/>
+      <path d="M6 13h20" stroke="#F2E8D3" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M9 18c2 5 12 5 14 0" fill="none" stroke="#FF3D2E" stroke-width="2.5" stroke-linecap="round"/>
+    </svg>
+    <span>Even Keel</span>
+  </a>
+  <span class="bar__tag">Ten-second explainers</span>
+</header>
+
+<section class="hero">
+  <h1>Five ideas in ten seconds</h1>
+  <div class="hero__right">
+    <p class="hero__lede">Five self-contained looping explainers built so each core biometric concept lands without narration. Add <code>?t=4000</code> to freeze any frame or <code>?motion=reduce</code> for the labelled still.</p>
+    <p class="hero__note">Every number comes from features/RESULTS.md, program.json, or appdata/nightly_evidence.json. Illustrative waves and dot fields wear the ILLUSTRATION badge.</p>
+  </div>
+</section>
+
+<main class="sheet">
+  <a class="item" href="rsa.html">
+    <div class="item__top">
+      <span class="item__swatch sw--blue"><b>0.9</b><span>breaths/min</span></span>
+      <span class="item__file">rsa.html</span>
+    </div>
+    <h2>Breathing from heartbeats</h2>
+    <p class="item__desc">Your heartbeat speeds up as you breathe in and slows as you breathe out. Plotting how those beat gaps stretch and shrink recovers breathing rate without a chest strap.</p>
+    <div class="item__meta"><span>mountRsaExplainer()</span><span>9.6 s loop</span></div>
+  </a>
+
+  <a class="item" href="pacer-check.html">
+    <div class="item__top">
+      <span class="item__swatch sw--yellow"><b>4 / 6</b><span>windows</span></span>
+      <span class="item__file">pacer-check.html</span>
+    </div>
+    <h2>Locked to the pacer</h2>
+    <p class="item__desc">A blue breathing guide, one heart rhythm that locks onto it and one that drifts off. Six 30-second windows fill across the session; four or more passing windows call it following.</p>
+    <div class="item__meta"><span>mountPacerExplainer()</span><span>10 s loop</span></div>
+  </a>
+
+  <a class="item" href="one-in-2000.html">
+    <div class="item__top">
+      <span class="item__swatch sw--red"><b>1 / 2,000</b><span>budget</span></span>
+      <span class="item__file">one-in-2000.html</span>
+    </div>
+    <h2>One in two thousand</h2>
+    <p class="item__desc">Thousands of ordinary readings sit below a 1-in-2,000 false-flag line. Two lone crossings days apart match chance; a tight cluster in one stretch flags a candidate episode.</p>
+    <div class="item__meta"><span>mountOneIn2000Explainer()</span><span>10 s loop</span></div>
+  </a>
+
+  <a class="item" href="sealed-test.html">
+    <div class="item__top">
+      <span class="item__swatch sw--ink"><b>13</b><span>final runs</span></span>
+      <span class="item__file">sealed-test.html</span>
+    </div>
+    <h2>Tested on strangers</h2>
+    <p class="item__desc">Methods are built on one group of people, frozen under a seal, and run once on people never seen before. Every outcome prints on paper with its interval, limits, and grade stamp.</p>
+    <div class="item__meta"><span>mountSealedTestExplainer()</span><span>10 s loop</span></div>
+  </a>
+
+  <a class="item" href="short-night.html">
+    <div class="item__top">
+      <span class="item__swatch sw--orange"><b>−0.78</b><span>bpm / h gap</span></span>
+      <span class="item__file">short-night.html</span>
+    </div>
+    <h2>Short night, same heart</h2>
+    <p class="item__desc">Taking the lowest stretch of an overnight curve makes a shorter night read higher even when nothing changed. A fixed 0.5 to 4.0 h window reads nights of 4 hours or more over the same stretch.</p>
+    <div class="item__meta"><span>mountShortNightExplainer()</span><span>10 s loop</span></div>
+  </a>
+</main>
+
+<footer class="foot">
+  <span>Served at /proto/explain/ · Liftable component specs in <a href="NOTES.md">NOTES.md</a></span>
+  <span>Wellness device. Features flag candidate episodes; they never detect or diagnose.</span>
+</footer>
+</body>
+</html>

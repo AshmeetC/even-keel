@@ -1,9 +1,9 @@
 {
  "title": "Does night heart rate depend on night length? Band figure against a matched window",
  "kind": "descriptive, open half only, not a sealed test",
- "generated_local": "2026-12-06 04:44",
+ "generated_local": "2026-12-06 04:55",
  "plan": {
-  "fixed_before_any_slope_was_computed": true,
+  "provenance": "Written by the builder in the same session as the analysis. There is no timestamped record that it was fixed before the first slope was computed, so read it as a description of what was done, not as a pre-registration.",
   "people": "OPEN half only (first byte of sha256(user id) even), with a raw export and a REST pull, and at least 5 eligible nights.",
   "eligible_night": "Main sleep of a /v1/sleep date key with the band's resting_bpm above zero AND a matched-window heart rate (night of 4 h or more, 20 readings in the 0.5-4.0 h window with 5 in each half).",
   "night_length": "Session length in hours (end - start). Sensitivity: hours asleep (light + deep + REM).",
@@ -288,14 +288,17 @@
    "9 wearers from one cohort, about 10 nights each. A person-level bootstrap on so few people gives approximate intervals. Nobody outside the open half was read."
   ],
   "off_usual": "The off-your-usual-range rule fired on 14 of 59 judged nights in 9 people (mean per-person rate 0.21, 95% interval 0.14 to 0.29). That is about one night in 5: describe the night, do not present it as an alert. No label exists to say which of those nights were truly unusual.",
-  "safe_wording": "Among 9 band wearers (91 nights), the band's own resting heart rate read about 0.5 bpm lower for each extra hour of night, while a heart rate measured over the same fixed window every night did not fall the same way (difference 0.78 bpm per hour, 95% interval 0.29 to 1.29). Even Keel shows the fixed-window figure so a short night is compared like with like.",
+  "safe_wording": "Among 9 band wearers (91 nights of 4 hours or more), the band's own resting heart rate read about 0.5 bpm lower for each extra hour of night, while a heart rate measured over the same fixed window every night did not fall the same way (difference 0.78 bpm per hour, 95% interval 0.29 to 1.29). Even Keel shows the fixed-window figure beside the band's, so nights of 4 hours or more are read over the same stretch of the night. A descriptive check on part of the cohort, not a sealed test.",
   "do_not_claim": [
    "that the fixed-window figure is artifact-free or validated",
    "that the band's figure is wrong",
    "any accuracy against a reference device",
    "that short sleep does or does not raise heart rate",
    "anything about nights under 4 hours",
-   "that this was a sealed test"
+   "that this was a sealed test",
+   "that the plan was pre-registered",
+   "that the fixed-window figure is a resting heart rate or a corrected version of the band's",
+   "that a night off your usual range means illness, strain or any other cause"
   ]
  }
 }

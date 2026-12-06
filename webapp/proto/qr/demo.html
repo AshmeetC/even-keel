@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F2E8D3">
+<meta name="color-scheme" content="light">
+<title>Even Keel — Open on your phone</title>
+<link rel="preload" href="../../fonts/archivo-var-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../fonts/inconsolata-var-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../fonts/atkinson-hyperlegible-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../css/tokens.css">
+<link rel="stylesheet" href="../../css/base.css">
+<style>
+  html, body {
+    height: 100%;
+    background: var(--paper);
+    color: var(--ink);
+  }
+
+  .poster {
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Masthead matching the Even Keel app bar */
+  .poster__bar {
+    flex: none;
+    height: var(--bar-h);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s4);
+    padding: 0 var(--gutter);
+    border-bottom: 3px solid var(--ink);
+    background: var(--paper);
+  }
+  .poster__brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+    min-width: 0;
+  }
+  .poster__brand svg {
+    width: 30px;
+    height: 30px;
+    flex: none;
+  }
+  .poster__brand-name {
+    font: 900 1.45rem/1 var(--font-display);
+    font-stretch: 66%;
+    text-transform: uppercase;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+  }
+  .poster__brand-line {
+    display: none;
+    font: 600 var(--fs-5)/1.2 var(--font-mono);
+    color: var(--ink-3);
+    white-space: nowrap;
+  }
+  .poster__meta {
+    font: 700 var(--fs-5)/1.2 var(--font-mono);
+    color: var(--ink-2);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    white-space: nowrap;
+  }
+
+  /* Main poster stage */
+  .poster__stage {
+    flex: 1 1 auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: stretch;
+  }
+
+  /* Left column: monumental condensed type + one loud heat block */
+  .poster__words {
+    padding: var(--s5) var(--gutter) var(--s4);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--s4);
+  }
+
+  .poster__title {
+    font-family: var(--font-display);
+    font-stretch: 63%;
+    font-weight: 900;
+    text-transform: uppercase;
+    font-size: clamp(3.25rem, 13vw, 10.5rem);
+    line-height: 0.83;
+    letter-spacing: -0.022em;
+    word-spacing: 0.09em;
+    color: var(--ink);
+    max-width: 8ch;
+  }
+
+  .poster__heat {
+    background: var(--heat-orange);
+    color: var(--ink);
+    border: 3px solid var(--ink);
+    box-shadow: 6px 6px 0 var(--ink);
+    padding: var(--s4) var(--s5);
+  }
+  .poster__what {
+    font-family: var(--font-text);
+    font-weight: 700;
+    font-size: clamp(1.0625rem, 0.92rem + 0.9vw, 1.75rem);
+    line-height: 1.28;
+    letter-spacing: -0.006em;
+    color: var(--ink);
+    max-width: none;
+    text-wrap: balance;
+  }
+
+  /* Right column: giant QR code in ink on bone paper + mono address directly under it */
+  .poster__scan {
+    padding: var(--s2) var(--gutter) var(--s5);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .plate {
+    width: 100%;
+    max-width: 420px;
+    background: var(--paper);
+    border: 3px solid var(--ink);
+    box-shadow: 6px 6px 0 var(--ink);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .plate__code {
+    background: var(--paper);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .plate__code svg {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  .plate__addr {
+    border-top: 3px solid var(--ink);
+    background: var(--paper-hi);
+    padding: var(--s3) var(--s4);
+    text-align: center;
+  }
+  .plate__url {
+    display: block;
+    font-family: var(--font-mono);
+    font-weight: 800;
+    font-size: clamp(1rem, 0.85rem + 1.05vw, 1.9rem);
+    line-height: 1.24;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+    transition: transform var(--t-press) var(--ease-out);
+  }
+  .plate__url--long {
+    font-size: clamp(0.9375rem, 0.8rem + 0.55vw, 1.325rem);
+  }
+  .plate__url:active {
+    transform: translate(2px, 2px);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .plate__url:hover {
+      text-decoration: underline;
+      text-decoration-thickness: 3px;
+      text-underline-offset: 4px;
+    }
+  }
+
+  .plate__error {
+    padding: var(--s6);
+    font: 700 var(--fs-3)/1.4 var(--font-mono);
+    color: var(--stamp-stopped);
+    text-align: left;
+  }
+
+  /* Projector / laptop layout: full 1440x900 poster sheet, locked top and bottom edges */
+  @media (min-width: 960px) {
+    .poster {
+      height: 100svh;
+      overflow: hidden;
+    }
+    .poster__brand-line {
+      display: inline;
+    }
+    .poster__stage {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.04fr);
+      min-height: 0;
+    }
+    .poster__words {
+      padding: var(--s7) var(--gutter);
+      border-right: 3px solid var(--ink);
+      justify-content: space-between;
+      gap: var(--s6);
+    }
+    .poster__title {
+      font-size: clamp(5.75rem, 10vw, 10.25rem);
+    }
+    .poster__heat {
+      padding: var(--s5) var(--s6);
+      box-shadow: 8px 8px 0 var(--ink);
+    }
+    .poster__scan {
+      padding: var(--s7) var(--gutter);
+      min-height: 0;
+    }
+    .plate {
+      max-width: none;
+      width: min(100%, 624px, calc(100svh - var(--bar-h) - 188px));
+      box-shadow: 10px 10px 0 var(--ink);
+    }
+    .plate__addr {
+      padding: var(--s4) var(--s5);
+    }
+  }
+</style>
+</head>
+<body>
+<div class="poster">
+  <header class="poster__bar">
+    <a class="poster__brand" id="brand-link" href="../../" aria-label="Even Keel">
+      <svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true">
+        <rect width="32" height="32" fill="currentColor"/>
+        <path d="M6 13h20" stroke="var(--paper)" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M9 18c2 5 12 5 14 0" fill="none" stroke="var(--heat-red)" stroke-width="2.5" stroke-linecap="round"/>
+      </svg>
+      <span class="poster__brand-name">Even Keel</span>
+      <span class="poster__brand-line">Shows its receipts.</span>
+    </a>
+    <span class="poster__meta">Local network</span>
+  </header>
+
+  <main class="poster__stage">
+    <section class="poster__words" aria-labelledby="handoff-title">
+      <h1 class="poster__title" id="handoff-title">Open on<br>your<br>phone.</h1>
+      <div class="poster__heat">
+        <p class="poster__what">See the wearer's heart-rate map, usual ranges, and every claim's till receipt.</p>
+      </div>
+    </section>
+
+    <section class="poster__scan" aria-label="QR code">
+      <figure class="plate">
+        <div class="plate__code" id="qr-mount"></div>
+        <figcaption class="plate__addr">
+          <a class="plate__url" id="qr-url" href="#"></a>
+        </figcaption>
+      </figure>
+    </section>
+  </main>
+</div>
+
+<script type="module">
+  import { qrSvg } from "./qr.js";
+
+  const params = new URLSearchParams(location.search);
+  const raw = params.get("u");
+  const targetUrl = (raw && raw.trim()) ? raw.trim() : location.origin;
+
+  const mount = document.getElementById("qr-mount");
+  const link = document.getElementById("qr-url");
+  const brandLink = document.getElementById("brand-link");
+
+  link.textContent = targetUrl;
+  link.href = targetUrl;
+  if (targetUrl.length > 34) link.classList.add("plate__url--long");
+  if (/^https?:\/\//i.test(targetUrl)) brandLink.href = targetUrl;
+
+  try {
+    mount.innerHTML = qrSvg(targetUrl, {
+      size: 600,
+      ink: "#0C0A08",
+      paper: "#F2E8D3",
+      quiet: 4,
+    });
+  } catch (err) {
+    const p = document.createElement("p");
+    p.className = "plate__error";
+    p.textContent = err.message;
+    mount.replaceChildren(p);
+  }
+</script>
+</body>
+</html>

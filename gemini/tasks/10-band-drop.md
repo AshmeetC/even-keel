@@ -1,0 +1,9 @@
+MODEL: gemini-4-neon-xhigh
+# Task: "Try it with your own band" prototype
+
+Write ONLY under `webapp/proto/band/`. A judge from Sensor Bio should be able to drop their own band's raw export file on the page and see their readings, with nothing leaving their machine. The engine exists and is verified: `features/js/exportlab.js` and `features/js/exportlab_worker.js` (read both, and the "exportlab" entry of `appdata/_feature_layer_report.json` for how to call them, what the output contains and what must not be claimed). Copy the modules you need from `features/js/` into `webapp/proto/band/lib/` (do not edit the originals) and build `webapp/proto/band/index.html`, served at `http://127.0.0.1:8770/proto/band/`:
+- a poster-scale drop zone ("DROP YOUR BAND'S EXPORT") with a file picker fallback and a "use the synthetic sample" button that loads `/data/exportlab_sample.csv` if present (else `appdata/exportlab_sample.csv` copied into your folder), labelled SYNTHETIC SAMPLE;
+- live progress from the worker, then the result as one poster: readings, days, the heart-rate map if there are enough days, breathing rate while asleep is NOT known from an export so say what is known instead, the rhythm field against the threshold, recordings with the pacer check, and the assumptions the engine reports (`out.assumptions`, `meta.sleep_known`) stated plainly;
+- the line "read and scored in this browser; not uploaded", and proof of it: the page makes no network request after load (show the request count from the Performance API);
+- hostile files handled gracefully (wrong file, empty file, huge file).
+Heart-rate-step flags from an export alone must be labelled "heart-rate steps (sleep and movement not known)". Take pictures with the sample loaded (use a URL flag such as `?sample=1` so the screenshot tool can reach that state), iterate at least three rounds, and write `NOTES.md` with how to graft it into the app as a screen module.

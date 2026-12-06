@@ -1,0 +1,5 @@
+MODEL: gemini-4-neon-high
+# Task: sound for the breathing pacer, synthesised in the browser
+
+Write ONLY under `webapp/proto/sound/`. One self-contained page, `pacer-sound.html`, served under `http://127.0.0.1:8770/proto/sound/`, and one module `pacer-sound.js` exporting `createPacerSound(audioContext)` returning `{ setRate(bpm), start(), stop(), setVolume(0..1), mark(kind) }`.
+Using only the Web Audio API (no audio files, no downloads): a soft rising tone or filtered noise swell for the inhale and a falling one for the exhale, exactly in time with a given breathing rate; a quiet, satisfying tick when a 30-second window passes; a warmer chord when the verdict "Following" lands; nothing for failure but a soft neutral tone. It must sound pleasant through laptop speakers in a noisy room at low volume, never startle, start only after a user gesture, and stop cleanly. Provide three timbre presets and say which you would ship. Describe each sound's synthesis in `NOTES.md` so a person who cannot hear it can judge it, and include a mute-by-default recommendation for the pitch.

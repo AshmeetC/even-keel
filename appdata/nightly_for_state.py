@@ -123,25 +123,42 @@ def night_metrics(user_id, raw_files, computed_folder):
                   "breath_per_min": _pos(b.get("brpm")), "skin_temp_c": st["median_c"], "spo2_pct": _pos(b.get("spo2"))}
         off = nightly.off_usual(values, history)
         rn = reg_by_start.get(round(a, 3), {})
+        # every None below gets a plain reason beside it
+        band = {"resting_hr": _pos(b.get("resting_bpm")), "resting_hrv": _pos(b.get("resting_hrv")),
+                "breath_per_min": _pos(b.get("brpm")), "spo2_pct": _pos(b.get("spo2"))}
+        no_band = [k for k, v in band.items() if v is None]
+        band["reason"] = ("the band reported no value for: " + ", ".join(no_band)) if no_band else None
+        n_whole = int(whole.sum())
+        dip = nightly.dip_percent(matched["hr_bpm"], waking["hr_median"])
+        dip_reason = None
+        if dip is None:
+            dip_reason = "; ".join(x for x in (matched["reason"], waking["reason"]) if x) or "no heart rate to compare"
+        reg_reason = None if rn else (f"not the main sleep of its day, or shorter than {nightly.MIN_MAIN_H:g} h, "
+                                      "so it has no mid-sleep time and no sleep debt")
         nights.append({
             "date": key, "start_ms": int(m["start_timestamp"]), "end_ms": int(m["end_timestamp"]),
             "session_h": _num((e - a) / 3600.0, 2), "hours_asleep": _num(hours_asleep(m), 2),
-            "band": {"resting_hr": _pos(b.get("resting_bpm")), "resting_hrv": _pos(b.get("resting_hrv")),
-                     "breath_per_min": _pos(b.get("brpm")), "spo2_pct": _pos(b.get("spo2"))},
+            "hours_asleep_reason": None if hours_asleep(m) is not None else "the band reported no sleep-stage minutes for this session",
+            "band": band,
             "matched": matched,
-            "whole_session": {"hr_bpm": _num(np.median(rhr[whole]), 2) if whole.sum() >= nightly.MIN_READINGS else None,
-                              "n_readings": int(whole.sum())},
-            "waking": waking, "dip_percent": nightly.dip_percent(matched["hr_bpm"], waking["hr_median"]),
+            "whole_session": {"hr_bpm": _num(np.median(rhr[whole]), 2) if n_whole >= nightly.MIN_READINGS else None,
+                              "n_readings": n_whole,
+                              "reason": None if n_whole >= nightly.MIN_READINGS else
+                              f"too few readings in the session ({n_whole}; needs {nightly.MIN_READINGS})"},
+            "waking": waking, "dip_percent": dip, "dip_reason": dip_reason,
             "skin_temp": st, "off_usual": off,
             "mid_sleep_clock": rn.get("mid_sleep_clock"), "mid_sleep_h": rn.get("mid_sleep_h"),
-            "weekend": rn.get("weekend"), "debt_7d_h": rn.get("debt_7d_h"), "debt_nights": rn.get("debt_nights"),
+            "weekend": rn.get("weekend"), "regularity_reason": reg_reason,
+            "debt_7d_h": rn.get("debt_7d_h"), "debt_nights": rn.get("debt_nights"),
+            "debt_reason": rn.get("debt_reason") if rn else reg_reason,
         })
         history.append(values)
         temp_history.append(st["median_c"])
 
     def med(xs, nd=1):
         xs = [x for x in xs if x is not None]
-        return {"value": _num(np.median(xs), nd) if xs else None, "nights": len(xs)}
+        return {"value": _num(np.median(xs), nd) if xs else None, "nights": len(xs),
+                "reason": None if xs else "no night has this number yet"}
 
     why = {}
     for n in nights:
@@ -170,12 +187,15 @@ def night_metrics(user_id, raw_files, computed_folder):
             "matched": (f"Median heart rate and median RMSSD of the band's 45-second readings that start "
                         f"{nightly.WINDOW_START_H:g} to {nightly.WINDOW_END_H:g} h after the sleep session begins, band worn. "
                         f"Needs a night of {nightly.WINDOW_END_H:g} h or more and {nightly.MIN_READINGS} readings "
-                        f"({nightly.MIN_PER_HALF} in each half of the window)."),
+                        f"({nightly.MIN_PER_HALF} in each half of the window). It is a different quantity from the band's "
+                        "resting heart rate and resting HRV and is not on their scale: show it on its own line, never as a "
+                        "corrected version of the band's figure. Each reading is at most 45 s, so the RMSSD is not the "
+                        "5-minute or whole-night RMSSD of the literature."),
             "whole_session": "Median heart rate of the same readings over the whole session, for contrast: this one moves with night length.",
             "dip_percent": "100 x (waking median - matched night heart rate) / waking median. Waking median = worn, not-asleep readings from the previous sleep's end (at most 24 h back) to this sleep's start; it includes movement.",
             "skin_temp": "Median skin temperature from 30 minutes after the session begins to its end, readings at or above 30 C; delta = difference from the median of the latest 5 to 14 earlier nights.",
-            "off_usual": "A measure is off when it sits 1.5 robust deviations or more from the person's own earlier nights (5 to 14 of them) in the strained direction; the flag needs two measures. Heart rate and variation are the matched-window values; breathing and blood oxygen are the band's own session figures.",
-            "regularity": "Days run local noon to noon using the session's own time-zone offset. Sleep Regularity Index: share of minutes in the same state 24 h apart, scaled to -100..100. Social jet lag: weekend (Friday and Saturday night) mid-sleep minus weekday mid-sleep. Sleep debt: last 7 days against 7 h a night, recorded nights only.",
+            "off_usual": "A measure is off when it sits 1.5 robust deviations or more from the person's own earlier nights (5 to 14 of them) in one fixed direction (heart rate up, beat-to-beat variation down, breathing up, skin temperature up, blood oxygen down); the flag needs two measures. It describes the night and never says why. Heart rate and variation are the matched-window values; breathing and blood oxygen are the band's own session figures.",
+            "regularity": "Days run local noon to noon using the session's own time-zone offset. Sleep Regularity Index: share of minutes in the same state 24 h apart, scaled to -100..100, where the state is 'inside a recorded sleep session or not' (minutes awake inside a session count as asleep, unlike the published index, which uses minute-by-minute sleep and wake); days with no recorded sleep are left out. Social jet lag: mean mid-sleep on Friday and Saturday nights minus mean mid-sleep on the other nights (weekend stands in for free days). Sleep debt: last 7 days against a 7 h reference line, recorded nights only; 7 h is not a personal sleep need.",
         },
         "wording": {"flag": "off your usual range", "never": ["detects", "diagnoses", "illness", "fever", "infection", "sleep apnea"]},
         "not_checked": [
@@ -191,7 +211,7 @@ def night_metrics(user_id, raw_files, computed_folder):
 
 # ===================================================================== evidence (OPEN half only) =============
 PLAN = {
-    "fixed_before_any_slope_was_computed": True,
+    "provenance": "Written by the builder in the same session as the analysis. There is no timestamped record that it was fixed before the first slope was computed, so read it as a description of what was done, not as a pre-registration.",
     "people": "OPEN half only (first byte of sha256(user id) even), with a raw export and a REST pull, and at least 5 eligible nights.",
     "eligible_night": "Main sleep of a /v1/sleep date key with the band's resting_bpm above zero AND a matched-window heart rate (night of 4 h or more, 20 readings in the 0.5-4.0 h window with 5 in each half).",
     "night_length": "Session length in hours (end - start). Sensitivity: hours asleep (light + deep + REM).",
@@ -332,15 +352,21 @@ def _reading(out):
                 "do not present it as an alert. No label exists to say which of those nights were truly unusual.")
     return {
         "shows": shows, "does_not_show": not_shown, "off_usual": flag,
-        "safe_wording": (f"Among {b['people']} band wearers ({b['nights']} nights), the band's own resting heart rate read "
-                         f"about {abs(b['slope_per_hour']):.1f} bpm lower for each extra hour of night, while a heart rate "
-                         "measured over the same fixed window every night did not fall the same way"
-                         + (f" (difference {abs(d['value']):.2f} bpm per hour, 95% interval {abs(d['ci95'][1]):.2f} to "
-                            f"{abs(d['ci95'][0]):.2f})" if d and d["ci95"][1] < 0 else "")
-                         + ". Even Keel shows the fixed-window figure so a short night is compared like with like."),
+        "safe_wording": (f"Among {b['people']} band wearers ({b['nights']} nights of 4 hours or more), the band's own "
+                         f"resting heart rate read about {abs(b['slope_per_hour']):.1f} bpm "
+                         f"{'lower' if b['slope_per_hour'] < 0 else 'higher'} for each extra hour of night"
+                         + (", while a heart rate measured over the same fixed window every night did not fall the same way "
+                            f"(difference {abs(d['value']):.2f} bpm per hour, 95% interval {abs(d['ci95'][1]):.2f} to "
+                            f"{abs(d['ci95'][0]):.2f})" if d and d["ci95"][1] < 0 else
+                            "; a difference from a heart rate measured over the same fixed window every night was not shown")
+                         + ". Even Keel shows the fixed-window figure beside the band's, so nights of 4 hours or more are "
+                           "read over the same stretch of the night. A descriptive check on part of the cohort, not a sealed test."),
         "do_not_claim": ["that the fixed-window figure is artifact-free or validated", "that the band's figure is wrong",
                          "any accuracy against a reference device", "that short sleep does or does not raise heart rate",
-                         "anything about nights under 4 hours", "that this was a sealed test"],
+                         "anything about nights under 4 hours", "that this was a sealed test",
+                         "that the plan was pre-registered",
+                         "that the fixed-window figure is a resting heart rate or a corrected version of the band's",
+                         "that a night off your usual range means illness, strain or any other cause"],
     }
 
 

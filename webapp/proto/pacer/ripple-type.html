@@ -1,0 +1,896 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Even Keel · Breathe: Kinetic Type</title>
+<style>
+@font-face { font-family: "Archivo"; src: url("../../fonts/archivo-var-latin.woff2") format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
+@font-face { font-family: "Inconsolata"; src: url("../../fonts/inconsolata-var-latin.woff2") format("woff2"); font-weight: 200 900; font-stretch: 50% 200%; font-display: swap; }
+@font-face { font-family: "Atkinson Hyperlegible"; src: url("../../fonts/atkinson-hyperlegible-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Atkinson Hyperlegible"; src: url("../../fonts/atkinson-hyperlegible-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+
+:root {
+  --paper: #F2E8D3;
+  --paper-hi: #FBF5E6;
+  --paper-lo: #E6D9BE;
+  --ink: #0C0A08;
+  --ink-2: #3B3328;
+  --ink-3: #5F5444;
+  --on-ink: #FBF5E6;
+  --on-ink-2: #CFC3AA;
+
+  --heat-deep: #101C7A;
+  --heat-blue: #1F3FE0;
+  --heat-red: #FF3D2E;
+  --heat-yellow: #FFD21F;
+
+  --font-display: "Archivo", "Bahnschrift", "Arial Narrow", system-ui, sans-serif;
+  --font-text: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "Inconsolata", "Consolas", ui-monospace, monospace;
+
+  --gutter: 20px;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+@media (min-width: 1024px) { :root { --gutter: 36px; } }
+
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--paper); color: var(--ink); overflow-x: clip; }
+body {
+  margin: 0;
+  min-height: 100svh;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 1rem/1.45 var(--font-text);
+  -webkit-font-smoothing: antialiased;
+  display: flex;
+  flex-direction: column;
+}
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  pointer-events: none;
+  opacity: 0.52;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 0.35  0 0 0 0 0.27  0 0 0 0 0.16  0 0 0 0.55 -0.12'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+h1, h2, h3, p { margin: 0; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; touch-action: manipulation; user-select: none; }
+canvas { display: block; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; box-shadow: 0 0 0 6px var(--heat-yellow); }
+
+.bar {
+  height: 58px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 0 var(--gutter);
+  border-bottom: 3px solid var(--ink);
+  background: var(--paper);
+  flex: none;
+}
+.bar__brand { display: flex; align-items: baseline; gap: 14px; }
+.bar__name { font: 900 1.45rem/1 var(--font-display); font-stretch: 66%; text-transform: uppercase; letter-spacing: 0.01em; }
+.bar__sub { font: 700 0.875rem/1 var(--font-mono); color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.06em; }
+.bar__controls { display: flex; align-items: center; gap: 10px; }
+
+.rate-label { font: 700 0.8125rem/1 var(--font-mono); color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.06em; display: none; }
+@media (min-width: 720px) { .rate-label { display: inline; } }
+
+.rate-group { display: inline-flex; border: 2.5px solid var(--ink); background: var(--paper-hi); }
+.rate-btn {
+  min-width: 52px; min-height: 38px; padding: 0 12px;
+  font: 900 1.05rem/1 var(--font-display); font-stretch: 70%; text-transform: uppercase;
+  border-right: 2px solid var(--ink);
+  transition: background-color 140ms ease, color 140ms ease, transform 100ms var(--ease-out);
+}
+.rate-btn:last-child { border-right: 0; }
+.rate-btn[aria-pressed="true"] { background: var(--ink); color: var(--on-ink); }
+.rate-btn:active { transform: translate(1px, 1px); }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 40px; min-width: 88px; padding: 0 16px;
+  font: 800 0.95rem/1 var(--font-display); font-stretch: 74%; text-transform: uppercase; letter-spacing: 0.05em;
+  background: var(--ink); color: var(--on-ink); border: 2.5px solid var(--ink);
+  transition: transform 110ms var(--ease-out), box-shadow 140ms var(--ease-out), background-color 140ms ease, color 140ms ease;
+}
+.btn:active { transform: translate(2px, 2px); }
+.btn--quiet { background: var(--paper-hi); color: var(--ink); }
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover { box-shadow: 4px 4px 0 var(--heat-red); }
+  .btn--quiet:hover { background: var(--heat-yellow); box-shadow: 4px 4px 0 var(--ink); }
+  .rate-btn:not([aria-pressed="true"]):hover { background: var(--heat-yellow); }
+}
+
+.poster {
+  flex: 1 1 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  padding: 20px var(--gutter) 28px;
+  align-items: stretch;
+}
+@media (min-width: 1024px) {
+  .poster {
+    grid-template-columns: minmax(0, 1.54fr) minmax(365px, 0.86fr);
+    gap: 32px;
+    padding: 24px var(--gutter) 28px;
+    height: calc(100svh - 58px);
+    max-height: 920px;
+  }
+}
+
+/* ---------- Compositor-Pure 60 FPS Kinetic Type Stage ---------- */
+/* Every per-frame update is strictly transform + opacity (zero font re-shaping, zero clip-path repaint!) */
+.type-stage {
+  position: relative;
+  min-height: 360px;
+  background: var(--paper-hi);
+  border: 3px solid var(--ink);
+  box-shadow: 7px 7px 0 var(--ink);
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+  contain: strict;
+}
+
+/* Static subtle outer dashed calibration boundary */
+.guide-ring {
+  position: absolute;
+  width: min(86%, 680px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 2px dashed rgba(12, 10, 8, 0.22);
+  pointer-events: none;
+}
+
+/* Expanding saturated blue circular tide (pure transform: scale + opacity!) */
+.tide-disc {
+  position: absolute;
+  width: 140%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--heat-blue);
+  will-change: transform, opacity;
+  pointer-events: none;
+}
+
+/* Architectural concentric rings driven strictly by GPU transform + opacity */
+.ring {
+  position: absolute;
+  width: min(86%, 660px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+.ring--echo {
+  border: 5px solid var(--heat-blue);
+  opacity: 0;
+}
+.ring--ink-outer {
+  border: 9px solid var(--ink);
+}
+.ring--cream {
+  width: min(80%, 614px);
+  border: 6px solid var(--on-ink);
+}
+.ring--ink-inner {
+  width: min(78%, 596px);
+  border: 2.5px solid var(--ink);
+}
+
+/* Giant Archivo display words rasterized ONCE and breathed smoothly via scaleX/scaleY */
+.giant-word {
+  position: absolute;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-stretch: 82%;
+  font-size: clamp(7.5rem, 15.5vw, 15.5rem);
+  line-height: 0.78;
+  letter-spacing: -0.04em;
+  text-transform: uppercase;
+  user-select: none;
+  white-space: nowrap;
+  will-change: transform, opacity;
+  transform-origin: 50% 52%;
+}
+.giant-word--in { color: var(--on-ink); z-index: 4; }
+.giant-word--out { color: var(--ink); z-index: 3; }
+
+/* Reduced-motion cross-fade layer (full solid blue field behind IN, no scaling) */
+.rm-blue-fill {
+  display: none;
+  position: absolute;
+  inset: 0;
+  background: var(--heat-blue);
+  will-change: opacity;
+  z-index: 2;
+}
+.rm-badge {
+  display: none;
+  position: absolute;
+  z-index: 6;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 4px 10px;
+  background: var(--ink);
+  color: var(--on-ink);
+  font: 700 0.78rem/1 var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+html[data-motion="reduce"] .tide-disc,
+html[data-motion="reduce"] .ring--echo { display: none; }
+html[data-motion="reduce"] .rm-blue-fill { display: block; }
+html[data-motion="reduce"] .ring { transform: scale(0.86) !important; }
+html[data-motion="reduce"] .giant-word { transform: none !important; }
+html[data-motion="reduce"] .rm-badge { display: inline-block; }
+
+/* ---------- Right Rail ---------- */
+.rail { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 24px; min-width: 0; }
+
+.cadence-card {
+  background: var(--paper-hi);
+  border: 3px solid var(--ink);
+  box-shadow: 7px 7px 0 var(--ink);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+}
+.cadence-card__num {
+  background: var(--heat-blue);
+  color: var(--on-ink);
+  padding: 20px 22px 18px;
+  border-right: 3px solid var(--ink);
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  min-width: 146px;
+}
+.num {
+  font-family: var(--font-display);
+  font-stretch: 62%;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums lining-nums;
+  letter-spacing: -0.04em;
+  line-height: 0.78;
+}
+.cadence-card__big { font-size: clamp(5.5rem, 8.5vw, 8.5rem); }
+.cadence-card__unit {
+  margin-top: 8px;
+  font: 800 0.875rem/1 var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--on-ink);
+}
+.cadence-card__body {
+  padding: 18px 20px;
+  display: grid;
+  align-content: space-between;
+  gap: 12px;
+}
+.cadence-card__head { font: 900 2rem/0.88 var(--font-display); font-stretch: 68%; text-transform: uppercase; }
+.cadence-card__sec { font: 800 1rem/1.2 var(--font-mono); font-variant-numeric: tabular-nums; color: var(--ink-2); margin-top: 4px; }
+.phase-track {
+  height: 15px;
+  background: var(--paper-lo);
+  border: 2px solid var(--ink);
+  position: relative;
+  overflow: hidden;
+}
+.phase-track__fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 100%;
+  background: var(--heat-blue);
+  transform-origin: left center;
+  transform: scaleX(0);
+  will-change: transform;
+}
+.cadence-card__foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 2px solid var(--ink);
+  font: 700 0.8125rem/1.2 var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.trace-panel {
+  background: var(--paper-hi);
+  border: 3px solid var(--ink);
+  box-shadow: 7px 7px 0 var(--ink);
+  padding: 18px 20px 16px;
+  display: grid;
+  grid-template-rows: auto auto minmax(180px, 1fr) auto;
+  gap: 12px;
+  min-width: 0;
+}
+.trace-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.trace-title { font: 900 1.5rem/0.95 var(--font-display); font-stretch: 70%; text-transform: uppercase; }
+.chip {
+  display: inline-flex; align-items: center; min-height: 26px; padding: 0 9px;
+  font: 800 0.8125rem/1 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--ink); background: var(--paper-hi); box-shadow: inset 0 0 0 2px var(--ink);
+}
+.chip--sim { background: repeating-linear-gradient(135deg, transparent 0 5px, rgba(12, 10, 8, 0.16) 5px 6.5px), var(--heat-yellow); }
+
+.trace-readout {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+  padding-bottom: 10px; border-bottom: 2px solid var(--ink);
+  font: 700 0.875rem/1.2 var(--font-mono); font-variant-numeric: tabular-nums;
+}
+.trace-bpm { display: inline-flex; align-items: baseline; gap: 6px; }
+.trace-bpm b { font: 900 2.15rem/0.85 var(--font-display); font-stretch: 66%; letter-spacing: -0.02em; }
+.trace-key { display: flex; align-items: center; gap: 14px; font: 700 0.8125rem/1 var(--font-mono); color: var(--ink-2); }
+.key-swatch { display: inline-flex; align-items: center; gap: 6px; }
+.key-line-ink { width: 18px; height: 4px; background: var(--ink); }
+.key-line-blue { width: 18px; height: 0; border-top: 3px dashed var(--heat-blue); }
+
+.trace-canvas-wrap { position: relative; min-height: 180px; width: 100%; }
+.trace-canvas { width: 100%; height: 100%; }
+.trace-note { font: 600 0.8125rem/1.38 var(--font-mono); color: var(--ink-3); }
+
+@media (max-width: 1023px) {
+  .bar { height: auto; padding: 12px var(--gutter); flex-wrap: wrap; }
+  .bar__sub { display: none; }
+  .poster { gap: 18px; padding: 16px var(--gutter) 24px; }
+  .type-stage { aspect-ratio: 1 / 0.94; min-height: 310px; }
+  .giant-word { font-size: clamp(5.2rem, 22vw, 9rem); }
+  .cadence-card__num { min-width: 112px; padding: 14px 14px; }
+  .cadence-card__big { font-size: 4.8rem; }
+  .cadence-card__body { padding: 14px 14px; }
+  .cadence-card__foot { font-size: 0.72rem; letter-spacing: 0.02em; }
+  .trace-canvas-wrap { min-height: 160px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn, .rate-btn { transition: none; }
+}
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="bar__brand">
+    <span class="bar__name">Even Keel</span>
+    <span class="bar__sub">Breathe · Kinetic Type</span>
+  </div>
+  <div class="bar__controls" role="group" aria-label="Pacer controls">
+    <span class="rate-label">Breaths/min</span>
+    <div class="rate-group" role="group" aria-label="Breaths per minute">
+      <button class="rate-btn" type="button" data-rate="5" aria-pressed="false">5</button>
+      <button class="rate-btn" type="button" data-rate="6" aria-pressed="true">6</button>
+      <button class="rate-btn" type="button" data-rate="10" aria-pressed="false">10</button>
+    </div>
+    <button class="btn" id="toggleBtn" type="button" aria-pressed="true">Stop</button>
+  </div>
+</header>
+
+<main class="poster">
+  <section class="type-stage" id="typeStage" aria-label="Breathing type pacer">
+    <div class="guide-ring" aria-hidden="true"></div>
+    <div class="tide-disc" id="tideDisc" aria-hidden="true"></div>
+    <div class="rm-blue-fill" id="rmBlueFill" aria-hidden="true"></div>
+
+    <div class="ring ring--echo" id="ringEcho" aria-hidden="true"></div>
+    <div class="ring ring--ink-outer" id="ringInkOuter" aria-hidden="true"></div>
+    <div class="ring ring--cream" id="ringCream" aria-hidden="true"></div>
+    <div class="ring ring--ink-inner" id="ringInkInner" aria-hidden="true"></div>
+
+    <span class="giant-word giant-word--out" id="wordOut">OUT</span>
+    <span class="giant-word giant-word--in" id="wordIn">IN</span>
+
+    <span class="rm-badge">Reduced motion · slow cross-fade</span>
+  </section>
+
+  <aside class="rail">
+    <section class="cadence-card" aria-label="Breathing rate and phase">
+      <div class="cadence-card__num">
+        <span class="num cadence-card__big" id="rateNum">6</span>
+        <span class="cadence-card__unit">breaths/min</span>
+      </div>
+      <div class="cadence-card__body">
+        <div>
+          <div class="cadence-card__head" id="sideCue">INHALE</div>
+          <div class="cadence-card__sec" id="cueSec">0.0 / 4.5 s</div>
+        </div>
+        <div class="phase-track" aria-hidden="true">
+          <div class="phase-track__fill" id="tideFill"></div>
+        </div>
+        <div class="cadence-card__foot">
+          <span id="cadenceLabel">4.5 s in · 5.5 s out</span>
+          <span id="breathCounter">Breath 01</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="trace-panel" aria-label="Simulated heart rhythm paired with pacer">
+      <div class="trace-head">
+        <h2 class="trace-title">Heart Rhythm</h2>
+        <span class="chip chip--sim">Simulated</span>
+      </div>
+      <div class="trace-readout">
+        <span class="trace-bpm"><b id="simBpm">62</b><span>bpm · <span id="simRr">968</span> ms</span></span>
+        <div class="trace-key">
+          <span class="key-swatch"><i class="key-line-ink"></i>Beats</span>
+          <span class="key-swatch"><i class="key-line-blue"></i>Breath</span>
+        </div>
+      </div>
+      <div class="trace-canvas-wrap">
+        <canvas class="trace-canvas" id="traceCanvas" aria-hidden="true"></canvas>
+      </div>
+      <p class="trace-note">Simulated beats following the pacer over a 30 s window. Real sessions check 6 windows of 30 s.</p>
+    </section>
+  </aside>
+</main>
+
+<script type="module">
+const HEAT_STOPS = [[40, [16,28,122]], [50, [31,63,224]], [58, [138,43,209]], [65, [224,33,138]], [73, [255,61,46]], [82, [255,138,31]], [95, [255,210,31]], [120, [255,248,214]]];
+function heatCSS(bpm) {
+  if (!(bpm > HEAT_STOPS[0][0])) return `rgb(${HEAT_STOPS[0][1].join(" ")})`;
+  for (let i = 1; i < HEAT_STOPS.length; i++) {
+    if (bpm <= HEAT_STOPS[i][0]) {
+      const [b0, c0] = HEAT_STOPS[i - 1], [b1, c1] = HEAT_STOPS[i], f = (bpm - b0) / (b1 - b0);
+      return `rgb(${Math.round(c0[0] + (c1[0] - c0[0]) * f)} ${Math.round(c0[1] + (c1[1] - c0[1]) * f)} ${Math.round(c0[2] + (c1[2] - c0[2]) * f)})`;
+    }
+  }
+  return `rgb(${HEAT_STOPS[HEAT_STOPS.length - 1][1].join(" ")})`;
+}
+
+// ---------- Motion preference ----------
+const params = new URLSearchParams(location.search);
+const mqReduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+let forcedMotion = params.get("motion");
+function isReduced() {
+  return forcedMotion === "reduce" ? true : forcedMotion === "full" ? false : mqReduce.matches;
+}
+function syncMotionAttr() { document.documentElement.dataset.motion = isReduced() ? "reduce" : "full"; }
+mqReduce.addEventListener("change", syncMotionAttr);
+syncMotionAttr();
+
+// ---------- Drift-free clock against performance.now() ----------
+const IN_FRAC = 0.45;
+const WINDOW_MS = 30000;
+let rate = 6;
+let periodMs = 60000 / rate;
+let running = false;
+let baseCycles = 0;
+let anchorMs = performance.now();
+let lastBreathIdx = 0;
+let rafId = 0;
+const breathListeners = new Set();
+
+function totalCyclesAt(now) { return running ? baseCycles + (now - anchorMs) / periodMs : baseCycles; }
+function phaseAt(now) { const c = totalCyclesAt(now); return ((c % 1) + 1) % 1; }
+function continuousPhaseAt(tMs) { const c = baseCycles + (tMs - anchorMs) / periodMs; return ((c % 1) + 1) % 1; }
+function breathLevel(p) {
+  if (p < IN_FRAC) return 0.5 - 0.5 * Math.cos(Math.PI * (p / IN_FRAC));
+  return 0.5 + 0.5 * Math.cos(Math.PI * ((p - IN_FRAC) / (1 - IN_FRAC)));
+}
+
+// ---------- Simulated RSA Heartbeats ----------
+const simBeats = [];
+let nextBeatMs = 0;
+const BASE_HR = 62;
+const RSA_LAG = 0.07;
+function rsaAmpForRate(r) { return r <= 5.5 ? 6.2 : r <= 7.5 ? 6.8 : 4.2; }
+function simHrAt(tMs, historical = false) {
+  const p = historical ? continuousPhaseAt(tMs) : phaseAt(tMs);
+  const shifted = ((p - RSA_LAG) % 1 + 1) % 1;
+  const wave = breathLevel(shifted) * 2 - 1;
+  const drift = 0.65 * Math.sin(tMs * 0.00027) + 0.4 * Math.cos(tMs * 0.00071);
+  return BASE_HR + rsaAmpForRate(rate) * wave + drift;
+}
+function seedSimBeats(now) {
+  simBeats.length = 0;
+  let t = now - WINDOW_MS - 1200;
+  while (t <= now) {
+    const hr = simHrAt(t, true), rr = 60000 / hr;
+    simBeats.push({ t, bpm: hr, rr });
+    t += rr;
+  }
+  nextBeatMs = t;
+}
+function advanceSimBeats(now) {
+  if (!running) return;
+  let guard = 0;
+  while (now >= nextBeatMs && guard++ < 40) {
+    const hr = simHrAt(nextBeatMs, false), rr = 60000 / hr;
+    simBeats.push({ t: nextBeatMs, bpm: hr, rr });
+    nextBeatMs += rr;
+  }
+  const cutoff = now - WINDOW_MS - 2500;
+  while (simBeats.length > 2 && simBeats[0].t < cutoff) simBeats.shift();
+}
+
+// ---------- Trace canvas ----------
+const traceCanvas = document.getElementById("traceCanvas");
+const tCtx = traceCanvas.getContext("2d", { alpha: false });
+let tW = 360, tH = 180, tDpr = 1;
+function resizeTrace() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const tr = traceCanvas.parentElement.getBoundingClientRect();
+  tW = Math.max(200, Math.round(tr.width));
+  tH = Math.max(150, Math.round(tr.height));
+  tDpr = dpr;
+  traceCanvas.width = Math.round(tW * dpr);
+  traceCanvas.height = Math.round(tH * dpr);
+}
+new ResizeObserver(resizeTrace).observe(traceCanvas.parentElement);
+resizeTrace();
+
+function drawTrace(now, reduced) {
+  const ctx = tCtx;
+  ctx.save();
+  ctx.scale(tDpr, tDpr);
+  ctx.fillStyle = "#FBF5E6";
+  ctx.fillRect(0, 0, tW, tH);
+
+  const ml = 34, mr = 14, mt = 16, mb = 24;
+  const pw = tW - ml - mr, ph = tH - mt - mb;
+  const yMin = 52, yMax = 72;
+  const toY = bpm => mt + ph * (1 - (bpm - yMin) / (yMax - yMin));
+  const viewNow = reduced ? Math.floor(now / 1000) * 1000 : now;
+  const tStart = viewNow - WINDOW_MS;
+  const toX = t => ml + ((t - tStart) / WINDOW_MS) * pw;
+
+  const steps = 120;
+  let inStart = null;
+  for (let i = 0; i <= steps; i++) {
+    const frac = i / steps;
+    const t = tStart + frac * WINDOW_MS;
+    const inh = continuousPhaseAt(t) < IN_FRAC;
+    const x = ml + frac * pw;
+    if (inh && inStart === null) inStart = x;
+    if ((!inh || i === steps) && inStart !== null) {
+      ctx.fillStyle = "#F2E8D3";
+      ctx.fillRect(inStart, mt, x - inStart, ph);
+      ctx.fillStyle = "#1F3FE0";
+      ctx.fillRect(inStart, mt, x - inStart, 3.5);
+      inStart = null;
+    }
+  }
+
+  ctx.font = '700 12px "Inconsolata", monospace';
+  ctx.textAlign = "right";
+  ctx.textBaseline = "middle";
+  for (const tk of [55, 62, 70]) {
+    const y = Math.round(toY(tk)) + 0.5;
+    ctx.strokeStyle = "rgba(12, 10, 8, 0.22)";
+    ctx.lineWidth = 1;
+    ctx.setLineDash([2, 5]);
+    ctx.beginPath();
+    ctx.moveTo(ml, y); ctx.lineTo(tW - mr, y);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = "#3B3328";
+    ctx.fillText(String(tk), ml - 7, y);
+  }
+
+  ctx.strokeStyle = "#1F3FE0";
+  ctx.lineWidth = 2.5;
+  ctx.setLineDash([6, 5]);
+  ctx.beginPath();
+  const amp = rsaAmpForRate(rate);
+  for (let i = 0; i <= steps; i++) {
+    const frac = i / steps;
+    const t = tStart + frac * WINDOW_MS;
+    const wave = breathLevel(continuousPhaseAt(t)) * 2 - 1;
+    const bx = ml + frac * pw, by = toY(BASE_HR + amp * wave);
+    if (i === 0) ctx.moveTo(bx, by); else ctx.lineTo(bx, by);
+  }
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(ml - 2, mt - 8, pw + 12, ph + 16);
+  ctx.clip();
+
+  const visible = simBeats.filter(b => b.t >= tStart - 1500 && b.t <= viewNow + 50);
+  if (visible.length >= 2) {
+    ctx.strokeStyle = "#0C0A08";
+    ctx.lineWidth = 3.5;
+    ctx.lineJoin = "round";
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    visible.forEach((b, idx) => {
+      const x = toX(b.t), y = toY(b.bpm);
+      if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+  }
+
+  let latest = null;
+  for (const b of visible) {
+    const x = toX(b.t);
+    if (x < ml - 2 || x > tW - mr + 4) continue;
+    const y = toY(b.bpm);
+    latest = { b, x, y };
+    ctx.fillStyle = "#0C0A08";
+    ctx.beginPath();
+    ctx.arc(x, y, 4.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "#FBF5E6";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+  }
+  if (latest) {
+    const pulse = reduced ? 0 : Math.max(0, 1 - Math.max(0, now - latest.b.t) / 450);
+    ctx.fillStyle = heatCSS(latest.b.bpm);
+    ctx.beginPath();
+    ctx.arc(latest.x, latest.y, 6.5 + 3.2 * pulse, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "#0C0A08";
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  const ay = Math.round(mt + ph) + 0.5;
+  ctx.strokeStyle = "#0C0A08";
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.moveTo(ml, ay); ctx.lineTo(tW - mr, ay);
+  ctx.stroke();
+
+  ctx.fillStyle = "#3B3328";
+  ctx.textBaseline = "top";
+  ctx.textAlign = "left"; ctx.fillText("-30 s", ml, ay + 6);
+  ctx.textAlign = "center"; ctx.fillText("-15 s", ml + pw * 0.5, ay + 6);
+  ctx.textAlign = "right"; ctx.fillText("now", tW - mr, ay + 6);
+  ctx.restore();
+}
+
+// ---------- Compositor-pure DOM Refs ----------
+const tideDisc = document.getElementById("tideDisc");
+const rmBlueFill = document.getElementById("rmBlueFill");
+const ringEcho = document.getElementById("ringEcho");
+const ringInkOuter = document.getElementById("ringInkOuter");
+const ringCream = document.getElementById("ringCream");
+const ringInkInner = document.getElementById("ringInkInner");
+const wordIn = document.getElementById("wordIn");
+const wordOut = document.getElementById("wordOut");
+
+const rateNumEl = document.getElementById("rateNum");
+const sideCueEl = document.getElementById("sideCue");
+const cueSecEl = document.getElementById("cueSec");
+const tideFillEl = document.getElementById("tideFill");
+const breathCounterEl = document.getElementById("breathCounter");
+const cadenceLabelEl = document.getElementById("cadenceLabel");
+const simBpmEl = document.getElementById("simBpm");
+const simRrEl = document.getElementById("simRr");
+const toggleBtn = document.getElementById("toggleBtn");
+const rateBtns = [...document.querySelectorAll(".rate-btn")];
+
+let lastCue = "", lastSecStr = "", lastBreathStr = "", lastBpmStr = "";
+const workSamples = [], dtSamples = [];
+let prevFrameMs = 0, frameCount = 0;
+
+function updateRateUI() {
+  rateNumEl.textContent = Number.isInteger(rate) ? String(rate) : rate.toFixed(1);
+  const inS = ((periodMs * IN_FRAC) / 1000).toFixed(1);
+  const outS = ((periodMs * (1 - IN_FRAC)) / 1000).toFixed(1);
+  cadenceLabelEl.textContent = `${inS}s in · ${outS}s out`;
+  for (const b of rateBtns) b.setAttribute("aria-pressed", String(Number(b.dataset.rate) === rate));
+}
+
+function smoothstep(edge0, edge1, x) {
+  const t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)));
+  return t * t * (3 - 2 * t);
+}
+
+function renderFrame(now) {
+  const workStart = performance.now();
+  const cycles = totalCyclesAt(now);
+  const p = ((cycles % 1) + 1) % 1;
+  const breathIdx = Math.floor(cycles);
+
+  if (running && breathIdx > lastBreathIdx) {
+    lastBreathIdx = breathIdx;
+    for (const cb of breathListeners) {
+      try { cb(breathIdx); } catch (err) { console.error(err); }
+    }
+  }
+
+  advanceSimBeats(now);
+  const level = breathLevel(p);
+  const inhaling = p < IN_FRAC;
+  const reduced = isReduced();
+
+  const cue = inhaling ? "INHALE" : "EXHALE";
+  if (cue !== lastCue) { sideCueEl.textContent = cue; lastCue = cue; }
+
+  const phaseSec = inhaling ? (p * periodMs) / 1000 : ((p - IN_FRAC) * periodMs) / 1000;
+  const phaseTotal = inhaling ? (IN_FRAC * periodMs) / 1000 : ((1 - IN_FRAC) * periodMs) / 1000;
+  const secStr = `${phaseSec.toFixed(1)} / ${phaseTotal.toFixed(1)} s`;
+  if (secStr !== lastSecStr) { cueSecEl.textContent = secStr; lastSecStr = secStr; }
+
+  const bStr = `Breath ${String(Math.max(1, breathIdx + 1)).padStart(2, "0")}`;
+  if (bStr !== lastBreathStr) { breathCounterEl.textContent = bStr; lastBreathStr = bStr; }
+
+  if (simBeats.length) {
+    const lb = simBeats[simBeats.length - 1];
+    const bVal = String(Math.round(lb.bpm));
+    if (bVal !== lastBpmStr) {
+      simBpmEl.textContent = bVal;
+      simRrEl.textContent = String(Math.round(lb.rr));
+      lastBpmStr = bVal;
+    }
+  }
+
+  if (reduced) {
+    // Pure serene opacity cross-fade; words dip cleanly through 0 at turnarounds so IN and OUT never overlap
+    rmBlueFill.style.opacity = level.toFixed(3);
+    if (inhaling) {
+      const u = p / IN_FRAC;
+      wordOut.style.opacity = (1 - smoothstep(0.0, 0.14, u)).toFixed(3);
+      wordIn.style.opacity = smoothstep(0.14, 0.36, u).toFixed(3);
+    } else {
+      const v = (p - IN_FRAC) / (1 - IN_FRAC);
+      wordIn.style.opacity = (1 - smoothstep(0.0, 0.14, v)).toFixed(3);
+      wordOut.style.opacity = smoothstep(0.14, 0.36, v).toFixed(3);
+    }
+    ringCream.style.opacity = level.toFixed(3);
+    ringInkOuter.style.opacity = "1";
+    ringInkInner.style.opacity = (1 - level).toFixed(3);
+    tideFillEl.style.transform = "scaleX(1)";
+    tideFillEl.style.opacity = (0.18 + 0.82 * level).toFixed(3);
+  } else {
+    tideFillEl.style.opacity = "1";
+    tideFillEl.style.transform = `scaleX(${Math.max(0.015, level).toFixed(4)})`;
+
+    // Ring scale breathes smoothly from 0.64 (resting empty) to 1.00 (full apex) — ALWAYS clears OUT cleanly!
+    const ringScale = 0.64 + 0.36 * level;
+    ringInkOuter.style.transform = `scale(${ringScale.toFixed(4)})`;
+    ringCream.style.transform = `scale(${ringScale.toFixed(4)})`;
+    ringInkInner.style.transform = `scale(${ringScale.toFixed(4)})`;
+
+    if (inhaling) {
+      const u = p / IN_FRAC;
+      // Blue circular tide swells from center to fill the whole poster plate
+      const discScale = 0.36 + 0.68 * level;
+      const inAlpha = smoothstep(0.0, 0.08, u);
+      tideDisc.style.transform = `scale(${discScale.toFixed(4)})`;
+      tideDisc.style.opacity = inAlpha.toFixed(3);
+
+      // Giant IN breathes wide and proud via pure compositor transform (60 fps guaranteed!)
+      const sx = 0.74 + 0.44 * level;
+      const sy = 0.86 + 0.22 * level;
+      wordIn.style.transform = `scale(${sx.toFixed(4)}, ${sy.toFixed(4)})`;
+      wordIn.style.opacity = inAlpha.toFixed(3);
+
+      wordOut.style.opacity = (1 - smoothstep(0.02, 0.14, u)).toFixed(3);
+      ringCream.style.opacity = inAlpha.toFixed(3);
+      ringInkInner.style.opacity = "0";
+      ringEcho.style.opacity = "0";
+    } else {
+      const v = (p - IN_FRAC) / (1 - IN_FRAC);
+      // Blue tide gently releases back across the first 24% of exhale while warm paper opens
+      const blueFade = 1 - smoothstep(0.0, 0.26, v);
+      const discScale = 1.04 - 0.34 * smoothstep(0.0, 0.30, v);
+      tideDisc.style.transform = `scale(${discScale.toFixed(4)})`;
+      tideDisc.style.opacity = blueFade.toFixed(3);
+
+      wordIn.style.opacity = (1 - smoothstep(0.0, 0.16, v)).toFixed(3);
+
+      // Giant OUT starts wide at peak and narrows smoothly back to tall condensed stillness inside the ring
+      const sx = 0.66 + 0.40 * level;
+      const sy = 0.82 + 0.20 * level;
+      wordOut.style.transform = `scale(${sx.toFixed(4)}, ${sy.toFixed(4)})`;
+      wordOut.style.opacity = smoothstep(0.04, 0.18, v).toFixed(3);
+
+      ringCream.style.opacity = blueFade.toFixed(3);
+      ringInkInner.style.opacity = (1 - blueFade).toFixed(3);
+
+      // Calm outward blue echo ring dissipating past the contracting ink frame
+      const echoScale = 0.98 + 0.22 * (1 - Math.pow(1 - v, 2));
+      ringEcho.style.transform = `scale(${echoScale.toFixed(4)})`;
+      ringEcho.style.opacity = Math.max(0, (1 - v) * 0.62).toFixed(3);
+    }
+  }
+
+  drawTrace(now, reduced);
+
+  const workMs = performance.now() - workStart;
+  if (prevFrameMs > 0) {
+    const dt = now - prevFrameMs;
+    if (dt > 0 && dt < 250) { dtSamples.push(dt); if (dtSamples.length > 240) dtSamples.shift(); }
+  }
+  prevFrameMs = now;
+  workSamples.push(workMs);
+  if (workSamples.length > 240) workSamples.shift();
+  frameCount++;
+
+  if (running) rafId = requestAnimationFrame(renderFrame);
+}
+
+// ---------- Public window.pacer API ----------
+const pacer = {
+  setRate(breathsPerMinute) {
+    const bpm = Number(breathsPerMinute);
+    if (!(bpm > 0 && Number.isFinite(bpm))) return;
+    const now = performance.now();
+    if (running) {
+      baseCycles = totalCyclesAt(now);
+      anchorMs = now;
+    }
+    rate = bpm;
+    periodMs = 60000 / rate;
+    lastBreathIdx = Math.floor(baseCycles);
+    updateRateUI();
+    seedSimBeats(now);
+    if (!running) renderFrame(now);
+  },
+  start() {
+    if (running) return;
+    const now = performance.now();
+    anchorMs = now;
+    running = true;
+    prevFrameMs = 0;
+    if (!simBeats.length || now - simBeats[simBeats.length - 1].t > 4000) seedSimBeats(now);
+    toggleBtn.textContent = "Stop";
+    toggleBtn.setAttribute("aria-pressed", "true");
+    toggleBtn.classList.remove("btn--quiet");
+    rafId = requestAnimationFrame(renderFrame);
+  },
+  stop() {
+    if (!running) return;
+    const now = performance.now();
+    baseCycles = totalCyclesAt(now);
+    running = false;
+    cancelAnimationFrame(rafId);
+    toggleBtn.textContent = "Start";
+    toggleBtn.setAttribute("aria-pressed", "false");
+    toggleBtn.classList.add("btn--quiet");
+    renderFrame(now);
+  },
+  phase() { return phaseAt(performance.now()); },
+  onBreath(cb) {
+    if (typeof cb !== "function") return () => {};
+    breathListeners.add(cb);
+    return () => breathListeners.delete(cb);
+  },
+  stats() {
+    const sorted = [...workSamples].sort((a, b) => a - b);
+    const avgWork = sorted.length ? sorted.reduce((s, v) => s + v, 0) / sorted.length : 0;
+    const p95Work = sorted.length ? sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * 0.95))] : 0;
+    const avgDt = dtSamples.length ? dtSamples.reduce((s, v) => s + v, 0) / dtSamples.length : 16.67;
+    return {
+      fps: Number((1000 / avgDt).toFixed(1)),
+      avgWorkMs: Number(avgWork.toFixed(3)),
+      p95WorkMs: Number(p95Work.toFixed(3)),
+      maxWorkMs: Number((sorted[sorted.length - 1] || 0).toFixed(3)),
+      frames: frameCount,
+      rate,
+      running,
+      reduced: isReduced(),
+    };
+  },
+};
+window.pacer = pacer;
+
+for (const btn of rateBtns) btn.addEventListener("click", () => pacer.setRate(Number(btn.dataset.rate)));
+toggleBtn.addEventListener("click", () => (running ? pacer.stop() : pacer.start()));
+
+const initRate = Number(params.get("rate"));
+if (initRate > 0 && Number.isFinite(initRate)) rate = initRate, periodMs = 60000 / rate;
+updateRateUI();
+pacer.start();
+</script>
+</body>
+</html>

@@ -143,6 +143,21 @@ await test("parser: other layouts, and a clear error for the wrong file", () => 
   return "no header, semicolons, joined files, wrong file, spreadsheet-rewritten stamps, empty";
 });
 
+await test("time stamps that cannot be right are refused or skipped, never scored; a zip gets its own message", async () => {
+  const head = "user_id,date,ts(ns),bbiVal,temperature_degC\n", row = (r, stamp) => `synthetic-user,${ymd(r.ms)},${stamp},${r.bbi ?? ""},${r.temp ?? ""}`;
+  const file = stamp => head + rowsK.map(r => row(r, stamp(r))).join("\n") + "\n", quiet = { tz: 0, rhythm_score_learned: null };
+  const a = await lab.run_export(lab.parse_export(file(r => String(r.ms))), quiet);               // milliseconds, not nanoseconds
+  assert.equal(a.meta.counts.readings, 0); assert.ok(a.meta.input.bursts_impossible >= 1);
+  assert.ok(a.warnings.some(w => /more heartbeats into 45 seconds than can fit/.test(w)) && a.assumptions.some(w => /more heartbeats into 45 seconds than can fit/.test(w)));
+  await assert.rejects(lab.run_export(lab.parse_export(file(r => Number(ns(r.ms)).toExponential(3).toUpperCase())), quiet), /time stamps in this file repeat/);   // 1.795E+18, as a spreadsheet saves it
+  await assert.rejects(lab.run_export(lab.parse_export(file(() => "0")), quiet), /time stamps in this file repeat/);
+  const b = await lab.run_export(lab.parse_export(file(r => ns(r.ms) + ".0")), quiet);            // floats that keep the millisecond are still read
+  assert.equal(b.meta.counts.readings, 10); assert.equal(b.meta.input.bursts_impossible, 0); assert.equal(b.meta.input.beats_sharing_a_time_stamp, 0);
+  assert.deepEqual(b.readings.hr, (await lab.run_export(lab.parse_export(plain), quiet)).readings.hr);
+  assert.throws(() => lab.parse_export(new Uint8Array([0x50, 0x4b, 3, 4, 20, 0, 0, 0, 8, 0, 1, 2, 3, 10, 5, 6])), /zip file/);
+  return "milliseconds: 0 readings and a warning; rounded or zero stamps: a clear error; float stamps: 10 readings; zip: its own message";
+});
+
 let known;
 await test("known answers: ten readings, their counts, heart rates, worn, arousal, flags", async () => {
   const out = known = await lab.run_export(lab.parse_export(hostile), { tz: 0, rhythm_score_learned: stub, debug: true }), R = out.readings;
@@ -312,6 +327,7 @@ if (!existsSync(REF) || !existsSync(RAW)) {
       assert.equal(R.t_ms.length, P.t_ms.length, "reading count");
       assert.equal(neq(R.t_ms, P.t_ms), 0, "times"); assert.equal(neq(R.n, P.n), 0, "interval counts"); assert.equal(neq(R.worn, P.worn), 0, "worn");
       assert.equal(out.meta.input.beats, ref.counts.beats); assert.equal(out.meta.input.temperature_samples, ref.counts.temperature_samples);
+      assert.equal(out.meta.input.bursts_impossible, 0, "no real burst is skipped by the impossible-window guard"); assert.equal(out.meta.input.beats_sharing_a_time_stamp, 0, "every real beat has its own time stamp");
       assert.equal(lab.RHYTHM_LEARNED_TAU_VAL, ref.tau_val, "the learned threshold constant equals the one build_state.py reads");
       assert.equal(out.thresholds.arousal_step_bpm, ref.th_arousal);
       return `${R.t_ms.length} readings from ${out.meta.input.beats} beats in ${bufs.length} files, all times, interval counts and worn flags equal`;
@@ -405,10 +421,10 @@ if (WRITE && !failed) {
   writeFileSync(join(APPDATA, "exportlab_sample.csv"), sampleCsv, "utf8");
   report.files = { module: "features/js/exportlab.js", worker: "features/js/exportlab_worker.js", needs: ["bursts.js", "breath.js", "rhythm.js", "arousal.js", "pacer.js", "_num.js", "_sig.js", "rhythm_learned.js (optional)", "models/rhythm_model.js (with rhythm_learned.js)"],
                    sample: "appdata/exportlab_sample.csv (synthetic; no person's data)" };
-  report.not_checked = ["a person using the file picker or dragging a file in (this test runs the worker under Node worker_threads; browser_check, if present, is a one-off scripted run in a browser)", "browsers other than the one named in browser_check", "exports from other firmware or dashboard versions, or from any band but the team's", "files larger than the wearer's own", "accuracy of any score on the band (see features/RESULTS.md)"];
+  report.not_checked = ["a person using the file picker or dragging a file in (this test runs the worker under Node worker_threads; browser_check, if present, is a one-off scripted run in a browser)", "browsers other than the one named in browser_check", "exports from other firmware or dashboard versions, or from any band but the team's", "real exports larger than the wearer's own (independent_check, if present, ran a 30.9 MB synthetic file)", "accuracy of any score on the band (see features/RESULTS.md)"];
   report.known_issues = known_issues;
   const old = join(APPDATA, "exportlab.json");               // keep the note of the one-off browser run across rewrites
-  if (existsSync(old)) { try { const b = JSON.parse(readFileSync(old, "utf8")).browser_check; if (b) report.browser_check = b; } catch { /* rewrite from scratch */ } }
+  if (existsSync(old)) { try { const o = JSON.parse(readFileSync(old, "utf8")); for (const k of ["browser_check", "independent_check"]) if (o[k]) report[k] = o[k]; } catch { /* rewrite from scratch */ } }   // one-off scripted runs, noted as such
   writeFileSync(join(APPDATA, "exportlab.json"), JSON.stringify(report, null, 1), "utf8");
   console.log(`wrote ${join(APPDATA, "exportlab.json")} and exportlab_sample.csv`);
 }

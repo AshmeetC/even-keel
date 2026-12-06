@@ -136,6 +136,7 @@ html[data-motion="reduce"] .receipt__print, html[data-motion="reduce"] .receipt_
   background: repeating-linear-gradient(135deg, transparent 0 6px, rgba(12, 10, 8, 0.11) 6px 7px), var(--paper-lo);     /* the sea: no readings */
   box-shadow: inset 0 0 0 2px var(--ink);
 }
+.thermal__curtain { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }      /* entrance layers: see intro() in thermal.js */
 .thermal__land { position: absolute; inset: 0; filter: drop-shadow(3px 4px 0 rgba(12, 10, 8, 0.85)); }
 .thermal__fill { position: absolute; inset: 0; width: 100%; height: 100%; }
 .thermal__lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
@@ -160,6 +161,11 @@ html[data-motion="reduce"] .receipt__print, html[data-motion="reduce"] .receipt_
 .thermal__x span::before { content: ""; position: absolute; left: 50%; top: -8px; height: 6px; border-left: 2px solid var(--ink); }
 .thermal__gap { position: absolute; left: 50%; transform: translate(-50%, -50%); padding: 3px 8px; font: 700 var(--fs-5)/1 var(--font-mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-2); background: var(--paper-lo); white-space: nowrap; pointer-events: none; }
 .thermal__gap.is-tall { top: 38%; left: auto; writing-mode: vertical-rl; transform: translate(-50%, -50%) rotate(180deg); padding: 8px 3px; }
+.thermal__gap b { font-weight: inherit; }
+.thermal__gap small { display: block; margin-bottom: 8px; font: 700 var(--fs-5)/1 var(--font-mono); letter-spacing: 0.1em; text-align: center; }
+/* a band of two or more days with nothing in it is lettered like a sea on a map */
+.thermal__gap.is-sea { background: none; padding: 0; color: var(--ink); font: 900 clamp(1rem, calc(var(--gap-rows, 2) * 1.55vw), 3.75rem)/0.9 var(--font-display); font-stretch: 62%; letter-spacing: 0.34em; }
+.thermal__gap.is-sea.is-tall { font-size: clamp(1rem, calc(var(--gap-rows, 2) * 3vw), 2.5rem); letter-spacing: 0.3em; }
 .thermal__none { position: absolute; inset: 0; display: grid; place-items: center; padding: var(--s5); text-align: center; font-weight: 700; }
 .thermal__hit { position: absolute; inset: 0; cursor: crosshair; touch-action: pan-y; }
 .thermal__hit:focus-visible { outline-offset: -5px; box-shadow: none; }
@@ -249,3 +255,65 @@ html[data-motion="reduce"] .rangebar__band, html[data-motion="reduce"] .rangebar
 .empty .claim { color: var(--on-ink); }
 .empty ul { width: 100%; }
 .empty li.claim { padding-top: 14px; border-top: 1px dashed rgba(251, 245, 230, 0.3); }
+
+/* =====================================================================================
+   WAVE 2 (additive)
+   ===================================================================================== */
+/* ---------- RANGE BAR, redrawn: the range is one big printed block; nights are dots on it or on the bare paper beside it ---------- */
+.rangebar__plot svg { height: auto; }
+.rangebar__axis { stroke-width: 3; }
+.rangebar__print { fill: var(--ink); transform-box: fill-box; transform-origin: left center; transform: scaleX(0); transition: transform 900ms var(--ease-in-out) 120ms; }
+.rangebar__band { stroke-width: 3; }
+.rangebar__mid { fill: var(--ink); stroke: none; stroke-dasharray: none; }
+.rangebar__in { font: 800 12px/1 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; fill: var(--tone-ink); }
+.rangebar__tick--edge { font: 900 24px/1 var(--font-display); font-stretch: 66%; }
+.rangebar__pole { stroke: var(--ink); stroke-width: 2.5; }
+.rangebar__flag { fill: var(--ink); }
+.rangebar__flagtext { font: 800 13px/1 var(--font-mono); letter-spacing: 0.04em; fill: var(--on-ink); text-transform: uppercase; white-space: pre; }
+.rangebar__dot { stroke-width: 2.5; }
+.rangebar__dot.is-latest { stroke-width: 4.5; }
+.rangebar__dot.is-new { fill: var(--heat-red); stroke: var(--ink); }
+.rangebar__dot.is-active:not(.is-latest) { fill: var(--heat-yellow); stroke: var(--ink); }
+.rangebar__halo { stroke-width: 3; }
+.rangebar.is-in .rangebar__print { transform: none; }
+.rangebar__pole, .rangebar__flag, .rangebar__flagtext { opacity: 0; transition: opacity 260ms ease 1150ms; }
+.rangebar.is-in .rangebar__pole, .rangebar.is-in .rangebar__flag, .rangebar.is-in .rangebar__flagtext { opacity: 1; }
+html[data-motion="reduce"] .rangebar__print, html[data-motion="reduce"] .rangebar__pole, html[data-motion="reduce"] .rangebar__flag, html[data-motion="reduce"] .rangebar__flagtext { transition: none; transform: none; opacity: 1; }
+.rangebar__value { font-size: clamp(4.5rem, 3rem + 5.2vw, 8rem); }
+
+/* ---------- SYNC PANEL (js/ui/syncpanel.js): one full-width band whose color is its state ---------- */
+.syncpanel { --sp-bg: var(--heat-yellow); --sp-ink: var(--ink); --sp-ink-2: var(--ink); position: relative; display: grid; gap: var(--s4); padding: var(--s5) var(--gutter) var(--s6); background: var(--sp-bg); color: var(--sp-ink); border-top: 3px solid var(--ink); overflow: hidden; }
+.syncpanel[data-phase="fresh"] { --sp-bg: var(--paper-hi); --sp-ink-2: var(--ink-2); }
+.syncpanel[data-phase="busy"] { --sp-bg: var(--ink); --sp-ink: var(--on-ink); --sp-ink-2: var(--on-ink-2); }
+.syncpanel[data-phase="ok"] { --sp-bg: var(--heat-blue); --sp-ink: var(--on-ink); --sp-ink-2: var(--on-ink); }
+.syncpanel[data-phase="fail"] { --sp-bg: var(--heat-red); }
+.syncpanel__head { display: grid; gap: 10px; align-content: start; min-width: 0; }
+.syncpanel__k { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font: 800 var(--fs-5)/1 var(--font-mono); letter-spacing: 0.12em; text-transform: uppercase; max-width: none; }
+.syncpanel__k .chip { color: var(--ink); }
+.syncpanel__title { font-size: clamp(2.5rem, 1.5rem + 4.4vw, 5.25rem); line-height: 0.84; letter-spacing: -0.02em; }
+.syncpanel__secs { display: inline-block; min-width: 2.2ch; color: var(--heat-yellow); font-variant-numeric: tabular-nums; }
+.syncpanel__body { display: grid; gap: 10px; align-content: start; min-width: 0; }
+.syncpanel__body p { font-size: 1.0625rem; max-width: 60ch; }
+.syncpanel__fine, .syncpanel__body p.syncpanel__fine { font: 600 var(--fs-5)/1.4 var(--font-mono); color: var(--sp-ink-2); }
+.syncpanel__quote, .syncpanel__body p.syncpanel__quote { padding: 12px 14px; background: var(--ink); color: var(--on-ink); font: 700 1.0625rem/1.4 var(--font-mono); }
+.syncpanel__act { display: grid; align-content: center; justify-items: start; min-width: 0; }
+.syncpanel__btn { min-height: 64px; padding: 0 28px; font-size: 1.375rem; box-shadow: 6px 6px 0 var(--paper-hi); }
+.syncpanel[data-phase="fresh"] .syncpanel__btn, .syncpanel[data-phase="stale"] .syncpanel__btn { box-shadow: 6px 6px 0 rgba(12, 10, 8, 0.28); }
+.syncpanel[data-phase="ok"] .syncpanel__btn { background: var(--paper-hi); color: var(--ink); box-shadow: 6px 6px 0 var(--ink); }
+.syncpanel__btn svg { width: 24px; height: 24px; }
+.syncpanel__btn:active { transform: translate(3px, 3px); box-shadow: 3px 3px 0 var(--paper-hi); }
+.syncpanel__note { font: 600 var(--fs-5)/1.4 var(--font-mono); max-width: 34ch; }
+/* the running bar: stripes that travel at a constant speed (linear, transform only). It shows work, never a percentage. */
+.syncpanel__run { position: relative; width: 100%; max-width: 420px; height: 28px; overflow: hidden; box-shadow: inset 0 0 0 3px var(--on-ink); }
+.syncpanel__run i { position: absolute; inset: 0 -56px 0 0; background: repeating-linear-gradient(115deg, var(--heat-yellow) 0 14px, transparent 14px 28px); animation: sync-run 0.9s linear infinite; }
+@keyframes sync-run { to { transform: translateX(-30.9px); } }
+html[data-motion="reduce"] .syncpanel__run i { animation: none; }
+@media (hover: hover) and (pointer: fine) { .syncpanel__btn:hover { box-shadow: 9px 9px 0 var(--heat-red); } }
+@media (min-width: 720px) {
+  .syncpanel { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); column-gap: var(--s6); align-items: end; }
+  .syncpanel__act { grid-column: 1 / -1; }
+}
+@media (min-width: 1024px) {
+  .syncpanel { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) auto; column-gap: var(--s7); padding: var(--s6) var(--gutter); align-items: center; }
+  .syncpanel__act { grid-column: auto; justify-items: end; min-width: 240px; }
+}

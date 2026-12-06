@@ -1,0 +1,653 @@
+<!doctype html>
+<!--
+  EVEN KEEL EXPLAINER: SHORT NIGHT, SAME HEART (FIXED WINDOW VS LOWEST STRETCH)
+  ==============================================================================
+  Function to lift : mountShortNightExplainer(container, options)
+                     -> { play(), pause(), seek(ms), setReduced(bool), destroy() }
+  Properties       : transform, opacity, clip-path ONLY (100% composite-only)
+  Reduced motion   : Respects prefers-reduced-motion, html[data-motion="reduce"], ?motion=reduce
+                     and shows both curves, lowest-stretch mismatch, and 0.5-4.0 h window match.
+  URL controls     : ?t=<ms> holds exact timestamp in 10000ms loop; ?motion=reduce shows still.
+  Numbers source   : appdata/nightly_evidence.json & appdata/_feature_layer_report.json ("nightly").
+                     Descriptive check on 9 open-half band wearers (91 nights >= 4 h), not sealed.
+  ==============================================================================
+-->
+<html lang="en" data-motion="full">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Short night, same heart — Even Keel</title>
+<style>
+@font-face { font-family: "Archivo"; src: url("../../fonts/archivo-var-latin.woff2") format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
+@font-face { font-family: "Inconsolata"; src: url("../../fonts/inconsolata-var-latin.woff2") format("woff2"); font-weight: 200 900; font-stretch: 50% 200%; font-display: swap; }
+@font-face { font-family: "Atkinson Hyperlegible"; src: url("../../fonts/atkinson-hyperlegible-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Atkinson Hyperlegible"; src: url("../../fonts/atkinson-hyperlegible-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+
+:root {
+  --paper: #F2E8D3;
+  --paper-hi: #FBF5E6;
+  --paper-lo: #E6D9BE;
+  --receipt: #FFFCF2;
+  --ink: #0C0A08;
+  --ink-2: #3B3328;
+  --ink-3: #5F5444;
+  --on-ink: #FBF5E6;
+  --on-ink-2: #CFC3AA;
+  --heat-blue: #1F3FE0;
+  --heat-pink: #E0218A;
+  --heat-red: #FF3D2E;
+  --heat-orange: #FF8A1F;
+  --heat-yellow: #FFD21F;
+  --stamp-held: #0B6B41;
+  --stamp-weak: #8F5200;
+  --stamp-stopped: #C8170F;
+  --font-display: "Archivo", "Bahnschrift", "Arial Narrow", system-ui, sans-serif;
+  --font-text: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "Inconsolata", "Consolas", ui-monospace, monospace;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --gutter: clamp(16px, 2.8vw, 40px);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--paper); overflow-x: clip; }
+body {
+  margin: 0; min-height: 100svh; background: var(--paper); color: var(--ink);
+  font: 400 1.0625rem/1.45 var(--font-text); -webkit-font-smoothing: antialiased;
+  display: grid; grid-template-rows: auto auto 1fr auto;
+}
+body::after {
+  content: ""; position: fixed; inset: 0; z-index: 200; pointer-events: none; opacity: 0.5; mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.27 0 0 0 0 0.16 0 0 0 0.55 -0.12'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+h1, h2, h3, p { margin: 0; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; box-shadow: 0 0 0 6px var(--heat-yellow); }
+
+.bar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px;
+  min-height: 50px; padding: 5px var(--gutter); background: var(--paper); border-bottom: 3px solid var(--ink);
+}
+.brand {
+  display: inline-flex; align-items: center; gap: 9px; text-decoration: none; color: var(--ink);
+  font: 900 1.25rem/1 var(--font-display); font-stretch: 66%; text-transform: uppercase; letter-spacing: 0.01em;
+}
+.brand__mark { width: 26px; height: 26px; flex: none; }
+.nav { display: flex; flex-wrap: wrap; gap: 4px; }
+.nav a {
+  display: inline-flex; align-items: center; min-height: 34px; padding: 0 11px; text-decoration: none; color: var(--ink);
+  font: 800 0.875rem/1 var(--font-display); font-stretch: 72%; text-transform: uppercase; letter-spacing: 0.04em;
+}
+.nav a[aria-current="page"] { background: var(--ink); color: var(--on-ink); }
+.bar__controls { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+@media (max-width: 719px) {
+  .brand { order: 1; }
+  .bar__controls { order: 2; }
+  .nav { order: 3; width: 100%; border-top: 2px solid var(--ink); padding-top: 6px; gap: 2px; flex-wrap: nowrap; justify-content: space-between; }
+  .nav a { padding: 0 5px; font-size: 0.72rem; letter-spacing: 0.02em; min-height: 30px; white-space: nowrap; }
+}
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 36px; padding: 0 12px;
+  font: 800 0.875rem/1 var(--font-display); font-stretch: 75%; text-transform: uppercase; letter-spacing: 0.05em;
+  background: var(--paper-hi); color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink);
+  transition: transform 120ms var(--ease-out), background-color 140ms ease;
+}
+.btn:active { transform: translate(2px, 2px); }
+.btn[aria-pressed="true"] { background: var(--ink); color: var(--heat-yellow); }
+@media (hover: hover) and (pointer: fine) {
+  .nav a:not([aria-current="page"]):hover { background: var(--heat-yellow); }
+  .btn:hover { background: var(--heat-yellow); box-shadow: inset 0 0 0 2px var(--ink), 3px 3px 0 var(--ink); }
+  .btn[aria-pressed="true"]:hover { background: var(--ink); color: var(--heat-yellow); }
+}
+
+.head {
+  padding: 12px var(--gutter) 12px; border-bottom: 3px solid var(--ink);
+  display: grid; gap: 10px 32px; align-items: end;
+}
+.head__title {
+  font: 900 clamp(2.3rem, 4.8vw, 4.4rem)/0.84 var(--font-display); font-stretch: 62%;
+  text-transform: uppercase; letter-spacing: -0.025em;
+}
+.head__lede { font-size: clamp(0.98rem, 1.18vw, 1.12rem); color: var(--ink-2); max-width: 64ch; margin-top: 6px; }
+.head__stat {
+  background: var(--heat-orange); color: var(--ink); padding: 10px 16px 11px;
+  box-shadow: inset 0 0 0 3px var(--ink), 6px 6px 0 var(--ink);
+  display: flex; align-items: baseline; gap: 14px; justify-self: start;
+}
+.head__num {
+  font: 900 clamp(2.5rem, 3.8vw, 3.7rem)/0.8 var(--font-display); font-stretch: 62%;
+  font-variant-numeric: tabular-nums; letter-spacing: -0.03em; white-space: nowrap;
+}
+.head__stat-copy { font: 700 0.81rem/1.28 var(--font-mono); text-transform: uppercase; letter-spacing: 0.06em; max-width: 26ch; }
+@media (min-width: 1024px) {
+  .head { grid-template-columns: minmax(0, 1fr) auto; }
+  .head__stat { justify-self: end; }
+}
+
+.stage-wrap {
+  padding: 12px var(--gutter) 14px; display: flex; flex-direction: column; justify-content: center;
+}
+
+/* === LIFT: SHORT NIGHT EXPLAINER CSS === */
+.ek-short {
+  position: relative; background: var(--paper-hi); box-shadow: inset 0 0 0 3px var(--ink), 7px 7px 0 var(--ink);
+  padding: 12px 14px 12px; display: grid; gap: 10px;
+}
+.ek-short__top {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px;
+}
+.ek-short__chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.ek-chip {
+  display: inline-flex; align-items: center; min-height: 26px; padding: 0 9px;
+  font: 800 0.78rem/1 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase;
+  background: var(--paper); color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink);
+}
+.ek-chip--sim {
+  background: repeating-linear-gradient(135deg, transparent 0 5px, rgba(12, 10, 8, 0.14) 5px 6.5px), var(--heat-yellow);
+}
+.ek-chip--still { background: var(--ink); color: var(--heat-yellow); display: none; }
+.ek-short[data-still="1"] .ek-chip--still { display: inline-flex; }
+
+.ek-short__acts {
+  position: relative; min-width: 310px; min-height: 30px;
+}
+.ek-short__act {
+  position: absolute; right: 0; top: 50%; transform: translateY(-50%);
+  padding: 5px 11px; font: 900 0.84rem/1 var(--font-mono); letter-spacing: 0.07em; text-transform: uppercase;
+  white-space: nowrap; box-shadow: inset 0 0 0 2px var(--ink); opacity: 0; will-change: opacity;
+}
+.ek-short__act--same { background: var(--paper); color: var(--ink); }
+.ek-short__act--min  { background: var(--heat-red); color: var(--ink); }
+.ek-short__act--win  { background: var(--heat-blue); color: var(--on-ink); }
+
+.ek-short__canvas {
+  position: relative; width: 100%; aspect-ratio: 1200 / 326; background: var(--paper);
+  box-shadow: inset 0 0 0 2.5px var(--ink); overflow: hidden;
+}
+.ek-short__layer { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.ek-short__layer--reveal { will-change: clip-path; }
+.ek-short__band { transform-box: fill-box; transform-origin: bottom center; will-change: transform, opacity; }
+.ek-short__g { will-change: opacity, transform; }
+.ek-short__dot { transform-box: fill-box; transform-origin: center; will-change: transform, opacity; }
+.ek-short__svg-head { font-family: var(--font-display); font-stretch: 64%; font-weight: 900; text-transform: uppercase; }
+.ek-short__svg-mono { font-family: var(--font-mono); font-weight: 800; }
+
+/* Summary comparison bar below stage (solid paper inactive -> full saturated fill on active, zero washed-out opacity) */
+.ek-short__summary {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px;
+}
+.ek-short__card {
+  position: relative; padding: 9px 13px; background: var(--paper); box-shadow: inset 0 0 0 2.5px var(--ink);
+  display: grid; gap: 3px; overflow: hidden;
+}
+.ek-short__card-fill {
+  position: absolute; inset: 0; padding: 9px 13px; display: grid; gap: 3px;
+  opacity: 0; will-change: opacity;
+}
+.ek-short__card--min .ek-short__card-fill { background: var(--heat-red); color: var(--ink); }
+.ek-short__card--win .ek-short__card-fill { background: var(--heat-blue); color: var(--on-ink); }
+.ek-short__card h2 {
+  font: 900 clamp(1.02rem, 1.38vw, 1.28rem)/0.95 var(--font-display); font-stretch: 70%; text-transform: uppercase;
+}
+.ek-short__card p { font: 600 0.82rem/1.3 var(--font-mono); color: var(--ink-2); }
+.ek-short__card--min .ek-short__card-fill p { color: var(--ink); }
+.ek-short__card--win .ek-short__card-fill p { color: var(--on-ink); }
+
+.ek-short__prog {
+  height: 6px; background: var(--paper-lo); box-shadow: inset 0 0 0 1.5px var(--ink); overflow: hidden;
+}
+.ek-short__prog-bar { height: 100%; background: var(--ink); transform-origin: left center; will-change: transform; }
+
+@media (max-width: 799px) {
+  .ek-short__summary { grid-template-columns: 1fr; }
+  .ek-short__acts { min-width: 0; width: 100%; }
+  .ek-short__act { right: auto; left: 0; }
+}
+/* === END LIFT: SHORT NIGHT EXPLAINER CSS === */
+
+.foot {
+  padding: 10px var(--gutter) 11px; border-top: 3px solid var(--ink); background: var(--ink); color: var(--on-ink);
+  display: grid; gap: 6px 24px; align-items: center;
+}
+.foot__facts { display: flex; flex-wrap: wrap; gap: 5px 18px; font: 700 0.81rem/1.32 var(--font-mono); }
+.foot__facts b { color: var(--heat-yellow); }
+.foot__limit { font: 500 0.79rem/1.32 var(--font-mono); color: var(--on-ink-2); }
+@media (min-width: 1024px) {
+  .foot { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+  .foot__limit { text-align: right; }
+}
+</style>
+</head>
+<body>
+<header class="bar">
+  <a class="brand" href="index.html">
+    <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true">
+      <rect width="32" height="32" fill="currentColor"/>
+      <path d="M6 13h20" stroke="#F2E8D3" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M9 18c2 5 12 5 14 0" fill="none" stroke="#FF3D2E" stroke-width="2.5" stroke-linecap="round"/>
+    </svg>
+    <span>Even Keel</span>
+  </a>
+  <nav class="nav" aria-label="Explainers">
+    <a href="rsa.html">Breathing</a>
+    <a href="pacer-check.html">Pacer check</a>
+    <a href="one-in-2000.html">1 in 2,000</a>
+    <a href="sealed-test.html">Sealed test</a>
+    <a href="short-night.html" aria-current="page">Short night</a>
+  </nav>
+  <div class="bar__controls">
+    <button class="btn" id="btn-play" type="button" aria-pressed="false">Pause</button>
+    <button class="btn" id="btn-still" type="button" aria-pressed="false">Still</button>
+  </div>
+</header>
+
+<section class="head">
+  <div>
+    <h1 class="head__title">Short night, same heart</h1>
+    <p class="head__lede">When a figure takes the lowest stretch of the night, a shorter night can read higher even on an identical heart-rate curve. A fixed 0.5 to 4.0 h window compares nights of 4 hours or more over the same stretch.</p>
+  </div>
+  <div class="head__stat">
+    <span class="head__num">−0.78</span>
+    <p class="head__stat-copy">bpm/h slope gap, band minus fixed window (95% interval −1.29 to −0.29)</p>
+  </div>
+</section>
+
+<main class="stage-wrap">
+  <div id="mount"></div>
+</main>
+
+<footer class="foot">
+  <div class="foot__facts">
+    <span><b>9</b> open-half wearers, <b>91</b> nights (&ge;4 h)</span>
+    <span><b>Band:</b> −0.51 bpm/h (−1.11 to −0.12)</span>
+    <span><b>0.5–4.0 h window:</b> +0.26 bpm/h (−0.50 to +0.85)</span>
+  </div>
+  <p class="foot__limit">Descriptive check on open half, not sealed. Nights under 4 h not scored. Band formula undocumented; fixed window is a separate figure.</p>
+</footer>
+
+<script>
+/* === LIFT: mountShortNightExplainer === */
+function mountShortNightExplainer(container, options = {}) {
+  const DURATION = options.durationMs || 10000;
+  const NS = "http://www.w3.org/2000/svg";
+  const W = 1200, H = 326;
+
+  // Two side-by-side panels inside one unified 1200x326 poster stage:
+  // Left panel: 8-hour night (x: 68..548)
+  // Right panel: 4.5-hour night (x: 652..1132) — wider central gutter (104px) for clean EXACT MATCH & HIGHER tags!
+  const PANEL_W = 480;
+  const L_X0 = 68,  R_X0 = 652;
+  const PLOT_T = 48, PLOT_B = 282;
+  const PLOT_H = PLOT_B - PLOT_T;
+
+  const svgEl = (tag, attrs = {}, text) => {
+    const el = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, String(v));
+    if (text !== undefined) el.textContent = text;
+    return el;
+  };
+
+  // Normalized overnight heart rate yNorm(h) in [0, 1] for h in [0, 8] hours (illustrative, unitless):
+  // Gradually settles from high at sleep onset down to its lowest dip around hour 6.1, then rises slightly near wake.
+  function hrLevel(h) {
+    const base = 0.78 - 0.56 * Math.sin((h / 8) * Math.PI * 0.68) - 0.14 * Math.exp(-Math.pow((h - 6.1) / 1.4, 2));
+    const wave = 0.055 * Math.sin(h * 2.5 + 0.4) + 0.025 * Math.cos(h * 5.2);
+    return Math.max(0.10, Math.min(0.92, base + wave));
+  }
+
+  const hx = (x0, h) => x0 + (h / 8) * PANEL_W;
+  const hy = lvl => PLOT_B - lvl * PLOT_H;
+
+  // Precompute exact illustrative metrics on the identical underlying curve:
+  // 1. Lowest stretch on 8 h night (around h=6.1) vs lowest stretch on 4.5 h night (at h=4.3)
+  let min8 = { h: 0, v: 99 }, min45 = { h: 0, v: 99 };
+  const winVals = [];
+  for (let i = 0; i <= 320; i++) {
+    const h = (i / 320) * 8;
+    const v = hrLevel(h);
+    if (v < min8.v) min8 = { h, v };
+    if (h <= 4.5 && v < min45.v) min45 = { h, v };
+    if (h >= 0.5 && h <= 4.0) winVals.push(v);
+  }
+  winVals.sort((a, b) => a - b);
+  const winMed = winVals[Math.floor(winVals.length / 2)]; // identical on both nights!
+
+  function curvePath(x0, maxH, steps = 180) {
+    let d = "";
+    for (let i = 0; i <= steps; i++) {
+      const h = (i / steps) * maxH;
+      d += (i === 0 ? "M" : "L") + hx(x0, h).toFixed(1) + " " + hy(hrLevel(h)).toFixed(1) + " ";
+    }
+    return d.trim();
+  }
+
+  // Static background SVG: panel headers, axes, hatched "night ended" area on 4.5 h side
+  const bgSvg = svgEl("svg", { class: "ek-short__layer", viewBox: `0 0 ${W} ${H}`, "aria-hidden": "true" });
+
+  // Diagonal hatch pattern for ended night on the right panel (4.5 h to 8 h)
+  const defs = svgEl("defs");
+  const pat = svgEl("pattern", { id: "ek-ended-hatch", width: 10, height: 10, patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" });
+  pat.append(
+    svgEl("rect", { width: 10, height: 10, fill: "#E6D9BE" }),
+    svgEl("line", { x1: 0, y1: 0, x2: 0, y2: 10, stroke: "#0C0A08", "stroke-width": 1.6, "stroke-opacity": 0.2 })
+  );
+  defs.append(pat);
+  bgSvg.append(defs);
+
+  // Y-axis qualitative label on far left
+  bgSvg.append(
+    svgEl("text", {
+      x: 24, y: PLOT_T + 14, fill: "#5F5444",
+      "font-family": "Inconsolata, monospace", "font-weight": "800", "font-size": "13", "letter-spacing": "0.8"
+    }, "HIGHER"),
+    svgEl("text", {
+      x: 24, y: PLOT_T + 30, fill: "#5F5444",
+      "font-family": "Inconsolata, monospace", "font-weight": "800", "font-size": "13", "letter-spacing": "0.8"
+    }, "HR"),
+    svgEl("text", {
+      x: 24, y: PLOT_B - 6, fill: "#5F5444",
+      "font-family": "Inconsolata, monospace", "font-weight": "800", "font-size": "13", "letter-spacing": "0.8"
+    }, "LOWER")
+  );
+
+  // Panel headers & axes — condensed Archivo class prevents wide-title collision with right-aligned note!
+  const panels = [
+    { x0: L_X0, title: "LONG NIGHT · 8 HOURS", sub: "Reaches late-night dip" },
+    { x0: R_X0, title: "SHORT NIGHT · 4.5 HOURS", sub: "Same curve, ends at 4.5 h" }
+  ];
+  for (const p of panels) {
+    bgSvg.append(
+      svgEl("text", {
+        class: "ek-short__svg-head", x: p.x0, y: 29, fill: "#0C0A08",
+        "font-size": "28", "letter-spacing": "-0.3"
+      }, p.title),
+      svgEl("text", {
+        class: "ek-short__svg-mono", x: p.x0 + PANEL_W, y: 27, "text-anchor": "end", fill: "#5F5444",
+        "font-size": "13.5"
+      }, p.sub),
+      // Panel frame rules (left + bottom)
+      svgEl("line", { x1: p.x0, x2: p.x0, y1: PLOT_T, y2: PLOT_B, stroke: "#0C0A08", "stroke-width": 2.5 }),
+      svgEl("line", { x1: p.x0, x2: p.x0 + PANEL_W, y1: PLOT_B, y2: PLOT_B, stroke: "#0C0A08", "stroke-width": 2.5 })
+    );
+    // Hour ticks 0, 2, 4, 6, 8 h
+    for (const hr of [0, 2, 4, 6, 8]) {
+      const tx = hx(p.x0, hr);
+      bgSvg.append(
+        svgEl("line", { x1: tx, x2: tx, y1: PLOT_B, y2: PLOT_B + 7, stroke: "#0C0A08", "stroke-width": 2 }),
+        svgEl("text", {
+          class: "ek-short__svg-mono", x: tx, y: PLOT_B + 24, "text-anchor": "middle", fill: "#3B3328",
+          "font-size": "13.5"
+        }, hr + " h")
+      );
+    }
+  }
+
+  // Hatched "night ended" zone on right panel from 4.5 h to 8 h
+  const cutX = hx(R_X0, 4.5);
+  bgSvg.append(
+    svgEl("rect", { x: cutX, y: PLOT_T, width: R_X0 + PANEL_W - cutX, height: PLOT_H, fill: "url(#ek-ended-hatch)" }),
+    svgEl("line", { x1: cutX, x2: cutX, y1: PLOT_T, y2: PLOT_B, stroke: "#0C0A08", "stroke-width": 3, "stroke-dasharray": "6 4" }),
+    svgEl("text", {
+      class: "ek-short__svg-head", x: (cutX + R_X0 + PANEL_W) / 2, y: PLOT_T + PLOT_H / 2 - 4, "text-anchor": "middle", fill: "#3B3328",
+      "font-size": "24", "letter-spacing": "0.8"
+    }, "NIGHT ENDED"),
+    svgEl("text", {
+      class: "ek-short__svg-mono", x: (cutX + R_X0 + PANEL_W) / 2, y: PLOT_T + PLOT_H / 2 + 16, "text-anchor": "middle", fill: "#5F5444",
+      "font-size": "13"
+    }, "NEVER REACHED HOURS 5–8")
+  );
+
+  // Layer 2: Fixed 0.5-4.0 h solid yellow window bands behind the curves (grows upward via scaleY)
+  const bandSvg = svgEl("svg", { class: "ek-short__layer", viewBox: `0 0 ${W} ${H}`, "aria-hidden": "true" });
+  const winBands = [L_X0, R_X0].map(x0 => {
+    const xA = hx(x0, 0.5), xB = hx(x0, 4.0);
+    const g = svgEl("g", { class: "ek-short__band" });
+    g.append(
+      svgEl("rect", { x: xA, y: PLOT_T, width: xB - xA, height: PLOT_H, fill: "#FFD21F", stroke: "#0C0A08", "stroke-width": 2.5 }),
+      svgEl("text", {
+        class: "ek-short__svg-mono", x: (xA + xB) / 2, y: PLOT_T + 20, "text-anchor": "middle", fill: "#0C0A08",
+        "font-size": "13.5", "letter-spacing": "0.6"
+      }, "FIXED WINDOW · 0.5–4.0 H")
+    );
+    bandSvg.append(g);
+    return g;
+  });
+
+  // Layer 3: Revealed identical HR curves (uncovered via composite-only clip-path)
+  const curveL = svgEl("svg", { class: "ek-short__layer ek-short__layer--reveal", viewBox: `0 0 ${W} ${H}`, "aria-hidden": "true" });
+  curveL.append(svgEl("path", { d: curvePath(L_X0, 8), fill: "none", stroke: "#0C0A08", "stroke-width": 5, "stroke-linecap": "round" }));
+
+  const curveR = svgEl("svg", { class: "ek-short__layer ek-short__layer--reveal", viewBox: `0 0 ${W} ${H}`, "aria-hidden": "true" });
+  curveR.append(svgEl("path", { d: curvePath(R_X0, 4.5), fill: "none", stroke: "#0C0A08", "stroke-width": 5, "stroke-linecap": "round" }));
+
+  // Layer 4: Lowest-stretch red comparison + Fixed-window blue match markers (opacity + transform)
+  const markSvg = svgEl("svg", { class: "ek-short__layer", viewBox: `0 0 ${W} ${H}`, "aria-hidden": "true" });
+
+  // Act 1: "Lowest stretch" markers in RED — different heights!
+  const minG = svgEl("g", { class: "ek-short__g" });
+  const yMin8 = hy(min8.v), yMin45 = hy(min45.v);
+  const xMin8 = hx(L_X0, min8.h), xMin45 = hx(R_X0, min45.h);
+  const gutX = (L_X0 + PANEL_W + R_X0) / 2; // 600
+
+  const gutMidY = (yMin45 + yMin8) / 2;
+  minG.append(
+    svgEl("line", { x1: L_X0, x2: R_X0 + PANEL_W, y1: yMin8, y2: yMin8, stroke: "#FF3D2E", "stroke-width": 2.5, "stroke-dasharray": "6 5" }),
+    svgEl("line", { x1: R_X0, x2: R_X0 + PANEL_W, y1: yMin45, y2: yMin45, stroke: "#FF3D2E", "stroke-width": 2.5 }),
+    // Vertical gap bracket centered cleanly between the two red levels in the gutter
+    svgEl("rect", { x: gutX - 38, y: gutMidY - 12, width: 76, height: 24, fill: "#FF3D2E", stroke: "#0C0A08", "stroke-width": 2 }),
+    svgEl("text", {
+      class: "ek-short__svg-mono", x: gutX, y: gutMidY + 4.5, "text-anchor": "middle", fill: "#0C0A08",
+      "font-size": "13"
+    }, "HIGHER"),
+    svgEl("circle", { cx: xMin8, cy: yMin8, r: 9, fill: "#FF3D2E", stroke: "#0C0A08", "stroke-width": 3 }),
+    svgEl("circle", { cx: xMin45, cy: yMin45, r: 9, fill: "#FF3D2E", stroke: "#0C0A08", "stroke-width": 3 }),
+    svgEl("rect", { x: xMin8 - 102, y: yMin8 - 40, width: 204, height: 26, fill: "#FF3D2E", stroke: "#0C0A08", "stroke-width": 2 }),
+    svgEl("text", {
+      class: "ek-short__svg-mono", x: xMin8, y: yMin8 - 22, "text-anchor": "middle", fill: "#0C0A08",
+      "font-size": "13"
+    }, "LOWEST STRETCH (HR 6)"),
+    svgEl("rect", { x: R_X0 + 82, y: yMin45 - 40, width: 204, height: 26, fill: "#FF3D2E", stroke: "#0C0A08", "stroke-width": 2 }),
+    svgEl("text", {
+      class: "ek-short__svg-mono", x: R_X0 + 184, y: yMin45 - 22, "text-anchor": "middle", fill: "#0C0A08",
+      "font-size": "13"
+    }, "LOWEST BEFORE 4.5 H")
+  );
+
+  // Act 2: Fixed 0.5-4.0 h median bars in COBALT BLUE — exact same height on both nights!
+  const winG = svgEl("g", { class: "ek-short__g" });
+  const yMed = hy(winMed);
+  winG.append(
+    svgEl("line", { x1: hx(L_X0, 0.5), x2: hx(L_X0, 4.0), y1: yMed, y2: yMed, stroke: "#1F3FE0", "stroke-width": 6 }),
+    svgEl("line", { x1: hx(R_X0, 0.5), x2: hx(R_X0, 4.0), y1: yMed, y2: yMed, stroke: "#1F3FE0", "stroke-width": 6 }),
+    svgEl("line", { x1: hx(L_X0, 4.0), x2: hx(R_X0, 0.5), y1: yMed, y2: yMed, stroke: "#1F3FE0", "stroke-width": 3, "stroke-dasharray": "6 4" }),
+    svgEl("rect", { x: gutX - 66, y: yMed - 17, width: 132, height: 34, fill: "#1F3FE0", stroke: "#0C0A08", "stroke-width": 2.5 }),
+    svgEl("text", {
+      class: "ek-short__svg-head", x: gutX, y: yMed + 6, "text-anchor": "middle", fill: "#FBF5E6",
+      "font-size": "20", "letter-spacing": "0.4"
+    }, "EXACT MATCH")
+  );
+
+  markSvg.append(minG, winG);
+
+  const root = document.createElement("section");
+  root.className = "ek-short";
+  root.setAttribute("role", "img");
+  root.setAttribute("aria-label", "Illustration comparing an 8-hour night and a 4.5-hour night with the exact same heart-rate curve. Taking the lowest stretch finds a deeper valley at hour 6 on the long night, so the short night reads higher even though nothing changed. Measuring over the same fixed 0.5 to 4.0 hour window gives the exact same reading on both nights.");
+
+  root.innerHTML = `
+    <div class="ek-short__top">
+      <div class="ek-short__chips">
+        <span class="ek-chip ek-chip--sim">Illustration · Identical curve</span>
+        <span class="ek-chip">Descriptive check · Not sealed</span>
+        <span class="ek-chip ek-chip--still">Reduced motion still</span>
+      </div>
+      <div class="ek-short__acts" aria-hidden="true">
+        <span class="ek-short__act ek-short__act--same">Same heart-rate curve</span>
+        <span class="ek-short__act ek-short__act--min">Lowest stretch reads higher on short night</span>
+        <span class="ek-short__act ek-short__act--win">Fixed 0.5–4.0 h window matches</span>
+      </div>
+    </div>
+    <div class="ek-short__canvas"></div>
+    <div class="ek-short__summary">
+      <div class="ek-short__card ek-short__card--min" data-card="min">
+        <h2>Lowest stretch of the night</h2>
+        <p>Shorter nights end before the late dip, so a minimum-based figure reads higher even with zero change in the curve.</p>
+        <div class="ek-short__card-fill" aria-hidden="true">
+          <h2>Lowest stretch of the night</h2>
+          <p>Shorter nights end before the late dip, so a minimum-based figure reads higher even with zero change in the curve.</p>
+        </div>
+      </div>
+      <div class="ek-short__card ek-short__card--win" data-card="win">
+        <h2>Fixed window (0.5 to 4.0 h)</h2>
+        <p>Reads the same stretch on nights of 4 h or more. Shown beside the band's figure; nights under 4 h are not scored.</p>
+        <div class="ek-short__card-fill" aria-hidden="true">
+          <h2>Fixed window (0.5 to 4.0 h)</h2>
+          <p>Reads the same stretch on nights of 4 h or more. Shown beside the band's figure; nights under 4 h are not scored.</p>
+        </div>
+      </div>
+    </div>
+    <div class="ek-short__prog" aria-hidden="true"><div class="ek-short__prog-bar"></div></div>
+  `;
+
+  root.querySelector(".ek-short__canvas").append(bgSvg, bandSvg, curveL, curveR, markSvg);
+  container.replaceChildren(root);
+
+  const actSame = root.querySelector(".ek-short__act--same");
+  const actMin  = root.querySelector(".ek-short__act--min");
+  const actWin  = root.querySelector(".ek-short__act--win");
+  const cardMinFill = root.querySelector('[data-card="min"] .ek-short__card-fill');
+  const cardWinFill = root.querySelector('[data-card="win"] .ek-short__card-fill');
+  const progBar = root.querySelector(".ek-short__prog-bar");
+
+  const clamp01 = v => (v < 0 ? 0 : v > 1 ? 1 : v);
+
+  function renderStill() {
+    root.dataset.still = "1";
+    curveL.style.clipPath = "inset(0 0% 0 0)";
+    curveR.style.clipPath = "inset(0 0% 0 0)";
+    winBands.forEach(b => { b.style.opacity = "1"; b.style.transform = "scaleY(1)"; });
+    minG.style.opacity = "1";
+    winG.style.opacity = "1";
+    actSame.style.opacity = "0";
+    actMin.style.opacity = "0";
+    actWin.style.opacity = "1";
+    cardMinFill.style.opacity = "1";
+    cardWinFill.style.opacity = "1";
+    progBar.style.transform = "scaleX(1)";
+  }
+
+  function renderAt(ms) {
+    root.dataset.still = "0";
+    const t = ((ms % DURATION) + DURATION) % DURATION;
+
+    // 0..2200ms: draw both curves synchronously so viewer sees 0..4.5h is identical and 4.5..8h continues only on left
+    const drawP = clamp01(t / 2200);
+    const leftEndX = L_X0 + drawP * PANEL_W;
+    const rightEndX = R_X0 + Math.min(1, drawP / (4.5 / 8)) * (PANEL_W * (4.5 / 8));
+    curveL.style.clipPath = `inset(0 ${Math.max(0, (1 - leftEndX / W) * 100).toFixed(2)}% 0 0)`;
+    curveR.style.clipPath = `inset(0 ${Math.max(0, (1 - rightEndX / W) * 100).toFixed(2)}% 0 0)`;
+
+    // 2300..5200ms: Act 1 — Lowest-stretch red comparison appears
+    const minP = clamp01((t - 2300) / 550);
+    const minDim = t >= 5400 && t < 7800 ? 0.38 : 1;
+    minG.style.opacity = (minP * minDim).toFixed(3);
+
+    // 5300..7800ms: Act 2 — Fixed 0.5-4.0 h yellow columns grow upward & blue median bridge snaps in
+    const bandP = clamp01((t - 5300) / 650);
+    const easeB = 1 - Math.pow(1 - bandP, 3);
+    winBands.forEach(b => {
+      b.style.opacity = bandP > 0 ? "1" : "0";
+      b.style.transform = `scaleY(${easeB.toFixed(4)})`;
+    });
+    const winP = clamp01((t - 6100) / 550);
+    winG.style.opacity = winP.toFixed(3);
+
+    // Phase chips
+    actSame.style.opacity = t < 2300 ? "1" : "0";
+    actMin.style.opacity  = (t >= 2300 && t < 5300) ? "1" : "0";
+    actWin.style.opacity  = t >= 5300 ? "1" : "0";
+
+    // Crisp full-contrast fill layers snap on cleanly (zero washed-out low-contrast fade!)
+    cardMinFill.style.opacity = t >= 2350 ? "1" : "0";
+    cardWinFill.style.opacity = t >= 5450 ? "1" : "0";
+
+    progBar.style.transform = `scaleX(${(t / DURATION).toFixed(4)})`;
+  }
+
+  let reduced = !!options.reduced;
+  let playing = !reduced && options.holdAtMs === undefined;
+  let curMs = options.holdAtMs !== undefined ? options.holdAtMs : 0;
+  let rafId = 0, lastTs = 0, frameCount = 0, seenFrames = 0, checks = 0;
+
+  function tick(ts) {
+    if (!playing || reduced) return;
+    frameCount++;
+    if (lastTs) curMs = (curMs + Math.min(64, ts - lastTs)) % DURATION;
+    lastTs = ts;
+    renderAt(curMs);
+    rafId = requestAnimationFrame(tick);
+  }
+
+  const settleTimer = setInterval(() => {
+    const alive = frameCount - seenFrames >= 3;
+    seenFrames = frameCount;
+    if (!playing || reduced || ++checks > 6) { clearInterval(settleTimer); return; }
+    if (!alive) { clearInterval(settleTimer); playing = false; cancelAnimationFrame(rafId); renderStill(); }
+  }, 500);
+
+  if (reduced) renderStill();
+  else if (options.holdAtMs !== undefined) renderAt(curMs);
+  else { renderAt(0); rafId = requestAnimationFrame(tick); }
+
+  return {
+    play() { if (!reduced && !playing) { playing = true; lastTs = 0; rafId = requestAnimationFrame(tick); } },
+    pause() { playing = false; cancelAnimationFrame(rafId); },
+    seek(ms) { curMs = ms; if (!reduced) renderAt(curMs); },
+    setReduced(flag) {
+      reduced = !!flag;
+      cancelAnimationFrame(rafId);
+      if (reduced) { playing = false; renderStill(); }
+      else { playing = true; lastTs = 0; renderAt(curMs); rafId = requestAnimationFrame(tick); }
+    },
+    destroy() { playing = false; cancelAnimationFrame(rafId); clearInterval(settleTimer); }
+  };
+}
+/* === END LIFT: mountShortNightExplainer === */
+
+(function boot() {
+  const q = new URLSearchParams(location.search);
+  const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const initReduced = q.get("motion") === "reduce" || (q.get("motion") !== "full" && mq.matches);
+  const holdParam = q.get("t");
+  const holdAtMs = holdParam !== null && holdParam !== "" && !Number.isNaN(Number(holdParam)) ? Number(holdParam) : undefined;
+  if (initReduced) document.documentElement.dataset.motion = "reduce";
+
+  const ctrl = mountShortNightExplainer(document.getElementById("mount"), { reduced: initReduced, holdAtMs });
+  const btnPlay = document.getElementById("btn-play");
+  const btnStill = document.getElementById("btn-still");
+  let paused = holdAtMs !== undefined || initReduced;
+  let still = initReduced;
+
+  function syncButtons() {
+    btnPlay.textContent = paused ? "Play" : "Pause";
+    btnPlay.setAttribute("aria-pressed", String(paused));
+    btnPlay.disabled = still;
+    btnStill.setAttribute("aria-pressed", String(still));
+  }
+  btnPlay.addEventListener("click", () => {
+    paused = !paused;
+    if (paused) ctrl.pause(); else ctrl.play();
+    syncButtons();
+  });
+  btnStill.addEventListener("click", () => {
+    still = !still;
+    document.documentElement.dataset.motion = still ? "reduce" : "full";
+    paused = still;
+    ctrl.setReduced(still);
+    syncButtons();
+  });
+  syncButtons();
+  window.mountShortNightExplainer = mountShortNightExplainer;
+})();
+</script>
+</body>
+</html>

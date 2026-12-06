@@ -1,0 +1,1057 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Even Keel — Strata (Hero Prototype 3)</title>
+<style>
+@font-face { font-family: "Archivo"; src: url("/fonts/archivo-var-latin.woff2") format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
+@font-face { font-family: "Inconsolata"; src: url("/fonts/inconsolata-var-latin.woff2") format("woff2"); font-weight: 200 900; font-stretch: 50% 200%; font-display: swap; }
+@font-face { font-family: "Atkinson Hyperlegible"; src: url("/fonts/atkinson-hyperlegible-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Atkinson Hyperlegible"; src: url("/fonts/atkinson-hyperlegible-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+
+:root {
+  --paper: #F2E8D3;
+  --paper-hi: #FBF5E6;
+  --paper-lo: #E6D9BE;
+  --receipt: #FFFCF2;
+  --ink: #0C0A08;
+  --ink-2: #3B3328;
+  --ink-3: #5F5444;
+  --on-ink: #FBF5E6;
+  --heat-deep: #101C7A;
+  --heat-blue: #1F3FE0;
+  --heat-violet: #8A2BD1;
+  --heat-pink: #E0218A;
+  --heat-red: #FF3D2E;
+  --heat-orange: #FF8A1F;
+  --heat-yellow: #FFD21F;
+  --heat-pale: #FFF8D6;
+  --font-display: "Archivo", "Bahnschrift", "Arial Narrow", system-ui, sans-serif;
+  --font-text: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "Inconsolata", "Consolas", ui-monospace, monospace;
+  --fs-3: 1.0625rem;
+  --fs-4: 0.9375rem;
+  --fs-5: 0.8125rem;
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px;
+  --gutter: 20px;
+  --bar-h: 56px;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+@media (min-width: 1024px) {
+  :root { --gutter: 40px; --bar-h: 64px; --fs-3: 1.125rem; --fs-4: 1rem; --fs-5: 0.875rem; }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--paper); overflow-x: clip; -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; min-height: 100svh; background: var(--paper); color: var(--ink);
+  font: 400 var(--fs-3)/1.5 var(--font-text); text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+body::after {
+  content: ""; position: fixed; inset: 0; z-index: 200; pointer-events: none; opacity: 0.48; mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 0.35  0 0 0 0 0.27  0 0 0 0 0.16  0 0 0 0.55 -0.12'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+h1, h2, p { margin: 0; }
+a { color: inherit; }
+canvas, svg { display: block; max-width: 100%; }
+[hidden] { display: none !important; }
+:focus { outline: none; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; box-shadow: 0 0 0 6px var(--heat-yellow); }
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+
+/* ---------- Top bar ---------- */
+.bar {
+  position: sticky; top: 0; z-index: 60; height: var(--bar-h); display: flex; align-items: center; gap: var(--s4);
+  padding: 0 var(--gutter); background: var(--paper); border-bottom: 3px solid var(--ink);
+}
+.brand { display: flex; align-items: center; gap: 10px; text-decoration: none; flex: none; }
+.brand__mark { width: 28px; height: 28px; flex: none; }
+.brand__name { font: 900 1.45rem/1 var(--font-display); font-stretch: 66%; text-transform: uppercase; letter-spacing: 0.01em; white-space: nowrap; }
+.brand__line { display: none; font: 600 var(--fs-5)/1.2 var(--font-mono); color: var(--ink-3); white-space: nowrap; }
+.proto-nav { display: flex; align-self: stretch; margin-left: auto; }
+.proto-nav a {
+  display: flex; align-items: center; padding: 0 12px; text-decoration: none;
+  font: 800 0.9375rem/1 var(--font-display); font-stretch: 72%; text-transform: uppercase; letter-spacing: 0.04em; white-space: nowrap;
+}
+.proto-nav a[aria-current="page"] { background: var(--ink); color: var(--on-ink); }
+.bar__meta { display: none; margin-left: auto; font: 600 var(--fs-5)/1.25 var(--font-mono); color: var(--ink-2); text-align: right; white-space: nowrap; }
+.bar__meta b { display: block; color: var(--ink); font-weight: 800; }
+@media (hover: hover) and (pointer: fine) {
+  .proto-nav a:not([aria-current="page"]):hover { background: var(--heat-yellow); }
+}
+@media (min-width: 1024px) {
+  .brand__line { display: block; }
+  .proto-nav { margin-left: var(--s5); }
+  .proto-nav a { padding: 0 20px; font-size: 1.0625rem; }
+  .bar__meta { display: block; }
+}
+@media (max-width: 440px) {
+  .brand__name { font-size: 1.2rem; }
+  .proto-nav a { padding: 0 8px; font-size: 0.8125rem; }
+}
+
+/* ---------- Hero layout ---------- */
+.hero { position: relative; display: grid; gap: var(--s4); padding: var(--s4) var(--gutter) var(--s6); }
+.hero__words { display: grid; gap: var(--s3); align-content: start; min-width: 0; }
+
+.latest { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--s4); align-items: end; }
+.latest__label { grid-column: 2; grid-row: 1; align-self: end; font: 800 var(--fs-5)/1 var(--font-mono); letter-spacing: 0.12em; text-transform: uppercase; }
+.latest__label::before { content: "bpm"; display: block; margin-bottom: 6px; font: 900 2.4rem/0.8 var(--font-display); font-stretch: 66%; letter-spacing: 0; }
+.latest__clip { grid-column: 1; grid-row: 1 / span 2; display: flex; align-items: flex-end; overflow: hidden; padding-top: 4px; margin-bottom: -0.02em; }
+.num { font-family: var(--font-display); font-stretch: 62%; font-weight: 900; font-variant-numeric: tabular-nums lining-nums; letter-spacing: -0.045em; line-height: 0.76; }
+.latest__num { display: block; font-size: clamp(7.5rem, 4.5rem + 15vw, 11rem); animation: num-rise 700ms var(--ease-out) backwards; }
+.latest__num[data-len="3"] { font-size: 6.8rem; }
+.latest__unit { display: none; }
+.latest__when { grid-column: 2; grid-row: 2; display: grid; gap: 2px; padding-bottom: 4px; font-size: var(--fs-4); line-height: 1.2; }
+.latest__when b { font: 800 1.2rem/1.05 var(--font-display); font-stretch: 75%; text-transform: uppercase; }
+.latest__when span { font: 700 var(--fs-5)/1.2 var(--font-mono); color: var(--ink-2); }
+@keyframes num-rise { from { transform: translateY(102%); } to { transform: none; } }
+html[data-motion="reduce"] .latest__num { animation: none; }
+
+.hero h1 {
+  font-family: var(--font-display); font-stretch: 68%; font-weight: 900; text-transform: uppercase;
+  letter-spacing: -0.015em; line-height: 0.9; font-size: clamp(1.5rem, 1rem + 2.4vw, 2.25rem); max-width: 24ch; text-wrap: balance;
+}
+.hero__lede { font-size: 1.0625rem; color: var(--ink-2); max-width: 44ch; line-height: 1.45; }
+
+.hero__readout {
+  display: grid; gap: 3px; padding: 10px 0 0; border-top: 2px solid var(--ink);
+  font: 700 var(--fs-5)/1.3 var(--font-mono); color: var(--ink-2); min-height: 3.6em;
+}
+.hero__readout-top { display: flex; align-items: center; gap: 8px; }
+.hero__readout-swatch { width: 14px; height: 14px; flex: none; box-shadow: inset 0 0 0 1.5px var(--ink), 2px 2px 0 var(--ink); background: var(--heat-red); }
+.hero__readout b { font: 900 1.35rem/1 var(--font-display); font-stretch: 68%; text-transform: uppercase; color: var(--ink); letter-spacing: -0.01em; }
+
+.hero__foot { display: grid; gap: var(--s3); }
+.strata-key { display: grid; gap: 5px; max-width: 420px; }
+.strata-key__head { display: flex; justify-content: space-between; font: 700 var(--fs-5)/1 var(--font-mono); color: var(--ink-2); }
+.strata-key__steps { display: grid; grid-template-columns: repeat(16, 1fr); height: 22px; align-items: end; gap: 1px; padding: 2px; background: var(--paper-lo); box-shadow: inset 0 0 0 2px var(--ink); }
+.strata-key__chip { height: 100%; border: 1px solid rgba(12, 10, 8, 0.55); transition: transform 140ms var(--ease-out); }
+.strata-key__chip.is-active { transform: translateY(-4px); box-shadow: 0 3px 0 var(--ink); outline: 1.5px solid var(--ink); z-index: 2; }
+.strata-key__ticks { position: relative; height: 1em; font: 700 var(--fs-5)/1 var(--font-mono); color: var(--ink-2); }
+.strata-key__ticks span { position: absolute; transform: translateX(-50%); }
+.strata-key__ticks span:first-child { transform: none; }
+.strata-key__ticks span:last-child { transform: translateX(-100%); }
+
+.hero__key { display: flex; align-items: center; gap: 8px; font: 600 var(--fs-5)/1.3 var(--font-mono); color: var(--ink-3); }
+.key-sea { width: 22px; height: 14px; flex: none; background: repeating-linear-gradient(135deg, transparent 0 4px, rgba(12, 10, 8, 0.3) 4px 5px), var(--paper-lo); box-shadow: inset 0 0 0 1.5px var(--ink); }
+
+.hero__map { min-width: 0; }
+
+@media (max-width: 1023px) {
+  .hero__words { display: contents; }
+  .latest { order: 1; }
+  .hero h1 { order: 2; }
+  .hero__map { order: 3; }
+  .hero__readout { order: 4; }
+  .hero__foot { order: 5; }
+  .hero__lede { order: 6; }
+  .slip { order: 7; }
+}
+
+@media (min-width: 1024px) {
+  .hero {
+    grid-template-columns: minmax(300px, 356px) minmax(0, 1fr);
+    column-gap: var(--s6);
+    padding: var(--s5) var(--gutter) var(--s5) var(--gutter);
+    min-height: calc(100svh - var(--bar-h));
+    align-items: stretch;
+  }
+  .hero__words { display: flex; flex-direction: column; gap: var(--s4); }
+  .latest { grid-template-columns: minmax(0, 1fr); }
+  .latest__label { grid-column: 1; grid-row: 1; margin-bottom: 4px; }
+  .latest__label::before { display: none; }
+  .latest__clip { grid-row: 2; gap: 10px; }
+  .latest__num { font-size: clamp(12.5rem, 5rem + 12vw, 16.5rem); margin-left: -0.03em; }
+  .latest__num[data-len="3"] { font-size: clamp(9rem, 3rem + 9vw, 11.5rem); }
+  .latest__unit { display: block; padding-bottom: 0.35rem; font: 900 3rem/0.8 var(--font-display); font-stretch: 66%; text-transform: uppercase; animation: num-rise 700ms var(--ease-out) 80ms backwards; }
+  .latest__when { grid-column: 1; grid-row: 3; grid-auto-flow: column; justify-content: start; align-items: baseline; gap: 12px; padding-top: 10px; margin-top: 8px; border-top: 3px solid var(--ink); }
+  .hero h1 { font-size: clamp(2rem, 0.7rem + 2vw, 2.75rem); margin-top: var(--s1); }
+  .hero__foot { margin-top: auto; padding-bottom: 24px; }
+  .hero__map { display: flex; flex-direction: column; justify-content: center; }
+}
+
+/* ---------- Cut-Paper Strata Map ---------- */
+.smap { --ax: 48px; position: relative; display: grid; grid-template-columns: var(--ax) minmax(0, 1fr); grid-template-rows: auto 28px; width: 100%; }
+.smap__plot {
+  position: relative; grid-column: 2; grid-row: 1;
+  aspect-ratio: var(--cols, 24) / var(--rows, 16);
+  max-height: calc(100svh - var(--bar-h) - 76px);
+  width: 100%; isolation: isolate; overflow: hidden;
+  background: repeating-linear-gradient(135deg, transparent 0 6px, rgba(12, 10, 8, 0.12) 6px 7px), var(--paper-lo);
+}
+/* Shadow-box mat frame border drawn cleanly above all stacked paper strata */
+.smap__plot::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 12;
+  box-shadow: inset 0 0 0 2.5px var(--ink), inset 5px 5px 0 rgba(12, 10, 8, 0.14);
+}
+.smap__canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+.smap__x, .smap__y { position: relative; font: 700 var(--fs-5)/1 var(--font-mono); color: var(--ink-2); }
+.smap__y { grid-column: 1; grid-row: 1; }
+.smap__x { grid-column: 2; grid-row: 2; }
+.smap__y span { position: absolute; right: 9px; transform: translateY(-50%); white-space: nowrap; }
+.smap__x span { position: absolute; top: 8px; transform: translateX(-50%); white-space: nowrap; }
+.smap__x span.is-end { transform: translateX(-92%); }
+.smap__x span.is-end::before { left: 92%; }
+.smap__y span::after { content: ""; position: absolute; right: -9px; top: 50%; width: 6px; border-top: 2px solid var(--ink); }
+.smap__x span::before { content: ""; position: absolute; left: 50%; top: -8px; height: 6px; border-left: 2px solid var(--ink); }
+
+.smap__gap {
+  position: absolute; transform: translate(-50%, -50%); padding: 3px 8px;
+  font: 700 var(--fs-5)/1 var(--font-mono); letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--ink-2); background: var(--paper-lo); white-space: nowrap; pointer-events: none; z-index: 2;
+}
+.smap__gap.is-tall { top: 38%; left: auto; writing-mode: vertical-rl; transform: translate(-50%, -50%) rotate(180deg); padding: 8px 3px; }
+
+.smap__hit { position: absolute; inset: 0; cursor: crosshair; touch-action: pan-y; z-index: 5; }
+.smap__hit:focus-visible { outline-offset: -5px; box-shadow: none; }
+.smap__cursor {
+  position: absolute; width: calc(100% / var(--cols)); height: calc(100% / var(--rows));
+  box-shadow: 0 0 0 2px var(--ink), 0 0 0 4px var(--paper-hi), 0 0 0 6px var(--ink);
+  pointer-events: none; z-index: 6;
+}
+.smap__inset { position: absolute; z-index: 4; }
+
+.smap--tall { --ax: 44px; grid-template-rows: 26px auto; }
+.smap--tall .smap__plot { grid-row: 2; max-height: none; }
+.smap--tall .smap__y { grid-row: 2; }
+.smap--tall .smap__x { grid-row: 1; }
+.smap--tall .smap__x span { top: auto; bottom: 9px; }
+.smap--tall .smap__x span::before { top: auto; bottom: -9px; }
+
+/* Till receipt slip */
+.slip {
+  display: block; width: min(100%, 278px); margin-top: var(--s3); text-decoration: none;
+  transform: rotate(-2.2deg); transform-origin: 20% 0;
+  filter: drop-shadow(0 1px 0 rgba(12, 10, 8, 0.45)) drop-shadow(5px 7px 0 rgba(12, 10, 8, 0.9));
+}
+.slip.is-on-map { margin-top: 0; width: 268px; }
+.slip__paper {
+  --zz: 5px; display: grid; gap: 3px; padding: 14px 15px 18px; background: var(--receipt); color: var(--ink);
+  font: 600 0.9rem/1.3 var(--font-mono);
+  -webkit-mask: conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / calc(2 * var(--zz)) 51% repeat-x,
+                conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / calc(2 * var(--zz)) 51% repeat-x;
+          mask: conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / calc(2 * var(--zz)) 51% repeat-x,
+                conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / calc(2 * var(--zz)) 51% repeat-x;
+}
+.slip__row { display: flex; align-items: baseline; gap: 6px; }
+.slip__row::before { content: ""; order: 1; flex: 1 1 auto; border-bottom: 2px dotted var(--ink-3); transform: translateY(-3px); }
+.slip__row > :first-child { order: 0; }
+.slip__row > :last-child { order: 2; font-weight: 800; }
+.slip__row--head { padding-bottom: 5px; margin-bottom: 3px; border-bottom: 2px dashed var(--ink); text-transform: uppercase; letter-spacing: 0.08em; }
+.slip__row--head::before { border: 0; }
+.slip__row--head b { font: 900 1.08rem/1 var(--font-display); font-stretch: 66%; letter-spacing: 0.02em; }
+.slip__line { margin-top: 5px; padding-top: 5px; border-top: 2px dashed var(--ink); font-weight: 800; }
+
+/* Tooltip */
+.tip {
+  position: fixed; left: 0; top: 0; z-index: 110; max-width: 260px; padding: 8px 11px 7px;
+  background: var(--ink); color: var(--on-ink); font: 600 var(--fs-5)/1.35 var(--font-mono);
+  pointer-events: none; box-shadow: 4px 4px 0 var(--heat-yellow); will-change: transform;
+}
+.tip b { font: 900 1.45rem/1 var(--font-display); font-stretch: 68%; letter-spacing: 0; text-transform: uppercase; display: block; margin-bottom: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+</style>
+</head>
+<body>
+<header class="bar">
+  <a class="brand" href="/">
+    <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true">
+      <rect width="32" height="32" fill="#0C0A08"/>
+      <path d="M6 17h20" stroke="#FBF5E6" stroke-width="2.6"/>
+      <path d="M9 17a7 7 0 0 0 14 0" fill="none" stroke="#FF3D2E" stroke-width="3.2"/>
+    </svg>
+    <span class="brand__name">Even Keel</span>
+    <span class="brand__line">Shows its receipts.</span>
+  </a>
+  <nav class="proto-nav" aria-label="Hero prototypes">
+    <a href="/proto/hero/relief-light.html">Relief light</a>
+    <a href="/proto/hero/ink-draw.html">Ink draw</a>
+    <a href="/proto/hero/strata.html" aria-current="page">Strata</a>
+  </nav>
+  <div class="bar__meta" id="barMeta">
+    <b>Snapshot 2026-12-06</b>
+    <span>Cut-paper strata</span>
+  </div>
+</header>
+
+<main class="hero" id="hero">
+  <div class="hero__words">
+    <div class="latest">
+      <p class="latest__label">Latest reading</p>
+      <div class="latest__clip">
+        <span class="num latest__num" id="latestNum" data-len="2">78</span>
+        <span class="latest__unit" id="latestUnit">bpm</span>
+      </div>
+      <p class="latest__when" id="latestWhen">
+        <b>Thu, Dec 3, 7:05 PM</b>
+        <span>from band snapshot</span>
+      </p>
+    </div>
+
+    <h1 id="heroTitle" tabindex="-1">Your heart rate from Nov 19 to Dec 4, stacked in paper.</h1>
+    <p class="hero__lede" id="heroLede">One cut sheet for every 5 beats a minute. Sleep sits in the deep blue basin near 53; the waking day stacks toward 69 and up.</p>
+
+    <div class="hero__readout" aria-live="polite">
+      <div class="hero__readout-top">
+        <i class="hero__readout-swatch" id="readSwatch"></i>
+        <b id="readVal">78 bpm</b>
+      </div>
+      <span id="readWhen">Sheet 8 (75–80 bpm) · Thu 3 Dec, 7 PM to 8 PM</span>
+    </div>
+
+    <div class="hero__foot">
+      <div class="strata-key" role="img" aria-label="17 cut-paper layers from 40 to 120 beats a minute in 5 bpm steps.">
+        <div class="strata-key__head"><span>Cut-paper strata, 5 bpm each</span><span id="layerCountLabel">17 sheets</span></div>
+        <div class="strata-key__steps" id="strataSteps"></div>
+        <div class="strata-key__ticks">
+          <span style="left:0%">40</span>
+          <span style="left:25%">60</span>
+          <span style="left:50%">80</span>
+          <span style="left:75%">100</span>
+          <span style="left:100%">120</span>
+        </div>
+      </div>
+      <p class="hero__key"><i class="key-sea"></i>Hatched base board: no readings</p>
+    </div>
+  </div>
+
+  <div class="hero__map" id="mapHost"></div>
+
+  <a class="slip" id="slip" href="/#/lab" aria-label="See everything we tested, in the Lab">
+    <span class="slip__paper">
+      <span class="slip__row slip__row--head"><b>Even Keel</b><span>receipt</span></span>
+      <span class="slip__row"><span>readings</span><span id="slipReadings">2,680</span></span>
+      <span class="slip__row"><span>nights</span><span id="slipNights">10</span></span>
+      <span class="slip__row"><span>recordings</span><span id="slipRecordings">6</span></span>
+      <span class="slip__line">Every claim opens to its proof.</span>
+    </span>
+  </a>
+</main>
+
+<div class="tip" id="tip" hidden></div>
+
+<script type="module">
+/* =====================================================================================
+   PROTOTYPE 3: STRATA (Round 2)
+   - One pre-baked fibrous cut-paper sheet per 5 bpm with sliced paper-core bevels & cast shadows
+   - Collision-free index elevation numerals printed directly onto each cut sheet (move in parallax!)
+   - True 2.5D pointer/tilt/keyboard parallax inside a shadow-box ink mat frame
+   - Elevated latest pin riding on its actual stratum height with physical stem to base board
+   ===================================================================================== */
+const HEAT_DOMAIN = [40, 120];
+const HEAT_STOPS = [
+  [40, "#101C7A"], [50, "#1F3FE0"], [58, "#8A2BD1"], [65, "#E0218A"],
+  [73, "#FF3D2E"], [82, "#FF8A1F"], [95, "#FFD21F"], [120, "#FFF8D6"]
+];
+const RGB_STOPS = HEAT_STOPS.map(([b, hex]) => [b, [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16))]);
+const SEA = 0.36;
+const STEP = 5;
+const DAY_MS = 86400000;
+const has = v => v !== null && v !== undefined && !Number.isNaN(v);
+
+function heatRGB(bpm) {
+  if (!(bpm > RGB_STOPS[0][0])) return RGB_STOPS[0][1].slice();
+  for (let i = 1; i < RGB_STOPS.length; i++) {
+    if (bpm <= RGB_STOPS[i][0]) {
+      const [b0, c0] = RGB_STOPS[i - 1], [b1, c1] = RGB_STOPS[i], f = (bpm - b0) / (b1 - b0);
+      return c0.map((c, k) => Math.round(c + (c1[k] - c) * f));
+    }
+  }
+  return RGB_STOPS[RGB_STOPS.length - 1][1].slice();
+}
+function heatCSS(bpm) { const [r, g, b] = heatRGB(bpm); return `rgb(${r} ${g} ${b})`; }
+function inkOn(bpm) { const [r, g, b] = heatRGB(bpm); return 0.2126 * r + 0.7152 * g + 0.0722 * b > 92 ? "#0C0A08" : "#FBF5E6"; }
+
+const fmt = {
+  num(v, d = 0) { return !has(v) ? "n/a" : Number(v).toFixed(d).replace("-", "\u2212"); },
+  int(v) { return !has(v) ? "n/a" : Math.round(v).toLocaleString("en-US"); },
+  hourOfDay(hr) { const x = ((hr % 24) + 24) % 24; return x === 0 ? "12 AM" : x === 12 ? "noon" : x < 12 ? `${x} AM` : `${x - 12} PM`; },
+  ymd(str) { const [y, m, d] = str.split("-").map(Number); return new Date(Date.UTC(y, m - 1, d)); },
+  day(str, opts = { weekday: "short", day: "numeric", month: "short" }) { return fmt.ymd(str).toLocaleDateString("en-US", { ...opts, timeZone: "UTC" }).replace(",", ""); },
+  dayShort(str) { return fmt.day(str, { day: "numeric", month: "short" }); },
+  stamp(ms) { return new Date(ms).toLocaleString("en-US", { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }); },
+  ago(ms, now = Date.now()) {
+    const d = now - ms;
+    if (d < 0) return "just now";
+    if (d < 90 * 60000) { const m = Math.round(d / 60000); return m < 2 ? "just now" : `${m} minutes ago`; }
+    if (d < 36 * 3600000) return `${Math.round(d / 3600000)} hours ago`;
+    return `${Math.round(d / DAY_MS)} days ago`;
+  },
+  daysBetween(a, b) {
+    const out = [];
+    for (let t = fmt.ymd(a).getTime(), end = fmt.ymd(b).getTime(); t <= end; t += DAY_MS) out.push(new Date(t).toISOString().slice(0, 10));
+    return out;
+  }
+};
+function median(arr) {
+  const a = arr.filter(has).sort((x, y) => x - y);
+  return a.length ? (a.length % 2 ? a[a.length >> 1] : (a[(a.length >> 1) - 1] + a[a.length >> 1]) / 2) : null;
+}
+
+const CR = t => [((-t + 2) * t - 1) * t / 2, ((3 * t - 5) * t * t + 2) / 2, ((-3 * t + 4) * t + 1) * t / 2, (t - 1) * t * t / 2];
+const BS = t => [(1 - t) ** 3 / 6, (3 * t ** 3 - 6 * t * t + 4) / 6, (-3 * t ** 3 + 3 * t * t + 3 * t + 1) / 6, t ** 3 / 6];
+
+function smoothField(grid, k = 8) {
+  const R = grid.length, C = grid[0].length, vals = [];
+  for (const row of grid) for (const v of row) if (has(v)) vals.push(v);
+  if (!vals.length) return null;
+  const lo = Math.min(...vals), hi = Math.max(...vals), mid = vals.slice().sort((a, b) => a - b)[vals.length >> 1];
+  const F = grid.map(row => row.slice()), M = grid.map(row => row.map(v => (has(v) ? 1 : 0)));
+  for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) {
+    if (M[r][c]) continue;
+    let sw = 0, sv = 0;
+    for (let a = Math.max(0, r - 3); a <= Math.min(R - 1, r + 3); a++) {
+      for (let b = Math.max(0, c - 3); b <= Math.min(C - 1, c + 3); b++) {
+        if (!M[a][b]) continue;
+        const w = Math.exp(-((a - r) ** 2 + (b - c) ** 2) / 1.6);
+        sw += w; sv += w * grid[a][b];
+      }
+    }
+    F[r][c] = sw > 0 ? sv / sw : mid;
+  }
+  const fw = C * k + 1, fh = R * k + 1, V = new Float32Array(fw * fh), COV = new Float32Array(fw * fh);
+  const cl = (v, n) => (v < 0 ? 0 : v > n ? n : v);
+  const xs = [];
+  for (let j = 0; j < fw; j++) { const x = j / k - 0.5, c1 = Math.floor(x), t = x - c1; xs.push([c1, CR(t), BS(t)]); }
+  for (let i = 0; i < fh; i++) {
+    const y = i / k - 0.5, r1 = Math.floor(y), ty = y - r1, wy = CR(ty), by = BS(ty);
+    for (let j = 0; j < fw; j++) {
+      const [c1, wx, bx] = xs[j];
+      let v = 0, m = 0;
+      for (let a = 0; a < 4; a++) {
+        const rr = cl(r1 - 1 + a, R - 1), Fr = F[rr], Mr = M[rr];
+        for (let b = 0; b < 4; b++) { const cc = cl(c1 - 1 + b, C - 1); v += wy[a] * wx[b] * Fr[cc]; m += by[a] * bx[b] * Mr[cc]; }
+      }
+      V[i * fw + j] = v < lo ? lo : v > hi ? hi : v;
+      COV[i * fw + j] = m;
+    }
+  }
+  return { R, C, k, fw, fh, V, COV, lo, hi };
+}
+
+function largestEmptyRect(grid) {
+  const R = grid.length, C = grid[0].length, run = new Array(C).fill(0);
+  let best = null;
+  for (let r = 0; r < R; r++) {
+    for (let c = 0; c < C; c++) run[c] = has(grid[r][c]) ? 0 : run[c] + 1;
+    for (let c = 0; c < C; c++) {
+      let hgt = Infinity;
+      for (let c2 = c; c2 < C && run[c2] > 0; c2++) {
+        hgt = Math.min(hgt, run[c2]);
+        const area = hgt * (c2 - c + 1);
+        if (!best || area > best.area) best = { r: r - hgt + 1, c, rows: hgt, cols: c2 - c + 1, area };
+      }
+    }
+  }
+  return best;
+}
+
+const params = new URLSearchParams(location.search);
+const mqReduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+let reduced = params.get("motion") === "reduce" || mqReduce.matches;
+const tiltParam = params.has("tilt") ? params.get("tilt").split(",").map(Number) : null;
+document.documentElement.dataset.motion = reduced ? "reduce" : "full";
+mqReduce.addEventListener("change", () => {
+  if (params.get("motion") !== "reduce") {
+    reduced = mqReduce.matches;
+    document.documentElement.dataset.motion = reduced ? "reduce" : "full";
+  }
+});
+
+function el(tag, attrs = {}, ...kids) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v === null || v === undefined || v === false) continue;
+    if (k === "style" && typeof v === "object") {
+      for (const [sk, sv] of Object.entries(v)) {
+        if (sk.startsWith("--")) n.style.setProperty(sk, String(sv));
+        else n.style[sk] = sv;
+      }
+    } else if (k === "class") n.className = v;
+    else n.setAttribute(k, v === true ? "" : String(v));
+  }
+  for (const kid of kids.flat()) if (kid !== null && kid !== undefined && kid !== false) n.append(kid.nodeType ? kid : document.createTextNode(String(kid)));
+  return n;
+}
+
+const perf = { mode: "layered-canvas2d", layers: 0, frames: 0, samples: [], avgMs: 0, fps: 0 };
+window.__perf = perf;
+
+const strataStepsEl = document.getElementById("strataSteps");
+const stepChips = [];
+for (let i = 0; i < 16; i++) {
+  const bpm = 40 + i * STEP;
+  const chip = el("span", { class: "strata-key__chip", style: { background: heatCSS(bpm + 2.5) }, title: `${bpm} to ${bpm + STEP} bpm` });
+  strataStepsEl.append(chip);
+  stepChips.push({ bpm, el: chip });
+}
+
+async function init() {
+  const res = await fetch("/data/state.json");
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const state = await res.json();
+
+  const g = state.hr_grid, latest = state.latest || {}, counts = state.meta.counts || {};
+  const first = g.days[0], last = g.days[g.days.length - 1];
+  const byDay = new Map(g.days.map((d, i) => [d, g.bpm[i]]));
+  const days = g.days.length ? fmt.daysBetween(first, last) : [];
+  const rows = days.map(d => byDay.get(d) || new Array(24).fill(null));
+  const asleep = median(state.days.map(d => d.hr_asleep_median));
+  const awake = median(state.days.map(d => d.hr_awake_median));
+
+  const okLatest = has(latest.bpm) && latest.bpm > 0;
+  const numStr = okLatest ? fmt.num(latest.bpm) : "n/a";
+  const latestNum = document.getElementById("latestNum");
+  latestNum.textContent = numStr;
+  latestNum.dataset.len = String(numStr.length);
+  document.getElementById("latestUnit").hidden = !okLatest;
+  if (latest.t_ms) {
+    document.getElementById("latestWhen").replaceChildren(
+      el("b", {}, fmt.stamp(latest.t_ms)),
+      el("span", {}, fmt.ago(latest.t_ms, state.meta.generated_ms || Date.now()))
+    );
+  }
+  document.getElementById("heroTitle").textContent = `Your heart rate from ${fmt.dayShort(first)} to ${fmt.dayShort(last)}, stacked in paper.`;
+  if (has(asleep) && has(awake)) {
+    document.getElementById("heroLede").textContent = `One cut sheet for every ${STEP} beats a minute. Sleep sits in the deep blue basin near ${fmt.num(asleep)}; the waking day stacks toward ${fmt.num(awake)} and up.`;
+  }
+  document.getElementById("barMeta").replaceChildren(
+    el("b", {}, `Last reading ${fmt.ago(state.meta.last_reading_ms, state.meta.generated_ms || Date.now())}`),
+    el("span", {}, `Snapshot ${state.meta.generated_local}`)
+  );
+  document.getElementById("slipReadings").textContent = fmt.int(counts.readings);
+  document.getElementById("slipNights").textContent = fmt.int(counts.nights);
+  document.getElementById("slipRecordings").textContent = fmt.int(counts.recordings);
+
+  let latestMark = null;
+  if (okLatest && latest.t_ms) {
+    const d = new Date(latest.t_ms);
+    const ymd = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    const r = days.indexOf(ymd);
+    if (r >= 0) latestMark = { r, c: d.getHours(), bpm: latest.bpm };
+  }
+
+  const host = document.getElementById("mapHost");
+  const slip = document.getElementById("slip");
+  const heroEl = document.getElementById("hero");
+  const tip = document.getElementById("tip");
+  const readVal = document.getElementById("readVal");
+  const readWhen = document.getElementById("readWhen");
+  const readSwatch = document.getElementById("readSwatch");
+  const layerCountLabel = document.getElementById("layerCountLabel");
+  const hole = rows.length ? largestEmptyRect(rows) : null;
+
+  const tallMQ = window.matchMedia("(max-width: 719px)");
+  const wideMQ = window.matchMedia("(min-width: 1024px)");
+  let activeCleanup = null;
+
+  function showTip(title, line, cx, cy) {
+    tip.replaceChildren(el("b", {}, title), line);
+    tip.hidden = false;
+    const pad = 12, rect = tip.getBoundingClientRect();
+    let x = cx + 16, y = cy - rect.height - 14;
+    if (x + rect.width > window.innerWidth - pad) x = cx - rect.width - 16;
+    if (y < pad) y = cy + 18;
+    x = Math.max(pad, Math.min(window.innerWidth - rect.width - pad, x));
+    tip.style.transform = `translate3d(${Math.round(x)}px, ${Math.round(y)}px, 0)`;
+  }
+  function hideTip() { tip.hidden = true; }
+
+  function highlightChip(bpm) {
+    const target = has(bpm) ? Math.max(40, Math.min(115, Math.floor(bpm / STEP) * STEP)) : -1;
+    stepChips.forEach(c => c.el.classList.toggle("is-active", c.bpm === target));
+  }
+
+  function build() {
+    if (activeCleanup) { activeCleanup(); activeCleanup = null; }
+    const T = tallMQ.matches;
+    const onMap = wideMQ.matches && !T && hole && hole.cols >= 9 && hole.rows >= 5;
+    slip.classList.toggle("is-on-map", !!onMap);
+    if (!onMap) heroEl.append(slip);
+
+    const G = T ? rows[0].map((_, c) => rows.map(row => row[c])) : rows;
+    const R = G.length, C = G[0].length;
+    const toData = (y, x) => (T ? { r: x, c: y } : { r: y, c: x });
+    const toView = (r, c) => (T ? { y: c, x: r } : { y: r, x: c });
+    const K = 8, field = smoothField(G, K);
+    const { fw, fh, V, COV } = field;
+
+    const layerDefs = [{ level: 40, isBase: true, color: heatRGB(42.5) }];
+    for (let L = 45; L <= Math.floor(field.hi / STEP) * STEP; L += STEP) {
+      layerDefs.push({ level: L, isBase: false, color: heatRGB(L + 2.5) });
+    }
+    perf.layers = layerDefs.length;
+    layerCountLabel.textContent = `${layerDefs.length} cut sheets`;
+
+    const canvas = el("canvas", { class: "smap__canvas", "aria-hidden": "true" });
+    const cursor = el("div", { class: "smap__cursor", hidden: true });
+    const hit = el("div", {
+      class: "smap__hit", tabindex: "0", role: "group",
+      "aria-label": "Heart rate stacked cut-paper strata map. Move pointer or tilt device for parallax; arrow keys inspect hours."
+    });
+    const plot = el("div", { class: "smap__plot", style: { "--cols": C, "--rows": R } }, canvas, cursor, hit);
+
+    const xAxis = el("div", { class: "smap__x", "aria-hidden": "true" });
+    const yAxis = el("div", { class: "smap__y", "aria-hidden": "true" });
+    const every = T ? 5 : 3;
+    const rowTicks = days.map((_, i) => i).filter(i => i % every === 0);
+    const colTicks = [0, 3, 6, 9, 12, 15, 18, 21];
+    const xTicks = T ? rowTicks : colTicks, yTicks = T ? colTicks : rowTicks;
+    const xLab = T ? (i => fmt.dayShort(days[i])) : (i => fmt.hourOfDay(i));
+    const yLab = T ? (i => fmt.hourOfDay(i)) : (i => fmt.dayShort(days[i]));
+    xTicks.forEach(i => xAxis.append(el("span", { class: (i + 0.5) / C > 0.9 ? "is-end" : null, style: { left: `${((i + 0.5) / C) * 100}%` } }, xLab(i))));
+    yTicks.forEach(i => yAxis.append(el("span", { style: { top: `${((i + 0.5) / R) * 100}%` } }, yLab(i))));
+
+    const empty = rows.map(row => row.every(v => !has(v)));
+    let bestGap = null;
+    for (let r = 0, run = 0; r <= empty.length; r++) {
+      if (empty[r]) run++;
+      else { if (run && (!bestGap || run > bestGap.n)) bestGap = { at: r - run, n: run }; run = 0; }
+    }
+    if (bestGap) {
+      const mid = ((bestGap.at + bestGap.n / 2) / rows.length) * 100;
+      plot.append(el("span", {
+        class: "smap__gap" + (T ? " is-tall" : ""),
+        style: T ? { left: `${mid}%` } : { top: `${mid}%`, left: `${onMap ? 74 : 50}%` }
+      }, "no readings"));
+    }
+
+    if (onMap) {
+      const p = toView(hole.r + 0.55, hole.c + 1.15);
+      plot.append(el("div", { class: "smap__inset", style: { left: `${(p.x / C) * 100}%`, top: `${(p.y / R) * 100}%` } }, slip));
+    }
+
+    const wrap = el("div", { class: "smap" + (T ? " smap--tall" : "") }, yAxis, plot, xAxis);
+    host.replaceChildren(wrap);
+
+    const ctx = canvas.getContext("2d");
+    let W = 0, H = 0, PAD = 0, BW = 0, BH = 0, dpr = 1, lastW = 0, lastH = 0;
+    let bakedLayers = [];
+    let stratumLabels = [];
+
+    function bakeStrata(w, hgt) {
+      dpr = Math.min(1.5, window.devicePixelRatio || 1);
+      W = Math.max(2, Math.round(w * dpr));
+      H = Math.max(2, Math.round(hgt * dpr));
+      canvas.width = W; canvas.height = H;
+
+      // Over-bleed baked sheets past the shadow-box mat edge so even extreme tilt parallax
+      // never exposes a detached border gap!
+      PAD = Math.round((T ? 20 : 34) * dpr);
+      BW = W + PAD * 2;
+      BH = H + PAD * 2;
+
+      const N = BW * BH;
+      const vGrid = new Float32Array(N), cGrid = new Float32Array(N);
+      for (let py = 0; py < BH; py++) {
+        const uy = Math.max(0, Math.min(H - 1, py - PAD));
+        const fy = Math.min(fh - 1.001, ((uy + 0.5) / H) * R * K), i0 = fy | 0, ty = fy - i0;
+        const o0 = i0 * fw, o1 = o0 + fw;
+        for (let px = 0; px < BW; px++) {
+          const ux = Math.max(0, Math.min(W - 1, px - PAD));
+          const fx = Math.min(fw - 1.001, ((ux + 0.5) / W) * C * K), j0 = fx | 0, tx = fx - j0;
+          const a = o0 + j0, b = o1 + j0;
+          const w00 = (1 - tx) * (1 - ty), w10 = tx * (1 - ty), w01 = (1 - tx) * ty, w11 = tx * ty;
+          const idx = py * BW + px;
+          vGrid[idx] = V[a] * w00 + V[a + 1] * w10 + V[b] * w01 + V[b + 1] * w11;
+          cGrid[idx] = COV[a] * w00 + COV[a + 1] * w10 + COV[b] * w01 + COV[b + 1] * w11;
+        }
+      }
+
+      const numL = layerDefs.length;
+      bakedLayers = [];
+      stratumLabels = [];
+      const placedLabels = [];
+      if (latestMark) {
+        const lp = toView(latestMark.r, latestMark.c);
+        placedLabels.push([((lp.x + 0.5) / C) * W, ((lp.y + 0.5) / R) * H]);
+      }
+
+      for (let li = 0; li < numL; li++) {
+        const def = layerDefs[li];
+        const [cr, cg, cb] = def.color;
+        const sheet = document.createElement("canvas");
+        sheet.width = BW; sheet.height = BH;
+        const sctx = sheet.getContext("2d");
+        const simg = sctx.createImageData(BW, BH), sd = simg.data;
+
+        const shadow = document.createElement("canvas");
+        shadow.width = BW; shadow.height = BH;
+        const shctx = shadow.getContext("2d");
+        const shimg = shctx.createImageData(BW, BH), shd = shimg.data;
+
+        const hiC = document.createElement("canvas");
+        hiC.width = BW; hiC.height = BH;
+        const hctx = hiC.getContext("2d");
+        const himg = hctx.createImageData(BW, BH), hd = himg.data;
+
+        const mask = new Uint8Array(N);
+        const covEdge = 0.028, valEdge = 0.34;
+        const nextLevel = li + 1 < numL ? layerDefs[li + 1].level : 999;
+
+        for (let py = 0; py < BH; py++) {
+          const row = py * BW;
+          for (let px = 0; px < BW; px++) {
+            const i = row + px, cv = cGrid[i];
+            if (cv < SEA - covEdge) continue;
+            let a = cv >= SEA + covEdge ? 1 : (cv - (SEA - covEdge)) / (2 * covEdge);
+            if (!def.isBase) {
+              const v = vGrid[i];
+              if (v < def.level - valEdge) continue;
+              const va = v >= def.level + valEdge ? 1 : (v - (def.level - valEdge)) / (2 * valEdge);
+              a *= va;
+            }
+            mask[i] = Math.round(a * 255);
+          }
+        }
+
+        let seed = (20261206 + li * 7919) >>> 0;
+        const shAlphaMax = def.isBase ? 218 : 124;
+
+        for (let py = 0; py < BH; py++) {
+          const row = py * BW;
+          const rowUp = Math.max(0, py - 1) * BW;
+          const rowUp2 = Math.max(0, py - 2) * BW;
+          const rowDn = Math.min(BH - 1, py + 1) * BW;
+          for (let px = 0; px < BW; px++) {
+            const i = row + px, ma = mask[i];
+            seed = (seed * 1664525 + 1013904223) >>> 0;
+            if (!ma) continue;
+
+            const q = i * 4;
+            shd[q] = 12; shd[q + 1] = 10; shd[q + 2] = 8;
+            shd[q + 3] = (ma * shAlphaMax) >> 8;
+
+            const leftM = px > 0 ? mask[i - 1] : ma;
+            const upM = py > 0 ? mask[rowUp + px] : ma;
+            const rightM = px + 1 < BW ? mask[i + 1] : ma;
+            const dnM = py + 1 < BH ? mask[rowDn + px] : ma;
+            const minN = Math.min(leftM, upM, rightM, dnM);
+            const isRim = minN < 145;
+            const isTLBevel = !isRim && ((px > 1 && mask[i - 2] < 165) || (py > 1 && mask[rowUp2 + px] < 165));
+
+            const g1 = ((seed >>> 8) / 16777216 - 0.5) * 0.11;
+            const fiber = Math.sin(px * 0.15 + py * 0.04 + li * 1.9) * 0.022;
+            const mult = 1 + g1 + fiber;
+
+            let r = Math.min(255, cr * mult);
+            let g = Math.min(255, cg * mult);
+            let b = Math.min(255, cb * mult);
+
+            if (isRim) {
+              const edgeMix = def.isBase ? 0.82 : 0.54;
+              r = r * (1 - edgeMix) + 12 * edgeMix;
+              g = g * (1 - edgeMix) + 10 * edgeMix;
+              b = b * (1 - edgeMix) + 8 * edgeMix;
+              hd[q] = 251; hd[q + 1] = 245; hd[q + 2] = 230; hd[q + 3] = 240;
+            } else if (isTLBevel) {
+              r = r * 0.58 + 251 * 0.42;
+              g = g * 0.58 + 245 * 0.42;
+              b = b * 0.58 + 230 * 0.42;
+            }
+
+            sd[q] = r; sd[q + 1] = g; sd[q + 2] = b; sd[q + 3] = ma;
+          }
+        }
+
+        sctx.putImageData(simg, 0, 0);
+        shctx.putImageData(shimg, 0, 0);
+        hctx.putImageData(himg, 0, 0);
+
+        const z = numL > 1 ? li / (numL - 1) : 0;
+
+        // Pick clean wide-shelf locations for parallax index numerals (drawn in crisp top pass so never half-occluded!)
+        if (!def.isBase && def.level % 10 === 0 && def.level <= 90) {
+          const margin = Math.round(30 * dpr);
+          const minClear = 42 * dpr;
+          const stepScan = Math.max(3, Math.round(5 * dpr));
+          let bestUx = -1, bestUy = -1, bestScore = -1;
+          for (let uy = margin; uy < H - margin; uy += stepScan) {
+            for (let ux = margin; ux < W - margin; ux += stepScan) {
+              const px = ux + PAD, py = uy + PAD, i = py * BW + px;
+              if (mask[i] < 245) continue;
+              const v = vGrid[i];
+              if (v < def.level + 0.9 || v >= nextLevel - 0.9) continue;
+              let ok = true;
+              for (let k = 0; k < placedLabels.length; k++) {
+                if (Math.hypot(ux - placedLabels[k][0], uy - placedLabels[k][1]) < minClear) { ok = false; break; }
+              }
+              if (!ok) continue;
+              const rad = Math.round(8 * dpr);
+              const openShelf =
+                (vGrid[py * BW + px - rad] >= def.level && vGrid[py * BW + px - rad] < nextLevel ? 1 : 0) +
+                (vGrid[py * BW + px + rad] >= def.level && vGrid[py * BW + px + rad] < nextLevel ? 1 : 0) +
+                (vGrid[(py - rad) * BW + px] >= def.level && vGrid[(py - rad) * BW + px] < nextLevel ? 1 : 0) +
+                (vGrid[(py + rad) * BW + px] >= def.level && vGrid[(py + rad) * BW + px] < nextLevel ? 1 : 0);
+              const midDist = 1 - Math.abs((v - def.level) / STEP - 0.5) * 2;
+              const score = openShelf * 2 + midDist;
+              if (score > bestScore) { bestScore = score; bestUx = ux; bestUy = uy; }
+            }
+          }
+          if (bestUx >= 0 && bestScore >= 6.2) {
+            placedLabels.push([bestUx, bestUy]);
+            stratumLabels.push({ level: def.level, x: bestUx, y: bestUy, z, fg: inkOn(def.level + 2.5) });
+          }
+        }
+
+        bakedLayers.push({
+          level: def.level,
+          z,
+          isBase: def.isBase,
+          sheet,
+          shadow,
+          highlight: hiC
+        });
+      }
+    }
+
+    const restX = tiltParam && !Number.isNaN(tiltParam[0]) ? Math.max(-1, Math.min(1, tiltParam[0])) : 0.32;
+    const restY = tiltParam && !Number.isNaN(tiltParam[1]) ? Math.max(-1, Math.min(1, tiltParam[1])) : -0.24;
+    let targetX = restX, targetY = restY;
+    let curX = restX, curY = restY;
+    let activeLayerIdx = -1;
+    let rafId = 0, destroyed = false;
+
+    function composite() {
+      if (!bakedLayers.length) return;
+      const t0 = performance.now();
+      ctx.clearRect(0, 0, W, H);
+
+      const maxShiftX = (T ? 17 : 28) * dpr;
+      const maxShiftY = (T ? 17 : 24) * dpr;
+      const stepShX = (2.2 - curX * 2.6) * dpr;
+      const stepShY = (2.8 - curY * 2.4) * dpr;
+
+      for (let i = 0; i < bakedLayers.length; i++) {
+        const ly = bakedLayers[i];
+        const dx = curX * ly.z * maxShiftX - PAD;
+        const dy = curY * ly.z * maxShiftY - PAD;
+        const shScale = ly.isBase ? 1.9 : 1.0;
+        ctx.drawImage(ly.shadow, Math.round(dx + stepShX * shScale), Math.round(dy + stepShY * shScale));
+        ctx.drawImage(ly.sheet, Math.round(dx), Math.round(dy));
+        if (i === activeLayerIdx) {
+          ctx.drawImage(ly.highlight, Math.round(dx), Math.round(dy));
+        }
+      }
+
+      // Crisp stratum index numerals riding in parallax at their exact sheet height (never clipped!)
+      if (stratumLabels.length) {
+        ctx.save();
+        ctx.font = `800 ${Math.round(11.5 * dpr)}px "Inconsolata", monospace`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.lineWidth = Math.round(3.6 * dpr);
+        ctx.lineJoin = "round";
+        for (const lb of stratumLabels) {
+          const lx = Math.round(lb.x + curX * lb.z * maxShiftX);
+          const ly = Math.round(lb.y + curY * lb.z * maxShiftY);
+          ctx.strokeStyle = lb.fg === "#0C0A08" ? "rgba(251, 245, 230, 0.85)" : "rgba(12, 10, 8, 0.78)";
+          ctx.fillStyle = lb.fg;
+          ctx.strokeText(String(lb.level), lx, ly);
+          ctx.fillText(String(lb.level), lx, ly);
+        }
+        ctx.restore();
+      }
+
+      if (latestMark && has((rows[latestMark.r] || [])[latestMark.c])) {
+        const p = toView(latestMark.r, latestMark.c);
+        const bx = ((p.x + 0.5) / C) * W;
+        const by = ((p.y + 0.5) / R) * H;
+        const pinIdx = Math.max(0, Math.min(bakedLayers.length - 1, Math.floor((latestMark.bpm - 40) / STEP)));
+        const zPin = bakedLayers[pinIdx] ? bakedLayers[pinIdx].z : 0.5;
+        const px = bx + curX * zPin * maxShiftX;
+        const py = by + curY * zPin * maxShiftY;
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(bx, by);
+        ctx.lineTo(px, py);
+        ctx.strokeStyle = "#0C0A08";
+        ctx.lineWidth = 2.4 * dpr;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(px, py, 7 * dpr, 0, Math.PI * 2);
+        ctx.fillStyle = "#FBF5E6";
+        ctx.fill();
+        ctx.lineWidth = 3 * dpr;
+        ctx.strokeStyle = "#0C0A08";
+        ctx.stroke();
+
+        const tagText = "LATEST";
+        ctx.font = `800 ${Math.round(12.5 * dpr)}px "Inconsolata", monospace`;
+        const tw = ctx.measureText(tagText).width + 14 * dpr;
+        const th = 22 * dpr;
+        const isLeft = (p.x + 0.5) / C > 0.6;
+        const tx = isLeft ? px - 14 * dpr - tw : px + 14 * dpr;
+        const ty = py - 28 * dpr;
+        ctx.fillStyle = "#0C0A08";
+        ctx.fillRect(Math.round(tx), Math.round(ty), Math.round(tw), Math.round(th));
+        ctx.fillStyle = "#FBF5E6";
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
+        ctx.fillText(tagText, Math.round(tx + 7 * dpr), Math.round(ty + th * 0.53));
+        ctx.restore();
+      }
+
+      const dt = performance.now() - t0;
+      perf.frames++;
+      perf.samples.push(dt);
+      if (perf.samples.length > 60) perf.samples.shift();
+      perf.avgMs = perf.samples.reduce((a, b) => a + b, 0) / perf.samples.length;
+    }
+
+    let lastNow = performance.now();
+    function wake() {
+      if (destroyed || rafId) return;
+      lastNow = performance.now();
+      rafId = requestAnimationFrame(step);
+    }
+    function step(now) {
+      if (destroyed) return;
+      rafId = 0;
+      const gap = now - lastNow;
+      lastNow = now;
+      if (gap > 0 && gap < 250) perf.fps = perf.fps ? perf.fps * 0.9 + (1000 / gap) * 0.1 : 1000 / gap;
+
+      if (reduced || tiltParam) {
+        curX = targetX; curY = targetY;
+        composite();
+        return;
+      }
+      curX += (targetX - curX) * 0.14;
+      curY += (targetY - curY) * 0.14;
+      composite();
+      if (Math.hypot(targetX - curX, targetY - curY) > 0.0012) {
+        rafId = requestAnimationFrame(step);
+      }
+    }
+
+    function layout() {
+      const w = Math.round(plot.clientWidth), hgt = Math.round(plot.clientHeight);
+      if (!w || !hgt || (w === lastW && hgt === lastH)) return;
+      lastW = w; lastH = hgt;
+      bakeStrata(w, hgt);
+      composite();
+    }
+
+    let curCell = null;
+    function selectCell(r, c, clientX, clientY) {
+      r = Math.max(0, Math.min(rows.length - 1, r));
+      c = Math.max(0, Math.min(rows[0].length - 1, c));
+      curCell = { r, c };
+      const p = toView(r, c), v = rows[r][c];
+      const when = `${fmt.day(days[r])}, ${fmt.hourOfDay(c)} to ${fmt.hourOfDay(c + 1)}`;
+      cursor.hidden = false;
+      cursor.style.left = `${(p.x / C) * 100}%`;
+      cursor.style.top = `${(p.y / R) * 100}%`;
+
+      if (has(v)) {
+        const stratumLo = Math.max(40, Math.floor(v / STEP) * STEP);
+        const lIdx = Math.max(0, Math.min(bakedLayers.length - 1, Math.floor((v - 40) / STEP)));
+        activeLayerIdx = lIdx;
+        readVal.textContent = `${fmt.num(v, 1)} bpm`;
+        readWhen.textContent = `Sheet ${lIdx + 1} (${stratumLo}–${stratumLo + STEP} bpm) · ${when}`;
+        readSwatch.style.background = heatCSS(v);
+        highlightChip(v);
+        if (clientX === undefined) {
+          const b = cursor.getBoundingClientRect();
+          clientX = b.left + b.width / 2; clientY = b.top;
+        }
+        showTip(`${fmt.num(v, 1)} bpm`, `Sheet ${lIdx + 1} (${stratumLo}–${stratumLo + STEP}) · ${when}`, clientX, clientY);
+      } else {
+        activeLayerIdx = -1;
+        readVal.textContent = "No reading";
+        readWhen.textContent = `Base board · ${when}`;
+        readSwatch.style.background = "var(--paper-lo)";
+        highlightChip(null);
+        if (clientX === undefined) {
+          const b = cursor.getBoundingClientRect();
+          clientX = b.left + b.width / 2; clientY = b.top;
+        }
+        showTip("No reading", when, clientX, clientY);
+      }
+      wake();
+    }
+
+    function clearSel() {
+      cursor.hidden = true;
+      activeLayerIdx = -1;
+      targetX = restX; targetY = restY;
+      highlightChip(null);
+      hideTip();
+      wake();
+    }
+
+    const onPointer = e => {
+      const b = hit.getBoundingClientRect();
+      const nx = Math.max(0, Math.min(1, (e.clientX - b.left) / b.width));
+      const ny = Math.max(0, Math.min(1, (e.clientY - b.top) / b.height));
+      if (!reduced && !tiltParam) {
+        targetX = (0.5 - nx) * 1.9;
+        targetY = (0.5 - ny) * 1.9;
+      }
+      const d = toData(Math.floor(ny * R), Math.floor(nx * C));
+      selectCell(d.r, d.c, e.clientX, e.clientY);
+    };
+
+    hit.addEventListener("pointermove", onPointer);
+    hit.addEventListener("pointerdown", onPointer);
+    hit.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") clearSel(); });
+    hit.addEventListener("blur", clearSel);
+    hit.addEventListener("keydown", e => {
+      const mv = { ArrowLeft: [0, -1], ArrowRight: [0, 1], ArrowUp: [-1, 0], ArrowDown: [1, 0] }[e.key];
+      if (e.key === "Escape") return clearSel();
+      if (!mv) return;
+      e.preventDefault();
+      const start = curCell || latestMark || { r: 0, c: 0 };
+      const p = toView(start.r, start.c);
+      const d = toData(p.y + (curCell ? mv[0] : 0), p.x + (curCell ? mv[1] : 0));
+      const vp = toView(d.r, d.c);
+      if (!reduced && !tiltParam) {
+        targetX = (0.5 - (vp.x + 0.5) / C) * 1.6;
+        targetY = (0.5 - (vp.y + 0.5) / R) * 1.6;
+      }
+      selectCell(d.r, d.c);
+    });
+
+    const onOrient = e => {
+      if (reduced || tiltParam || e.gamma === null || e.beta === null) return;
+      targetX = Math.max(-1, Math.min(1, e.gamma / 28));
+      targetY = Math.max(-1, Math.min(1, (e.beta - 45) / 28));
+      wake();
+    };
+    window.addEventListener("deviceorientation", onOrient);
+
+    const ro = new ResizeObserver(layout);
+    ro.observe(plot);
+    layout();
+
+    activeCleanup = () => {
+      destroyed = true;
+      cancelAnimationFrame(rafId);
+      window.removeEventListener("deviceorientation", onOrient);
+      ro.disconnect();
+      hideTip();
+    };
+  }
+
+  tallMQ.addEventListener("change", build);
+  wideMQ.addEventListener("change", build);
+  build();
+}
+
+init().catch(err => {
+  console.error(err);
+  document.getElementById("readVal").textContent = "Could not load state.json";
+});
+</script>
+</body>
+</html>

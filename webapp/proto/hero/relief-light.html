@@ -1,0 +1,1295 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Even Keel — Relief Light (Hero Prototype 1)</title>
+<style>
+@font-face { font-family: "Archivo"; src: url("/fonts/archivo-var-latin.woff2") format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
+@font-face { font-family: "Inconsolata"; src: url("/fonts/inconsolata-var-latin.woff2") format("woff2"); font-weight: 200 900; font-stretch: 50% 200%; font-display: swap; }
+@font-face { font-family: "Atkinson Hyperlegible"; src: url("/fonts/atkinson-hyperlegible-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Atkinson Hyperlegible"; src: url("/fonts/atkinson-hyperlegible-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+
+:root {
+  --paper: #F2E8D3;
+  --paper-hi: #FBF5E6;
+  --paper-lo: #E6D9BE;
+  --receipt: #FFFCF2;
+  --ink: #0C0A08;
+  --ink-2: #3B3328;
+  --ink-3: #5F5444;
+  --on-ink: #FBF5E6;
+  --heat-deep: #101C7A;
+  --heat-blue: #1F3FE0;
+  --heat-violet: #8A2BD1;
+  --heat-pink: #E0218A;
+  --heat-red: #FF3D2E;
+  --heat-orange: #FF8A1F;
+  --heat-yellow: #FFD21F;
+  --heat-pale: #FFF8D6;
+  --heat-ramp: linear-gradient(90deg, #101C7A 0%, #1F3FE0 12.5%, #8A2BD1 22.5%, #E0218A 31.3%, #FF3D2E 41.3%, #FF8A1F 52.5%, #FFD21F 68.8%, #FFF8D6 100%);
+  --font-display: "Archivo", "Bahnschrift", "Arial Narrow", system-ui, sans-serif;
+  --font-text: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "Inconsolata", "Consolas", ui-monospace, monospace;
+  --fs-3: 1.0625rem;
+  --fs-4: 0.9375rem;
+  --fs-5: 0.8125rem;
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px;
+  --gutter: 20px;
+  --bar-h: 56px;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+@media (min-width: 1024px) {
+  :root { --gutter: 40px; --bar-h: 64px; --fs-3: 1.125rem; --fs-4: 1rem; --fs-5: 0.875rem; }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--paper); overflow-x: clip; -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; min-height: 100svh; background: var(--paper); color: var(--ink);
+  font: 400 var(--fs-3)/1.5 var(--font-text); text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+body::after {
+  content: ""; position: fixed; inset: 0; z-index: 200; pointer-events: none; opacity: 0.48; mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 0.35  0 0 0 0 0.27  0 0 0 0 0.16  0 0 0 0.55 -0.12'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+h1, h2, p { margin: 0; }
+a { color: inherit; }
+canvas, svg { display: block; max-width: 100%; }
+[hidden] { display: none !important; }
+:focus { outline: none; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; box-shadow: 0 0 0 6px var(--heat-yellow); }
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+
+/* ---------- Top bar ---------- */
+.bar {
+  position: sticky; top: 0; z-index: 60; height: var(--bar-h); display: flex; align-items: center; gap: var(--s4);
+  padding: 0 var(--gutter); background: var(--paper); border-bottom: 3px solid var(--ink);
+}
+.brand { display: flex; align-items: center; gap: 10px; text-decoration: none; flex: none; }
+.brand__mark { width: 28px; height: 28px; flex: none; }
+.brand__name { font: 900 1.45rem/1 var(--font-display); font-stretch: 66%; text-transform: uppercase; letter-spacing: 0.01em; white-space: nowrap; }
+.brand__line { display: none; font: 600 var(--fs-5)/1.2 var(--font-mono); color: var(--ink-3); white-space: nowrap; }
+.proto-nav { display: flex; align-self: stretch; margin-left: auto; }
+.proto-nav a {
+  display: flex; align-items: center; padding: 0 12px; text-decoration: none;
+  font: 800 0.9375rem/1 var(--font-display); font-stretch: 72%; text-transform: uppercase; letter-spacing: 0.04em; white-space: nowrap;
+}
+.proto-nav a[aria-current="page"] { background: var(--ink); color: var(--on-ink); }
+.bar__meta { display: none; margin-left: auto; font: 600 var(--fs-5)/1.25 var(--font-mono); color: var(--ink-2); text-align: right; white-space: nowrap; }
+.bar__meta b { display: block; color: var(--ink); font-weight: 800; }
+@media (hover: hover) and (pointer: fine) {
+  .proto-nav a:not([aria-current="page"]):hover { background: var(--heat-yellow); }
+}
+@media (min-width: 1024px) {
+  .brand__line { display: block; }
+  .proto-nav { margin-left: var(--s5); }
+  .proto-nav a { padding: 0 20px; font-size: 1.0625rem; }
+  .bar__meta { display: block; }
+}
+@media (max-width: 440px) {
+  .brand__name { font-size: 1.2rem; }
+  .proto-nav a { padding: 0 8px; font-size: 0.8125rem; }
+}
+
+/* ---------- Hero layout ---------- */
+.hero { position: relative; display: grid; gap: var(--s4); padding: var(--s4) var(--gutter) var(--s6); }
+.hero__words { display: grid; gap: var(--s3); align-content: start; min-width: 0; }
+
+.latest { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--s4); align-items: end; }
+.latest__label { grid-column: 2; grid-row: 1; align-self: end; font: 800 var(--fs-5)/1 var(--font-mono); letter-spacing: 0.12em; text-transform: uppercase; }
+.latest__label::before { content: "bpm"; display: block; margin-bottom: 6px; font: 900 2.4rem/0.8 var(--font-display); font-stretch: 66%; letter-spacing: 0; }
+.latest__clip { grid-column: 1; grid-row: 1 / span 2; display: flex; align-items: flex-end; overflow: hidden; padding-top: 4px; margin-bottom: -0.02em; }
+.num { font-family: var(--font-display); font-stretch: 62%; font-weight: 900; font-variant-numeric: tabular-nums lining-nums; letter-spacing: -0.045em; line-height: 0.76; }
+.latest__num { display: block; font-size: clamp(7.5rem, 4.5rem + 15vw, 11rem); animation: num-rise 700ms var(--ease-out) backwards; }
+.latest__num[data-len="3"] { font-size: 6.8rem; }
+.latest__unit { display: none; }
+.latest__when { grid-column: 2; grid-row: 2; display: grid; gap: 2px; padding-bottom: 4px; font-size: var(--fs-4); line-height: 1.2; }
+.latest__when b { font: 800 1.2rem/1.05 var(--font-display); font-stretch: 75%; text-transform: uppercase; }
+.latest__when span { font: 700 var(--fs-5)/1.2 var(--font-mono); color: var(--ink-2); }
+@keyframes num-rise { from { transform: translateY(102%); } to { transform: none; } }
+html[data-motion="reduce"] .latest__num { animation: none; }
+
+.hero h1 {
+  font-family: var(--font-display); font-stretch: 68%; font-weight: 900; text-transform: uppercase;
+  letter-spacing: -0.015em; line-height: 0.9; font-size: clamp(1.5rem, 1rem + 2.4vw, 2.25rem); max-width: 24ch; text-wrap: balance;
+}
+.hero__lede { font-size: 1.0625rem; color: var(--ink-2); max-width: 44ch; line-height: 1.45; }
+
+/* Readout + live raking light dial & CMY plate marks */
+.hero__readout {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; align-items: center;
+  padding: 10px 0 0; border-top: 2px solid var(--ink);
+  font: 700 var(--fs-5)/1.3 var(--font-mono); color: var(--ink-2); min-height: 3.6em;
+}
+.hero__readout-val { display: grid; gap: 2px; min-width: 0; }
+.hero__readout-val b { font: 900 1.35rem/1 var(--font-display); font-stretch: 68%; text-transform: uppercase; color: var(--ink); letter-spacing: -0.01em; }
+.compass {
+  display: inline-flex; align-items: center; gap: 7px; padding: 5px 8px 4px;
+  background: var(--paper-hi); border: 2px solid var(--ink); box-shadow: 3px 3px 0 var(--ink);
+  font: 800 0.75rem/1 var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap;
+}
+.compass__dial { width: 18px; height: 18px; flex: none; }
+
+.hero__foot { display: grid; gap: var(--s3); }
+.legend-heat { display: grid; gap: 5px; font: 700 var(--fs-5)/1 var(--font-mono); color: var(--ink-2); max-width: 420px; }
+.legend-heat__head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.plates { display: inline-flex; align-items: center; gap: 4px; }
+.plates i { width: 9px; height: 9px; border: 1.5px solid var(--ink); display: block; }
+.legend-heat__bar { height: 16px; background: var(--heat-ramp); box-shadow: inset 0 0 0 2px var(--ink); }
+.legend-heat__ticks { position: relative; height: 1em; }
+.legend-heat__ticks span { position: absolute; transform: translateX(-50%); }
+.legend-heat__ticks span:first-child { transform: none; }
+.legend-heat__ticks span:last-child { transform: translateX(-100%); }
+.hero__key { display: flex; align-items: center; gap: 8px; font: 600 var(--fs-5)/1.3 var(--font-mono); color: var(--ink-3); }
+.key-sea { width: 22px; height: 14px; flex: none; background: repeating-linear-gradient(135deg, transparent 0 4px, rgba(12, 10, 8, 0.3) 4px 5px), var(--paper-lo); box-shadow: inset 0 0 0 1.5px var(--ink); }
+
+.hero__map { min-width: 0; }
+
+/* Phone ordering: numeral, H1, full portrait map */
+@media (max-width: 1023px) {
+  .hero__words { display: contents; }
+  .latest { order: 1; }
+  .hero h1 { order: 2; }
+  .hero__map { order: 3; }
+  .hero__readout { order: 4; }
+  .hero__foot { order: 5; }
+  .hero__lede { order: 6; }
+  .slip { order: 7; }
+}
+
+@media (min-width: 1024px) {
+  .hero {
+    grid-template-columns: minmax(300px, 356px) minmax(0, 1fr);
+    column-gap: var(--s6);
+    padding: var(--s5) var(--gutter) var(--s5) var(--gutter);
+    min-height: calc(100svh - var(--bar-h));
+    align-items: stretch;
+  }
+  .hero__words { display: flex; flex-direction: column; gap: var(--s4); }
+  .latest { grid-template-columns: minmax(0, 1fr); }
+  .latest__label { grid-column: 1; grid-row: 1; margin-bottom: 4px; }
+  .latest__label::before { display: none; }
+  .latest__clip { grid-row: 2; gap: 10px; }
+  .latest__num { font-size: clamp(12.5rem, 5rem + 12vw, 16.5rem); margin-left: -0.03em; }
+  .latest__num[data-len="3"] { font-size: clamp(9rem, 3rem + 9vw, 11.5rem); }
+  .latest__unit { display: block; padding-bottom: 0.35rem; font: 900 3rem/0.8 var(--font-display); font-stretch: 66%; text-transform: uppercase; animation: num-rise 700ms var(--ease-out) 80ms backwards; }
+  .latest__when { grid-column: 1; grid-row: 3; grid-auto-flow: column; justify-content: start; align-items: baseline; gap: 12px; padding-top: 10px; margin-top: 8px; border-top: 3px solid var(--ink); }
+  .hero h1 { font-size: clamp(2rem, 0.7rem + 2vw, 2.75rem); margin-top: var(--s1); }
+  .hero__foot { margin-top: auto; padding-bottom: 24px; }
+  .hero__map { display: flex; flex-direction: column; justify-content: center; }
+}
+
+/* ---------- Riso Relief Map ---------- */
+.rmap { --ax: 48px; position: relative; display: grid; grid-template-columns: var(--ax) minmax(0, 1fr); grid-template-rows: auto 28px; width: 100%; }
+.rmap__plot {
+  position: relative; grid-column: 2; grid-row: 1;
+  aspect-ratio: var(--cols, 24) / var(--rows, 16);
+  max-height: calc(100svh - var(--bar-h) - 76px);
+  width: 100%; isolation: isolate; overflow: hidden;
+  background: repeating-linear-gradient(135deg, transparent 0 6px, rgba(12, 10, 8, 0.11) 6px 7px), var(--paper-lo);
+}
+/* Crisp square-cut ink poster border drawn above canvas & SVG */
+.rmap__plot::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 12;
+  box-shadow: inset 0 0 0 2.5px var(--ink);
+}
+.rmap__canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.rmap__svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
+.rmap__line { fill: none; stroke: #FFF6DC; stroke-opacity: 0.56; stroke-width: 0.85; stroke-linejoin: round; }
+.rmap__line.is-index { stroke-opacity: 0.92; stroke-width: 1.45; }
+.rmap__case { fill: none; stroke: #0C0A08; stroke-opacity: 0.38; stroke-width: 3.1; stroke-linejoin: round; }
+.rmap__coast { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
+.rmap__num { font: 800 11.5px/1 var(--font-mono); fill: var(--ink); stroke: #FFF6DC; stroke-width: 4px; paint-order: stroke; stroke-linejoin: round; }
+.rmap__reg-bg { fill: none; stroke: #FBF5E6; stroke-width: 2.8; opacity: 0.72; }
+.rmap__reg { fill: none; stroke: var(--ink); stroke-width: 1.25; opacity: 0.9; }
+
+.rmap__x, .rmap__y { position: relative; font: 700 var(--fs-5)/1 var(--font-mono); color: var(--ink-2); }
+.rmap__y { grid-column: 1; grid-row: 1; }
+.rmap__x { grid-column: 2; grid-row: 2; }
+.rmap__y span { position: absolute; right: 9px; transform: translateY(-50%); white-space: nowrap; }
+.rmap__x span { position: absolute; top: 8px; transform: translateX(-50%); white-space: nowrap; }
+.rmap__x span.is-end { transform: translateX(-92%); }
+.rmap__x span.is-end::before { left: 92%; }
+.rmap__y span::after { content: ""; position: absolute; right: -9px; top: 50%; width: 6px; border-top: 2px solid var(--ink); }
+.rmap__x span::before { content: ""; position: absolute; left: 50%; top: -8px; height: 6px; border-left: 2px solid var(--ink); }
+
+.rmap__gap {
+  position: absolute; transform: translate(-50%, -50%); padding: 3px 8px;
+  font: 700 var(--fs-5)/1 var(--font-mono); letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--ink-2); background: var(--paper-lo); white-space: nowrap; pointer-events: none; z-index: 3;
+}
+.rmap__gap.is-tall { top: 38%; left: auto; writing-mode: vertical-rl; transform: translate(-50%, -50%) rotate(180deg); padding: 8px 3px; }
+
+.rmap__hit { position: absolute; inset: 0; cursor: crosshair; touch-action: pan-y; z-index: 5; }
+.rmap__hit:focus-visible { outline-offset: -5px; box-shadow: none; }
+.rmap__cursor {
+  position: absolute; width: calc(100% / var(--cols)); height: calc(100% / var(--rows));
+  box-shadow: 0 0 0 2px var(--ink), 0 0 0 4px var(--paper-hi), 0 0 0 6px var(--ink);
+  pointer-events: none; z-index: 6;
+}
+.rmap__mark { position: absolute; width: 0; height: 0; z-index: 4; pointer-events: none; }
+.rmap__mark b { position: absolute; left: -7px; top: -7px; width: 14px; height: 14px; border-radius: 50%; background: var(--paper-hi); box-shadow: 0 0 0 3px var(--ink); }
+.rmap__tag {
+  position: absolute; left: 14px; top: -30px; padding: 4px 8px 3px; background: var(--ink); color: var(--on-ink);
+  font: 800 var(--fs-5)/1 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap;
+}
+.rmap__tag.is-left { left: auto; right: 14px; }
+.rmap__inset { position: absolute; z-index: 4; }
+
+.rmap--tall { --ax: 44px; grid-template-rows: 26px auto; }
+.rmap--tall .rmap__plot { grid-row: 2; max-height: none; }
+.rmap--tall .rmap__y { grid-row: 2; }
+.rmap--tall .rmap__x { grid-row: 1; }
+.rmap--tall .rmap__x span { top: auto; bottom: 9px; }
+.rmap--tall .rmap__x span::before { top: auto; bottom: -9px; }
+
+/* Till receipt slip */
+.slip {
+  display: block; width: min(100%, 278px); margin-top: var(--s3); text-decoration: none;
+  transform: rotate(-2.2deg); transform-origin: 20% 0;
+  filter: drop-shadow(0 1px 0 rgba(12, 10, 8, 0.45)) drop-shadow(5px 7px 0 rgba(12, 10, 8, 0.9));
+}
+.slip.is-on-map { margin-top: 0; width: 268px; }
+.slip__paper {
+  --zz: 5px; display: grid; gap: 3px; padding: 14px 15px 18px; background: var(--receipt); color: var(--ink);
+  font: 600 0.9rem/1.3 var(--font-mono);
+  -webkit-mask: conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / calc(2 * var(--zz)) 51% repeat-x,
+                conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / calc(2 * var(--zz)) 51% repeat-x;
+          mask: conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / calc(2 * var(--zz)) 51% repeat-x,
+                conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / calc(2 * var(--zz)) 51% repeat-x;
+}
+.slip__row { display: flex; align-items: baseline; gap: 6px; }
+.slip__row::before { content: ""; order: 1; flex: 1 1 auto; border-bottom: 2px dotted var(--ink-3); transform: translateY(-3px); }
+.slip__row > :first-child { order: 0; }
+.slip__row > :last-child { order: 2; font-weight: 800; }
+.slip__row--head { padding-bottom: 5px; margin-bottom: 3px; border-bottom: 2px dashed var(--ink); text-transform: uppercase; letter-spacing: 0.08em; }
+.slip__row--head::before { border: 0; }
+.slip__row--head b { font: 900 1.08rem/1 var(--font-display); font-stretch: 66%; letter-spacing: 0.02em; }
+.slip__line { margin-top: 5px; padding-top: 5px; border-top: 2px dashed var(--ink); font-weight: 800; }
+
+/* Floating tooltip */
+.tip {
+  position: fixed; left: 0; top: 0; z-index: 110; max-width: 260px; padding: 8px 11px 7px;
+  background: var(--ink); color: var(--on-ink); font: 600 var(--fs-5)/1.35 var(--font-mono);
+  pointer-events: none; box-shadow: 4px 4px 0 var(--heat-yellow); will-change: transform;
+}
+.tip b { font: 900 1.45rem/1 var(--font-display); font-stretch: 68%; letter-spacing: 0; text-transform: uppercase; display: block; margin-bottom: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+</style>
+</head>
+<body>
+<header class="bar">
+  <a class="brand" href="/">
+    <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true">
+      <rect width="32" height="32" fill="#0C0A08"/>
+      <path d="M6 17h20" stroke="#FBF5E6" stroke-width="2.6"/>
+      <path d="M9 17a7 7 0 0 0 14 0" fill="none" stroke="#FF3D2E" stroke-width="3.2"/>
+    </svg>
+    <span class="brand__name">Even Keel</span>
+    <span class="brand__line">Shows its receipts.</span>
+  </a>
+  <nav class="proto-nav" aria-label="Hero prototypes">
+    <a href="/proto/hero/relief-light.html" aria-current="page">Relief light</a>
+    <a href="/proto/hero/ink-draw.html">Ink draw</a>
+    <a href="/proto/hero/strata.html">Strata</a>
+  </nav>
+  <div class="bar__meta" id="barMeta">
+    <b>Snapshot 2026-12-06</b>
+    <span>Riso relief</span>
+  </div>
+</header>
+
+<main class="hero" id="hero">
+  <div class="hero__words">
+    <div class="latest">
+      <p class="latest__label">Latest reading</p>
+      <div class="latest__clip">
+        <span class="num latest__num" id="latestNum" data-len="2">78</span>
+        <span class="latest__unit" id="latestUnit">bpm</span>
+      </div>
+      <p class="latest__when" id="latestWhen">
+        <b>Thu, Dec 3, 7:05 PM</b>
+        <span>from band snapshot</span>
+      </p>
+    </div>
+
+    <h1 id="heroTitle" tabindex="-1">Your heart rate from Nov 19 to Dec 4, drawn as land.</h1>
+    <p class="hero__lede" id="heroLede">Low ground is sleep, near 53 beats a minute. High ground is the waking day, near 69. Each step is 5.</p>
+
+    <div class="hero__readout" aria-live="polite">
+      <div class="hero__readout-val">
+        <b id="readVal">78 bpm</b>
+        <span id="readWhen">Thu 3 Dec, 7 PM to 8 PM</span>
+      </div>
+      <div class="compass" aria-hidden="true">
+        <svg class="compass__dial" viewBox="0 0 18 18">
+          <circle cx="9" cy="9" r="7.5" fill="none" stroke="#0C0A08" stroke-width="1.6"/>
+          <line id="dialLine" x1="9" y1="9" x2="4" y2="4" stroke="#0C0A08" stroke-width="2.2" stroke-linecap="round"/>
+          <circle id="dialDot" cx="4" cy="4" r="2.3" fill="#FF3D2E"/>
+        </svg>
+        <span id="angleText">LIGHT 225&deg;</span>
+      </div>
+    </div>
+
+    <div class="hero__foot">
+      <div class="legend-heat" role="img" aria-label="Color shows heart rate from 40 to 120 beats a minute, cool to hot.">
+        <div class="legend-heat__head">
+          <span>Heart rate, beats a minute</span>
+          <span class="plates" title="Riso ink plates: blue, pink, yellow, black key" aria-hidden="true">
+            <i style="background:#1F3FE0"></i><i style="background:#E0218A"></i><i style="background:#FFD21F"></i><i style="background:#0C0A08"></i>
+          </span>
+        </div>
+        <div class="legend-heat__bar"></div>
+        <div class="legend-heat__ticks">
+          <span style="left:0%">40</span>
+          <span style="left:25%">60</span>
+          <span style="left:50%">80</span>
+          <span style="left:75%">100</span>
+          <span style="left:100%">120</span>
+        </div>
+      </div>
+      <p class="hero__key"><i class="key-sea"></i>Hatched paper: no readings</p>
+    </div>
+  </div>
+
+  <div class="hero__map" id="mapHost"></div>
+
+  <a class="slip" id="slip" href="/#/lab" aria-label="See everything we tested, in the Lab">
+    <span class="slip__paper">
+      <span class="slip__row slip__row--head"><b>Even Keel</b><span>receipt</span></span>
+      <span class="slip__row"><span>readings</span><span id="slipReadings">2,680</span></span>
+      <span class="slip__row"><span>nights</span><span id="slipNights">10</span></span>
+      <span class="slip__row"><span>recordings</span><span id="slipRecordings">6</span></span>
+      <span class="slip__line">Every claim opens to its proof.</span>
+    </span>
+  </a>
+</main>
+
+<div class="tip" id="tip" hidden></div>
+
+<script type="module">
+/* =====================================================================================
+   PROTOTYPE 1: RELIEF LIGHT (Round 2)
+   WebGL fragment shader (with matched 2D canvas fallback):
+   - Slowly orbiting raking light (azimuth + breathing elevation) over embossed 5 bpm relief
+   - Pivoting coastline cast shadow opposite light vector
+   - Pronounced CMY riso plate misregistration fringes at coastline & terrace jumps
+   - Angled riso halftone stipple screen in shadow flanks + stochastic paper tooth
+   ===================================================================================== */
+const HEAT_DOMAIN = [40, 120];
+const HEAT_STOPS = [
+  [40, "#101C7A"], [50, "#1F3FE0"], [58, "#8A2BD1"], [65, "#E0218A"],
+  [73, "#FF3D2E"], [82, "#FF8A1F"], [95, "#FFD21F"], [120, "#FFF8D6"]
+];
+const RGB_STOPS = HEAT_STOPS.map(([b, hex]) => [b, [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16))]);
+const SEA = 0.36;
+const STEP = 5;
+const DAY_MS = 86400000;
+const has = v => v !== null && v !== undefined && !Number.isNaN(v);
+
+function heatRGB(bpm) {
+  if (!(bpm > RGB_STOPS[0][0])) return RGB_STOPS[0][1].slice();
+  for (let i = 1; i < RGB_STOPS.length; i++) {
+    if (bpm <= RGB_STOPS[i][0]) {
+      const [b0, c0] = RGB_STOPS[i - 1], [b1, c1] = RGB_STOPS[i], f = (bpm - b0) / (b1 - b0);
+      return c0.map((c, k) => Math.round(c + (c1[k] - c) * f));
+    }
+  }
+  return RGB_STOPS[RGB_STOPS.length - 1][1].slice();
+}
+function heatLUT(n = 512) {
+  const out = new Uint8Array(n * 3), [lo, hi] = HEAT_DOMAIN;
+  for (let i = 0; i < n; i++) out.set(heatRGB(lo + ((hi - lo) * i) / (n - 1)), i * 3);
+  return out;
+}
+
+const fmt = {
+  num(v, d = 0) { return !has(v) ? "n/a" : Number(v).toFixed(d).replace("-", "\u2212"); },
+  int(v) { return !has(v) ? "n/a" : Math.round(v).toLocaleString("en-US"); },
+  hourOfDay(hr) { const x = ((hr % 24) + 24) % 24; return x === 0 ? "12 AM" : x === 12 ? "noon" : x < 12 ? `${x} AM` : `${x - 12} PM`; },
+  ymd(str) { const [y, m, d] = str.split("-").map(Number); return new Date(Date.UTC(y, m - 1, d)); },
+  day(str, opts = { weekday: "short", day: "numeric", month: "short" }) { return fmt.ymd(str).toLocaleDateString("en-US", { ...opts, timeZone: "UTC" }).replace(",", ""); },
+  dayShort(str) { return fmt.day(str, { day: "numeric", month: "short" }); },
+  stamp(ms) { return new Date(ms).toLocaleString("en-US", { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }); },
+  ago(ms, now = Date.now()) {
+    const d = now - ms;
+    if (d < 0) return "just now";
+    if (d < 90 * 60000) { const m = Math.round(d / 60000); return m < 2 ? "just now" : `${m} minutes ago`; }
+    if (d < 36 * 3600000) return `${Math.round(d / 3600000)} hours ago`;
+    return `${Math.round(d / DAY_MS)} days ago`;
+  },
+  daysBetween(a, b) {
+    const out = [];
+    for (let t = fmt.ymd(a).getTime(), end = fmt.ymd(b).getTime(); t <= end; t += DAY_MS) out.push(new Date(t).toISOString().slice(0, 10));
+    return out;
+  }
+};
+function median(arr) {
+  const a = arr.filter(has).sort((x, y) => x - y);
+  return a.length ? (a.length % 2 ? a[a.length >> 1] : (a[(a.length >> 1) - 1] + a[a.length >> 1]) / 2) : null;
+}
+
+const CR = t => [((-t + 2) * t - 1) * t / 2, ((3 * t - 5) * t * t + 2) / 2, ((-3 * t + 4) * t + 1) * t / 2, (t - 1) * t * t / 2];
+const BS = t => [(1 - t) ** 3 / 6, (3 * t ** 3 - 6 * t * t + 4) / 6, (-3 * t ** 3 + 3 * t * t + 3 * t + 1) / 6, t ** 3 / 6];
+
+function smoothField(grid, k = 8) {
+  const R = grid.length, C = grid[0].length, vals = [];
+  for (const row of grid) for (const v of row) if (has(v)) vals.push(v);
+  if (!vals.length) return null;
+  const lo = Math.min(...vals), hi = Math.max(...vals), mid = vals.slice().sort((a, b) => a - b)[vals.length >> 1];
+  const F = grid.map(row => row.slice()), M = grid.map(row => row.map(v => (has(v) ? 1 : 0)));
+  for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) {
+    if (M[r][c]) continue;
+    let sw = 0, sv = 0;
+    for (let a = Math.max(0, r - 3); a <= Math.min(R - 1, r + 3); a++) {
+      for (let b = Math.max(0, c - 3); b <= Math.min(C - 1, c + 3); b++) {
+        if (!M[a][b]) continue;
+        const w = Math.exp(-((a - r) ** 2 + (b - c) ** 2) / 1.6);
+        sw += w; sv += w * grid[a][b];
+      }
+    }
+    F[r][c] = sw > 0 ? sv / sw : mid;
+  }
+  const fw = C * k + 1, fh = R * k + 1, V = new Float32Array(fw * fh), COV = new Float32Array(fw * fh);
+  const cl = (v, n) => (v < 0 ? 0 : v > n ? n : v);
+  const xs = [];
+  for (let j = 0; j < fw; j++) { const x = j / k - 0.5, c1 = Math.floor(x), t = x - c1; xs.push([c1, CR(t), BS(t)]); }
+  for (let i = 0; i < fh; i++) {
+    const y = i / k - 0.5, r1 = Math.floor(y), ty = y - r1, wy = CR(ty), by = BS(ty);
+    for (let j = 0; j < fw; j++) {
+      const [c1, wx, bx] = xs[j];
+      let v = 0, m = 0;
+      for (let a = 0; a < 4; a++) {
+        const rr = cl(r1 - 1 + a, R - 1), Fr = F[rr], Mr = M[rr];
+        for (let b = 0; b < 4; b++) { const cc = cl(c1 - 1 + b, C - 1); v += wy[a] * wx[b] * Fr[cc]; m += by[a] * bx[b] * Mr[cc]; }
+      }
+      V[i * fw + j] = v < lo ? lo : v > hi ? hi : v;
+      COV[i * fw + j] = m;
+    }
+  }
+  return { R, C, k, fw, fh, V, COV, lo, hi };
+}
+
+function contourSegments(grid, level) {
+  const segs = [], R = grid.length, C = grid[0].length;
+  const t = (a, b) => (level - a) / (b - a);
+  for (let i = 0; i < R - 1; i++) for (let j = 0; j < C - 1; j++) {
+    const a = grid[i][j], b = grid[i][j + 1], c = grid[i + 1][j + 1], d = grid[i + 1][j];
+    if (!has(a) || !has(b) || !has(c) || !has(d)) continue;
+    const code = (a >= level ? 8 : 0) | (b >= level ? 4 : 0) | (c >= level ? 2 : 0) | (d >= level ? 1 : 0);
+    if (code === 0 || code === 15) continue;
+    const top = [j + t(a, b), i], right = [j + 1, i + t(b, c)], bottom = [j + t(d, c), i + 1], left = [j, i + t(a, d)];
+    const add = (p, q) => segs.push([p[0], p[1], q[0], q[1]]);
+    switch (code) {
+      case 1: case 14: add(left, bottom); break;
+      case 2: case 13: add(bottom, right); break;
+      case 3: case 12: add(left, right); break;
+      case 4: case 11: add(top, right); break;
+      case 6: case 9: add(top, bottom); break;
+      case 7: case 8: add(left, top); break;
+      case 5: add(left, top); add(bottom, right); break;
+      case 10: add(left, bottom); add(top, right); break;
+    }
+  }
+  return segs;
+}
+
+function contourLines(grid, level) {
+  const segs = contourSegments(grid, level);
+  const key = (x, y) => Math.round(x * 2000) + "," + Math.round(y * 2000);
+  const ends = new Map(), used = new Uint8Array(segs.length);
+  segs.forEach((sg, i) => {
+    for (const k of [key(sg[0], sg[1]), key(sg[2], sg[3])]) {
+      const a = ends.get(k); a ? a.push(i) : ends.set(k, [i]);
+    }
+  });
+  const next = k => { const a = ends.get(k) || []; for (const i of a) if (!used[i]) return i; return -1; };
+  const walk = (pts, x, y, push) => {
+    for (;;) {
+      const i = next(key(x, y));
+      if (i < 0) return;
+      used[i] = 1;
+      const sg = segs[i], atStart = key(sg[0], sg[1]) === key(x, y);
+      x = atStart ? sg[2] : sg[0]; y = atStart ? sg[3] : sg[1];
+      push ? pts.push([x, y]) : pts.unshift([x, y]);
+    }
+  };
+  const out = [];
+  for (let i = 0; i < segs.length; i++) {
+    if (used[i]) continue;
+    used[i] = 1;
+    const pts = [[segs[i][0], segs[i][1]], [segs[i][2], segs[i][3]]];
+    walk(pts, segs[i][2], segs[i][3], true);
+    walk(pts, segs[i][0], segs[i][1], false);
+    out.push(pts);
+  }
+  return out.sort((a, b) => b.length - a.length);
+}
+
+function largestEmptyRect(grid) {
+  const R = grid.length, C = grid[0].length, run = new Array(C).fill(0);
+  let best = null;
+  for (let r = 0; r < R; r++) {
+    for (let c = 0; c < C; c++) run[c] = has(grid[r][c]) ? 0 : run[c] + 1;
+    for (let c = 0; c < C; c++) {
+      let hgt = Infinity;
+      for (let c2 = c; c2 < C && run[c2] > 0; c2++) {
+        hgt = Math.min(hgt, run[c2]);
+        const area = hgt * (c2 - c + 1);
+        if (!best || area > best.area) best = { r: r - hgt + 1, c, rows: hgt, cols: c2 - c + 1, area };
+      }
+    }
+  }
+  return best;
+}
+
+const params = new URLSearchParams(location.search);
+const mqReduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+let reduced = params.get("motion") === "reduce" || mqReduce.matches;
+const fixedAngleParam = params.has("angle") ? Number(params.get("angle")) : null;
+const fixedTimeParam = params.has("t") ? Number(params.get("t")) : null;
+document.documentElement.dataset.motion = reduced ? "reduce" : "full";
+mqReduce.addEventListener("change", () => {
+  if (params.get("motion") !== "reduce") {
+    reduced = mqReduce.matches;
+    document.documentElement.dataset.motion = reduced ? "reduce" : "full";
+  }
+});
+
+/* Fixed CSS custom property setter (uses setProperty for --vars!) */
+function el(tag, attrs = {}, ...kids) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v === null || v === undefined || v === false) continue;
+    if (k === "style" && typeof v === "object") {
+      for (const [sk, sv] of Object.entries(v)) {
+        if (sk.startsWith("--")) n.style.setProperty(sk, String(sv));
+        else n.style[sk] = sv;
+      }
+    } else if (k === "class") n.className = v;
+    else n.setAttribute(k, v === true ? "" : String(v));
+  }
+  for (const kid of kids.flat()) if (kid !== null && kid !== undefined && kid !== false) n.append(kid.nodeType ? kid : document.createTextNode(String(kid)));
+  return n;
+}
+function svgEl(tag, attrs = {}, ...kids) {
+  const n = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const [k, v] of Object.entries(attrs)) if (v !== null && v !== undefined && v !== false) n.setAttribute(k, String(v));
+  for (const kid of kids.flat()) if (kid !== null && kid !== undefined && kid !== false) n.append(kid.nodeType ? kid : document.createTextNode(String(kid)));
+  return n;
+}
+
+/* ---------- WebGL Riso Relief Shader (with bold raking light & CMY overprint fringes) ---------- */
+const VS_SRC = `
+attribute vec2 a_pos;
+varying vec2 v_uv;
+void main() {
+  v_uv = a_pos * 0.5 + 0.5;
+  v_uv.y = 1.0 - v_uv.y;
+  gl_Position = vec4(a_pos, 0.0, 1.0);
+}`;
+
+const FS_SRC = `
+precision highp float;
+varying vec2 v_uv;
+uniform sampler2D u_field;
+uniform sampler2D u_lut;
+uniform vec2 u_res;
+uniform vec2 u_fieldSize;
+uniform vec2 u_gridCells;
+uniform vec3 u_light;
+uniform float u_dpr;
+
+const float SEA = 0.36;
+const float LO = 40.0;
+const float HI = 120.0;
+const float STEP = 5.0;
+const vec3 PAPER = vec3(0.949, 0.910, 0.827);
+const vec3 INK   = vec3(0.047, 0.039, 0.031);
+
+vec2 sampleField(vec2 uv) {
+  vec2 clamped = clamp(uv, vec2(0.0), vec2(1.0));
+  vec4 tex = texture2D(u_field, clamped);
+  float vNorm = tex.r + tex.g / 256.0;
+  return vec2(LO + vNorm * (HI - LO), tex.b);
+}
+
+vec3 lookupHeat(float bpm) {
+  float band = bpm / STEP;
+  float fl = floor(band);
+  float fr = band - fl;
+  float vq = (fl + 0.5 + (fr - 0.5) * 0.22) * STEP;
+  float u = clamp((vq - LO) / (HI - LO), 0.001, 0.999);
+  return texture2D(u_lut, vec2(u, 0.5)).rgb;
+}
+
+float hash12(vec2 p) {
+  vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+  p3 += dot(p3, p3.yzx + 33.33);
+  return fract((p3.x + p3.y) * p3.z);
+}
+
+float halftone(vec2 px, float angle, float pitch) {
+  float s = sin(angle), c = cos(angle);
+  vec2 r = vec2(c * px.x - s * px.y, s * px.x + c * px.y) / pitch;
+  vec2 cell = fract(r) - 0.5;
+  return 1.0 - smoothstep(0.14, 0.46, length(cell));
+}
+
+void main() {
+  vec2 px = gl_FragCoord.xy;
+  vec2 invRes = 1.0 / u_res;
+  vec2 cur = sampleField(v_uv);
+  float bpm = cur.x;
+  float cov = cur.y;
+
+  // Dynamic hard cast shadow from coastline onto hatched bone sea (pivots with light!)
+  vec2 shOff = -u_light.xy * (7.5 * u_dpr) * invRes;
+  float covSh = sampleField(v_uv + shOff).y;
+  float edgeW = 0.022;
+  float landA = smoothstep(SEA - edgeW, SEA + edgeW, cov);
+
+  // Deliberate riso plate misregistration: Cyan/Blue, Magenta/Red anchor, Yellow
+  vec2 offC = vec2( 3.1, -2.1) * u_dpr * invRes;
+  vec2 offY = vec2(-2.9,  2.3) * u_dpr * invRes;
+
+  vec2 sC = sampleField(v_uv + offC);
+  vec2 sM = cur;
+  vec2 sY = sampleField(v_uv + offY);
+
+  float aC = smoothstep(SEA - edgeW, SEA + edgeW, sC.y);
+  float aM = smoothstep(SEA - edgeW, SEA + edgeW, sM.y);
+  float aY = smoothstep(SEA - edgeW, SEA + edgeW, sY.y);
+  float plateMax = max(aC, max(aM, aY));
+
+  if (plateMax < 0.01) {
+    float shA = smoothstep(SEA - 0.024, SEA + 0.024, covSh);
+    if (shA > 0.01) {
+      float gSh = (hash12(floor(px)) - 0.5) * 0.12;
+      float htSh = halftone(px, 0.78, 3.2 * u_dpr);
+      gl_FragColor = vec4(INK, shA * clamp(0.84 + gSh - htSh * 0.12, 0.55, 0.94));
+    } else {
+      discard;
+    }
+    return;
+  }
+
+  vec3 cC = lookupHeat(sC.x);
+  vec3 cM = lookupHeat(sM.x);
+  vec3 cY = lookupHeat(sY.x);
+
+  // Subtractive CMY overprint on warm bone paper: exact heat.js inside terraces, authentic riso fringes at jumps
+  vec3 col = vec3(
+    mix(PAPER.r, cC.r, aC),
+    mix(PAPER.g, cM.g, aM),
+    mix(PAPER.b, cY.b, aY)
+  );
+
+  // Surface gradient + crisp embossed 5 bpm terrace cliff bevel
+  vec2 du = vec2(1.0 / u_fieldSize.x, 0.0);
+  vec2 dv = vec2(0.0, 1.0 / u_fieldSize.y);
+  float vx1 = sampleField(v_uv + du).x;
+  float vx0 = sampleField(v_uv - du).x;
+  float vy1 = sampleField(v_uv + dv).x;
+  float vy0 = sampleField(v_uv - dv).x;
+  float gx = (vx1 - vx0) * 0.5 * (u_fieldSize.x / u_gridCells.x);
+  float gy = (vy1 - vy0) * 0.5 * (u_fieldSize.y / u_gridCells.y);
+
+  float fr = fract(bpm / STEP);
+  float riser = exp(-pow(min(fr, 1.0 - fr) * 10.5, 2.0));
+  float gLen = sqrt(gx * gx + gy * gy) + 0.0001;
+  float shelfBoost = 1.0 + riser * 2.5;
+
+  float zf = 0.115;
+  vec3 N = normalize(vec3(-gx * zf * shelfBoost, -gy * zf * shelfBoost, 1.0));
+  float ndl = dot(N, u_light);
+  float shade = clamp(1.0 + (ndl - u_light.z) * 1.42, 0.44, 1.46);
+  float rim = riser * clamp(dot(vec2(-gx, -gy) / gLen, u_light.xy), -1.0, 1.0);
+
+  vec3 lit = col * (0.93 + 0.09 * fr);
+  if (shade >= 1.0) {
+    float hiF = (shade - 1.0) * 0.72;
+    lit = mix(lit, min(vec3(1.0), lit * 1.28 + PAPER * 0.24), clamp(hiF, 0.0, 0.58));
+  } else {
+    float shF = (1.0 - shade) * 1.05;
+    lit = mix(lit, lit * vec3(0.36, 0.33, 0.42), clamp(shF, 0.0, 0.68));
+  }
+  lit += rim * 0.16 * PAPER;
+
+  // Riso stochastic paper grain + angled screen dot tooth concentrated in shadows
+  float grain = (hash12(floor(px)) - 0.5) * 0.18;
+  float dots = halftone(px, 0.52, 3.4 * u_dpr);
+  float dots2 = halftone(px, 1.28, 3.8 * u_dpr);
+  float shadowAmt = clamp(1.0 - shade, 0.0, 0.56);
+  float hiAmt = clamp(shade - 1.0, 0.0, 0.45);
+  lit *= (1.0 + grain - (dots * 0.7 + dots2 * 0.3) * shadowAmt * 0.34);
+  // Subtle warm bone paper fibers peeking through brightest raked ridges
+  lit = mix(lit, PAPER, hiAmt * (0.08 + max(0.0, grain) * 0.45));
+
+  // Slightly deepen misregistered ink fringes overhanging onto hatched bone sea
+  float fringe = plateMax - landA;
+  if (fringe > 0.02) {
+    lit = mix(lit, col * 0.92, clamp(fringe, 0.0, 1.0));
+  }
+
+  gl_FragColor = vec4(clamp(lit, 0.0, 1.0), plateMax);
+}
+`;
+
+function createWebGLRenderer(canvas, field, lutBytes) {
+  const gl = canvas.getContext("webgl", { alpha: true, antialias: false, premultipliedAlpha: false, preserveDrawingBuffer: true });
+  if (!gl) return null;
+
+  const compile = (type, src) => {
+    const sh = gl.createShader(type);
+    gl.shaderSource(sh, src); gl.compileShader(sh);
+    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) { console.error(gl.getShaderInfoLog(sh)); return null; }
+    return sh;
+  };
+  const vs = compile(gl.VERTEX_SHADER, VS_SRC), fs = compile(gl.FRAGMENT_SHADER, FS_SRC);
+  if (!vs || !fs) return null;
+  const prog = gl.createProgram();
+  gl.attachShader(prog, vs); gl.attachShader(prog, fs); gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null;
+  gl.useProgram(prog);
+
+  const buf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+  const aPos = gl.getAttribLocation(prog, "a_pos");
+  gl.enableVertexAttribArray(aPos);
+  gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
+
+  const { fw, fh, V, COV } = field, [lo, hi] = HEAT_DOMAIN;
+  const fData = new Uint8Array(fw * fh * 4);
+  for (let i = 0; i < fw * fh; i++) {
+    const vn = Math.max(0, Math.min(0.99998, (V[i] - lo) / (hi - lo)));
+    const q16 = Math.round(vn * 65535);
+    fData[i * 4] = q16 >> 8;
+    fData[i * 4 + 1] = q16 & 255;
+    fData[i * 4 + 2] = Math.max(0, Math.min(255, Math.round(COV[i] * 255)));
+    fData[i * 4 + 3] = 255;
+  }
+
+  const makeTex = (unit, w, h, data, fmtType) => {
+    const tex = gl.createTexture();
+    gl.activeTexture(gl.TEXTURE0 + unit);
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+    gl.texImage2D(gl.TEXTURE_2D, 0, fmtType, w, h, 0, fmtType, gl.UNSIGNED_BYTE, data);
+    return tex;
+  };
+  const fieldTex = makeTex(0, fw, fh, fData, gl.RGBA);
+  const lutTex = makeTex(1, lutBytes.length / 3, 1, lutBytes, gl.RGB);
+
+  gl.uniform1i(gl.getUniformLocation(prog, "u_field"), 0);
+  gl.uniform1i(gl.getUniformLocation(prog, "u_lut"), 1);
+  gl.uniform2f(gl.getUniformLocation(prog, "u_fieldSize"), fw, fh);
+  gl.uniform2f(gl.getUniformLocation(prog, "u_gridCells"), field.C, field.R);
+  const uRes = gl.getUniformLocation(prog, "u_res");
+  const uLight = gl.getUniformLocation(prog, "u_light");
+  const uDpr = gl.getUniformLocation(prog, "u_dpr");
+
+  return {
+    mode: "webgl",
+    resize(W, H, dpr) {
+      canvas.width = W; canvas.height = H;
+      gl.viewport(0, 0, W, H);
+      gl.uniform2f(uRes, W, H);
+      gl.uniform1f(uDpr, dpr);
+    },
+    draw(Lx, Ly, Lz) {
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.uniform3f(uLight, Lx, Ly, Lz);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    },
+    destroy() {
+      gl.deleteTexture(fieldTex); gl.deleteTexture(lutTex); gl.deleteBuffer(buf); gl.deleteProgram(prog);
+    }
+  };
+}
+
+function create2DRenderer(canvas, field, lutBytes) {
+  const cx = canvas.getContext("2d");
+  const { fw, fh, V, COV, R, C, k } = field, [lo, hi] = HEAT_DOMAIN, lutN = lutBytes.length / 3;
+  let W = 0, H = 0, dpr = 1, img = null;
+  let baseR, baseG, baseB, alphaP, nxA, nyA, nzA, grainA, htA, frA, covBuf;
+
+  const sampleBilinear = (arr, fx, fy) => {
+    const cx0 = Math.max(0, Math.min(fw - 1.001, fx)), cy0 = Math.max(0, Math.min(fh - 1.001, fy));
+    const j0 = cx0 | 0, i0 = cy0 | 0, tx = cx0 - j0, ty = cy0 - i0;
+    const o0 = i0 * fw + j0, o1 = o0 + fw;
+    return arr[o0] * (1 - tx) * (1 - ty) + arr[o0 + 1] * tx * (1 - ty) + arr[o1] * (1 - tx) * ty + arr[o1 + 1] * tx * ty;
+  };
+  const lutAt = bpm => {
+    const band = bpm / STEP, fl = Math.floor(band), fr = band - fl;
+    const vq = (fl + 0.5 + (fr - 0.5) * 0.22) * STEP;
+    const ix = Math.max(0, Math.min(lutN - 1, Math.round(((vq - lo) / (hi - lo)) * (lutN - 1)))) * 3;
+    return [lutBytes[ix], lutBytes[ix + 1], lutBytes[ix + 2]];
+  };
+
+  return {
+    mode: "canvas2d",
+    resize(w, h, scale) {
+      const cap = Math.min(scale, 1.25);
+      W = Math.max(2, Math.round((w / scale) * cap));
+      H = Math.max(2, Math.round((h / scale) * cap));
+      dpr = cap;
+      canvas.width = W; canvas.height = H;
+      img = cx.createImageData(W, H);
+      const N = W * H;
+      baseR = new Uint8Array(N); baseG = new Uint8Array(N); baseB = new Uint8Array(N);
+      alphaP = new Uint8Array(N); nxA = new Float32Array(N); nyA = new Float32Array(N); nzA = new Float32Array(N);
+      grainA = new Float32Array(N); htA = new Float32Array(N); frA = new Float32Array(N); covBuf = new Float32Array(N);
+      const sx = (C * k) / W, sy = (R * k) / H;
+      const offCx = 3.1 * dpr * sx, offCy = -2.1 * dpr * sy;
+      const offYx = -2.9 * dpr * sx, offYy = 2.3 * dpr * sy;
+      const E = 0.026, ca = Math.cos(0.52), sa = Math.sin(0.52), pitch = 3.4 * dpr;
+      let seed = 20261206;
+      for (let py = 0; py < H; py++) {
+        const fy = (py + 0.5) * sy;
+        for (let px = 0; px < W; px++) {
+          const fx = (px + 0.5) * sx, idx = py * W + px;
+          seed = (seed * 1664525 + 1013904223) >>> 0;
+          grainA[idx] = ((seed >>> 8) / 16777216 - 0.5) * 0.18;
+          const rx = (ca * px - sa * py) / pitch, ry = (sa * px + ca * py) / pitch;
+          const dDot = Math.hypot((rx - Math.floor(rx)) - 0.5, (ry - Math.floor(ry)) - 0.5);
+          htA[idx] = Math.max(0, Math.min(1, 1 - (dDot - 0.14) / 0.32));
+
+          const covM = sampleBilinear(COV, fx, fy);
+          covBuf[idx] = covM;
+          const covC = sampleBilinear(COV, fx + offCx, fy + offCy);
+          const covY = sampleBilinear(COV, fx + offYx, fy + offYy);
+          const aC = Math.max(0, Math.min(1, (covC - (SEA - E)) / (2 * E)));
+          const aM = Math.max(0, Math.min(1, (covM - (SEA - E)) / (2 * E)));
+          const aY = Math.max(0, Math.min(1, (covY - (SEA - E)) / (2 * E)));
+          const pMax = Math.max(aC, aM, aY);
+          alphaP[idx] = Math.round(pMax * 255);
+          if (pMax <= 0.01) continue;
+
+          const cC = lutAt(sampleBilinear(V, fx + offCx, fy + offCy));
+          const vM = sampleBilinear(V, fx, fy), cM = lutAt(vM);
+          const cY = lutAt(sampleBilinear(V, fx + offYx, fy + offYy));
+          baseR[idx] = Math.round(242 * (1 - aC) + cC[0] * aC);
+          baseG[idx] = Math.round(232 * (1 - aM) + cM[1] * aM);
+          baseB[idx] = Math.round(211 * (1 - aY) + cY[2] * aY);
+
+          const gx = (sampleBilinear(V, fx + 1, fy) - sampleBilinear(V, fx - 1, fy)) * k * 0.5;
+          const gy = (sampleBilinear(V, fx, fy + 1) - sampleBilinear(V, fx, fy - 1)) * k * 0.5;
+          const fr = (vM / STEP) - Math.floor(vM / STEP);
+          frA[idx] = fr;
+          const riser = Math.exp(-Math.pow(Math.min(fr, 1 - fr) * 10.5, 2));
+          const zf = 0.115 * (1 + riser * 2.4);
+          const nx = -gx * zf, ny = -gy * zf, inv = 1 / Math.sqrt(nx * nx + ny * ny + 1);
+          nxA[idx] = nx * inv; nyA[idx] = ny * inv; nzA[idx] = inv;
+        }
+      }
+    },
+    draw(Lx, Ly, Lz) {
+      if (!img) return;
+      const d = img.data;
+      const shDx = Math.round(-Lx * 7.5 * dpr), shDy = Math.round(-Ly * 7.5 * dpr);
+      for (let py = 0; py < H; py++) {
+        const syi = Math.max(0, Math.min(H - 1, py + shDy)) * W;
+        const row = py * W;
+        for (let px = 0; px < W; px++) {
+          const i = row + px, q = i * 4, a = alphaP[i];
+          if (!a) {
+            const sxj = Math.max(0, Math.min(W - 1, px + shDx));
+            if (covBuf[syi + sxj] >= SEA) {
+              d[q] = 12; d[q + 1] = 10; d[q + 2] = 8; d[q + 3] = Math.round(212 - htA[i] * 26);
+            } else {
+              d[q + 3] = 0;
+            }
+            continue;
+          }
+          const ndl = nxA[i] * Lx + nyA[i] * Ly + nzA[i] * Lz;
+          const shade = Math.max(0.45, Math.min(1.44, 1 + (ndl - Lz) * 1.38));
+          const shAmt = Math.max(0, 1 - shade);
+          const mult = shade * (0.93 + 0.09 * frA[i]) * (1 + grainA[i] - htA[i] * shAmt * 0.34);
+          const lift = Math.max(0, shade - 1) * 32;
+          d[q] = Math.max(0, Math.min(255, baseR[i] * mult + lift));
+          d[q + 1] = Math.max(0, Math.min(255, baseG[i] * mult + lift * 0.96));
+          d[q + 2] = Math.max(0, Math.min(255, baseB[i] * mult + lift * 0.86));
+          d[q + 3] = a;
+        }
+      }
+      cx.putImageData(img, 0, 0);
+    },
+    destroy() {}
+  };
+}
+
+const perf = { mode: "init", frames: 0, samples: [], avgMs: 0, fps: 0 };
+window.__perf = perf;
+
+async function init() {
+  const res = await fetch("/data/state.json");
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const state = await res.json();
+
+  const g = state.hr_grid, latest = state.latest || {}, counts = state.meta.counts || {};
+  const first = g.days[0], last = g.days[g.days.length - 1];
+  const byDay = new Map(g.days.map((d, i) => [d, g.bpm[i]]));
+  const days = g.days.length ? fmt.daysBetween(first, last) : [];
+  const rows = days.map(d => byDay.get(d) || new Array(24).fill(null));
+  const asleep = median(state.days.map(d => d.hr_asleep_median));
+  const awake = median(state.days.map(d => d.hr_awake_median));
+
+  const okLatest = has(latest.bpm) && latest.bpm > 0;
+  const numStr = okLatest ? fmt.num(latest.bpm) : "n/a";
+  const latestNum = document.getElementById("latestNum");
+  latestNum.textContent = numStr;
+  latestNum.dataset.len = String(numStr.length);
+  document.getElementById("latestUnit").hidden = !okLatest;
+  if (latest.t_ms) {
+    document.getElementById("latestWhen").replaceChildren(
+      el("b", {}, fmt.stamp(latest.t_ms)),
+      el("span", {}, fmt.ago(latest.t_ms, state.meta.generated_ms || Date.now()))
+    );
+  }
+  document.getElementById("heroTitle").textContent = `Your heart rate from ${fmt.dayShort(first)} to ${fmt.dayShort(last)}, drawn as land.`;
+  if (has(asleep) && has(awake)) {
+    document.getElementById("heroLede").textContent = `Low ground is sleep, near ${fmt.num(asleep)} beats a minute. High ground is the waking day, near ${fmt.num(awake)}. Each step is ${STEP}.`;
+  }
+  document.getElementById("barMeta").replaceChildren(
+    el("b", {}, `Last reading ${fmt.ago(state.meta.last_reading_ms, state.meta.generated_ms || Date.now())}`),
+    el("span", {}, `Snapshot ${state.meta.generated_local}`)
+  );
+  document.getElementById("slipReadings").textContent = fmt.int(counts.readings);
+  document.getElementById("slipNights").textContent = fmt.int(counts.nights);
+  document.getElementById("slipRecordings").textContent = fmt.int(counts.recordings);
+
+  let latestMark = null;
+  if (okLatest && latest.t_ms) {
+    const d = new Date(latest.t_ms);
+    const ymd = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    const r = days.indexOf(ymd);
+    if (r >= 0) latestMark = { r, c: d.getHours(), label: "Latest" };
+  }
+
+  const host = document.getElementById("mapHost");
+  const slip = document.getElementById("slip");
+  const heroEl = document.getElementById("hero");
+  const tip = document.getElementById("tip");
+  const readVal = document.getElementById("readVal");
+  const readWhen = document.getElementById("readWhen");
+  const dialLine = document.getElementById("dialLine");
+  const dialDot = document.getElementById("dialDot");
+  const angleText = document.getElementById("angleText");
+  const LUT = heatLUT(512);
+  const hole = rows.length ? largestEmptyRect(rows) : null;
+
+  const tallMQ = window.matchMedia("(max-width: 719px)");
+  const wideMQ = window.matchMedia("(min-width: 1024px)");
+  let activeCleanup = null;
+
+  function showTip(title, line, cx, cy) {
+    tip.replaceChildren(el("b", {}, title), line);
+    tip.hidden = false;
+    const pad = 12, rect = tip.getBoundingClientRect();
+    let x = cx + 16, y = cy - rect.height - 14;
+    if (x + rect.width > window.innerWidth - pad) x = cx - rect.width - 16;
+    if (y < pad) y = cy + 18;
+    x = Math.max(pad, Math.min(window.innerWidth - rect.width - pad, x));
+    tip.style.transform = `translate3d(${Math.round(x)}px, ${Math.round(y)}px, 0)`;
+  }
+  function hideTip() { tip.hidden = true; }
+
+  function build() {
+    if (activeCleanup) { activeCleanup(); activeCleanup = null; }
+    const T = tallMQ.matches;
+    const onMap = wideMQ.matches && !T && hole && hole.cols >= 9 && hole.rows >= 5;
+    slip.classList.toggle("is-on-map", !!onMap);
+    if (!onMap) heroEl.append(slip);
+
+    const G = T ? rows[0].map((_, c) => rows.map(row => row[c])) : rows;
+    const R = G.length, C = G[0].length;
+    const toData = (y, x) => (T ? { r: x, c: y } : { r: y, c: x });
+    const toView = (r, c) => (T ? { y: c, x: r } : { y: r, x: c });
+    const K = 8, field = smoothField(G, K);
+    const { fw, fh, V, COV } = field;
+
+    const valRows = [], covRows = [];
+    for (let i = 0; i < fh; i++) {
+      const vr = new Array(fw), cr = new Array(fw);
+      for (let j = 0; j < fw; j++) {
+        const cv = COV[i * fw + j];
+        cr[j] = cv;
+        vr[j] = cv >= SEA ? V[i * fw + j] : null;
+      }
+      valRows.push(vr); covRows.push(cr);
+    }
+    const levels = [];
+    for (let L = Math.ceil((field.lo + 0.5) / STEP) * STEP; L < field.hi; L += STEP) {
+      levels.push({ L, lines: contourLines(valRows, L) });
+    }
+    const coast = contourLines(covRows, SEA);
+
+    const canvas = el("canvas", { class: "rmap__canvas", "aria-hidden": "true" });
+    const svg = svgEl("svg", { class: "rmap__svg", "aria-hidden": "true" });
+    const cursor = el("div", { class: "rmap__cursor", hidden: true });
+    const hit = el("div", {
+      class: "rmap__hit", tabindex: "0", role: "group",
+      "aria-label": "Heart rate thermal relief map. Arrow keys move through the hours; each reading is announced."
+    });
+
+    const plot = el("div", { class: "rmap__plot", style: { "--cols": C, "--rows": R } }, canvas, svg, cursor, hit);
+
+    const xAxis = el("div", { class: "rmap__x", "aria-hidden": "true" });
+    const yAxis = el("div", { class: "rmap__y", "aria-hidden": "true" });
+    const every = T ? 5 : 3;
+    const rowTicks = days.map((_, i) => i).filter(i => i % every === 0);
+    const colTicks = [0, 3, 6, 9, 12, 15, 18, 21];
+    const xTicks = T ? rowTicks : colTicks, yTicks = T ? colTicks : rowTicks;
+    const xLab = T ? (i => fmt.dayShort(days[i])) : (i => fmt.hourOfDay(i));
+    const yLab = T ? (i => fmt.hourOfDay(i)) : (i => fmt.dayShort(days[i]));
+    xTicks.forEach(i => xAxis.append(el("span", { class: (i + 0.5) / C > 0.9 ? "is-end" : null, style: { left: `${((i + 0.5) / C) * 100}%` } }, xLab(i))));
+    yTicks.forEach(i => yAxis.append(el("span", { style: { top: `${((i + 0.5) / R) * 100}%` } }, yLab(i))));
+
+    const empty = rows.map(row => row.every(v => !has(v)));
+    let bestGap = null;
+    for (let r = 0, run = 0; r <= empty.length; r++) {
+      if (empty[r]) run++;
+      else { if (run && (!bestGap || run > bestGap.n)) bestGap = { at: r - run, n: run }; run = 0; }
+    }
+    if (bestGap) {
+      const mid = ((bestGap.at + bestGap.n / 2) / rows.length) * 100;
+      plot.append(el("span", {
+        class: "rmap__gap" + (T ? " is-tall" : ""),
+        style: T ? { left: `${mid}%` } : { top: `${mid}%`, left: `${onMap ? 74 : 50}%` }
+      }, "no readings"));
+    }
+
+    if (latestMark && has((rows[latestMark.r] || [])[latestMark.c])) {
+      const p = toView(latestMark.r, latestMark.c);
+      plot.append(el("div", {
+        class: "rmap__mark",
+        style: { left: `${((p.x + 0.5) / C) * 100}%`, top: `${((p.y + 0.5) / R) * 100}%` },
+        "aria-hidden": "true"
+      }, el("b"), el("span", { class: "rmap__tag" + ((p.x + 0.5) / C > 0.6 ? " is-left" : "") }, "Latest")));
+    }
+
+    if (onMap) {
+      const p = toView(hole.r + 0.55, hole.c + 1.15);
+      plot.append(el("div", { class: "rmap__inset", style: { left: `${(p.x / C) * 100}%`, top: `${(p.y / R) * 100}%` } }, slip));
+    }
+
+    const wrap = el("div", { class: "rmap" + (T ? " rmap--tall" : "") }, yAxis, plot, xAxis);
+    host.replaceChildren(wrap);
+
+    let renderer = createWebGLRenderer(canvas, field, LUT);
+    if (!renderer) renderer = create2DRenderer(canvas, field, LUT);
+    perf.mode = renderer.mode;
+
+    function buildSVG(w, hgt) {
+      const sx = w / (C * K), sy = hgt / (R * K);
+      const toPath = lines => {
+        let dd = "";
+        for (const pts of lines) {
+          if (pts.length < 3) continue;
+          dd += "M" + pts.map(p => `${(p[0] * sx).toFixed(1)} ${(p[1] * sy).toFixed(1)}`).join("L");
+        }
+        return dd;
+      };
+      svg.setAttribute("viewBox", `0 0 ${w} ${hgt}`);
+      const kids = [];
+      for (const { L, lines } of levels) {
+        const dd = toPath(lines);
+        if (!dd) continue;
+        const isIdx = L % (STEP * 2) === 0;
+        if (isIdx) kids.push(svgEl("path", { class: "rmap__case", d: dd }));
+        kids.push(svgEl("path", { class: "rmap__line" + (isIdx ? " is-index" : ""), d: dd }));
+      }
+      kids.push(svgEl("path", { class: "rmap__coast", d: toPath(coast) }));
+
+      // Collision-checked index numerals
+      const placed = [];
+      for (const { L, lines } of levels) {
+        if (L % (STEP * 2) || !lines.length || lines[0].length < 44) continue;
+        const pts = lines[0], m = Math.floor(pts.length * 0.5);
+        const lx = pts[m][0] * sx, ly = pts[m][1] * sy;
+        if (placed.some(([px, py]) => Math.hypot(px - lx, py - ly) < 26)) continue;
+        placed.push([lx, ly]);
+        const p0 = pts[Math.max(0, m - 4)], p1 = pts[Math.min(pts.length - 1, m + 4)];
+        let ang = (Math.atan2((p1[1] - p0[1]) * sy, (p1[0] - p0[0]) * sx) * 180) / Math.PI;
+        if (ang > 90) ang -= 180;
+        if (ang < -90) ang += 180;
+        kids.push(svgEl("text", {
+          class: "rmap__num",
+          transform: `translate(${lx.toFixed(1)} ${ly.toFixed(1)}) rotate(${ang.toFixed(1)})`,
+          "text-anchor": "middle", dy: "0.35em"
+        }, L));
+      }
+
+      const m = 11, arm = 5;
+      for (const [rx, ry] of [[m, m], [w - m, m], [m, hgt - m], [w - m, hgt - m]]) {
+        const dCross = `M${rx - arm} ${ry}H${rx + arm}M${rx} ${ry - arm}V${ry + arm}`;
+        kids.push(
+          svgEl("circle", { class: "rmap__reg-bg", cx: rx, cy: ry, r: 3.2 }),
+          svgEl("path", { class: "rmap__reg-bg", d: dCross }),
+          svgEl("circle", { class: "rmap__reg", cx: rx, cy: ry, r: 3.2 }),
+          svgEl("path", { class: "rmap__reg", d: dCross })
+        );
+      }
+      svg.replaceChildren(...kids);
+    }
+
+    let pointerBiasX = 0, pointerBiasY = 0, smoothBiasX = 0, smoothBiasY = 0;
+    let rafId = 0, destroyed = false, lastW = 0, lastH = 0;
+    const tStart = performance.now();
+
+    function renderAt(ms) {
+      let azRad;
+      if (fixedAngleParam !== null && !Number.isNaN(fixedAngleParam)) {
+        azRad = (fixedAngleParam * Math.PI) / 180;
+      } else if (reduced) {
+        azRad = (225 * Math.PI) / 180;
+      } else {
+        const elapsed = fixedTimeParam !== null ? fixedTimeParam : (ms - tStart);
+        azRad = (225 * Math.PI) / 180 + (elapsed * 0.00032);
+      }
+      const elevRad = (27 + 5 * Math.sin(azRad * 2.0)) * (Math.PI / 180);
+      const horiz = Math.cos(elevRad);
+      smoothBiasX += (pointerBiasX - smoothBiasX) * 0.08;
+      smoothBiasY += (pointerBiasY - smoothBiasY) * 0.08;
+
+      let Lx = Math.cos(azRad) * horiz + (reduced ? 0 : smoothBiasX * 0.2);
+      let Ly = Math.sin(azRad) * horiz + (reduced ? 0 : smoothBiasY * 0.2);
+      let Lz = Math.sin(elevRad);
+      const len = Math.hypot(Lx, Ly, Lz) || 1;
+      Lx /= len; Ly /= len; Lz /= len;
+
+      const t0 = performance.now();
+      renderer.draw(Lx, Ly, Lz);
+      const dt = performance.now() - t0;
+
+      const deg = ((Math.atan2(Ly, Lx) * 180) / Math.PI + 360) % 360;
+      const dx = 9 + Math.cos((deg * Math.PI) / 180) * 6.2;
+      const dy = 9 + Math.sin((deg * Math.PI) / 180) * 6.2;
+      dialLine.setAttribute("x2", dx.toFixed(1));
+      dialLine.setAttribute("y2", dy.toFixed(1));
+      dialDot.setAttribute("cx", dx.toFixed(1));
+      dialDot.setAttribute("cy", dy.toFixed(1));
+      angleText.textContent = `LIGHT ${String(Math.round(deg)).padStart(3, "0")}\u00B0`;
+
+      perf.frames++;
+      perf.samples.push(dt);
+      if (perf.samples.length > 60) perf.samples.shift();
+      perf.avgMs = perf.samples.reduce((a, b) => a + b, 0) / perf.samples.length;
+    }
+
+    function layout() {
+      const w = Math.round(plot.clientWidth), hgt = Math.round(plot.clientHeight);
+      if (!w || !hgt || (w === lastW && hgt === lastH)) return;
+      lastW = w; lastH = hgt;
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      renderer.resize(Math.max(2, Math.round(w * dpr)), Math.max(2, Math.round(hgt * dpr)), dpr);
+      buildSVG(w, hgt);
+      renderAt(performance.now());
+    }
+
+    let lastRafMs = performance.now();
+    function loop(now) {
+      if (destroyed) return;
+      const frameGap = now - lastRafMs;
+      lastRafMs = now;
+      if (frameGap > 0 && frameGap < 250) perf.fps = perf.fps ? perf.fps * 0.9 + (1000 / frameGap) * 0.1 : 1000 / frameGap;
+      renderAt(now);
+      if (!reduced && fixedAngleParam === null && fixedTimeParam === null) {
+        rafId = requestAnimationFrame(loop);
+      }
+    }
+
+    let cur = null;
+    function select(r, c, clientX, clientY) {
+      r = Math.max(0, Math.min(rows.length - 1, r));
+      c = Math.max(0, Math.min(rows[0].length - 1, c));
+      cur = { r, c };
+      const p = toView(r, c), v = rows[r][c];
+      const title = has(v) ? `${fmt.num(v, 1)} bpm` : "No reading";
+      const when = `${fmt.day(days[r])}, ${fmt.hourOfDay(c)} to ${fmt.hourOfDay(c + 1)}`;
+      cursor.hidden = false;
+      cursor.style.left = `${(p.x / C) * 100}%`;
+      cursor.style.top = `${(p.y / R) * 100}%`;
+      readVal.textContent = title;
+      readWhen.textContent = when;
+      if (clientX === undefined) {
+        const b = cursor.getBoundingClientRect();
+        clientX = b.left + b.width / 2; clientY = b.top;
+      }
+      showTip(title, when, clientX, clientY);
+    }
+    function clearSel() {
+      cursor.hidden = true;
+      pointerBiasX = 0; pointerBiasY = 0;
+      hideTip();
+    }
+    const onPointer = e => {
+      const b = hit.getBoundingClientRect();
+      const nx = (e.clientX - b.left) / b.width, ny = (e.clientY - b.top) / b.height;
+      pointerBiasX = (nx - 0.5) * 2;
+      pointerBiasY = (ny - 0.5) * 2;
+      const d = toData(Math.floor(ny * R), Math.floor(nx * C));
+      select(d.r, d.c, e.clientX, e.clientY);
+    };
+    hit.addEventListener("pointermove", onPointer);
+    hit.addEventListener("pointerdown", onPointer);
+    hit.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") clearSel(); });
+    hit.addEventListener("blur", clearSel);
+    hit.addEventListener("keydown", e => {
+      const mv = { ArrowLeft: [0, -1], ArrowRight: [0, 1], ArrowUp: [-1, 0], ArrowDown: [1, 0] }[e.key];
+      if (e.key === "Escape") return clearSel();
+      if (!mv) return;
+      e.preventDefault();
+      const start = cur || latestMark || { r: 0, c: 0 };
+      const p = toView(start.r, start.c);
+      const d = toData(p.y + (cur ? mv[0] : 0), p.x + (cur ? mv[1] : 0));
+      select(d.r, d.c);
+    });
+
+    const ro = new ResizeObserver(layout);
+    ro.observe(plot);
+    layout();
+
+    if (!reduced && fixedAngleParam === null && fixedTimeParam === null) {
+      rafId = requestAnimationFrame(loop);
+    }
+
+    if (params.has("cell")) {
+      const [dStr, hStr] = params.get("cell").split("T");
+      const rr = days.indexOf(dStr);
+      if (rr >= 0) setTimeout(() => select(rr, Number(hStr) || 0), 80);
+    }
+
+    activeCleanup = () => {
+      destroyed = true;
+      cancelAnimationFrame(rafId);
+      ro.disconnect();
+      renderer.destroy();
+      hideTip();
+    };
+  }
+
+  tallMQ.addEventListener("change", build);
+  wideMQ.addEventListener("change", build);
+  build();
+}
+
+init().catch(err => {
+  console.error(err);
+  document.getElementById("readVal").textContent = "Could not load state.json";
+});
+</script>
+</body>
+</html>

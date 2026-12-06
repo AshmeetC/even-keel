@@ -1,0 +1,1046 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Even Keel: Fortnight Barcode</title>
+<style>
+@font-face { font-family: "Archivo"; src: url("../../fonts/archivo-var-latin.woff2") format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
+@font-face { font-family: "Inconsolata"; src: url("../../fonts/inconsolata-var-latin.woff2") format("woff2"); font-weight: 200 900; font-stretch: 50% 200%; font-display: swap; }
+@font-face { font-family: "Atkinson Hyperlegible"; src: url("../../fonts/atkinson-hyperlegible-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Atkinson Hyperlegible"; src: url("../../fonts/atkinson-hyperlegible-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+
+:root {
+  --paper: #F2E8D3;
+  --paper-hi: #FBF5E6;
+  --paper-lo: #E6D9BE;
+  --receipt: #FFFCF2;
+  --ink: #0C0A08;
+  --ink-2: #3B3328;
+  --ink-3: #5F5444;
+  --on-ink: #FBF5E6;
+  --on-ink-2: #CFC3AA;
+  --heat-red: #FF3D2E;
+  --heat-yellow: #FFD21F;
+  --stamp-held: #0B6B41;
+  --font-display: "Archivo", "Bahnschrift", "Arial Narrow", system-ui, sans-serif;
+  --font-text: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "Inconsolata", "Consolas", ui-monospace, monospace;
+  --gutter: 20px;
+}
+@media (min-width: 1024px) { :root { --gutter: 40px; } }
+
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--paper); color: var(--ink); overflow-x: clip; }
+body {
+  margin: 0;
+  min-height: 100svh;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 1.0625rem/1.45 var(--font-text);
+  -webkit-font-smoothing: antialiased;
+}
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  pointer-events: none;
+  opacity: 0.5;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 0.35  0 0 0 0 0.27  0 0 0 0 0.16  0 0 0 0.55 -0.12'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+h1, h2, h3, p, figure, ul, ol, dl, dd { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+a { color: inherit; }
+svg { display: block; max-width: 100%; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; box-shadow: 0 0 0 6px var(--heat-yellow); }
+
+/* ---------- Top Bar ---------- */
+.bar {
+  height: 58px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 var(--gutter);
+  border-bottom: 3px solid var(--ink);
+  background: var(--paper);
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  flex: none;
+}
+.brand__name {
+  font: 900 1.3rem/1 var(--font-display);
+  font-stretch: 66%;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+.bar__nav {
+  display: flex;
+  align-self: stretch;
+  margin-left: auto;
+}
+.bar__link {
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  text-decoration: none;
+  font: 800 0.875rem/1 var(--font-display);
+  font-stretch: 75%;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  border-left: 2px solid var(--ink);
+}
+@media (min-width: 720px) {
+  .brand__name { font-size: 1.375rem; }
+  .bar__link { padding: 0 18px; font-size: 0.9375rem; }
+}
+.bar__link[aria-current="page"] {
+  background: var(--ink);
+  color: var(--on-ink);
+}
+@media (hover: hover) and (pointer: fine) {
+  .bar__link:not([aria-current="page"]):hover { background: var(--heat-yellow); }
+}
+
+/* ---------- Hero Stage (framed cleanly within 1440x900) ---------- */
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  padding: 20px var(--gutter) 32px;
+  align-items: start;
+}
+@media (min-width: 1024px) {
+  .hero {
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+    gap: 48px;
+    padding: 20px var(--gutter) 26px;
+    align-items: center;
+    min-height: calc(900px - 58px);
+  }
+}
+
+.hero__copy {
+  display: grid;
+  gap: 15px;
+}
+.hero__title {
+  font: 900 clamp(2.9rem, 1.6rem + 4.2vw, 5.1rem)/0.84 var(--font-display);
+  font-stretch: 62%;
+  text-transform: uppercase;
+  letter-spacing: -0.025em;
+}
+.encode-line {
+  font-size: 1.125rem;
+  line-height: 1.42;
+  color: var(--ink);
+  max-width: 48ch;
+  padding-top: 10px;
+  border-top: 3px solid var(--ink);
+}
+
+/* One loud block of saturated heat color: yellow */
+.proof-block {
+  background: var(--heat-yellow);
+  color: var(--ink);
+  padding: 16px 22px 15px;
+  box-shadow: inset 0 0 0 3px var(--ink), 6px 6px 0 var(--ink);
+  display: grid;
+  gap: 10px;
+}
+.proof-block__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px 20px;
+}
+.proof-block__num {
+  font: 900 clamp(3.75rem, 2.5rem + 3.6vw, 5.4rem)/0.76 var(--font-display);
+  font-stretch: 62%;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+}
+.proof-block__head {
+  flex: 1 1 200px;
+  display: grid;
+  gap: 3px;
+}
+.proof-block__head strong {
+  font: 900 1.0625rem/1.15 var(--font-display);
+  font-stretch: 72%;
+  text-transform: uppercase;
+}
+.proof-block__head span {
+  font: 700 0.875rem/1.35 var(--font-mono);
+}
+.iv-bar { display: grid; gap: 5px; }
+.iv-bar__track {
+  position: relative;
+  height: 18px;
+  background: var(--paper-hi);
+  box-shadow: inset 0 0 0 2.5px var(--ink);
+}
+.iv-bar__ci { position: absolute; top: 0; bottom: 0; background: var(--ink); }
+.iv-bar__dot {
+  position: absolute;
+  top: 50%;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--heat-red);
+  border: 2.5px solid var(--ink);
+  transform: translate(-50%, -50%);
+}
+.iv-bar__chance {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  width: 3px;
+  background: var(--ink);
+  transform: translateX(-50%);
+}
+.iv-bar__axis {
+  position: relative;
+  height: 14px;
+  font: 800 0.76rem/1 var(--font-mono);
+  text-transform: uppercase;
+}
+.iv-bar__axis span { position: absolute; top: 1px; white-space: nowrap; }
+.iv-bar__axis .t-0 { left: 0; }
+.iv-bar__axis .t-ch { transform: translateX(-25%); }
+.iv-bar__axis .t-1 { right: 0; }
+.proof-block__exact {
+  font: 700 0.84rem/1.38 var(--font-mono);
+  padding-top: 8px;
+  border-top: 2px solid var(--ink);
+}
+
+/* Magnified barcode anatomy strip */
+.magnify {
+  background: var(--paper-hi);
+  padding: 13px 16px 12px;
+  box-shadow: inset 0 0 0 3px var(--ink);
+  display: grid;
+  gap: 6px;
+}
+.magnify__head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 4px 12px;
+  font: 800 0.8125rem/1.2 var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.magnify__head span:last-child { color: var(--ink-3); }
+.magnify__plot svg { width: 100%; height: auto; }
+.magnify__key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  font: 700 0.8125rem/1.25 var(--font-mono);
+  color: var(--ink-2);
+}
+.key-swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 6px;
+  vertical-align: -1px;
+  background: var(--ink);
+}
+.key-swatch--thin { width: 4px; }
+.key-swatch--red { background: var(--heat-red); }
+
+/* ---------- Literal Till Receipt (first on phone, right column on laptop) ---------- */
+.receipt-wrap {
+  display: grid;
+  justify-items: center;
+  padding: 4px 6px 10px;
+}
+@media (max-width: 1023px) {
+  .receipt-wrap { order: -1; }
+}
+.receipt-shadow {
+  width: min(100%, 492px);
+  filter: drop-shadow(0 1px 0 rgba(12, 10, 8, 0.45)) drop-shadow(8px 10px 0 rgba(12, 10, 8, 0.92));
+}
+@media (min-width: 720px) {
+  .receipt-shadow { transform: rotate(-1.1deg); }
+}
+.receipt {
+  --zz: 7px;
+  background: var(--receipt) linear-gradient(90deg, rgba(120, 90, 30, 0.07), transparent 11% 89%, rgba(120, 90, 30, 0.07));
+  color: var(--ink);
+  padding: 24px 20px 26px;
+  font: 500 0.9rem/1.38 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  -webkit-mask:
+    conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / calc(2 * var(--zz)) 51% repeat-x,
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / calc(2 * var(--zz)) 51% repeat-x;
+          mask:
+    conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / calc(2 * var(--zz)) 51% repeat-x,
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / calc(2 * var(--zz)) 51% repeat-x;
+}
+@media (min-width: 720px) {
+  .receipt { padding: 26px 24px 28px; font-size: 0.9375rem; }
+}
+.receipt__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+.receipt__brand {
+  font: 900 1.45rem/1 var(--font-display);
+  font-stretch: 66%;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+.receipt__title {
+  font: 800 1.1875rem/1.15 var(--font-mono);
+  text-transform: uppercase;
+  margin-top: 6px;
+}
+.receipt__meta {
+  font-size: 0.8125rem;
+  color: var(--ink-3);
+  margin-top: 4px;
+}
+.stamp {
+  display: inline-block;
+  padding: 5px 10px 4px;
+  border: 3px solid var(--stamp-held);
+  border-radius: 4px;
+  color: var(--stamp-held);
+  font: 900 1.125rem/1 var(--font-display);
+  font-stretch: 75%;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transform: rotate(-7deg);
+  box-shadow: inset 0 0 0 2px var(--receipt), inset 0 0 0 3.5px var(--stamp-held);
+  -webkit-mask: radial-gradient(circle at 22% 30%, #0000 0 1.1px, #000 1.6px) 0 0 / 9px 7px, radial-gradient(circle at 70% 75%, #0000 0 0.9px, #000 1.4px) 3px 2px / 11px 9px;
+          mask: radial-gradient(circle at 22% 30%, #0000 0 1.1px, #000 1.6px) 0 0 / 9px 7px, radial-gradient(circle at 70% 75%, #0000 0 0.9px, #000 1.4px) 3px 2px / 11px 9px;
+  -webkit-mask-composite: source-in;
+          mask-composite: intersect;
+}
+.receipt__cut {
+  border: 0;
+  border-top: 2px dashed var(--ink);
+  margin: 12px 0 10px;
+  opacity: 0.55;
+}
+.receipt__rows { display: grid; gap: 4px; }
+.receipt__row { display: flex; align-items: baseline; gap: 6px; }
+.receipt__row::before {
+  content: "";
+  order: 1;
+  flex: 1 1 auto;
+  min-width: 12px;
+  border-bottom: 2px dotted var(--ink-3);
+  transform: translateY(-3px);
+  opacity: 0.7;
+}
+.receipt__row > span:first-child { order: 0; color: var(--ink-2); }
+.receipt__row > span:last-child { order: 2; font-weight: 800; text-align: right; }
+.receipt__note { font-size: 0.875rem; line-height: 1.38; color: var(--ink-2); }
+.receipt__barcode-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-3);
+  margin-bottom: 4px;
+}
+.receipt__barcode svg { width: 100%; height: auto; }
+.receipt__foot {
+  text-align: center;
+  font-size: 0.78rem;
+  color: var(--ink-3);
+  margin-top: 8px;
+}
+
+/* ---------- Perturbation Proof: 4 Torn Receipt Stubs Side by Side ---------- */
+.section {
+  border-top: 3px solid var(--ink);
+  padding: 36px var(--gutter) 52px;
+  display: grid;
+  gap: 24px;
+}
+.section__head {
+  display: grid;
+  gap: 10px;
+}
+@media (min-width: 1024px) {
+  .section__head {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    gap: 40px;
+    align-items: end;
+  }
+}
+.section__title {
+  font: 900 clamp(2.25rem, 1.4rem + 3vw, 3.75rem)/0.88 var(--font-display);
+  font-stretch: 64%;
+  text-transform: uppercase;
+  letter-spacing: -0.02em;
+}
+.section__lede {
+  font-size: 1.0625rem;
+  color: var(--ink-2);
+  max-width: 54ch;
+}
+
+.stubs {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+}
+@media (min-width: 820px) {
+  .stubs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1240px) {
+  .stubs { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px; }
+}
+
+.stub-wrap {
+  filter: drop-shadow(0 1px 0 rgba(12, 10, 8, 0.45)) drop-shadow(5px 6px 0 rgba(12, 10, 8, 0.9));
+}
+.stub {
+  --zz: 6px;
+  background: var(--receipt);
+  color: var(--ink);
+  padding: 16px 14px 22px;
+  display: grid;
+  gap: 10px;
+  font: 600 0.8125rem/1.35 var(--font-mono);
+  -webkit-mask:
+    linear-gradient(#000 0 0) top / 100% 51% no-repeat,
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / calc(2 * var(--zz)) 51% repeat-x;
+          mask:
+    linear-gradient(#000 0 0) top / 100% 51% no-repeat,
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / calc(2 * var(--zz)) 51% repeat-x;
+  border-top: 3px solid var(--ink);
+}
+.stub--actual { border-top-width: 5px; }
+.stub__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.stub__name {
+  font: 900 1.1875rem/1 var(--font-display);
+  font-stretch: 70%;
+  text-transform: uppercase;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 22px;
+  padding: 0 7px;
+  font: 800 0.72rem/1 var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background: var(--ink);
+  color: var(--on-ink);
+}
+.chip--sim {
+  background: repeating-linear-gradient(135deg, transparent 0 5px, rgba(12, 10, 8, 0.16) 5px 6.5px), var(--heat-yellow);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+}
+.stub__delta {
+  color: var(--ink-2);
+  padding-bottom: 8px;
+  border-bottom: 1.5px dashed var(--ink-3);
+}
+.stub__barcode svg { width: 100%; height: auto; }
+.stub__stats {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 6px;
+  border-top: 1px dotted var(--ink-3);
+  color: var(--ink-3);
+  font-size: 0.75rem;
+}
+.stub__stats b { color: var(--ink); }
+
+.boot { padding: 48px var(--gutter); font: 700 1rem/1.4 var(--font-mono); }
+</style>
+</head>
+<body>
+<header class="bar">
+  <a class="brand" href="../../#/lab">
+    <svg width="26" height="26" viewBox="0 0 30 30" aria-hidden="true">
+      <rect width="30" height="30" fill="#0C0A08"/>
+      <rect x="6" y="10" width="18" height="3" fill="#FBF5E6"/>
+      <path d="M7 18 Q15 24 23 18" fill="none" stroke="#FF3D2E" stroke-width="3.2" stroke-linecap="square"/>
+    </svg>
+    <span class="brand__name">Even Keel</span>
+  </a>
+  <nav class="bar__nav" aria-label="Signature prototypes">
+    <a class="bar__link" href="seal.html">Seal</a>
+    <a class="bar__link" href="barcode.html" aria-current="page">Barcode</a>
+    <a class="bar__link" href="glyph.html">Glyph</a>
+  </nav>
+</header>
+
+<main id="app">
+  <p class="boot">Loading wearer data…</p>
+</main>
+
+<script type="module">
+const NS = "http://www.w3.org/2000/svg";
+const DAY_MS = 86400000;
+const ok = v => v !== null && v !== undefined && !Number.isNaN(v);
+
+function el(tag, attrs = {}, ...kids) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v === null || v === undefined || v === false) continue;
+    if (k === "class") n.className = v;
+    else if (k === "style" && typeof v === "object") Object.assign(n.style, v);
+    else n.setAttribute(k, String(v));
+  }
+  for (const kid of kids.flat()) {
+    if (kid === null || kid === undefined || kid === false) continue;
+    n.append(typeof kid === "string" || typeof kid === "number" ? document.createTextNode(String(kid)) : kid);
+  }
+  return n;
+}
+
+function svgEl(tag, attrs = {}, ...kids) {
+  const n = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v === null || v === undefined || v === false) continue;
+    n.setAttribute(k, String(v));
+  }
+  for (const kid of kids.flat()) {
+    if (kid === null || kid === undefined || kid === false) continue;
+    n.append(typeof kid === "string" || typeof kid === "number" ? document.createTextNode(String(kid)) : kid);
+  }
+  return n;
+}
+
+function median(xs) {
+  const a = xs.filter(ok).slice().sort((x, y) => x - y);
+  if (!a.length) return null;
+  const m = Math.floor(a.length / 2);
+  return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2;
+}
+
+function ymdToUtc(str) {
+  const [y, m, d] = str.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, d));
+}
+
+function daysBetween(a, b) {
+  const out = [];
+  for (let t = ymdToUtc(a).getTime(), end = ymdToUtc(b).getTime(); t <= end; t += DAY_MS) {
+    out.push(new Date(t).toISOString().slice(0, 10));
+  }
+  return out;
+}
+
+function fmtDayShort(ymd) {
+  return ymdToUtc(ymd).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+}
+
+function localYmd(ms) {
+  const d = new Date(ms);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+function signatureCode(state) {
+  let h = 2166136261;
+  const mix = s => {
+    for (let i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+  };
+  for (const row of state.hr_grid?.bpm || []) {
+    for (const v of row) mix(ok(v) ? v.toFixed(1) : "_");
+  }
+  for (const n of state.nights || []) {
+    mix(`${ok(n.resting_hr) ? n.resting_hr.toFixed(1) : "_"}:${ok(n.resting_hrv) ? n.resting_hrv.toFixed(0) : "_"}:${ok(n.sleep_score) ? n.sleep_score.toFixed(0) : "_"}:${ok(n.hours_asleep) ? n.hours_asleep.toFixed(2) : "_"}:${ok(n.bedtime_h) ? n.bedtime_h.toFixed(2) : "_"}`);
+  }
+  const r = state.readings || {};
+  const br = (r.breath || []).filter((v, i) => r.asleep?.[i] && ok(v));
+  const flags = (r.arousal_flag || []).reduce((a, b) => a + (b ? 1 : 0), 0) + (r.rhythm_flag || []).reduce((a, b) => a + (b ? 1 : 0), 0);
+  mix(`${(r.hr || []).length}:${ok(median(br)) ? median(br).toFixed(2) : "_"}:${flags}`);
+  return ((h >>> 0).toString(16).toUpperCase().padStart(8, "0")).slice(0, 6);
+}
+
+const BASE_PARAMS = {
+  resting_hr: { group_mean: 51.75057962962962, k0: 3.0, pooled: 3.135127885916399, q: 1.2948534797879259 },
+  resting_hrv: { group_mean: 66.10997592592591, k0: 3.0, pooled: 18.063062186851987, q: 1.2242535372448744 },
+  sleep_score: { group_mean: 82.79629629629629, k0: 1e9, pooled: 7.1250566805510624, q: 1.0457656416314391 },
+};
+function computeUsualRange(nights) {
+  const out = {};
+  for (const [k, p] of Object.entries(BASE_PARAMS)) {
+    const ys = nights.map(n => n[k]).filter(ok);
+    const n = ys.length;
+    const mean = n ? ys.reduce((a, b) => a + b, 0) / n : p.group_mean;
+    let v = p.pooled ** 2;
+    if (n >= 2) v = ys.reduce((a, y) => a + (y - mean) ** 2, 0) / (n - 1);
+    const km = Math.max(n - 1, 0);
+    const s = Math.sqrt((p.k0 * p.pooled ** 2 + km * v) / (p.k0 + km));
+    out[k] = { value: mean, lo80: mean - p.q * s, hi80: mean + p.q * s };
+  }
+  return out;
+}
+
+/* Identical deterministic perturbations across all three prototypes */
+function makePerturbations(state) {
+  const clone = s => JSON.parse(JSON.stringify(s));
+  const shiftRow = (row, deltaH) => {
+    const out = new Array(24).fill(null);
+    for (let h = 0; h < 24; h++) out[(h + deltaH + 240) % 24] = row[h];
+    return out;
+  };
+
+  // Perturbed A: Early riser
+  const pA = clone(state);
+  pA.hr_grid.bpm = pA.hr_grid.bpm.map(row => shiftRow(row, -6).map((v, h) => ok(v) ? Math.max(41, +(v - 5 + (h >= 10 && h <= 18 ? 3.5 : 0)).toFixed(1)) : null));
+  pA.nights = pA.nights.map(n => ({
+    ...n,
+    bedtime_h: n.bedtime_h - 6.0,
+    hours_asleep: Math.min(8.8, +(n.hours_asleep + 1.35).toFixed(2)),
+    resting_hr: +(n.resting_hr - 4.4).toFixed(2),
+    resting_hrv: +(n.resting_hrv + 21).toFixed(1),
+    sleep_score: Math.min(98, +(n.sleep_score + 11).toFixed(1)),
+    night_breath_band: +(n.night_breath_band - 1.2).toFixed(2),
+  }));
+  pA.usual_range = computeUsualRange(pA.nights);
+  pA.readings.t_ms = pA.readings.t_ms.map(t => t - 6 * 3600000);
+  pA.readings.hr = pA.readings.hr.map(v => ok(v) ? Math.max(40, +(v - 5).toFixed(1)) : null);
+  pA.readings.breath = pA.readings.breath.map(v => ok(v) ? Math.max(6, +(v - 1.5).toFixed(2)) : null);
+  let cleared = 0;
+  pA.readings.arousal_flag = pA.readings.arousal_flag.map(f => (f && cleared++ < 4 ? 0 : f));
+
+  // Perturbed B: Higher baseline
+  const pB = clone(state);
+  pB.hr_grid.bpm = pB.hr_grid.bpm.map(row => shiftRow(row, 2).map(v => ok(v) ? Math.min(118, +(v + 16.5).toFixed(1)) : null));
+  pB.nights = pB.nights.map(n => ({
+    ...n,
+    bedtime_h: n.bedtime_h + 2.0,
+    hours_asleep: Math.max(3.2, +(n.hours_asleep - 0.85).toFixed(2)),
+    resting_hr: +(n.resting_hr + 15.6).toFixed(2),
+    resting_hrv: Math.max(32, +(n.resting_hrv - 39).toFixed(1)),
+    sleep_score: Math.max(38, +(n.sleep_score - 17).toFixed(1)),
+    night_breath_band: +(n.night_breath_band + 3.2).toFixed(2),
+  }));
+  pB.usual_range = computeUsualRange(pB.nights);
+  pB.readings.t_ms = pB.readings.t_ms.map(t => t + 2 * 3600000);
+  pB.readings.hr = pB.readings.hr.map(v => ok(v) ? +(v + 16.5).toFixed(1) : null);
+  pB.readings.breath = pB.readings.breath.map(v => ok(v) ? +(v + 3.2).toFixed(2) : null);
+  for (const idx of [140, 412, 825, 1190, 1740, 2190]) {
+    if (idx < pB.readings.arousal_flag.length) pB.readings.arousal_flag[idx] = 1;
+  }
+
+  // Perturbed C: Flat & fragmented
+  const pC = clone(state);
+  const grandMed = median(pC.hr_grid.bpm.flat().filter(ok)) || 64;
+  const droppedDates = new Set([pC.hr_grid.days[2], pC.hr_grid.days[5], pC.hr_grid.days[8]].filter(Boolean));
+  pC.hr_grid.bpm = pC.hr_grid.bpm.map((row, rIdx) => {
+    if (rIdx === 2 || rIdx === 5 || rIdx === 8) return new Array(24).fill(null);
+    return shiftRow(row, -3).map(v => ok(v) ? +(grandMed + 5 + (v - grandMed) * 0.38).toFixed(1) : null);
+  });
+  pC.nights = pC.nights.filter(n => !droppedDates.has(n.date)).map(n => ({
+    ...n,
+    bedtime_h: n.bedtime_h - 3.0,
+    hours_asleep: +(4.5 + (n.hours_asleep - 5.5) * 0.35).toFixed(2),
+    resting_hr: +(n.resting_hr + 6.8).toFixed(2),
+    resting_hrv: +(74 + (n.resting_hrv - 97) * 0.35).toFixed(1),
+    sleep_score: +(60 + (n.sleep_score - 74) * 0.4).toFixed(1),
+    night_breath_band: +(n.night_breath_band - 1.6).toFixed(2),
+  }));
+  pC.usual_range = computeUsualRange(pC.nights);
+  const keepIdx = [];
+  for (let i = 0; i < pC.readings.t_ms.length; i++) {
+    const t = pC.readings.t_ms[i] - 3 * 3600000;
+    if (!droppedDates.has(localYmd(t))) keepIdx.push(i);
+  }
+  for (const k of Object.keys(pC.readings)) {
+    pC.readings[k] = keepIdx.map(i => pC.readings[k][i]);
+  }
+  pC.readings.t_ms = pC.readings.t_ms.map(t => t - 3 * 3600000);
+  pC.readings.hr = pC.readings.hr.map(v => ok(v) ? +(grandMed + 5 + (v - grandMed) * 0.38).toFixed(1) : null);
+  pC.readings.breath = pC.readings.breath.map(v => ok(v) ? Math.max(6, +(v - 1.9).toFixed(2)) : null);
+
+  return [
+    { key: "actual", name: "Wearer", perturbed: false, delta: "Actual band snapshot", state },
+    { key: "early", name: "Early riser", perturbed: true, delta: "−6 h shift, −5 bpm, +21 ms HRV", state: pA },
+    { key: "high", name: "Higher baseline", perturbed: true, delta: "+16.5 bpm, −39 ms HRV, +6 flags", state: pB },
+    { key: "flat", name: "Flat & fragmented", perturbed: true, delta: "38% HR swing, 3 days off, short nights", state: pC },
+  ];
+}
+
+/* =====================================================================================
+   PROTOTYPE 2: barcodeMark(state, { width, height, showDayTicks })
+   EAN-style fortnight thermal receipt barcode with twin outer + center week guards.
+   ===================================================================================== */
+export function barcodeMark(state, { width = 450, height = 148, showDayTicks = false } = {}) {
+  const g = state.hr_grid || { days: [], bpm: [] };
+  if (!g.days.length) return null;
+
+  const allDays = daysBetween(g.days[0], g.days[g.days.length - 1]);
+  const byDay = new Map(g.days.map((d, i) => [d, g.bpm[i]]));
+  const nightByDay = new Map((state.nights || []).map(n => [n.date, n]));
+
+  const r = state.readings || {};
+  const binState = new Map();
+  const asleepBreath = [];
+  let totalFlags = 0;
+  for (let i = 0; i < (r.t_ms || []).length; i++) {
+    const t = r.t_ms[i];
+    const ymd = localYmd(t);
+    const bin = Math.floor(new Date(t).getHours() / 2);
+    const key = `${ymd}:${bin}`;
+    let st = binState.get(key);
+    if (!st) { st = { n: 0, asleep: 0, flag: 0 }; binState.set(key, st); }
+    st.n++;
+    if (r.asleep?.[i]) {
+      st.asleep++;
+      if (ok(r.breath?.[i])) asleepBreath.push(r.breath[i]);
+    }
+    if (r.arousal_flag?.[i] || r.rhythm_flag?.[i]) {
+      st.flag++;
+      totalFlags++;
+    }
+  }
+
+  const rhrMed = state.usual_range?.resting_hr?.value ?? median((state.nights || []).map(n => n.resting_hr));
+  const hrvMed = state.usual_range?.resting_hrv?.value ?? median((state.nights || []).map(n => n.resting_hrv));
+  const breathMed = median(asleepBreath);
+  const code = signatureCode(state);
+
+  const svg = svgEl("svg", { viewBox: `0 0 ${width} ${height}`, role: "img" });
+
+  const padL = 10, padR = 10;
+  const dateY = showDayTicks ? 10 : 0;
+  const pipTopY = showDayTicks ? 16 : 3;
+  const pipH = 7;
+  const topY = pipTopY + pipH + 4;
+  const baseY = height - 46;
+  const nightTopY = baseY + 6;
+  const nightH = 19;
+  const digitsY = height - 7;
+
+  const midSplit = Math.floor(allDays.length / 2);
+  const centerGuardW = 8;
+  const innerX = padL + 8;
+  const innerW = width - padL - padR - 16 - centerGuardW;
+  const nDays = allDays.length;
+  const dayGap = nDays > 12 ? 2.8 : 3.6;
+  const dayW = (innerW - dayGap * (nDays - 1)) / nDays;
+  const BINS = 12;
+  const binW = dayW / BINS;
+
+  const dayX = dIdx => innerX + dIdx * (dayW + dayGap) + (dIdx >= midSplit ? centerGuardW : 0);
+  const centerX = innerX + midSplit * (dayW + dayGap) - dayGap / 2 + centerGuardW / 2;
+
+  const guardH = nightTopY + nightH - topY + 6;
+  for (const gx of [
+    padL, padL + 3.5,
+    centerX - 2.6, centerX + 0.9,
+    width - padR - 5.3, width - padR - 1.8
+  ]) {
+    svg.append(svgEl("rect", { x: gx.toFixed(1), y: topY, width: "1.8", height: guardH, fill: "#0C0A08" }));
+  }
+
+  svg.append(
+    svgEl("line", { x1: innerX - 2, x2: centerX - 4.5, y1: baseY + 2, y2: baseY + 2, stroke: "#0C0A08", "stroke-width": "1.6" }),
+    svgEl("line", { x1: centerX + 4.5, x2: width - padR - 7, y1: baseY + 2, y2: baseY + 2, stroke: "#0C0A08", "stroke-width": "1.6" })
+  );
+
+  const BPM_MIN = 42, BPM_MAX = 96;
+  const maxBarH = baseY - topY;
+
+  const barsG = svgEl("g");
+  const flagsG = svgEl("g");
+  const nightsG = svgEl("g");
+  let activeDays = 0;
+
+  allDays.forEach((ymd, dIdx) => {
+    const x0 = dayX(dIdx);
+    const row = byDay.get(ymd);
+    const hasDayData = row && row.some(ok);
+    if (hasDayData) activeDays++;
+
+    if (dIdx > 0 && dIdx !== midSplit) {
+      svg.append(svgEl("line", {
+        x1: (x0 - dayGap / 2).toFixed(1), x2: (x0 - dayGap / 2).toFixed(1),
+        y1: baseY + 2, y2: nightTopY + nightH,
+        stroke: "#0C0A08", "stroke-opacity": "0.18", "stroke-width": "1"
+      }));
+    }
+    if (showDayTicks && (dIdx === 0 || dIdx === nDays - 1 || dIdx === 4 || dIdx === 8 || dIdx === 12)) {
+      svg.append(svgEl("text", {
+        x: (x0 + dayW / 2).toFixed(1), y: dateY,
+        fill: "#3B3328", "font-family": "var(--font-mono)", "font-weight": "800",
+        "font-size": "9.5", "text-anchor": dIdx === 0 ? "start" : dIdx === nDays - 1 ? "end" : "middle"
+      }, fmtDayShort(ymd)));
+    }
+
+    if (!hasDayData) {
+      barsG.append(svgEl("line", {
+        x1: x0.toFixed(1), x2: (x0 + dayW).toFixed(1), y1: baseY - 1, y2: baseY - 1,
+        stroke: "#5F5444", "stroke-width": "1.3", "stroke-dasharray": "1.5 2.5"
+      }));
+    } else {
+      for (let b = 0; b < BINS; b++) {
+        const h0 = row[b * 2], h1 = row[b * 2 + 1];
+        const v = ok(h0) && ok(h1) ? (h0 + h1) / 2 : ok(h0) ? h0 : ok(h1) ? h1 : null;
+        if (!ok(v)) continue;
+
+        const st = binState.get(`${ymd}:${b}`);
+        const isAsleep = st ? st.asleep > st.n / 2 : v < 56;
+        const frac = Math.max(0.14, Math.min(1, (v - BPM_MIN) / (BPM_MAX - BPM_MIN)));
+        const bh = Math.max(9, frac * maxBarH);
+        const wRatio = isAsleep ? 0.44 : 0.90;
+        const bw = Math.max(1.0, binW * wRatio);
+        const bx = x0 + b * binW + (binW - bw) / 2;
+        const by = baseY - bh;
+
+        barsG.append(svgEl("rect", {
+          x: bx.toFixed(2), y: by.toFixed(1),
+          width: bw.toFixed(2), height: bh.toFixed(1),
+          fill: "#0C0A08"
+        }));
+
+        if (st && st.flag > 0) {
+          const sx = x0 + (b + 0.5) * binW;
+          flagsG.append(svgEl("rect", {
+            x: (sx - 1.7).toFixed(2), y: pipTopY.toFixed(1),
+            width: "3.4", height: pipH.toFixed(1),
+            fill: "#FF3D2E"
+          }));
+        }
+      }
+    }
+
+    const n = nightByDay.get(ymd);
+    if (n && ok(n.hours_asleep)) {
+      const startFrac = ok(n.bedtime_h) ? (((n.bedtime_h % 24) + 24) % 24) / 24 : 0.1;
+      const spanFrac = Math.max(0.20, Math.min(0.86, n.hours_asleep / 9.5));
+      const nx = x0 + Math.min(1 - spanFrac, startFrac * 0.65) * dayW;
+      const nw = Math.max(4, spanFrac * dayW);
+      const hrvNorm = ok(n.resting_hrv) ? Math.max(0.22, Math.min(1, (n.resting_hrv - 30) / 100)) : 0.55;
+      const nh = Math.round(5 + hrvNorm * (nightH - 5));
+      nightsG.append(svgEl("rect", {
+        x: nx.toFixed(1), y: nightTopY, width: nw.toFixed(1), height: nh,
+        fill: "#0C0A08"
+      }));
+      if (ok(n.sleep_score)) {
+        const scX = nx + Math.max(1.5, Math.min(nw - 2.5, (n.sleep_score / 100) * nw));
+        nightsG.append(svgEl("rect", {
+          x: scX.toFixed(1), y: nightTopY + nh - 4, width: "1.6", height: "4",
+          fill: "#FFFCF2"
+        }));
+      }
+    } else {
+      nightsG.append(svgEl("line", {
+        x1: (x0 + 1).toFixed(1), x2: (x0 + dayW - 1).toFixed(1),
+        y1: nightTopY + 3, y2: nightTopY + 3,
+        stroke: "#5F5444", "stroke-width": "1", "stroke-dasharray": "1.5 2.5"
+      }));
+    }
+  });
+
+  svg.append(barsG, flagsG, nightsG);
+
+  const digits = `EK  ${ok(rhrMed) ? rhrMed.toFixed(1) : "--"}  ${ok(hrvMed) ? Math.round(hrvMed) : "--"}  ${ok(breathMed) ? breathMed.toFixed(1) : "--"}  ${String((r.hr || []).length).padStart(4, "0")}  ${code}`;
+  svg.append(svgEl("text", {
+    x: (width / 2).toFixed(1), y: digitsY,
+    fill: "#0C0A08",
+    "font-family": "var(--font-mono)", "font-weight": "800",
+    "font-size": "12", "letter-spacing": "0.10em",
+    "text-anchor": "middle"
+  }, digits));
+
+  svg.setAttribute("aria-label",
+    `Fortnight barcode EK-${code}: ${activeDays} of ${nDays} days with heart-rate readings, ${(state.nights || []).length} recorded nights, ${totalFlags} flagged reading pips, resting HR ${ok(rhrMed) ? rhrMed.toFixed(1) : "n/a"} bpm, HRV ${ok(hrvMed) ? Math.round(hrvMed) : "n/a"} ms, asleep breath ${ok(breathMed) ? breathMed.toFixed(1) : "n/a"} breaths a minute.`
+  );
+
+  return {
+    el: svg,
+    code,
+    digits,
+    activeDays,
+    totalDays: nDays,
+    nightsCount: (state.nights || []).length,
+    totalFlags,
+    rhrMed,
+    hrvMed,
+    breathMed,
+    first: allDays[0],
+    last: allDays[allDays.length - 1],
+  };
+}
+
+function parseFingerprint(evidence) {
+  const list = evidence?.completed_negative_results || [];
+  const rec = list.find(x => /fingerprint/i.test(x.name || ""));
+  const text = rec ? String(rec.result || "") : "";
+  const mTop = text.match(/top-1\s+(\d+\.\d+)\s*\[(\d+\.\d+),\s*(\d+\.\d+)\]/);
+  const mCh = text.match(/chance\s+(\d+\.\d+)/);
+  const mN = text.match(/(\d+)\s+people/);
+  const mP = text.match(/p\s+(\d+\.\d+)/);
+  return {
+    text,
+    top1: mTop ? Number(mTop[1]) : null,
+    lo: mTop ? Number(mTop[2]) : null,
+    hi: mTop ? Number(mTop[3]) : null,
+    chance: mCh ? Number(mCh[1]) : null,
+    people: mN ? Number(mN[1]) : null,
+    p: mP ? mP[1] : null,
+  };
+}
+
+async function main() {
+  const app = document.getElementById("app");
+  const [stateRes, evRes] = await Promise.all([fetch("/data/state.json"), fetch("/data/evidence.json")]);
+  if (!stateRes.ok || !evRes.ok) {
+    app.replaceChildren(el("p", { class: "boot" }, "Could not load /data/state.json or /data/evidence.json."));
+    return;
+  }
+  const [state, evidence] = await Promise.all([stateRes.json(), evRes.json()]);
+  const fp = parseFingerprint(evidence);
+  const variants = makePerturbations(state);
+  const heroBc = barcodeMark(state, { width: 450, height: 148, showDayTicks: false });
+  const magBc = barcodeMark(state, { width: 620, height: 154, showDayTicks: true });
+
+  const proofBlock = fp.top1 !== null ? el("div", { class: "proof-block" },
+    el("div", { class: "proof-block__top" },
+      el("span", { class: "proof-block__num" }, fp.top1.toFixed(2)),
+      el("div", { class: "proof-block__head" },
+        el("strong", {}, `Top-1 accuracy (${fp.people}\u00A0people)`),
+        el("span", {}, `95% interval ${fp.lo.toFixed(2)} to ${fp.hi.toFixed(2)}, chance ${fp.chance} (1 in ${Math.round(1 / fp.chance)}), p\u00A0${fp.p}`)
+      )
+    ),
+    el("div", { class: "iv-bar", role: "img", "aria-label": `Top-1 accuracy ${fp.top1.toFixed(2)}, 95% interval ${fp.lo.toFixed(2)} to ${fp.hi.toFixed(2)}, versus chance ${fp.chance}.` },
+      el("div", { class: "iv-bar__track" },
+        el("span", { class: "iv-bar__chance", style: { left: `${fp.chance * 100}%` } }),
+        el("span", { class: "iv-bar__ci", style: { left: `${fp.lo * 100}%`, width: `${(fp.hi - fp.lo) * 100}%` } }),
+        el("span", { class: "iv-bar__dot", style: { left: `${fp.top1 * 100}%` } })
+      ),
+      el("div", { class: "iv-bar__axis" },
+        el("span", { class: "t-0" }, "0"),
+        el("span", { class: "t-ch", style: { left: `${fp.chance * 100}%` } }, `Chance ${fp.chance}`),
+        el("span", { class: "t-1" }, "1.0")
+      )
+    ),
+    el("p", { class: "proof-block__exact" },
+      "Confirmed on the reserved half: one night of physiology matched to the right person from their other nights."
+    )
+  ) : null;
+
+  const receiptEl = el("div", { class: "receipt-wrap" },
+    el("div", { class: "receipt-shadow" },
+      el("article", { class: "receipt", "aria-label": "Fingerprint receipt with wearer fortnight barcode" },
+        el("div", { class: "receipt__top" },
+          el("div", {},
+            el("p", { class: "receipt__brand" }, "Even Keel"),
+            el("h2", { class: "receipt__title" }, "Fingerprint"),
+            el("p", { class: "receipt__meta" }, `Printed from data built ${state.meta?.generated_local || "on file"}`)
+          ),
+          el("span", { class: "stamp" }, "Held up")
+        ),
+        el("hr", { class: "receipt__cut" }),
+        el("div", { class: "receipt__rows" },
+          el("p", { class: "receipt__row" }, el("span", {}, "reserved half"), el("span", {}, `${fp.people} people`)),
+          el("p", { class: "receipt__row" }, el("span", {}, "top-1 accuracy"), el("span", {}, `${fp.top1.toFixed(2)} [${fp.lo.toFixed(2)}, ${fp.hi.toFixed(2)}]`)),
+          el("p", { class: "receipt__row" }, el("span", {}, "chance level"), el("span", {}, `${fp.chance} (1 in ${Math.round(1 / fp.chance)})`)),
+          el("p", { class: "receipt__row" }, el("span", {}, "p value"), el("span", {}, fp.p))
+        ),
+        el("hr", { class: "receipt__cut" }),
+        el("div", { class: "receipt__rows" },
+          el("p", { class: "receipt__row" }, el("span", {}, "wearer span"), el("span", {}, `${fmtDayShort(heroBc.first)} to ${fmtDayShort(heroBc.last)}`)),
+          el("p", { class: "receipt__row" }, el("span", {}, "readings / nights"), el("span", {}, `${(state.meta?.counts?.readings || 0).toLocaleString("en-US")} / ${heroBc.nightsCount}`))
+        ),
+        el("hr", { class: "receipt__cut" }),
+        el("p", { class: "receipt__note" }, "Tested on the reserved research set, not on this band. The barcode below draws your fortnight. It is not an identity check."),
+        el("hr", { class: "receipt__cut" }),
+        el("div", { class: "receipt__barcode-label" },
+          el("span", {}, "Fortnight strip"),
+          el("span", {}, `EK-${heroBc.code}`)
+        ),
+        el("div", { class: "receipt__barcode" }, heroBc.el),
+        el("p", { class: "receipt__foot" }, "The band is a wellness device. Features flag candidates. They never diagnose.")
+      )
+    )
+  );
+
+  const hero = el("section", { class: "hero" },
+    el("div", { class: "hero__copy" },
+      el("h1", { class: "hero__title" }, "Fortnight Barcode"),
+      el("p", { class: "encode-line" },
+        "Each column is one day: bar height is two-hour heart rate, thin and thick bars separate sleeping from waking readings with red top pips for flagged steps, and lower bricks record sleep length and HRV."
+      ),
+      proofBlock,
+      el("div", { class: "magnify" },
+        el("div", { class: "magnify__head" },
+          el("span", {}, `${fmtDayShort(magBc.first)} to ${fmtDayShort(magBc.last)}`),
+          el("span", {}, `${magBc.activeDays} of ${magBc.totalDays} days with readings`)
+        ),
+        el("div", { class: "magnify__plot" }, magBc.el),
+        el("div", { class: "magnify__key" },
+          el("span", {}, el("i", { class: "key-swatch key-swatch--thin" }), "Asleep bar"),
+          el("span", {}, el("i", { class: "key-swatch" }), "Awake bar & night brick"),
+          el("span", {}, el("i", { class: "key-swatch key-swatch--red" }), "Flagged reading pip")
+        )
+      )
+    ),
+    receiptEl
+  );
+
+  const stubs = el("div", { class: "stubs" }, variants.map(v => {
+    const bc = barcodeMark(v.state, { width: 380, height: 148, showDayTicks: false });
+    return el("div", { class: "stub-wrap" },
+      el("article", { class: `stub${v.perturbed ? "" : " stub--actual"}` },
+        el("div", { class: "stub__head" },
+          el("h3", { class: "stub__name" }, v.name),
+          el("span", { class: `chip${v.perturbed ? " chip--sim" : ""}` }, v.perturbed ? "PERTURBED" : "ACTUAL")
+        ),
+        el("p", { class: "stub__delta" }, v.delta),
+        el("div", { class: "stub__barcode" }, bc.el),
+        el("div", { class: "stub__stats" },
+          el("span", {}, "Days ", el("b", {}, `${bc.activeDays}/${bc.totalDays}`)),
+          el("span", {}, "Flags ", el("b", {}, bc.totalFlags)),
+          el("span", {}, "Code ", el("b", {}, `EK-${bc.code}`))
+        )
+      )
+    );
+  }));
+
+  const compareSection = el("section", { class: "section" },
+    el("div", { class: "section__head" },
+      el("h2", { class: "section__title" }, "Four receipt feet, side by side"),
+      el("p", { class: "section__lede" },
+        "Earlier sleep shifts every daily valley left, higher heart rate builds a taller wall of ink, and missed days cut blank gaps straight through the strip."
+      )
+    ),
+    stubs
+  );
+
+  app.replaceChildren(hero, compareSection);
+}
+
+main();
+</script>
+</body>
+</html>

@@ -1,0 +1,71 @@
+// THE SIGNAL PATH: from the wrist to this screen, as one bold diagram. Real HTML (an ordered list of stages), so the
+// diagram is its own text equivalent. Every count comes from state.meta, program.json or the feature module itself.
+import { h, s } from "../../ui/dom.js";
+import { fmt } from "../../ui/format.js";
+import * as sb from "../../sb/index.js";
+
+const has = v => v !== null && v !== undefined && !Number.isNaN(v);
+
+function bandGlyph() {
+  return s("svg", { class: "lab-node__glyph", viewBox: "0 0 120 120", "aria-hidden": "true" },
+    s("path", { d: "M60 10c30 0 46 20 46 50s-16 50-46 50S14 90 14 60s16-50 46-50z", fill: "none", stroke: "var(--ink)", "stroke-width": 9 }),
+    s("path", { d: "M60 27c20 0 30 13 30 33s-10 33-30 33-30-13-30-33 10-33 30-33z", fill: "var(--paper)", stroke: "var(--ink)", "stroke-width": 4 }),
+    s("rect", { x: 42, y: 2, width: 36, height: 24, fill: "var(--ink)" }),
+    s("rect", { x: 50, y: 20, width: 8, height: 8, fill: "var(--heat-red)" }),
+    s("rect", { x: 62, y: 20, width: 8, height: 8, fill: "var(--heat-yellow)" }));
+}
+
+const figure = (value, words) => has(value) && h("p", { class: "lab-node__fig" }, h("span", { class: "num" }, typeof value === "number" ? fmt.int(value) : value), h("span", {}, words));
+
+/** signalPath(ctx) -> <div class="lab-path">: four stages (band, three ways out of it, the features, this app) */
+export function signalPath(ctx) {
+  const { state, program, fresh } = ctx, m = state.meta || {}, src = m.sources || {}, c = m.counts || {};
+  const endpoints = String(src.computed || "").match(/\/v\d+\/[\w-]+/g) || [];
+  const rawWhat = (String(src.raw_intervals || "").match(/\(([^)]+)\)/) || [])[1] || null;
+  const fns = Object.keys(sb).filter(k => typeof sb[k] === "function");
+  const built = has(m.generated_ms) ? fmt.stamp(m.generated_ms) : m.generated_local || null;
+
+  const node = (cls, title, ...kids) => h("div", { class: `lab-node ${cls}` }, h("div", { class: "lab-node__box" }, h("h3", {}, title), kids));
+  const stage = (label, ...nodes) => h("div", { class: "lab-stage", role: "group", "aria-label": label }, nodes);
+
+  return h("div", { class: "lab-path" },
+    stage("Stage 1: the band", node("lab-node--band", "The band",
+      h("p", {}, "A Sensor Bio band on one wrist. Its optical sensor times every heartbeat."),
+      has(program.bands_in_org) && h("p", { class: "lab-node__note" }, `One of ${fmt.int(program.bands_in_org)} bands in the organization. This app reads one wearer's data and nobody else's.`),
+      bandGlyph())),
+
+    stage("Stage 2: three ways out of the band", node("lab-node--rest has-in", "Sensor Bio REST API",
+      figure(src.rest_readings, "five-minute readings pulled"),
+      endpoints.length ? h("ul", { class: "lab-node__codes", "aria-label": "Endpoints used" }, endpoints.map(e => h("li", {}, e))) : h("p", {}, src.computed || "The band's computed measures."),
+      h("p", { class: "lab-node__note" }, "The band's own heart rate, sleep and scores. Sync pulls the newest.")),
+
+    node("lab-node--raw has-in", "Raw data export",
+      figure(src.raw_exports, src.raw_exports === 1 ? "export file read" : "export files read"),
+      h("p", {}, rawWhat ? `The dashboard's raw export: ${rawWhat}.` : src.raw_intervals || "The dashboard's raw export."),
+      has(program.raw_export_gb_approx) && h("p", { class: "lab-node__note" }, `About ${fmt.int(program.raw_export_gb_approx)} GB of raw export went through the research.`)),
+
+    node("lab-node--sdk has-in is-dashed", "Sensor Bio SDK",
+      h("p", {}, "Streams live beats from the band to a phone app, one beat at a time."),
+      h("p", {}, h("span", { class: "chip" }, "Not live on this screen")))),
+
+    stage("Stage 3: the tested features", node("lab-node--features has-in", "The tested features",
+      h("i", { class: "lab-node__wire2", "aria-hidden": "true" }),
+      figure(c.readings, "readings cut from the beat stream and scored"),
+      h("ul", { class: "lab-node__codes", "aria-label": "Feature functions" }, fns.map(f => h("li", {}, f))),
+      h("p", { class: "lab-node__note" }, `${fmt.plural(fns.length, "function")}, frozen before the sealed tests. The Python originals build the snapshot; the same names run as plain JavaScript in this page.`)),
+
+    node("lab-node--phone has-in is-dashed", "Phone app",
+      h("p", {}, "Written against the SDK to feed live beats to the same features."),
+      h("p", { class: "lab-node__note" }, "Not part of this snapshot. Nothing on this screen is live."))),
+
+    stage("Stage 4: this app", node("lab-node--app has-in", "This app",
+      h("i", { class: "lab-node__wire2 is-dashed", "aria-hidden": "true" }),
+      h("dl", { class: "lab-node__counts" },
+        [[c.nights, "nights"], [c.days, "days"], [c.recordings, "recordings"]].filter(([v]) => has(v)).map(([v, k]) => h("div", {}, h("dd", { class: "num" }, fmt.int(v)), h("dt", {}, k)))),
+      h("p", { class: "lab-node__sync" },
+        fresh.lastMs ? [h("b", {}, "Last reading "), `${fmt.stamp(fresh.lastMs)}, ${fresh.ago}.`] : h("b", {}, "No readings yet."),
+        built ? ` Snapshot built ${built}.` : ""),
+      h("p", { class: "lab-node__note" }, fresh.stale
+        ? "Nothing newer has come off the band since then. Every count here moves on the next sync."
+        : "Synced recently. Every count here moves as new readings arrive."))));
+}

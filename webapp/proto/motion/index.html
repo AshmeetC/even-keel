@@ -1,0 +1,236 @@
+<!doctype html>
+<!--
+  EVEN KEEL MOTION KIT — INDEX
+  Self-contained HEAT POSTER motion studies for Even Keel.
+  All studies: plain HTML/CSS/JS, Web Animations API, composite-only properties
+  (transform, opacity, clip-path), interruptible, reduced-motion fallback, local fonts.
+-->
+<html lang="en" data-motion="full">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Motion Kit — Even Keel</title>
+<style>
+@font-face { font-family: "Archivo"; src: url("../../fonts/archivo-var-latin.woff2") format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
+@font-face { font-family: "Inconsolata"; src: url("../../fonts/inconsolata-var-latin.woff2") format("woff2"); font-weight: 200 900; font-stretch: 50% 200%; font-display: swap; }
+@font-face { font-family: "Atkinson Hyperlegible"; src: url("../../fonts/atkinson-hyperlegible-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Atkinson Hyperlegible"; src: url("../../fonts/atkinson-hyperlegible-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+
+:root {
+  --paper: #F2E8D3;
+  --paper-hi: #FBF5E6;
+  --paper-lo: #E6D9BE;
+  --receipt: #FFFCF2;
+  --ink: #0C0A08;
+  --ink-2: #3B3328;
+  --ink-3: #5F5444;
+  --on-ink: #FBF5E6;
+  --on-ink-2: #CFC3AA;
+  --heat-blue: #1F3FE0;
+  --heat-pink: #E0218A;
+  --heat-red: #FF3D2E;
+  --heat-orange: #FF8A1F;
+  --heat-yellow: #FFD21F;
+  --font-display: "Archivo", "Bahnschrift", "Arial Narrow", system-ui, sans-serif;
+  --font-text: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "Inconsolata", "Consolas", ui-monospace, monospace;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --gutter: clamp(18px, 3vw, 40px);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--paper); overflow-x: clip; }
+body {
+  margin: 0; min-height: 100svh; background: var(--paper); color: var(--ink);
+  font: 400 1.0625rem/1.48 var(--font-text); -webkit-font-smoothing: antialiased;
+  display: flex; flex-direction: column;
+}
+body::after {
+  content: ""; position: fixed; inset: 0; z-index: 200; pointer-events: none; opacity: 0.5; mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.27 0 0 0 0 0.16 0 0 0 0.55 -0.12'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+h1, h2, p { margin: 0; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; box-shadow: 0 0 0 6px var(--heat-yellow); }
+
+.bar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px;
+  min-height: 62px; padding: 10px var(--gutter); background: var(--paper); border-bottom: 3px solid var(--ink);
+}
+.brand {
+  display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink);
+}
+.brand__mark { width: 30px; height: 30px; flex: none; }
+.brand__name { font: 900 1.5rem/1 var(--font-display); font-stretch: 66%; text-transform: uppercase; letter-spacing: 0.01em; }
+.brand__line { font: 700 0.875rem/1 var(--font-mono); color: var(--ink-3); }
+
+.hero {
+  padding: 24px var(--gutter) 22px; display: grid; gap: 14px 40px; border-bottom: 3px solid var(--ink);
+}
+@media (min-width: 1024px) {
+  .hero { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: end; padding: 26px var(--gutter) 24px; }
+}
+.hero h1 {
+  font: 900 clamp(3.4rem, 7.6vw, 7.4rem)/0.82 var(--font-display); font-stretch: 62%;
+  text-transform: uppercase; letter-spacing: -0.025em;
+}
+.hero__right { display: grid; gap: 12px; }
+.hero__lede { font-size: 1.15rem; color: var(--ink-2); max-width: 50ch; }
+.hero__rules {
+  font: 700 0.84rem/1.45 var(--font-mono); color: var(--ink);
+  padding: 12px 14px; background: var(--heat-yellow); box-shadow: inset 0 0 0 2px var(--ink), 5px 5px 0 var(--ink);
+}
+
+.catalog {
+  flex: 1 1 auto; display: grid; grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 900px) {
+  .catalog { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1280px) {
+  .catalog { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+.study-link {
+  display: flex; flex-direction: column; gap: 10px; padding: 20px var(--gutter) 20px;
+  text-decoration: none; color: inherit;
+  border-bottom: 3px solid var(--ink);
+  transition: background-color 160ms ease, transform 140ms var(--ease-out);
+}
+@media (min-width: 900px) {
+  .study-link { border-right: 3px solid var(--ink); }
+  .study-link:nth-child(2n) { border-right: 0; }
+}
+@media (min-width: 1280px) {
+  .study-link:nth-child(2n) { border-right: 3px solid var(--ink); }
+  .study-link:nth-child(3n) { border-right: 0; }
+  .study-link:nth-last-child(-n + 3) { border-bottom: 0; }
+}
+@media (hover: hover) and (pointer: fine) {
+  .study-link:hover { background: var(--paper-hi); }
+  .study-link:hover .study-link__swatch { transform: translate(-2px, -2px); }
+}
+
+.study-link__top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.study-link__swatch {
+  display: inline-flex; align-items: center; padding: 6px 10px;
+  font: 800 0.8125rem/1 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase;
+  box-shadow: inset 0 0 0 2px var(--ink), 4px 4px 0 var(--ink);
+  transition: transform 160ms var(--ease-out);
+}
+.sw--receipt { background: var(--receipt); color: var(--ink); }
+.sw--orange  { background: var(--heat-orange); color: var(--ink); }
+.sw--blue    { background: var(--heat-blue); color: var(--on-ink); }
+.sw--ink     { background: var(--ink); color: var(--on-ink); box-shadow: 4px 4px 0 var(--heat-red); }
+.sw--yellow  { background: var(--heat-yellow); color: var(--ink); }
+.sw--pink    { background: var(--heat-pink); color: var(--ink); }
+
+.study-link__time { font: 800 0.8125rem/1 var(--font-mono); color: var(--ink-3); }
+.study-link h2 {
+  font: 900 clamp(2rem, 3vw, 2.85rem)/0.88 var(--font-display); font-stretch: 66%;
+  text-transform: uppercase; letter-spacing: -0.015em;
+}
+.study-link__desc { color: var(--ink-2); flex: 1 1 auto; }
+.study-link__meta {
+  padding-top: 12px; border-top: 2px dashed var(--ink);
+  font: 700 0.8125rem/1.4 var(--font-mono); color: var(--ink);
+  display: flex; justify-content: space-between; gap: 10px;
+}
+.study-link__meta span:last-child { color: var(--ink-3); }
+
+.foot {
+  padding: 18px var(--gutter); border-top: 3px solid var(--ink); background: var(--ink); color: var(--on-ink);
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 24px;
+  font: 600 0.84rem/1.4 var(--font-mono);
+}
+.foot a { color: var(--heat-yellow); text-decoration: none; border-bottom: 2px solid var(--heat-yellow); }
+</style>
+</head>
+<body>
+<header class="bar">
+  <a class="brand" href="../../index.html">
+    <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true">
+      <rect width="32" height="32" fill="currentColor"/>
+      <path d="M6 13h20" stroke="#F2E8D3" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M9 18c2 5 12 5 14 0" fill="none" stroke="#FF3D2E" stroke-width="2.5" stroke-linecap="round"/>
+    </svg>
+    <span class="brand__name">Even Keel</span>
+  </a>
+  <span class="brand__line">MOTION KIT · WEB ANIMATIONS API · COMPOSITE-ONLY · REAL EVIDENCE DATA</span>
+</header>
+
+<section class="hero">
+  <h1>Motion Kit</h1>
+  <div class="hero__right">
+    <p class="hero__lede">Six self-contained motion studies built in Even Keel's Heat Poster language. Each study exports one plain-JS function with minimal companion CSS so any screen builder can lift it cleanly.</p>
+    <p class="hero__rules">RULES: transform / opacity / clip-path only · interruptible · prefers-reduced-motion + html[data-motion="reduce"] · real numbers from evidence.json &amp; state.json.</p>
+  </div>
+</section>
+
+<main class="catalog">
+  <a class="study-link" href="receipt-print.html">
+    <div class="study-link__top">
+      <span class="study-link__swatch sw--receipt">receipt-print.html</span>
+      <span class="study-link__time">2,250 ms</span>
+    </div>
+    <h2>Receipt print</h2>
+    <p class="study-link__desc">Till paper feeds out of a black thermal slot line by line, types the final verification line glyph by glyph, rips free across tear teeth, and takes a rubber grade stamp with overshoot and ink smear.</p>
+    <div class="study-link__meta"><span>printReceipt()</span><span>steps + overshoot</span></div>
+  </a>
+
+  <a class="study-link" href="receipt-open.html">
+    <div class="study-link__top">
+      <span class="study-link__swatch sw--orange">receipt-open.html</span>
+      <span class="study-link__time">460 / 340 ms</span>
+    </div>
+    <h2>Receipt open</h2>
+    <p class="study-link__desc">Shared-element FLIP transition: a receipt tab on the poster lifts, unfurls as a full paper sheet, and folds back into its exact tab coordinates. Interruptible mid-flight.</p>
+    <div class="study-link__meta"><span>createReceiptOpener()</span><span>cubic-bezier(.22,1,.36,1)</span></div>
+  </a>
+
+  <a class="study-link" href="count-up.html">
+    <div class="study-link__top">
+      <span class="study-link__swatch sw--blue">count-up.html</span>
+      <span class="study-link__time">720–1,100 ms</span>
+    </div>
+    <h2>Count-up</h2>
+    <p class="study-link__desc">Enormous condensed numerals already present in the HTML markup roll into place like weighted mechanical counter reels, with rightmost place values spinning further.</p>
+    <div class="study-link__meta"><span>mechanicalCountUp()</span><span>cubic-bezier(.18,1.03,.28,1)</span></div>
+  </a>
+
+  <a class="study-link" href="route-mask.html">
+    <div class="study-link__top">
+      <span class="study-link__swatch sw--ink">route-mask.html</span>
+      <span class="study-link__time">360 ms</span>
+    </div>
+    <h2>Route mask</h2>
+    <p class="study-link__desc">Sub-400 ms route transition revealing the next poster through a growing solid-ink shape originating from the nav tab, freezing in-flight layers cleanly when interrupted.</p>
+    <div class="study-link__meta"><span>createRouteMasker()</span><span>cubic-bezier(.32,0,.18,1)</span></div>
+  </a>
+
+  <a class="study-link" href="stamp-verdict.html">
+    <div class="study-link__top">
+      <span class="study-link__swatch sw--yellow">stamp-verdict.html</span>
+      <span class="study-link__time">380 ms</span>
+    </div>
+    <h2>Stamp verdict</h2>
+    <p class="study-link__desc">Huge condensed verdicts ("FOLLOWING", "NOT FOLLOWING", "NOTHING THAT NEEDS A SECOND LOOK") striking straight down into their ink frame in one confident press-lock move.</p>
+    <div class="study-link__meta"><span>landVerdict()</span><span>weighted press lock</span></div>
+  </a>
+
+  <a class="study-link" href="light-sweep.html">
+    <div class="study-link__top">
+      <span class="study-link__swatch sw--pink">light-sweep.html</span>
+      <span class="study-link__time">780 ms</span>
+    </div>
+    <h2>Light sweep</h2>
+    <p class="study-link__desc">One angled pass of warm daylight across a printed heat colour block, once, for emphasis. Tone-matched across orange, cobalt blue, and yellow blocks.</p>
+    <div class="study-link__meta"><span>lightSweep()</span><span>cubic-bezier(.36,0,.18,1)</span></div>
+  </a>
+</main>
+
+<footer class="foot">
+  <span>Served at /proto/motion/ · Local fonts only · Copy-ready specs in <span style="color:var(--heat-yellow)">webapp/proto/motion/NOTES.md</span></span>
+  <span>Wellness device. Features flag candidate episodes; never diagnoses.</span>
+</footer>
+</body>
+</html>

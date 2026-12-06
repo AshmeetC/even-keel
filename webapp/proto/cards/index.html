@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Signed Receipts | Even Keel</title>
+<link rel="stylesheet" href="./cards.css">
+</head>
+<body>
+<a class="sr-only" href="#wallHost">Skip to signed receipts</a>
+
+<header class="bar">
+  <a class="brand" href="../../">
+    <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true">
+      <rect width="32" height="32" fill="currentColor"/>
+      <path d="M6 13h20" stroke="#F2E8D3" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M9 18c2 5 12 5 14 0" fill="none" stroke="#FF3D2E" stroke-width="2.5" stroke-linecap="round"/>
+    </svg>
+    <span class="brand__name">Even Keel</span>
+  </a>
+  <span class="bar__key" id="barKey">Checking pinned key <b>00435a6f8c8f74bb</b></span>
+  <div class="bar__actions">
+    <a class="btn btn--quiet btn--sm" href="../../">Back to app</a>
+  </div>
+</header>
+
+<main>
+  <header class="poster-head">
+    <div class="poster-head__title">
+      <h1>Signed receipts</h1>
+      <p class="poster-head__lede" id="heroLede">
+        Every tested result has a till receipt signed with the team's Ed25519 key and verified right here in your browser.
+        <b>Final-split results lead</b> wherever a feature has them. Change one digit on any receipt and watch it void itself.
+      </p>
+      <div class="poster-head__actions" id="heroActions">
+        <button type="button" class="btn btn--red" id="pitchTamperBtn">Edit a receipt</button>
+        <a class="btn btn--quiet" href="?card=pacer&amp;tamper=1">See voided state</a>
+      </div>
+    </div>
+
+    <div class="verify-block" id="verifyBlock" data-state="unsupported" aria-live="polite">
+      <span class="verify-block__num" id="verifyNum">...</span>
+      <span class="verify-block__status" id="verifyStatus">Verifying in this browser</span>
+      <span class="verify-block__meta" id="verifyMeta">Pinned key <b>00435a6f8c8f74bb</b></span>
+    </div>
+  </header>
+
+  <div class="wall-notice" id="wallNotice" hidden aria-live="polite"></div>
+
+  <nav class="filterbar" aria-label="Filter signed receipts">
+    <div class="filters">
+      <button type="button" class="filter-btn" data-filter="all" aria-pressed="true">All 21 cards</button>
+      <button type="button" class="filter-btn" data-filter="final" aria-pressed="false">Final test (8)</button>
+      <button type="button" class="filter-btn" data-filter="stopped" aria-pressed="false">Stopped (4)</button>
+      <button type="button" class="filter-btn" data-filter="validation" aria-pressed="false">Validation · selection split (9)</button>
+    </div>
+    <p class="filterbar__note" id="filterNote">Checking pinned key 00435a6f8c8f74bb...</p>
+  </nav>
+
+  <div id="wallHost">
+    <section class="wall-section">
+      <p class="filterbar__note">Loading and verifying 21 signed evidence cards...</p>
+    </section>
+  </div>
+
+  <section class="honesty-grid" aria-label="What a signature proves and does not prove">
+    <div class="honesty-box">
+      <h2>What a signature proves</h2>
+      <ul class="honesty-list">
+        <li><b>No silent edits after signing.</b> Every field on each receipt (metrics, intervals, counts, caveats, do-not-claim list, code and protocol hashes, split, time) is covered by Ed25519. Change one digit and verification fails.</li>
+        <li><b>Matches the team's research record.</b> At mint time, the tool checked the evaluation ledger, frozen candidate file hashes, protocol hashes, and <code>results.json</code> before signing.</li>
+        <li><b>Missing cards are caught.</b> The signed manifest lists all 21 cards, so removing, swapping, or duplicating a card fails the manifest check.</li>
+        <li><b>Pinned to one key id.</b> This page pins key <code>00435a6f8c8f74bb</code> in code and computes the id from the public key's raw bytes, never trusting text labels.</li>
+      </ul>
+    </div>
+
+    <div class="honesty-box honesty-box--dark">
+      <h2>What it does not prove</h2>
+      <ul class="honesty-list">
+        <li><b>Not an outside audit.</b> The same team ran the research, keeps the registry, and holds the private key. Whoever holds the key can sign anything, including a wrong card.</li>
+        <li><b>Not proof the science works on the band.</b> A valid mark says nothing about benchmark quality or real-world wrist accuracy. Those limits sit in each receipt's caveat and do-not-claim list.</li>
+        <li><b>No trusted clock.</b> Evaluated timestamps come from the local ledger file, and mint time comes from the local machine.</li>
+        <li><b>Covers the 21 cards and manifest only.</b> It does not cover the app's code, your own readings, or unsigned wrapper text. Where WebCrypto Ed25519 or a secure context is missing, cards stay unverified.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="gaps-section" id="sec-gaps">
+    <h2>Not on a signed card</h2>
+    <p class="gaps-section__lede">
+      Taken directly from the signed manifest. Not every item in the app has a signed card yet, and Even Keel lists those gaps openly.
+    </p>
+    <div class="gaps-list" id="gapsList"></div>
+  </section>
+</main>
+
+<footer class="colophon">
+  <span id="manifestMeta">Signed manifest</span>
+  <span>Wellness device. Features flag candidate episodes; they never diagnose. Checked in Chrome 158 and Node 22.</span>
+</footer>
+
+<dialog class="bench-dialog" id="benchDialog" aria-labelledby="benchTitle">
+  <div class="bench-shell">
+    <div class="bench-frame">
+      <div class="bench-bar">
+        <span class="bench-bar__title" id="benchTitle">Signed receipt</span>
+        <div class="bench-bar__right">
+          <button type="button" class="bench-close" id="benchCloseBtn">Close</button>
+        </div>
+      </div>
+      <div class="bench-body">
+        <div class="bench-stage" id="benchStage"></div>
+        <div class="bench-panel" id="benchPanel"></div>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<script type="module" src="./cards-app.js"></script>
+</body>
+</html>

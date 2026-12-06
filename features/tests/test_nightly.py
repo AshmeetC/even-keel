@@ -122,6 +122,29 @@ def test_matched_window_refuses_short_or_sparse_nights():
     assert r["hr_bpm"] is None and r["n_readings"] == 0
 
 
+def test_every_missing_number_has_a_reason_and_a_repeated_session_counts_once():
+    # (added by the verifier) heart rate scored, but no reading has a usable RMSSD: rmssd gets its own reason
+    t = [T0 + 1900.0 + 100.0 * i for i in range(120)]
+    r = N.matched_window_from_readings(t, [60.0] * 120, [float("nan")] * 120, T0, T0 + 8 * H)
+    assert r["hr_bpm"] == 60.0 and r["reason"] is None
+    assert r["rmssd_ms"] is None and "needs 20" in r["rmssd_reason"]
+    # when the whole night is refused, both reasons are filled; when everything is scored, both are None
+    r = N.matched_window_night([], [], T0, T0 + 3.0 * H)
+    assert r["reason"] and r["rmssd_reason"] == r["reason"]
+    full = N.matched_window_night(*stream(T0, 8.0, falling, wobble_ms=15.0), T0, T0 + 8.0 * H)
+    assert full["reason"] is None and full["rmssd_reason"] is None and full["rmssd_ms"] is not None
+    # a night's rolling debt is None with a reason until its 7 days hold 5 recorded nights
+    six = N.sleep_regularity([night(d, 23.0, 6.0) for d in range(10)])
+    assert six["nights"][3]["debt_7d_h"] is None and "has 4" in six["nights"][3]["debt_reason"]
+    assert six["nights"][4]["debt_7d_h"] == 5.0 and six["nights"][4]["debt_reason"] is None
+    # the same sleep reported twice with a slightly different start is counted once in the hours asleep
+    twice = [night(d, 23.0, 8.0) for d in range(8)] + [night(d, 23.0 + 1 / 60.0, 8.0 - 1 / 60.0) for d in range(8)]
+    r = N.sleep_regularity(twice)
+    assert r["sleep_debt"]["mean_asleep_h"] == 8.0 and r["sleep_debt"]["nights"] == 7 and r["mid_sleep"]["nights"] == 8
+    # a malformed session is skipped, not a crash
+    assert N.sleep_regularity([(T0,), {"start_s": None, "end_s": 5.0}])["sri"]["reason"] == "no sleep sessions recorded"
+
+
 def test_dip_percent():
     assert N.dip_percent(60.0, 80.0) == 25.0
     assert N.dip_percent(80.0, 80.0) == 0.0

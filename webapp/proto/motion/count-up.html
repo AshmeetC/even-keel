@@ -1,0 +1,460 @@
+<!doctype html>
+<!--
+  EVEN KEEL MOTION KIT — 03 / COUNT-UP (MECHANICAL COUNTER ROLL)
+  ==============================================================================
+  Function to lift : mechanicalCountUp(el, options) -> { finished, cancel(), finish() }
+  Markup contract  : The REAL value is ALREADY in the HTML text from frame 0 (never "0" in markup).
+  Properties       : transform ONLY on rolling digit strips (100% composite-only WAAPI)
+  Interruptible    : Yes — calling again mid-roll cancels cleanly and rolls to the next value.
+  Reduced motion   : Respects prefers-reduced-motion, html[data-motion="reduce"], ?motion=reduce.
+
+  TIMING & EASING SPEC
+  ------------------------------------------------------------------------------
+  1. Per-column roll   : 720ms + (colIndex * 95ms) | cubic-bezier(0.18, 1.03, 0.28, 1) (weighted detent lock)
+  2. Column stagger    : 55ms delay per place value left-to-right (higher places lock first, ones finish last)
+  3. Mechanical ticks  : 3 + (colIndex * 3) reel steps (ones reel spins further than tens/hundreds)
+  4. Total settled     : ~1120ms for 4-digit counters
+  ==============================================================================
+-->
+<html lang="en" data-motion="full">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Count-Up — Even Keel Motion Kit</title>
+<style>
+@font-face { font-family: "Archivo"; src: url("../../fonts/archivo-var-latin.woff2") format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
+@font-face { font-family: "Inconsolata"; src: url("../../fonts/inconsolata-var-latin.woff2") format("woff2"); font-weight: 200 900; font-stretch: 50% 200%; font-display: swap; }
+@font-face { font-family: "Atkinson Hyperlegible"; src: url("../../fonts/atkinson-hyperlegible-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Atkinson Hyperlegible"; src: url("../../fonts/atkinson-hyperlegible-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+
+:root {
+  --paper: #F2E8D3;
+  --paper-hi: #FBF5E6;
+  --paper-lo: #E6D9BE;
+  --ink: #0C0A08;
+  --ink-2: #3B3328;
+  --ink-3: #5F5444;
+  --on-ink: #FBF5E6;
+  --heat-blue: #1F3FE0;
+  --heat-pink: #E0218A;
+  --heat-red: #FF3D2E;
+  --heat-orange: #FF8A1F;
+  --heat-yellow: #FFD21F;
+  --font-display: "Archivo", "Bahnschrift", "Arial Narrow", system-ui, sans-serif;
+  --font-text: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "Inconsolata", "Consolas", ui-monospace, monospace;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --gutter: clamp(18px, 3vw, 40px);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--paper); overflow-x: clip; }
+body {
+  margin: 0; min-height: 100svh; background: var(--paper); color: var(--ink);
+  font: 400 1.0625rem/1.48 var(--font-text); -webkit-font-smoothing: antialiased;
+  display: flex; flex-direction: column;
+}
+body::after {
+  content: ""; position: fixed; inset: 0; z-index: 200; pointer-events: none; opacity: 0.5; mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.27 0 0 0 0 0.16 0 0 0 0.55 -0.12'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+h1, h2, h3, p { margin: 0; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; box-shadow: 0 0 0 6px var(--heat-yellow); }
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* ---------- Shell Bar ---------- */
+.bar {
+  position: sticky; top: 0; z-index: 50; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px;
+  min-height: 60px; padding: 8px var(--gutter); background: var(--paper); border-bottom: 3px solid var(--ink);
+}
+.bar__back {
+  display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink);
+  font: 900 1.125rem/1 var(--font-display); font-stretch: 68%; text-transform: uppercase; letter-spacing: 0.03em;
+}
+.bar__mark { width: 28px; height: 28px; flex: none; }
+.bar__title {
+  font: 800 0.875rem/1 var(--font-mono); text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink-2);
+  padding-left: 16px; border-left: 2px solid var(--ink);
+}
+.bar__controls { margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 38px; padding: 0 14px;
+  font: 800 0.9375rem/1 var(--font-display); font-stretch: 75%; text-transform: uppercase; letter-spacing: 0.05em;
+  background: var(--ink); color: var(--on-ink);
+  transition: transform 120ms var(--ease-out);
+}
+.btn:active { transform: translate(2px, 2px); }
+.btn--quiet { background: var(--paper-hi); color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); }
+.btn--quiet[aria-pressed="true"] { background: var(--ink); color: var(--heat-yellow); }
+
+/* ---------- Hero Counter ---------- */
+.hero {
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px 40px;
+  padding: 28px var(--gutter) 32px; border-bottom: 3px solid var(--ink);
+}
+@media (min-width: 1024px) {
+  .hero { grid-template-columns: auto minmax(0, 1fr); align-items: end; padding: 34px var(--gutter) 36px; }
+}
+.hero__readout { display: flex; align-items: baseline; gap: 14px; }
+.num {
+  font-family: var(--font-display); font-stretch: 62%; font-weight: 900;
+  font-variant-numeric: tabular-nums lining-nums; letter-spacing: -0.035em; line-height: 1.02;
+}
+.hero__num { font-size: clamp(6.5rem, 15.5vw, 15rem); }
+.hero__unit {
+  font: 900 clamp(1.8rem, 3.2vw, 3.2rem)/0.9 var(--font-display); font-stretch: 68%;
+  text-transform: uppercase;
+}
+.hero__meta { display: grid; gap: 10px; max-width: 48ch; padding-bottom: 6px; }
+.hero__k { font: 800 0.8125rem/1 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-3); }
+.hero__meta h1 {
+  font: 900 clamp(2.1rem, 3.6vw, 3.4rem)/0.9 var(--font-display); font-stretch: 68%; text-transform: uppercase;
+}
+.hero__meta p { color: var(--ink-2); }
+
+/* ---------- Three Heat Color Counter Blocks ---------- */
+.blocks {
+  flex: 1 1 auto; display: grid; grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 960px) {
+  .blocks { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.counter-cell {
+  padding: 26px var(--gutter) 32px; border-bottom: 3px solid var(--ink); display: flex; flex-direction: column; gap: 16px;
+}
+@media (min-width: 960px) {
+  .counter-cell { border-bottom: 0; border-right: 3px solid var(--ink); }
+  .counter-cell:last-child { border-right: 0; }
+}
+.slab {
+  flex: 1 1 auto; min-height: 220px; padding: 24px 24px 22px; box-shadow: inset 0 0 0 3px var(--ink), 7px 7px 0 var(--ink);
+  display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
+}
+.slab--blue { background: var(--heat-blue); color: var(--on-ink); }
+.slab--pink { background: var(--heat-pink); color: var(--ink); }
+.slab--yellow { background: var(--heat-yellow); color: var(--ink); }
+.slab__k { font: 800 0.78rem/1 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; }
+.slab__val { display: flex; align-items: baseline; gap: 10px; }
+.slab__num { font-size: clamp(4.6rem, 8.6vw, 8.8rem); }
+.slab__unit { font: 800 1.4rem/1 var(--font-display); font-stretch: 72%; text-transform: uppercase; }
+.counter-cell__note { font: 600 0.875rem/1.45 var(--font-mono); color: var(--ink-2); }
+
+.spec-bar {
+  display: flex; flex-wrap: wrap; gap: 10px 28px; padding: 14px var(--gutter);
+  border-top: 3px solid var(--ink); background: var(--paper-hi);
+  font: 600 0.8125rem/1.35 var(--font-mono); color: var(--ink-2);
+}
+.spec-bar b { color: var(--ink); font-weight: 800; }
+
+/* === COPYABLE CSS: MECHANICAL COUNTER ROLL === */
+.mc {
+  display: inline-flex; align-items: baseline;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.mc__slot {
+  position: relative; display: inline-flex; align-items: flex-start; justify-content: center;
+  height: 1.02em; overflow: hidden; line-height: 1.02; vertical-align: top;
+}
+.mc__reel {
+  display: flex; flex-direction: column; align-items: center;
+  will-change: transform;
+}
+.mc__digit {
+  display: flex; align-items: center; justify-content: center;
+  height: 1.02em; line-height: 1.02;
+}
+.mc__sep {
+  display: inline-flex; align-items: center; height: 1.02em; line-height: 1.02;
+}
+/* === END COPYABLE CSS === */
+</style>
+</head>
+<body>
+<header class="bar">
+  <a class="bar__back" href="index.html">
+    <svg class="bar__mark" viewBox="0 0 32 32" aria-hidden="true">
+      <rect width="32" height="32" fill="currentColor"/>
+      <path d="M6 13h20" stroke="#F2E8D3" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M9 18c2 5 12 5 14 0" fill="none" stroke="#FF3D2E" stroke-width="2.5" stroke-linecap="round"/>
+    </svg>
+    <span>Motion Kit</span>
+  </a>
+  <span class="bar__title">03 / Count-Up</span>
+  <div class="bar__controls">
+    <button class="btn" type="button" id="replayBtn">Roll all</button>
+    <button class="btn btn--quiet" type="button" id="nightBtn">Next real night</button>
+    <button class="btn btn--quiet" type="button" id="reduceBtn" aria-pressed="false">Reduced motion</button>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="hero__readout">
+    <!-- True value is already in the markup from first paint -->
+    <span class="num hero__num" id="heroNum" data-count-up>78</span>
+    <span class="hero__unit">bpm</span>
+  </div>
+  <div class="hero__meta">
+    <span class="hero__k" id="nightLabel">Latest snapshot · 2026-12-06 04:54 · real wearer data</span>
+    <h1>Mechanical counter digits</h1>
+    <p>Every number is already in the HTML markup before JavaScript runs. Each digit rolls inside a clean aperture on a weighted vertical reel, with rightmost digits spinning further like an odometer.</p>
+  </div>
+</section>
+
+<main class="blocks">
+  <section class="counter-cell">
+    <div class="slab slab--blue">
+      <span class="slab__k">Resting heart rate</span>
+      <div class="slab__val">
+        <span class="num slab__num" id="rhrNum" data-count-up>46.8</span>
+        <span class="slab__unit">bpm</span>
+      </div>
+    </div>
+    <p class="counter-cell__note" id="rhrNote">Usual median across 10 nights. 80% range: 44.1 to 49.6 bpm.</p>
+  </section>
+
+  <section class="counter-cell">
+    <div class="slab slab--pink">
+      <span class="slab__k">Heart rate variability</span>
+      <div class="slab__val">
+        <span class="num slab__num" id="hrvNum" data-count-up>98</span>
+        <span class="slab__unit">ms</span>
+      </div>
+    </div>
+    <p class="counter-cell__note" id="hrvNote">Usual median across 10 nights. 80% range: 83 to 113 ms.</p>
+  </section>
+
+  <section class="counter-cell">
+    <div class="slab slab--yellow">
+      <span class="slab__k">Readings in fortnight</span>
+      <div class="slab__val">
+        <span class="num slab__num" id="cntNum" data-count-up>2,680</span>
+      </div>
+    </div>
+    <p class="counter-cell__note" id="cntNote">13 days · 10 nights · 6 recordings · 1,934 asleep readings.</p>
+  </section>
+</main>
+
+<footer class="spec-bar">
+  <span><b>Function:</b> mechanicalCountUp(el, opts)</span>
+  <span><b>Duration:</b> 720–1100 ms (by place value)</span>
+  <span><b>Easing:</b> cubic-bezier(0.18, 1.03, 0.28, 1)</span>
+  <span><b>Properties:</b> transform only (composite WAAPI)</span>
+</footer>
+
+<script>
+/* Real snapshots straight from webapp/data/state.json */
+const NIGHTS = [
+  { label: "Usual summary · 10 nights · snapshot 2026-12-06 04:54", hero: "78", rhr: "46.8", hrv: "98", cnt: "2,680",
+    rhrNote: "Usual median across 10 nights. 80% range: 44.1 to 49.6 bpm.",
+    hrvNote: "Usual median across 10 nights. 80% range: 83 to 113 ms.",
+    cntNote: "13 days · 10 nights · 6 recordings · 1,934 asleep readings." },
+  { label: "Night of 2026-11-24 · 7.6 h asleep · sleep score 86", hero: "67", rhr: "45.6", hrv: "99", cnt: "277",
+    rhrNote: "Nov 24 resting HR: 45.6 bpm (expected 46.6, inside 80% range).",
+    hrvNote: "Nov 24 resting HRV: 99 ms (expected 98, inside 80% range).",
+    cntNote: "277 readings on Nov 24 · awake median 67.4 bpm, asleep 53.5 bpm." },
+  { label: "Night of 2026-11-27 · 7.0 h asleep · sleep score 92", hero: "69", rhr: "43.9", hrv: "106", cnt: "238",
+    rhrNote: "Nov 27 resting HR: 43.9 bpm (expected 46.7, lower end of usual).",
+    hrvNote: "Nov 27 resting HRV: 106 ms (expected 98, upper half of usual).",
+    cntNote: "238 readings on Nov 27 · awake median 68.7 bpm, asleep 52.4 bpm." },
+  { label: "Night of 2026-11-29 · 4.1 h asleep · sleep score 55", hero: "69", rhr: "50.1", hrv: "79", cnt: "202",
+    rhrNote: "Nov 29 resting HR: 50.1 bpm (short night, above 80% range).",
+    hrvNote: "Nov 29 resting HRV: 79 ms (short night, below 80% range).",
+    cntNote: "202 readings on Nov 29 · awake median 69.1 bpm, asleep 54.7 bpm." },
+];
+
+/* ============================================================================
+   === COPYABLE FUNCTION: mechanicalCountUp ===
+   Rolls an already-populated numeric element like a mechanical odometer drum.
+   True value stays in markup initially, is preserved for screen readers via
+   .sr-only, and animates strictly `transform` via WAAPI. Fully interruptible.
+   ============================================================================ */
+const _mcActive = new WeakMap();
+
+function isMotionReduced(explicit) {
+  if (typeof explicit === "boolean") return explicit;
+  return document.documentElement.dataset.motion === "reduce"
+    || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+function mechanicalCountUp(el, options = {}) {
+  const prev = _mcActive.get(el);
+  if (prev) prev.cancel();
+
+  const targetText = options.to !== undefined
+    ? String(options.to)
+    : (el.dataset.mcValue || el.textContent.trim());
+  el.dataset.mcValue = targetText;
+
+  const {
+    baseDuration = 720,
+    perDigitDuration = 95,
+    stagger = 55,
+    baseSteps = 4,
+    extraStepsPerDigit = 3,
+    maxSteps = 13,
+    delay = 0,
+    easing = "cubic-bezier(0.18, 1.03, 0.28, 1)",
+    reduced = isMotionReduced(options.reduced),
+  } = options;
+
+  const restorePlain = () => {
+    el.classList.remove("mc");
+    el.textContent = targetText;
+  };
+
+  if (reduced || !el.animate) {
+    restorePlain();
+    const noop = { finished: Promise.resolve(), cancel: restorePlain, finish: restorePlain };
+    _mcActive.set(el, noop);
+    return noop;
+  }
+
+  el.classList.add("mc");
+  const frag = document.createDocumentFragment();
+  const sr = document.createElement("span");
+  sr.className = "sr-only";
+  sr.textContent = targetText;
+  frag.append(sr);
+
+  const anims = [];
+  let digitIndex = 0;
+
+  for (const ch of targetText) {
+    if (ch >= "0" && ch <= "9") {
+      const targetDigit = Number(ch);
+      const steps = Math.min(maxSteps, baseSteps + digitIndex * extraStepsPerDigit);
+      const startDigit = ((targetDigit - steps) % 10 + 10) % 10;
+
+      const slot = document.createElement("span");
+      slot.className = "mc__slot";
+      slot.setAttribute("aria-hidden", "true");
+
+      const reel = document.createElement("span");
+      reel.className = "mc__reel";
+
+      // Build vertical digit strip: index 0 is startDigit, index `steps` is targetDigit
+      for (let s = 0; s <= steps; s++) {
+        const cell = document.createElement("span");
+        cell.className = "mc__digit";
+        cell.textContent = String((startDigit + s) % 10);
+        reel.append(cell);
+      }
+
+      slot.append(reel);
+      frag.append(slot);
+
+      const finalShiftPct = -(steps / (steps + 1)) * 100;
+      const colDuration = baseDuration + digitIndex * perDigitDuration;
+      const colDelay = delay + digitIndex * stagger;
+
+      // Queue WAAPI animation after node attaches
+      anims.push({ reel, finalShiftPct, colDuration, colDelay });
+      digitIndex++;
+    } else {
+      const sep = document.createElement("span");
+      sep.className = "mc__sep";
+      sep.setAttribute("aria-hidden", "true");
+      sep.textContent = ch;
+      frag.append(sep);
+    }
+  }
+
+  el.replaceChildren(frag);
+
+  const running = anims.map(({ reel, finalShiftPct, colDuration, colDelay }) =>
+    reel.animate([
+      { transform: "translate3d(0, 0%, 0)" },
+      { transform: `translate3d(0, ${finalShiftPct.toFixed(4)}%, 0)` },
+    ], {
+      delay: colDelay,
+      duration: colDuration,
+      easing,
+      fill: "both",
+    })
+  );
+
+  let cancelled = false;
+  const stop = () => {
+    running.forEach(a => { try { a.cancel(); } catch {} });
+  };
+
+  const finished = Promise.all(running.map(a => a.finished.catch(() => {}))).then(() => {
+    if (cancelled) return;
+    stop();
+    restorePlain();
+  });
+
+  const controller = {
+    finished,
+    cancel() {
+      if (cancelled) return;
+      cancelled = true;
+      stop();
+      restorePlain();
+    },
+    finish() {
+      if (cancelled) return;
+      cancelled = true;
+      stop();
+      restorePlain();
+    },
+  };
+  _mcActive.set(el, controller);
+  return controller;
+}
+/* === END COPYABLE FUNCTION === */
+
+/* ---------- Demo Harness ---------- */
+const heroNum = document.getElementById("heroNum");
+const rhrNum = document.getElementById("rhrNum");
+const hrvNum = document.getElementById("hrvNum");
+const cntNum = document.getElementById("cntNum");
+const nightLabel = document.getElementById("nightLabel");
+const rhrNote = document.getElementById("rhrNote");
+const hrvNote = document.getElementById("hrvNote");
+const cntNote = document.getElementById("cntNote");
+const replayBtn = document.getElementById("replayBtn");
+const nightBtn = document.getElementById("nightBtn");
+const reduceBtn = document.getElementById("reduceBtn");
+
+const qs = new URLSearchParams(location.search);
+let reducedOverride = qs.get("motion") === "reduce";
+let nightIdx = 0;
+
+function syncReduceUI() {
+  document.documentElement.dataset.motion = reducedOverride ? "reduce" : "full";
+  reduceBtn.setAttribute("aria-pressed", String(reducedOverride));
+}
+
+function rollAll(n) {
+  nightLabel.textContent = n.label;
+  rhrNote.textContent = n.rhrNote;
+  hrvNote.textContent = n.hrvNote;
+  cntNote.textContent = n.cntNote;
+  const reduced = reducedOverride || undefined;
+  mechanicalCountUp(heroNum, { to: n.hero, delay: 0, baseDuration: 760, reduced });
+  mechanicalCountUp(rhrNum,  { to: n.rhr,  delay: 70, baseDuration: 720, reduced });
+  mechanicalCountUp(hrvNum,  { to: n.hrv,  delay: 140, baseDuration: 720, reduced });
+  mechanicalCountUp(cntNum,  { to: n.cnt,  delay: 200, baseDuration: 760, reduced });
+}
+
+replayBtn.addEventListener("click", () => rollAll(NIGHTS[nightIdx]));
+nightBtn.addEventListener("click", () => {
+  nightIdx = (nightIdx + 1) % NIGHTS.length;
+  rollAll(NIGHTS[nightIdx]);
+});
+reduceBtn.addEventListener("click", () => {
+  reducedOverride = !reducedOverride;
+  syncReduceUI();
+  rollAll(NIGHTS[nightIdx]);
+});
+
+syncReduceUI();
+const startDelay = Number(qs.get("delay") ?? 240);
+Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 200))]).then(() => {
+  setTimeout(() => rollAll(NIGHTS[nightIdx]), startDelay);
+});
+</script>
+</body>
+</html>

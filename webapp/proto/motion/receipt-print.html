@@ -1,0 +1,691 @@
+<!doctype html>
+<!--
+  EVEN KEEL MOTION KIT — 01 / RECEIPT PRINT
+  ==============================================================================
+  Function to lift : printReceipt(printerEl, options) -> { finished, cancel(), finish() }
+  Properties       : transform, clip-path, opacity ONLY (100% composite-only WAAPI)
+  Interruptible    : Yes — calling printReceipt() again cancels all in-flight animations cleanly.
+  Reduced motion   : Respects prefers-reduced-motion, html[data-motion="reduce"], ?motion=reduce.
+
+  TIMING & EASING SPEC
+  ------------------------------------------------------------------------------
+  1. Line-by-line feed  : 0ms   ->  980ms | 980ms | steps(22, end)                  | transform: translateY(-96% -> 0%)
+  2. Typewriter line    : 1020ms -> 1580ms | 560ms | steps(chars, end)              | clip-path: inset(0 100% 0 0 -> 0 0 0 0) + caret transform
+  3. Tear tension + rip : 1620ms -> 1900ms | 280ms | cubic-bezier(0.22,1.24,0.36,1) | transform: translateY(0 -> 3px -> 26px) rotate(0 -> 0.5deg -> -1.5deg)
+  4. Tear flash line    : 1640ms -> 1780ms | 140ms | cubic-bezier(0.23, 1, 0.32, 1) | transform: scaleX(0 -> 1) + opacity
+  5. Grade stamp slam   : 1930ms -> 2250ms | 320ms | cubic-bezier(0.22, 1, 0.36, 1) | transform: scale(2.35 -> 0.91 -> 1.04 -> 1) rotate(-16deg -> -7deg) + opacity
+  6. Paper impact recoil: 1995ms -> 2155ms | 160ms | cubic-bezier(0.23, 1, 0.32, 1) | transform: translateY(26px -> 29px -> 26px) rotate(-1.5deg -> -2.1deg -> -1.5deg)
+  7. Ink smear skid     : 1990ms -> 2210ms | 220ms | cubic-bezier(0.23, 1, 0.32, 1) | transform: translate(0 -> 5px, 2px) scaleX(1 -> 1.06) + opacity(0 -> 0.48 -> 0.24)
+  Total settled         : 2250ms
+  ==============================================================================
+-->
+<html lang="en" data-motion="full">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Receipt Print — Even Keel Motion Kit</title>
+<style>
+@font-face { font-family: "Archivo"; src: url("../../fonts/archivo-var-latin.woff2") format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
+@font-face { font-family: "Inconsolata"; src: url("../../fonts/inconsolata-var-latin.woff2") format("woff2"); font-weight: 200 900; font-stretch: 50% 200%; font-display: swap; }
+@font-face { font-family: "Atkinson Hyperlegible"; src: url("../../fonts/atkinson-hyperlegible-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Atkinson Hyperlegible"; src: url("../../fonts/atkinson-hyperlegible-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+
+:root {
+  --paper: #F2E8D3;
+  --paper-hi: #FBF5E6;
+  --paper-lo: #E6D9BE;
+  --receipt: #FFFCF2;
+  --ink: #0C0A08;
+  --ink-2: #3B3328;
+  --ink-3: #5F5444;
+  --on-ink: #FBF5E6;
+  --on-ink-2: #CFC3AA;
+  --heat-blue: #1F3FE0;
+  --heat-red: #FF3D2E;
+  --heat-orange: #FF8A1F;
+  --heat-yellow: #FFD21F;
+  --stamp-held: #0B6B41;
+  --stamp-weak: #8F5200;
+  --stamp-stopped: #C8170F;
+  --font-display: "Archivo", "Bahnschrift", "Arial Narrow", system-ui, sans-serif;
+  --font-text: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "Inconsolata", "Consolas", ui-monospace, monospace;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-overshoot: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --gutter: clamp(18px, 3vw, 40px);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--paper); overflow-x: clip; }
+body {
+  margin: 0; min-height: 100svh; background: var(--paper); color: var(--ink);
+  font: 400 1.0625rem/1.48 var(--font-text); -webkit-font-smoothing: antialiased;
+  display: flex; flex-direction: column;
+}
+body::after {
+  content: ""; position: fixed; inset: 0; z-index: 200; pointer-events: none; opacity: 0.5; mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.27 0 0 0 0 0.16 0 0 0 0.55 -0.12'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+h1, h2, h3, p, dl, dd { margin: 0; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; box-shadow: 0 0 0 6px var(--heat-yellow); }
+
+/* ---------- Shell Bar ---------- */
+.bar {
+  position: sticky; top: 0; z-index: 50; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px;
+  min-height: 60px; padding: 8px var(--gutter); background: var(--paper); border-bottom: 3px solid var(--ink);
+}
+.bar__back {
+  display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink);
+  font: 900 1.125rem/1 var(--font-display); font-stretch: 68%; text-transform: uppercase; letter-spacing: 0.03em;
+}
+.bar__mark { width: 28px; height: 28px; flex: none; }
+.bar__title {
+  font: 800 0.875rem/1 var(--font-mono); text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink-2);
+  padding-left: 16px; border-left: 2px solid var(--ink);
+}
+.bar__controls { margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 38px; padding: 0 14px;
+  font: 800 0.9375rem/1 var(--font-display); font-stretch: 75%; text-transform: uppercase; letter-spacing: 0.05em;
+  background: var(--ink); color: var(--on-ink);
+  transition: transform 120ms var(--ease-out), background-color 160ms ease;
+}
+.btn:active { transform: translate(2px, 2px); }
+.btn--quiet { background: var(--paper-hi); color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); }
+.btn--quiet[aria-pressed="true"] { background: var(--ink); color: var(--heat-yellow); }
+.btn--held.is-active { background: var(--stamp-held); color: var(--receipt); }
+.btn--weak.is-active { background: var(--stamp-weak); color: var(--receipt); }
+.btn--stopped.is-active { background: var(--stamp-stopped); color: var(--receipt); }
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover { box-shadow: 4px 4px 0 var(--heat-red); }
+  .btn--quiet:hover { background: var(--heat-yellow); box-shadow: inset 0 0 0 2px var(--ink), 4px 4px 0 var(--ink); }
+  .btn--quiet[aria-pressed="true"]:hover { background: var(--ink); color: var(--heat-yellow); }
+}
+
+/* ---------- Study Layout ---------- */
+.study {
+  flex: 1 1 auto; display: grid; grid-template-columns: minmax(0, 1fr);
+  border-bottom: 3px solid var(--ink);
+}
+@media (max-width: 1023px) {
+  .stage { order: -1; border-bottom: 3px solid var(--ink); }
+}
+@media (min-width: 1024px) {
+  .study { grid-template-columns: minmax(320px, 0.88fr) minmax(0, 1.32fr); }
+}
+.study__aside {
+  padding: 22px var(--gutter) 24px; display: flex; flex-direction: column; gap: 16px;
+  border-bottom: 3px solid var(--ink);
+}
+@media (min-width: 1024px) {
+  .study__aside { border-bottom: 0; border-right: 3px solid var(--ink); padding: 28px var(--gutter) 24px; }
+}
+.study__aside h1 {
+  font: 900 clamp(2.8rem, 4.6vw, 4.7rem)/0.86 var(--font-display); font-stretch: 66%;
+  text-transform: uppercase; letter-spacing: -0.02em;
+}
+.study__lede { color: var(--ink-2); max-width: 44ch; }
+
+.spec {
+  margin-top: auto; border-top: 3px solid var(--ink); padding-top: 16px;
+  font: 600 0.8125rem/1.45 var(--font-mono); color: var(--ink-2);
+}
+.spec__head { font-weight: 800; color: var(--ink); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 8px; }
+.spec__row { display: flex; justify-content: space-between; gap: 10px; padding: 4px 0; border-bottom: 1px dotted var(--ink-3); }
+.spec__row:last-child { border-bottom: 0; }
+.spec__row b { color: var(--ink); font-weight: 800; }
+
+.stage {
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+  padding: 18px var(--gutter) 24px; background: var(--paper-lo);
+  background-image: repeating-linear-gradient(135deg, transparent 0 10px, rgba(12, 10, 8, 0.045) 10px 11px);
+  overflow: hidden;
+}
+
+/* === COPYABLE CSS: RECEIPT PRINT === */
+.printer {
+  position: relative; width: min(100%, 492px); display: flex; flex-direction: column; align-items: center;
+}
+.printer__head {
+  position: relative; z-index: 4; width: 100%; background: var(--ink); color: var(--on-ink);
+  padding: 14px 18px 0; box-shadow: 6px 6px 0 var(--heat-orange);
+}
+.printer__meta {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  padding-bottom: 11px; font: 700 0.78rem/1 var(--font-mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--on-ink-2);
+}
+.printer__led {
+  display: inline-block; width: 10px; height: 10px; background: var(--heat-yellow); vertical-align: -1px; margin-right: 8px;
+}
+.printer__slot {
+  position: relative; height: 14px; margin: 0 -8px; background: #040302;
+  border-top: 2px solid #2A241E;
+}
+.printer__teeth {
+  position: relative; z-index: 5; width: calc(100% + 16px); margin: 0 -8px; height: 7px;
+  background: var(--ink);
+  -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 14px 100%;
+          mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 14px 100%;
+}
+.printer__tear-flash {
+  position: absolute; left: 16px; right: 16px; bottom: -2px; height: 4px; z-index: 6;
+  background: var(--heat-yellow); opacity: 0; transform-origin: 0% 50%; transform: scaleX(0);
+  pointer-events: none; will-change: transform, opacity;
+}
+.printer__chute {
+  position: relative; z-index: 2; width: min(94%, 444px);
+  overflow: hidden; padding: 0 14px 36px; margin-top: -4px;
+}
+
+.receipt {
+  --zz: 7px;
+  position: relative; width: 100%; transform-origin: 50% 0%;
+  filter: drop-shadow(0 1px 0 rgba(12, 10, 8, 0.45)) drop-shadow(6px 8px 0 rgba(12, 10, 8, 0.88));
+  will-change: transform;
+}
+.receipt__sheet {
+  position: relative; padding: 18px 20px 18px;
+  background: var(--receipt) linear-gradient(90deg, rgba(120, 90, 30, 0.07), transparent 12% 88%, rgba(120, 90, 30, 0.07));
+  color: var(--ink); font: 500 0.86rem/1.34 var(--font-mono); font-variant-numeric: tabular-nums;
+  -webkit-mask:
+    conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / calc(2 * var(--zz)) 51% repeat-x,
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / calc(2 * var(--zz)) 51% repeat-x;
+          mask:
+    conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / calc(2 * var(--zz)) 51% repeat-x,
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / calc(2 * var(--zz)) 51% repeat-x;
+}
+.receipt__brand {
+  display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 6px;
+  border-bottom: 2px dashed var(--ink); margin-bottom: 8px;
+}
+.receipt__brand b { font: 900 1.2rem/1 var(--font-display); font-stretch: 66%; text-transform: uppercase; letter-spacing: 0.02em; }
+.receipt__brand span { font-size: 0.76rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-3); }
+
+.receipt__head { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; align-items: start; }
+.receipt__head h2 { font: 800 1.18rem/1.08 var(--font-mono); text-transform: uppercase; letter-spacing: 0.01em; }
+.receipt__meta { grid-column: 1 / -1; font-size: 0.76rem; color: var(--ink-3); }
+.receipt__cut { border: 0; border-top: 2px dashed var(--ink); margin: 8px 0 8px; opacity: 0.55; }
+.receipt h3 { font: 800 0.76rem/1.2 var(--font-mono); letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 3px; }
+.receipt__item { padding: 4px 0; border-bottom: 1px dotted var(--ink-3); }
+.receipt__item:last-child { border-bottom: 0; }
+.receipt__item dt { font-weight: 800; }
+.receipt__item .who { font-size: 0.76rem; color: var(--ink-3); }
+.receipt__row { display: flex; align-items: baseline; gap: 6px; }
+.receipt__row::before { content: ""; order: 1; flex: 1 1 auto; min-width: 10px; border-bottom: 2px dotted var(--ink-3); transform: translateY(-3px); opacity: 0.65; }
+.receipt__row > span:first-child { order: 0; color: var(--ink-2); }
+.receipt__row > span:last-child { order: 2; font-weight: 800; }
+.receipt__caveat { font-size: 0.82rem; color: var(--ink-2); }
+
+/* Typewriter line: single-line monospace revealed strictly via composite clip-path + translating block caret */
+.receipt__tw-wrap {
+  margin-top: 8px; padding: 7px 9px; background: var(--heat-yellow); color: var(--ink);
+  font: 800 clamp(0.62rem, 1.9vw, 0.76rem)/1.2 var(--font-mono); letter-spacing: 0.015em; overflow: hidden;
+}
+.receipt__tw-track { position: relative; display: inline-block; max-width: 100%; }
+.receipt__tw-text {
+  display: inline-block; white-space: nowrap; will-change: clip-path;
+}
+.receipt__tw-caret {
+  position: absolute; left: 0; top: 0; bottom: 0; width: 0.62em; background: var(--ink);
+  opacity: 0; pointer-events: none; will-change: transform, opacity;
+}
+
+.receipt__barcode { height: 28px; margin: 9px 0 4px; background: var(--ink); }
+.receipt__foot { text-align: center; font-size: 0.74rem; color: var(--ink-3); }
+
+/* Grade stamp + composite-only ink smear twin */
+.stamp-slot { position: relative; display: inline-grid; place-items: center; margin: 2px 4px 0 0; }
+.stamp {
+  grid-area: 1 / 1; display: inline-block; padding: 5px 11px 4px;
+  border: 3px solid currentColor; border-radius: 4px;
+  font: 900 1.25rem/1 var(--font-display); font-stretch: 74%; letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap;
+  transform: rotate(-7deg);
+  box-shadow: inset 0 0 0 2px var(--receipt), inset 0 0 0 3.5px currentColor;
+  -webkit-mask:
+    radial-gradient(circle at 22% 30%, #0000 0 1.1px, #000 1.6px) 0 0 / 9px 7px,
+    radial-gradient(circle at 70% 75%, #0000 0 0.9px, #000 1.4px) 3px 2px / 11px 9px;
+          mask:
+    radial-gradient(circle at 22% 30%, #0000 0 1.1px, #000 1.6px) 0 0 / 9px 7px,
+    radial-gradient(circle at 70% 75%, #0000 0 0.9px, #000 1.4px) 3px 2px / 11px 9px;
+  -webkit-mask-composite: source-in; mask-composite: intersect;
+  will-change: transform, opacity;
+}
+.stamp--smear {
+  pointer-events: none; opacity: 0; transform-origin: 50% 50%;
+  -webkit-mask:
+    radial-gradient(circle at 30% 40%, #0000 0 1.6px, #000 2.3px) 0 0 / 7px 6px,
+    linear-gradient(90deg, rgba(0,0,0,0.85), rgba(0,0,0,0.3));
+          mask:
+    radial-gradient(circle at 30% 40%, #0000 0 1.6px, #000 2.3px) 0 0 / 7px 6px,
+    linear-gradient(90deg, rgba(0,0,0,0.85), rgba(0,0,0,0.3));
+  -webkit-mask-composite: source-in; mask-composite: intersect;
+}
+.stamp[data-grade="held"] { color: var(--stamp-held); }
+.stamp[data-grade="weak"] { color: var(--stamp-weak); }
+.stamp[data-grade="stopped"] { color: var(--stamp-stopped); }
+
+/* Settled torn pose used for reduced motion & end-state */
+.receipt.is-settled { transform: translate3d(0, 22px, 0) rotate(-1.5deg); }
+.receipt.is-settled .stamp--smear { opacity: 0.30; transform: translate3d(6px, 2.5px, 0) rotate(-5.8deg) scaleX(1.07); }
+
+.phase-readout {
+  margin-top: 0; font: 700 0.8125rem/1 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .receipt { transform: translate3d(0, 22px, 0) rotate(-1.5deg); }
+  .stamp--smear { opacity: 0.30; transform: translate3d(6px, 2.5px, 0) rotate(-5.8deg) scaleX(1.07); }
+}
+/* === END COPYABLE CSS === */
+</style>
+</head>
+<body>
+<header class="bar">
+  <a class="bar__back" href="index.html">
+    <svg class="bar__mark" viewBox="0 0 32 32" aria-hidden="true">
+      <rect width="32" height="32" fill="currentColor"/>
+      <path d="M6 13h20" stroke="#F2E8D3" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M9 18c2 5 12 5 14 0" fill="none" stroke="#FF3D2E" stroke-width="2.5" stroke-linecap="round"/>
+    </svg>
+    <span>Motion Kit</span>
+  </a>
+  <span class="bar__title">01 / Receipt Print</span>
+  <div class="bar__controls">
+    <button class="btn btn--held is-active" type="button" data-preset="held">Held up</button>
+    <button class="btn btn--weak" type="button" data-preset="weak">Weak</button>
+    <button class="btn btn--stopped" type="button" data-preset="stopped">Stopped</button>
+    <button class="btn btn--quiet" type="button" id="replayBtn">Replay</button>
+    <button class="btn btn--quiet" type="button" id="reduceBtn" aria-pressed="false">Reduced motion</button>
+  </div>
+</header>
+
+<main class="study">
+  <aside class="study__aside">
+    <h1>Receipt print</h1>
+    <p class="study__lede">
+      A till receipt feeds down out of a black thermal slot line by line, prints a final verification line one monospace glyph at a time, rips free across the tear teeth, and takes a rubber grade stamp with overshoot, paper recoil, and a permanent ink smear.
+    </p>
+    <p class="study__lede">
+      Click any grade button mid-print to interrupt and feed a fresh receipt from <code>webapp/data/evidence.json</code>.
+    </p>
+
+    <div class="spec" aria-label="Motion timing specification">
+      <div class="spec__head">Timing &amp; Easing — printReceipt()</div>
+      <div class="spec__row"><span>1. Thermal line feed</span><b>980 ms · steps(22, end)</b></div>
+      <div class="spec__row"><span>2. Typewriter glyph clip</span><b>560 ms · steps(N, end)</b></div>
+      <div class="spec__row"><span>3. Tear tension &amp; drop</span><b>280 ms · cubic-bezier(.22,1.24,.36,1)</b></div>
+      <div class="spec__row"><span>4. Grade stamp slam</span><b>320 ms · overshoot + 160 ms recoil</b></div>
+      <div class="spec__row"><span>5. Ink smear skid</span><b>220 ms · composite transform + opacity</b></div>
+      <div class="spec__row"><span>Total choreography</span><b>2,250 ms · interruptible WAAPI</b></div>
+    </div>
+  </aside>
+
+  <section class="stage" aria-label="Live receipt printer demo">
+    <div class="printer" id="printer">
+      <div class="printer__head">
+        <div class="printer__meta">
+          <span><i class="printer__led" aria-hidden="true"></i>EVEN KEEL · EVIDENCE ROLL</span>
+          <span id="statusTag">READY</span>
+        </div>
+        <div class="printer__slot" aria-hidden="true"></div>
+        <div class="printer__teeth" aria-hidden="true"></div>
+        <div class="printer__tear-flash" data-tear-flash aria-hidden="true"></div>
+      </div>
+
+      <div class="printer__chute">
+        <article class="receipt is-settled" id="receipt" aria-live="polite">
+          <div class="receipt__sheet" id="receiptSheet"></div>
+        </article>
+      </div>
+    </div>
+    <p class="phase-readout" id="phaseReadout">Phase: ready</p>
+  </section>
+</main>
+
+<script>
+/* ============================================================================
+   REAL VERBATIM DATA FROM webapp/data/evidence.json (no invented numbers)
+   ============================================================================ */
+const RECEIPTS = {
+  held: {
+    grade: "held",
+    gradeLabel: "Held up",
+    name: "Pacer check",
+    candidate: "pacecheck-r1-sinusoid-15070ff1",
+    does: "Says whether a window of beat intervals rises and falls at the pacer's breathing rate. Session: six 30 s windows, 'following' if at least 3 pass (4 for a stricter call).",
+    rows: [
+      { metric: "sensitivity w30", people: "paced: 9 val / 8 final (67 / 64 split)", val: "0.927 [0.792, 1.000]", final: "0.863 [0.728, 0.987]" },
+      { metric: "wrong-rate flag w30", people: "paced: 9 val / 8 final", val: "0.054 [0.016, 0.091]", final: "0.027 [0.010, 0.066]" },
+    ],
+    caveat: "Also accepts about a quarter of people whose heart rhythm naturally oscillates near 6 per minute, and nobody has yet recorded paced breathing on the band itself.",
+    tw: "FINAL: 64 UNSEEN · 0.863 [0.728,0.987]",
+    why: "Kept its accuracy on people it had never seen. Nobody has yet recorded paced breathing on the band itself.",
+  },
+  weak: {
+    grade: "weak",
+    gradeLabel: "Weak",
+    name: "Arousal step score",
+    candidate: "arousal-r1-temporal-4a4f2a70",
+    does: "Heart-rate rise (bpm) since the previous still reading; flag when above the threshold that flagged 5% of quiet rest on dev (15.21 bpm temporal, 15.30 bpm freeform).",
+    rows: [
+      { metric: "temporal AUROC stress vs rest", people: "23 val / 18 final subjects", val: "0.694 [0.587, 0.804]", final: "0.573 [0.482, 0.665]" },
+      { metric: "stress flagged at 5% rest", people: "25 val / 20 final", val: "0.251 [0.113, 0.426]", final: "0.215 [0.085, 0.415]" },
+    ],
+    caveat: "Weak, stressor-dependent signal from a different wrist device: mostly catches the start of a stressful stretch, also fires on standing up and noisy readings.",
+    tw: "FINAL 95% CI: 0.482 TO 0.665 (COIN FLIP)",
+    why: "On the final test its interval reaches down to a coin flip. Shown only as a candidate moment, never as a stress measure.",
+  },
+  stopped: {
+    grade: "stopped",
+    gradeLabel: "Stopped",
+    name: "Night breathing-events screen",
+    candidate: "negative-result/neg-night-breathing",
+    does: "Stopped by its pre-registered go/no-go rule (open-split night AUROC must reach 0.65): reference method 0.58 [0.35, 0.81] (21 severe vs 9 clear); no tournament.",
+    rows: [
+      { metric: "open-split night AUROC", people: "21 severe vs 9 clear", val: "0.58 [0.35, 0.81]", final: "go/no-go bar: 0.65" },
+    ],
+    caveat: "Stopped before any tournament because the reference method missed its pre-registered bar. The app refuses to ship this screen.",
+    tw: "STOPPED BY RULE · AUROC 0.58 < 0.65 BAR",
+    why: "Stopped by its own rule, written down before the results existed. The app has no such screen.",
+  },
+};
+
+function makeBarcodeMask(code) {
+  const stops = [];
+  let x = 0;
+  for (const ch of String(code)) {
+    const c = ch.charCodeAt(0), bar = (c % 3) + 1, gap = ((c >> 2) % 3) + 1;
+    stops.push(`#000 ${x}px ${x + bar}px`, `#0000 ${x + bar}px ${x + bar + gap}px`);
+    x += bar + gap;
+  }
+  return `linear-gradient(90deg, ${stops.join(", ")}) 0 0 / ${x}px 100% repeat-x`;
+}
+
+function renderReceiptMarkup(sheetEl, data) {
+  const mask = makeBarcodeMask(data.candidate);
+  const rowsHtml = data.rows.map(r => `
+    <div class="receipt__item">
+      <dt>${r.metric}</dt>
+      <dd class="who">${r.people}</dd>
+      <dd class="receipt__row"><span>validation</span><span>${r.val}</span></dd>
+      <dd class="receipt__row"><span>final test</span><span>${r.final}</span></dd>
+    </div>
+  `).join("");
+  sheetEl.innerHTML = `
+    <div class="receipt__brand"><b>Even Keel</b><span>Sealed receipt</span></div>
+    <div class="receipt__head">
+      <h2>${data.name}</h2>
+      <div class="stamp-slot">
+        <span class="stamp stamp--smear" data-stamp-smear data-grade="${data.grade}" aria-hidden="true">${data.gradeLabel}</span>
+        <span class="stamp" data-stamp data-grade="${data.grade}">${data.gradeLabel}</span>
+      </div>
+      <p class="receipt__meta">Method ${data.candidate}</p>
+    </div>
+    <hr class="receipt__cut">
+    <section><h3>What it does</h3><p>${data.does}</p></section>
+    <hr class="receipt__cut">
+    <section><h3>Tested on unseen people</h3><dl>${rowsHtml}</dl></section>
+    <hr class="receipt__cut">
+    <section><h3>What it cannot tell you</h3><p class="receipt__caveat">${data.caveat}</p></section>
+    <div class="receipt__tw-wrap">
+      <span class="receipt__tw-track">
+        <span class="receipt__tw-text" data-typewriter>${data.tw}</span>
+        <span class="receipt__tw-caret" data-tw-caret aria-hidden="true"></span>
+      </span>
+    </div>
+    <div class="receipt__barcode" aria-hidden="true" style="-webkit-mask:${mask};mask:${mask}"></div>
+    <p class="receipt__foot">Wellness device. Flags candidates; never diagnoses.</p>
+  `;
+}
+
+/* ============================================================================
+   === COPYABLE FUNCTION: printReceipt ===
+   Composite-only WAAPI choreography: line feed -> typewriter -> tear -> stamp + smear.
+   Requires inside `printerEl`:
+     - `.receipt` (the moving receipt wrapper)
+     - `[data-typewriter]` (single-line monospace text) & optional `[data-tw-caret]`
+     - `[data-stamp]` & optional `[data-stamp-smear]`
+     - optional `[data-tear-flash]`
+   ============================================================================ */
+const _printActive = new WeakMap();
+
+function isMotionReduced(explicit) {
+  if (typeof explicit === "boolean") return explicit;
+  return document.documentElement.dataset.motion === "reduce"
+    || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+function printReceipt(printerEl, options = {}) {
+  const prev = _printActive.get(printerEl);
+  if (prev) prev.cancel();
+
+  const {
+    lines = 22,
+    feedDuration = 980,
+    typeDuration = 560,
+    tearDuration = 280,
+    stampDuration = 320,
+    tearDropPx = 22,
+    restAngleDeg = -1.5,
+    reduced = isMotionReduced(options.reduced),
+    onPhase = null,
+  } = options;
+
+  const receipt = printerEl.querySelector(".receipt");
+  const twText = printerEl.querySelector("[data-typewriter]");
+  const twCaret = printerEl.querySelector("[data-tw-caret]");
+  const stampEl = printerEl.querySelector("[data-stamp]");
+  const smearEl = printerEl.querySelector("[data-stamp-smear]");
+  const tearFlash = printerEl.querySelector("[data-tear-flash]");
+
+  const settle = () => {
+    if (receipt) receipt.classList.add("is-settled");
+    if (onPhase) onPhase("settled");
+  };
+
+  if (!receipt || reduced || !receipt.animate) {
+    settle();
+    const noop = { finished: Promise.resolve(), cancel() {}, finish: settle };
+    _printActive.set(printerEl, noop);
+    return noop;
+  }
+
+  receipt.classList.remove("is-settled");
+  const anims = [];
+  const timers = [];
+  let cancelled = false;
+
+  const restTransform = `translate3d(0, ${tearDropPx}px, 0) rotate(${restAngleDeg}deg)`;
+  const at = (ms, label) => {
+    if (!onPhase) return;
+    timers.push(setTimeout(() => { if (!cancelled) onPhase(label); }, ms));
+  };
+
+  // Phase 1: Line-by-line thermal feed emerging out of the slot
+  at(0, "feeding lines");
+  anims.push(receipt.animate([
+    { transform: "translate3d(0, -96%, 0) rotate(0deg)" },
+    { transform: "translate3d(0, 0px, 0) rotate(0deg)" },
+  ], {
+    duration: feedDuration,
+    easing: `steps(${lines}, end)`,
+    fill: "forwards",
+  }));
+
+  // Phase 2: Typewriter verification line (composite clip-path + translating block caret)
+  const typeStart = feedDuration + 40;
+  const charCount = Math.max(8, (twText?.textContent || "").trim().length);
+  at(typeStart, "typewriter line");
+  if (twText) {
+    anims.push(twText.animate([
+      { clipPath: "inset(0 100% 0 0)" },
+      { clipPath: "inset(0 0% 0 0)" },
+    ], {
+      delay: typeStart,
+      duration: typeDuration,
+      easing: `steps(${charCount}, end)`,
+      fill: "both",
+    }));
+  }
+  if (twCaret && twText) {
+    const widthPx = twText.getBoundingClientRect().width || charCount * 7.5;
+    anims.push(twCaret.animate([
+      { opacity: 1, transform: "translate3d(0, 0, 0)" },
+      { opacity: 1, transform: `translate3d(${widthPx.toFixed(1)}px, 0, 0)` },
+    ], {
+      delay: typeStart,
+      duration: typeDuration,
+      easing: `steps(${charCount}, end)`,
+      fill: "none",
+    }));
+  }
+
+  // Phase 3: Tear tension + snap free off the serrated mouth
+  const tearStart = typeStart + typeDuration + 40;
+  at(tearStart, "tearing off slot");
+  if (tearFlash) {
+    anims.push(tearFlash.animate([
+      { opacity: 0, transform: "scaleX(0)" },
+      { opacity: 1, transform: "scaleX(1)", offset: 0.45 },
+      { opacity: 0, transform: "scaleX(1)" },
+    ], {
+      delay: tearStart + 20,
+      duration: 140,
+      easing: "cubic-bezier(0.23, 1, 0.32, 1)",
+      fill: "none",
+    }));
+  }
+  anims.push(receipt.animate([
+    { transform: "translate3d(0, 0px, 0) rotate(0deg)", offset: 0 },
+    { transform: "translate3d(0, 3px, 0) rotate(0.55deg)", offset: 0.24 },
+    { transform: `translate3d(0, ${tearDropPx + 3}px, 0) rotate(${restAngleDeg - 0.5}deg)`, offset: 0.72 },
+    { transform: restTransform, offset: 1 },
+  ], {
+    delay: tearStart,
+    duration: tearDuration,
+    easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+    fill: "forwards",
+  }));
+
+  // Phase 4: Grade stamp slam with overshoot, paper impact recoil, and ink smear
+  const stampStart = tearStart + tearDuration + 30;
+  at(stampStart, "grade stamp slam");
+  if (stampEl) {
+    anims.push(stampEl.animate([
+      { opacity: 0, transform: "translate3d(14px, -20px, 0) rotate(-16deg) scale(2.35)", offset: 0 },
+      { opacity: 1, transform: "translate3d(2px, -2px, 0) rotate(-8.2deg) scale(0.91)", offset: 0.28 },
+      { opacity: 1, transform: "translate3d(-1px, 1px, 0) rotate(-6.2deg) scale(1.04)", offset: 0.62 },
+      { opacity: 1, transform: "translate3d(0, 0, 0) rotate(-7deg) scale(1)", offset: 1 },
+    ], {
+      delay: stampStart,
+      duration: stampDuration,
+      easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+      fill: "both",
+    }));
+  }
+  // Subtle paper recoil synced to stamp contact (28% of stampDuration)
+  const hitAt = stampStart + Math.round(stampDuration * 0.22);
+  anims.push(receipt.animate([
+    { transform: restTransform, offset: 0 },
+    { transform: `translate3d(1px, ${tearDropPx + 3.5}px, 0) rotate(${restAngleDeg - 0.65}deg)`, offset: 0.35 },
+    { transform: restTransform, offset: 1 },
+  ], {
+    delay: hitAt,
+    duration: 160,
+    easing: "cubic-bezier(0.23, 1, 0.32, 1)",
+    fill: "forwards",
+  }));
+  // Composite-only ink smear skid left behind on the paper
+  if (smearEl) {
+    anims.push(smearEl.animate([
+      { opacity: 0, transform: "translate3d(0, 0, 0) rotate(-7deg) scaleX(1)", offset: 0 },
+      { opacity: 0.56, transform: "translate3d(3.5px, 1.5px, 0) rotate(-6.4deg) scaleX(1.04)", offset: 0.28 },
+      { opacity: 0.30, transform: "translate3d(6px, 2.5px, 0) rotate(-5.8deg) scaleX(1.07)", offset: 1 },
+    ], {
+      delay: hitAt - 5,
+      duration: 220,
+      easing: "cubic-bezier(0.23, 1, 0.32, 1)",
+      fill: "both",
+    }));
+  }
+
+  const cleanup = () => {
+    timers.forEach(clearTimeout);
+    anims.forEach(a => { try { a.cancel(); } catch {} });
+  };
+
+  const finished = Promise.all(anims.map(a => a.finished.catch(() => {}))).then(() => {
+    if (cancelled) return;
+    cleanup();
+    settle();
+  });
+
+  const controller = {
+    finished,
+    cancel() {
+      if (cancelled) return;
+      cancelled = true;
+      cleanup();
+    },
+    finish() {
+      if (cancelled) return;
+      cancelled = true;
+      cleanup();
+      settle();
+    },
+  };
+  _printActive.set(printerEl, controller);
+  return controller;
+}
+/* === END COPYABLE FUNCTION === */
+
+/* ---------- Demo Harness ---------- */
+const printerEl = document.getElementById("printer");
+const sheetEl = document.getElementById("receiptSheet");
+const statusTag = document.getElementById("statusTag");
+const phaseReadout = document.getElementById("phaseReadout");
+const reduceBtn = document.getElementById("reduceBtn");
+const replayBtn = document.getElementById("replayBtn");
+const presetBtns = [...document.querySelectorAll("[data-preset]")];
+
+const qs = new URLSearchParams(location.search);
+let currentPreset = RECEIPTS[qs.get("grade")] ? qs.get("grade") : "held";
+let reducedOverride = qs.get("motion") === "reduce";
+
+function syncReduceUI() {
+  document.documentElement.dataset.motion = reducedOverride ? "reduce" : "full";
+  reduceBtn.setAttribute("aria-pressed", String(reducedOverride));
+}
+
+function runPreset(key) {
+  currentPreset = key;
+  presetBtns.forEach(b => b.classList.toggle("is-active", b.dataset.preset === key));
+  renderReceiptMarkup(sheetEl, RECEIPTS[key]);
+  printReceipt(printerEl, {
+    reduced: reducedOverride || undefined,
+    onPhase(phase) {
+      statusTag.textContent = phase.toUpperCase();
+      phaseReadout.textContent = `Phase: ${phase} (${RECEIPTS[key].name})`;
+    },
+  });
+}
+
+presetBtns.forEach(btn => btn.addEventListener("click", () => runPreset(btn.dataset.preset)));
+replayBtn.addEventListener("click", () => runPreset(currentPreset));
+reduceBtn.addEventListener("click", () => {
+  reducedOverride = !reducedOverride;
+  syncReduceUI();
+  runPreset(currentPreset);
+});
+
+syncReduceUI();
+renderReceiptMarkup(sheetEl, RECEIPTS[currentPreset]);
+
+const startDelay = Number(qs.get("delay") ?? 180);
+Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 200))]).then(() => {
+  setTimeout(() => runPreset(currentPreset), startDelay);
+});
+</script>
+</body>
+</html>

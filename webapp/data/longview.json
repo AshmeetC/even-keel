@@ -1,0 +1,2337 @@
+{
+ "schema": "evenkeel.longview.v2",
+ "generated": "2026-12-06",
+ "title": "Long view: where a habit sits on published population curves",
+ "what_this_is": "Published group-level associations between habits a wrist band can measure and long-term outcomes. Each entry is one outcome curve from one paper, and every number in it was re-read in the source named under 'verification' on 2026-12-06.",
+ "how_to_read": [
+  "Each ratio compares groups of people inside one study. It is not a personal risk, a forecast or advice.",
+  "All of this evidence is observational: an association is not the effect of changing the habit.",
+  "A sleeping wrist reading is not a clinic reading: resting heart rate and heart rate variability entries are shown for context and nobody is placed on them.",
+  "Nothing is known from a curve outside the range of its published points.",
+  "Ratios from different studies must not be multiplied or added together."
+ ],
+ "conventions": {
+  "points": "{exposure, ratio, lower, upper} with optional label. ratio 1.0 with null bounds marks the reference group. exposure is null for a category; then 'category' gives its bounds (null = open-ended; low_inclusive / high_inclusive say which bound belongs to it) when the paper states them, and 'group_range' gives the published range of a quantile group whose median is the exposure.",
+  "per_increment": "Straight-line summaries exactly as printed. They are not curve points and must not be scaled to large changes.",
+  "status": "kept = every number matched the source; corrected = a number in the earlier file was wrong or unsafe and has been changed (see verification.result).",
+  "place_wearer": "true only where the band measures roughly the same quantity the study did (steps, device-measured sleep hours, sleep regularity, sleep onset time)."
+ },
+ "counts": {
+  "entries_in_earlier_file": 23,
+  "papers_in_earlier_file": 22,
+  "papers_kept": 20,
+  "papers_dropped": 2,
+  "curves": 31,
+  "curves_with_points": 26,
+  "curves_a_wearer_can_be_placed_on": 12,
+  "papers_corrected": 2
+ },
+ "not_checked": [
+  "Supplementary tables and figure-only spline values were not read for any paper.",
+  "Full text was not open for Stens 2023, Banach 2023, Zhou 2024, Aune 2017, Hillebrand 2013, Jarczok 2022 and Berger 2022: only the abstract's numbers are served for those.",
+  "The Banach corrigendum was read through a page-fetch tool that summarises pages (the corrected cut-off, 3,867, is also what the abstract held by Europe PMC shows). The Zhang 2016 trim-and-fill and follow-up values were first read that way and were then confirmed in the raw text of the PMC page by the second check.",
+  "Erratum and retraction links were checked in Europe PMC metadata for all 22 papers on 2026-12-06 (three had one: Ramakrishnan 2021, Banach 2023, Ding 2025); notices published elsewhere or later would be missed.",
+  "No search was made for newer studies; this is a check of the earlier list, not a fresh review.",
+  "The band's step, sleep and regularity algorithms have not been compared with any study device."
+ ],
+ "studies": [
+  {
+   "id": "steps_allcause_paluch2022",
+   "outcome": "All-cause mortality",
+   "reference_level": "Lowest quartile of daily steps (median 3,553 steps per day)",
+   "ratio_type": "adjusted hazard ratio, 95% CI",
+   "points": [
+    {
+     "exposure": 3553,
+     "ratio": 1.0,
+     "lower": null,
+     "upper": null,
+     "label": "quartile 1 median (reference)"
+    },
+    {
+     "exposure": 5801,
+     "ratio": 0.6,
+     "lower": 0.51,
+     "upper": 0.71,
+     "label": "quartile 2 median"
+    },
+    {
+     "exposure": 7842,
+     "ratio": 0.55,
+     "lower": 0.49,
+     "upper": 0.62,
+     "label": "quartile 3 median"
+    },
+    {
+     "exposure": 10901,
+     "ratio": 0.47,
+     "lower": 0.39,
+     "upper": 0.57,
+     "label": "quartile 4 median"
+    }
+   ],
+   "other_reported": "Splines (figure only, not read as numbers): the hazard ratio was progressively lower at higher step counts up to about 6,000 to 8,000 a day in adults aged 60 and over and about 8,000 to 10,000 a day in adults under 60 (age interaction p=0.012).",
+   "strength_of_evidence": "Moderate to strong for an association: 15 cohorts, device-measured steps, consistent direction; observational, so not proof that walking more causes the difference.",
+   "caveats": [
+    "Observational: these are associations between groups of people, not the effect of changing the habit.",
+    "A hazard ratio compares groups in the study; it is not a personal risk and says nothing about one person's future.",
+    "The band counts steps at the wrist with its own algorithm; most study devices were worn at the waist, and counts from different devices and wear sites are not interchangeable.",
+    "Steps were measured once, for about a week.",
+    "People who are already unwell walk less (reverse causation); adjustment cannot fully remove this.",
+    "The points are medians of each study's own quartiles pooled across studies; the published range is 3,553 to 10,901 steps and nothing is known from this curve outside it."
+   ],
+   "verification": {
+    "route": "NCBI E-utilities efetch (db=pmc) full-text XML",
+    "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9289978/",
+    "evidence": "Abstract, Findings: \"The total sample included 47 471 adults, among whom there were 3013 deaths (10.1 per 1000 participant-years) over a median follow-up of 7.1 years ([IQR 4.3-9.9]...). Quartile median steps per day were 3553 for quartile 1, 5801 for quartile 2, 7842 for quartile 3, and 10 901 for quartile 4. Compared with the lowest quartile, the adjusted HR for all-cause mortality was 0.60 (95% CI 0.51-0.71) for quartile 2, 0.55 (0.49-0.62) for quartile 3, and 0.47 (0.39-0.57) for quartile 4.\" Devices: Table 1.",
+    "result": "all numbers in the earlier file matched"
+   },
+   "study": "paluch2022",
+   "status": "kept",
+   "exposure": {
+    "name": "Daily steps",
+    "unit": "steps per day (device-measured; 13 of 15 cohorts waist-worn, 1 thigh, 1 wrist)"
+   },
+   "population": "15 prospective cohorts from Asia, Australia, Europe and North America; adults 18 and over, individual-level mean age 65.0 (SD 12.4), 68% female, more than 70% White; 3,013 deaths",
+   "n": 47471,
+   "follow_up": "median 7.1 years (IQR 4.3 to 9.9)",
+   "citation": "Paluch AE, Bajpai S, Bassett DR, et al. Daily steps and all-cause mortality: a meta-analysis of 15 international cohorts. Lancet Public Health 2022;7(3):e219-e228.",
+   "doi": "10.1016/S2468-2667(21)00302-9",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9289978/",
+   "wearer_metric": "steps_per_day",
+   "place_wearer": true,
+   "comparability": "The band counts steps at the wrist with its own algorithm; most study devices were worn at the waist, and counts from different devices and wear sites are not interchangeable.",
+   "per_increment": []
+  },
+  {
+   "id": "steps_allcause_stens2023",
+   "outcome": "All-cause mortality",
+   "reference_level": "2,000 steps per day",
+   "ratio_type": "adjusted hazard ratio, 95% CI",
+   "points": [
+    {
+     "exposure": 2000,
+     "ratio": 1.0,
+     "lower": null,
+     "upper": null,
+     "label": "reference"
+    },
+    {
+     "exposure": 2517,
+     "ratio": 0.92,
+     "lower": 0.84,
+     "upper": 0.999,
+     "label": "first step count with a significant difference"
+    },
+    {
+     "exposure": 8763,
+     "ratio": 0.4,
+     "lower": 0.38,
+     "upper": 0.43,
+     "label": "authors' 'optimal dose'"
+    }
+   ],
+   "caveats": [
+    "Observational: these are associations between groups of people, not the effect of changing the habit.",
+    "A hazard ratio compares groups in the study; it is not a personal risk and says nothing about one person's future.",
+    "The band counts steps at the wrist with its own algorithm; most study devices were worn at the waist, and counts from different devices and wear sites are not interchangeable.",
+    "Only the abstract was readable: the shape of the curve between the published points was not seen.",
+    "The top point is where the fitted curve stopped falling (the authors' 'optimal dose'), not a proven target."
+   ],
+   "study": "stens2023",
+   "status": "kept",
+   "exposure": {
+    "name": "Daily steps",
+    "unit": "steps per day (device-measured: pedometers and hip- or wrist-worn accelerometers)"
+   },
+   "population": "12 studies of the general population; ages and number of deaths are not given in the abstract",
+   "n": 111309,
+   "follow_up": "not stated in the abstract (full text not open)",
+   "citation": "Stens NA, Bakker EA, Manas A, et al. Relationship of Daily Step Counts to All-Cause Mortality and Cardiovascular Events. J Am Coll Cardiol 2023;82(15):1483-1494.",
+   "doi": "10.1016/j.jacc.2023.07.029",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/37676198/",
+   "wearer_metric": "steps_per_day",
+   "place_wearer": true,
+   "comparability": "The band counts steps at the wrist with its own algorithm; most study devices were worn at the waist, and counts from different devices and wear sites are not interchangeable. This paper reports weaker associations for pedometers and wrist-worn accelerometers than for hip-worn ones.",
+   "strength_of_evidence": "Moderate: a dose-response meta-analysis of 12 device-measured cohorts; only three points per outcome could be read (abstract); observational.",
+   "verification": {
+    "route": "publisher abstract as held by Europe PMC / PubMed (full text not open; not read)",
+    "source_url": "https://pubmed.ncbi.nlm.nih.gov/37676198/",
+    "evidence": "Abstract, Results: \"In total, 111,309 individuals from 12 studies were included. Significant risk reductions were observed at 2,517 steps/d for all-cause mortality (adjusted HR [aHR]: 0.92; 95% CI: 0.84-0.999) and 2,735 steps/d for incident CVD (aHR: 0.89; 95% CI: 0.79-0.999) compared with 2,000 steps/d (reference). Additional steps resulted in nonlinear risk reductions of all-cause mortality and incident CVD with an optimal dose at 8,763 (aHR: 0.40; 95% CI: 0.38-0.43) and 7,126 steps/d (aHR: 0.49; 95% CI: 0.45-0.55), respectively.\"",
+    "result": "all numbers in the earlier file matched; publisher full text returned HTTP 403, so follow-up length and the curve between these points were not seen"
+   },
+   "per_increment": [],
+   "other_reported": null
+  },
+  {
+   "id": "steps_cvd_stens2023",
+   "outcome": "Incident cardiovascular disease",
+   "reference_level": "2,000 steps per day",
+   "ratio_type": "adjusted hazard ratio, 95% CI",
+   "points": [
+    {
+     "exposure": 2000,
+     "ratio": 1.0,
+     "lower": null,
+     "upper": null,
+     "label": "reference"
+    },
+    {
+     "exposure": 2735,
+     "ratio": 0.89,
+     "lower": 0.79,
+     "upper": 0.999,
+     "label": "first step count with a significant difference"
+    },
+    {
+     "exposure": 7126,
+     "ratio": 0.49,
+     "lower": 0.45,
+     "upper": 0.55,
+     "label": "authors' 'optimal dose'"
+    }
+   ],
+   "caveats": [
+    "Observational: these are associations between groups of people, not the effect of changing the habit.",
+    "A hazard ratio compares groups in the study; it is not a personal risk and says nothing about one person's future.",
+    "The band counts steps at the wrist with its own algorithm; most study devices were worn at the waist, and counts from different devices and wear sites are not interchangeable.",
+    "Only the abstract was readable: the shape of the curve between the published points was not seen.",
+    "The top point is where the fitted curve stopped falling (the authors' 'optimal dose'), not a proven target."
+   ],
+   "study": "stens2023",
+   "status": "kept",
+   "exposure": {
+    "name": "Daily steps",
+    "unit": "steps per day (device-measured: pedometers and hip- or wrist-worn accelerometers)"
+   },
+   "population": "12 studies of the general population; ages and number of deaths are not given in the abstract",
+   "n": 111309,
+   "follow_up": "not stated in the abstract (full text not open)",
+   "citation": "Stens NA, Bakker EA, Manas A, et al. Relationship of Daily Step Counts to All-Cause Mortality and Cardiovascular Events. J Am Coll Cardiol 2023;82(15):1483-1494.",
+   "doi": "10.1016/j.jacc.2023.07.029",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/37676198/",
+   "wearer_metric": "steps_per_day",
+   "place_wearer": true,
+   "comparability": "The band counts steps at the wrist with its own algorithm; most study devices were worn at the waist, and counts from different devices and wear sites are not interchangeable. This paper reports weaker associations for pedometers and wrist-worn accelerometers than for hip-worn ones.",
+   "strength_of_evidence": "Moderate: a dose-response meta-analysis of 12 device-measured cohorts; only three points per outcome could be read (abstract); observational.",
+   "verification": {
+    "route": "publisher abstract as held by Europe PMC / PubMed (full text not open; not read)",
+    "source_url": "https://pubmed.ncbi.nlm.nih.gov/37676198/",
+    "evidence": "Abstract, Results: \"In total, 111,309 individuals from 12 studies were included. Significant risk reductions were observed at 2,517 steps/d for all-cause mortality (adjusted HR [aHR]: 0.92; 95% CI: 0.84-0.999) and 2,735 steps/d for incident CVD (aHR: 0.89; 95% CI: 0.79-0.999) compared with 2,000 steps/d (reference). Additional steps resulted in nonlinear risk reductions of all-cause mortality and incident CVD with an optimal dose at 8,763 (aHR: 0.40; 95% CI: 0.38-0.43) and 7,126 steps/d (aHR: 0.49; 95% CI: 0.45-0.55), respectively.\"",
+    "result": "all numbers in the earlier file matched; publisher full text returned HTTP 403, so follow-up length and the curve between these points were not seen"
+   },
+   "per_increment": [],
+   "other_reported": null
+  },
+  {
+   "id": "steps_mortality_banach2023",
+   "study": "banach2023",
+   "status": "kept",
+   "exposure": {
+    "name": "Daily steps",
+    "unit": "steps per day (device-measured)"
+   },
+   "outcome": "All-cause mortality; cardiovascular mortality (per-step-increment estimates only)",
+   "population": "17 cohort studies; generally healthy people or patients at cardiovascular risk",
+   "n": 226889,
+   "follow_up": "median 7.1 years",
+   "reference_level": "Per-increment estimates (no reference level); quartile comparisons in the abstract have no intervals and are not entered",
+   "ratio_type": "hazard ratio per step increment, 95% CI",
+   "points": [],
+   "per_increment": [
+    {
+     "increment": "+1,000 steps per day",
+     "outcome": "all-cause mortality",
+     "ratio": 0.85,
+     "lower": 0.81,
+     "upper": 0.91
+    },
+    {
+     "increment": "+500 steps per day",
+     "outcome": "cardiovascular mortality",
+     "ratio": 0.93,
+     "lower": 0.91,
+     "upper": 0.95
+    }
+   ],
+   "other_reported": "The abstract gives quartile results only as percentages without intervals (all-cause: 48%, 55% and 67% lower at quartile medians 5,537, 7,370 and 11,529 versus 3,867; cardiovascular: 16%, 49% and 77% lower at 3,982, 6,661 and 10,413 versus 2,337). They are not entered as points.",
+   "citation": "Banach M, Lewek J, Surma S, et al. The association between daily step count and all-cause and cardiovascular mortality: a meta-analysis. Eur J Prev Cardiol 2023;30(18):1975-1985. Corrigendum: Eur J Prev Cardiol 2023;30(18):2045.",
+   "doi": "10.1093/eurjpc/zwad229",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/37555441/",
+   "strength_of_evidence": "Moderate: 17 cohorts, but mixes healthy people with patients at cardiovascular risk; only straight-line summaries of a curved relationship were readable; observational.",
+   "caveats": [
+    "Observational: these are associations between groups of people, not the effect of changing the habit.",
+    "A hazard ratio compares groups in the study; it is not a personal risk and says nothing about one person's future.",
+    "The band counts steps at the wrist with its own algorithm; most study devices were worn at the waist, and counts from different devices and wear sites are not interchangeable.",
+    "A per-1,000-step figure is a straight-line summary of a curve that flattens; it must not be multiplied up to large changes.",
+    "Includes people already at cardiovascular risk.",
+    "No curve points with intervals, so nobody is placed on this study."
+   ],
+   "wearer_metric": "steps_per_day",
+   "place_wearer": false,
+   "comparability": "No published curve points with intervals to place a value against.",
+   "verification": {
+    "route": "publisher abstract as held by Europe PMC / PubMed (full text not open; not read); corrigendum page read through a page-fetch summariser",
+    "source_url": "https://pubmed.ncbi.nlm.nih.gov/37555441/",
+    "evidence": "Abstract: \"Seventeen cohort studies with a total of 226 889 participants (generally healthy or patients at CV risk) with a median follow-up 7.1 years were included in the meta-analysis. A 1000-step increment was associated with a 15% decreased risk of all-cause mortality [hazard ratio (HR) 0.85; 95% confidence interval (CI) 0.81-0.91; P < 0.001], while a 500-step increment was associated with a 7% decrease in CV mortality (HR 0.93; 95% CI 0.91-0.95; P < 0.001).\" Corrigendum (https://academic.oup.com/eurjpc/article/30/18/2045/7244778): the all-cause cut-off had been given incorrectly as 3967 and is 3867.",
+    "result": "numbers matched; the corrigendum changes only the 3,967 to 3,867 cut-off, which the abstract already shows"
+   }
+  },
+  {
+   "id": "steps_cvd_paluch2023",
+   "outcome": "Cardiovascular disease events (fatal and non-fatal coronary heart disease, stroke, heart failure)",
+   "reference_level": "Lowest quartile of daily steps (median 1,985 steps per day)",
+   "ratio_type": "adjusted hazard ratio, 95% CI",
+   "points": [
+    {
+     "exposure": 1985,
+     "ratio": 1.0,
+     "lower": null,
+     "upper": null,
+     "label": "quartile 1 median (reference)"
+    },
+    {
+     "exposure": 4178,
+     "ratio": 0.81,
+     "lower": 0.71,
+     "upper": 0.93,
+     "label": "quartile 2 median"
+    },
+    {
+     "exposure": 6327,
+     "ratio": 0.67,
+     "lower": 0.58,
+     "upper": 0.78,
+     "label": "quartile 3 median"
+    },
+    {
+     "exposure": 10090,
+     "ratio": 0.57,
+     "lower": 0.45,
+     "upper": 0.74,
+     "label": "quartile 4 median"
+    }
+   ],
+   "other_reported": "By age (quartile medians for the age groups are not published, so these cannot be placed on a steps axis). Adults 60 and over, versus their lowest quartile: 0.80 (0.69 to 0.93), 0.62 (0.52 to 0.74), 0.51 (0.41 to 0.63). Adults under 60: 0.79 (0.46 to 1.35), 0.90 (0.64 to 1.25), 0.95 (0.61 to 1.48), none significant (313 events among 7,411 people).",
+   "strength_of_evidence": "Moderate for adults aged 60 and over; for adults under 60 the association was not statistically significant in the fully adjusted model. Observational.",
+   "caveats": [
+    "Observational: these are associations between groups of people, not the effect of changing the habit.",
+    "A hazard ratio compares groups in the study; it is not a personal risk and says nothing about one person's future.",
+    "The band counts steps at the wrist with its own algorithm; most study devices were worn at the waist, and counts from different devices and wear sites are not interchangeable.",
+    "The pooled curve is driven by older adults: in adults under 60 no significant association was found, so the all-ages points may not apply to a younger wearer.",
+    "Steps were measured once, for about a week.",
+    "Published range 1,985 to 10,090 steps; nothing is known from this curve outside it."
+   ],
+   "verification": {
+    "route": "NCBI E-utilities efetch (db=pmc) full-text XML (author manuscript)",
+    "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9839547/",
+    "evidence": "Table 2 (Overall CVD Events, 8 studies; median steps/d, n, events, HR): \"Q1 1985 | 5034 | 551 | 1\"; \"Q2 4178 | 5038 | 396 | 0.81 [0.71; 0.93]\"; \"Q3 6327 | 5043 | 312 | 0.67 [0.58; 0.78]\"; \"Q4 10090 | 5037 | 264 | 0.57 [0.45; 0.74]\". Abstract: \"Mean follow-up was 6.2 years (123,209 person-years), with 1,523 CVD events\"; age-specific ratios also in the abstract. Table 1 summary: \"5 devices (all Waist-Worn)\".",
+    "result": "all numbers in the earlier file matched"
+   },
+   "study": "paluch2023",
+   "status": "kept",
+   "exposure": {
+    "name": "Daily steps",
+    "unit": "steps per day (device-measured; all devices waist-worn)"
+   },
+   "population": "8 prospective studies; adults 18 and over, mean age 63.2 (SD 12.4), 52% women, more than 70% non-Hispanic White; 1,523 cardiovascular events",
+   "n": 20152,
+   "follow_up": "mean 6.2 years (range 2.8 to 12.6)",
+   "citation": "Paluch AE, Bajpai S, Ballin M, et al. Prospective Association of Daily Steps With Cardiovascular Disease: A Harmonized Meta-Analysis. Circulation 2023;147(2):122-131.",
+   "doi": "10.1161/CIRCULATIONAHA.122.061288",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9839547/",
+   "wearer_metric": "steps_per_day",
+   "place_wearer": true,
+   "comparability": "The band counts steps at the wrist with its own algorithm; most study devices were worn at the waist, and counts from different devices and wear sites are not interchangeable.",
+   "per_increment": []
+  },
+  {
+   "id": "steps_wrist_delpozocruz2022",
+   "study": "delpozocruz2022",
+   "status": "kept",
+   "exposure": {
+    "name": "Daily steps",
+    "unit": "steps per day (wrist-worn accelerometer, UK Biobank)"
+   },
+   "outcome": "All-cause, cardiovascular and cancer mortality; incident cardiovascular disease (per-2,000-step estimates only)",
+   "population": "UK Biobank adults aged 40 to 79, mean age 61 (SD 8), 55% female, 97% White; 2,179 deaths, 10,245 incident cardiovascular events",
+   "n": 78500,
+   "follow_up": "median 7 years",
+   "reference_level": "No hazard-ratio points are printed in the text; the paper gives the mean rate of change in the log hazard per 2,000 steps",
+   "ratio_type": "mean rate of change in the log relative hazard per 2,000 steps a day, 95% CI (as printed; not a hazard ratio and not converted)",
+   "points": [],
+   "per_increment": [
+    {
+     "increment": "+2,000 steps per day",
+     "outcome": "all-cause mortality",
+     "log_hazard_change": -0.08,
+     "lower": -0.11,
+     "upper": -0.06
+    },
+    {
+     "increment": "+2,000 steps per day",
+     "outcome": "cardiovascular mortality",
+     "log_hazard_change": -0.1,
+     "lower": -0.15,
+     "upper": -0.06
+    },
+    {
+     "increment": "+2,000 steps per day",
+     "outcome": "cancer mortality",
+     "log_hazard_change": -0.11,
+     "lower": -0.15,
+     "upper": -0.06
+    },
+    {
+     "increment": "+2,000 steps per day",
+     "outcome": "incident cardiovascular disease",
+     "log_hazard_change": -0.04,
+     "lower": -0.06,
+     "upper": -0.03
+    }
+   ],
+   "other_reported": "Associations were seen up to about 10,000 steps a day; the spline hazard ratios are in figures only and were not read as numbers. The Results text has sign slips in some intervals (for example '0.08; 95% CI, -0.11 to -0.06'); the abstract values are used.",
+   "citation": "del Pozo Cruz B, Ahmadi MN, Lee IM, Stamatakis E. Prospective Associations of Daily Step Counts and Intensity With Cancer and Cardiovascular Disease Incidence and Mortality and All-Cause Mortality. JAMA Intern Med 2022;182(11):1139-1148.",
+   "doi": "10.1001/jamainternmed.2022.4000",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9468953/",
+   "strength_of_evidence": "Moderate: one large cohort and the only wrist-worn steps study here; no hazard-ratio points were printed, so it supports direction only. Observational.",
+   "caveats": [
+    "Observational: these are associations between groups of people, not the effect of changing the habit.",
+    "These estimates compare groups in the study; they are not a personal risk and say nothing about one person's future.",
+    "Wrist-worn like the band, but a research device and step algorithm; the band is not calibrated against it.",
+    "UK Biobank volunteers are healthier and wealthier than the general population.",
+    "No curve points, so nobody is placed on this study."
+   ],
+   "wearer_metric": "steps_per_day",
+   "place_wearer": false,
+   "comparability": "No published curve points to place a value against.",
+   "verification": {
+    "route": "Europe PMC REST full-text XML",
+    "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9468953/",
+    "evidence": "Abstract, Results: \"The study population of 78 500 individuals (mean [SD] age, 61 [8] years; 43 418 [55%] females; 75 874 [97%] White individuals) was followed for a median of 7 years during which 1325 participants died of cancer and 664 of CVD (total deaths 2179). There were 10 245 incident CVD events ... More daily steps were associated with a lower risk of all-cause (MRC, -0.08; 95% CI, -0.11 to -0.06), CVD (MRC, -0.10; 95% CI, -0.15 to -0.06), and cancer mortality (MRC, 95% CI, -0.11; -0.15 to -0.06) for up to approximately 10 000 steps.\" Results: \"Increasing numbers of daily steps (MRC for each 2000 steps increment, -0.04; 95% CI, -0.03 to -0.06) ... were associated with lower CVD incidence\".",
+    "result": "numbers matched; cancer mortality estimate added"
+   }
+  },
+  {
+   "id": "mvpa_allcause_ekelund2019",
+   "study": "ekelund2019",
+   "status": "kept",
+   "exposure": {
+    "name": "Moderate-to-vigorous physical activity",
+    "unit": "quarters of minutes per day (hip-worn accelerometer counts)"
+   },
+   "outcome": "All-cause mortality",
+   "population": "8 cohorts (United States, Scandinavia, United Kingdom); adults 40 and over, mean age 62.6, 72.8% women; 2,149 deaths",
+   "n": 36383,
+   "follow_up": "median 5.8 years (range 3.0 to 14.5)",
+   "reference_level": "Least active quarter (the quarters' minute values are in a supplementary table that was not read)",
+   "ratio_type": "hazard ratio, 95% CI (model B)",
+   "points": [
+    {
+     "exposure": null,
+     "ratio": 1.0,
+     "lower": null,
+     "upper": null,
+     "label": "first quarter, least active (reference)"
+    },
+    {
+     "exposure": null,
+     "ratio": 0.64,
+     "lower": 0.55,
+     "upper": 0.74,
+     "label": "second quarter"
+    },
+    {
+     "exposure": null,
+     "ratio": 0.55,
+     "lower": 0.4,
+     "upper": 0.74,
+     "label": "third quarter"
+    },
+    {
+     "exposure": null,
+     "ratio": 0.52,
+     "lower": 0.43,
+     "upper": 0.61,
+     "label": "fourth quarter, most active"
+    }
+   ],
+   "other_reported": "Spline: the largest difference for moderate-to-vigorous activity, hazard ratio 0.39 (0.26 to 0.59), was at about 24 minutes a day, with no further difference above that.",
+   "citation": "Ekelund U, Tarp J, Steene-Johannessen J, et al. Dose-response associations between accelerometry measured physical activity and sedentary time and all cause mortality: systematic review and harmonised meta-analysis. BMJ 2019;366:l4570.",
+   "doi": "10.1136/bmj.l4570",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6699591/",
+   "strength_of_evidence": "Moderate: harmonised device-measured data from 8 cohorts; minute values depend entirely on the device and threshold; observational.",
+   "caveats": [
+    "Observational: these are associations between groups of people, not the effect of changing the habit.",
+    "A hazard ratio compares groups in the study; it is not a personal risk and says nothing about one person's future.",
+    "Hip-worn count thresholds; a wrist band's 'active minutes' are a different quantity and are not placed here.",
+    "Mostly older adults (mean age 62.6)."
+   ],
+   "wearer_metric": null,
+   "place_wearer": false,
+   "comparability": "The band export has no comparable activity-intensity minutes.",
+   "verification": {
+    "route": "Europe PMC REST full-text XML",
+    "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6699591/",
+    "evidence": "Abstract: \"individual level data from eight studies (n=36 383; mean age 62.6 years; 72.8% women), with median follow-up of 5.8 years (range 3.0-14.5 years) and 2149 (5.9%) deaths were analysed. ... for moderate-to-vigorous physical activity were 1.00, 0.64 (0.55 to 0.74), 0.55 (0.40 to 0.74), and 0.52 (0.43 to 0.61).\" Table 2 row \"Moderate to vigorous (min/d)\". Results: \"moderate-to-vigorous intensity physical activity (0.39, 0.26 to 0.59) were observed at about ... 24 min/day\".",
+    "result": "all numbers in the earlier file matched"
+   },
+   "per_increment": []
+  },
+  {
+   "id": "activity_allcause_garcia2023",
+   "outcome": "All-cause mortality",
+   "reference_level": "0 marginal MET-hours per week (inactive)",
+   "ratio_type": "relative risk, 95% CI",
+   "points": [
+    {
+     "exposure": 0,
+     "ratio": 1.0,
+     "lower": null,
+     "upper": null,
+     "label": "reference"
+    },
+    {
+     "exposure": 4.375,
+     "ratio": 0.77,
+     "lower": 0.73,
+     "upper": 0.8
+    },
+    {
+     "exposure": 8.75,
+     "ratio": 0.69,
+     "lower": 0.65,
+     "upper": 0.73
+    },
+    {
+     "exposure": 17.5,
+     "ratio": 0.66,
+     "lower": 0.62,
+     "upper": 0.7
+    }
+   ],
+   "caveats": [
+    "Observational: these are associations between groups of people, not the effect of changing the habit.",
+    "A relative risk compares groups in the study; it is not a personal risk and says nothing about one person's future.",
+    "Self-reported activity, with recall error.",
+    "Wrist-band minutes must not be mapped onto the 150-minutes-a-week axis; device minutes run far higher than self-report."
+   ],
+   "study": "garcia2023",
+   "status": "kept",
+   "exposure": {
+    "name": "Non-occupational physical activity (self-reported)",
+    "unit": "marginal MET-hours per week (8.75 is the authors' equivalent of 150 minutes a week of moderate activity)"
+   },
+   "population": "196 articles covering 94 cohorts; all-cause mortality: 163,415,543 person-years and 811,616 deaths",
+   "n": "more than 30 million (as printed; no exact count)",
+   "follow_up": "not a single figure; reported as person-years",
+   "citation": "Garcia L, Pearce M, Abbas A, et al. Non-occupational physical activity and risk of cardiovascular disease, cancer and mortality outcomes: a dose-response meta-analysis of large prospective studies. Br J Sports Med 2023;57(15):979-989.",
+   "doi": "10.1136/bjsports-2022-105669",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10423495/",
+   "strength_of_evidence": "Strong for an association (very large and consistent evidence base); exposure is self-reported; observational.",
+   "wearer_metric": null,
+   "place_wearer": false,
+   "comparability": "Self-reported leisure activity in MET-hours; nothing from the band maps onto this axis.",
+   "verification": {
+    "route": "Europe PMC REST full-text XML",
+    "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10423495/",
+    "evidence": "Table 1 (RR, 95% CI at 4.375 / 8.75 / 17.5 mMET-hours/week versus 0): \"All-cause mortality | 0.77(0.73 to 0.80) | 0.69(0.65 to 0.73) | 0.66(0.62 to 0.70)\"; mortality \"Total CVD | 0.81(0.77 to 0.85) | 0.71(0.66 to 0.77) | 0.65(0.60 to 0.71)\"; incidence \"Total CVD | 0.83(0.79 to 0.87) | 0.73(0.69 to 0.79) | 0.67(0.63 to 0.72)\". Abstract: \"196 articles were included, covering 94 cohorts with >30 million participants.\"",
+    "result": "all numbers in the earlier file matched"
+   },
+   "per_increment": [],
+   "other_reported": null
+  },
+  {
+   "id": "activity_cvdmortality_garcia2023",
+   "outcome": "Cardiovascular disease mortality",
+   "reference_level": "0 marginal MET-hours per week (inactive)",
+   "ratio_type": "relative risk, 95% CI",
+   "points": [
+    {
+     "exposure": 0,
+     "ratio": 1.0,
+     "lower": null,
+     "upper": null,
+     "label": "reference"
+    },
+    {
+     "exposure": 4.375,
+     "ratio": 0.81,
+     "lower": 0.77,
+     "upper": 0.85
+    },
+    {
+     "exposure": 8.75,
+     "ratio": 0.71,
+     "lower": 0.66,
+     "upper": 0.77
+    },
+    {
+     "exposure": 17.5,
+     "ratio": 0.65,
+     "lower": 0.6,
+     "upper": 0.71
+    }
+   ],
+   "caveats": [
+    "Observational: these are associations between groups of people, not the effect of changing the habit.",
+    "A relative risk compares groups in the study; it is not a personal risk and says nothing about one person's future.",
+    "Self-reported activity, with recall error.",
+    "Wrist-band minutes must not be mapped onto the 150-minutes-a-week axis; device minutes run far higher than self-report."
+   ],
+   "study": "garcia2023",
+   "status": "kept",
+   "exposure": {
+    "name": "Non-occupational physical activity (self-reported)",
+    "unit": "marginal MET-hours per week (8.75 is the authors' equivalent of 150 minutes a week of moderate activity)"
+   },
+   "population": "196 articles covering 94 cohorts; all-cause mortality: 163,415,543 person-years and 811,616 deaths",
+   "n": "more than 30 million (as printed; no exact count)",
+   "follow_up": "not a single figure; reported as person-years",
+   "citation": "Garcia L, Pearce M, Abbas A, et al. Non-occupational physical activity and risk of cardiovascular disease, cancer and mortality outcomes: a dose-response meta-analysis of large prospective studies. Br J Sports Med 2023;57(15):979-989.",
+   "doi": "10.1136/bjsports-2022-105669",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10423495/",
+   "strength_of_evidence": "Strong for an association (very large and consistent evidence base); exposure is self-reported; observational.",
+   "wearer_metric": null,
+   "place_wearer": false,
+   "comparability": "Self-reported leisure activity in MET-hours; nothing from the band maps onto this axis.",
+   "verification": {
+    "route": "Europe PMC REST full-text XML",
+    "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10423495/",
+    "evidence": "Table 1 (RR, 95% CI at 4.375 / 8.75 / 17.5 mMET-hours/week versus 0): \"All-cause mortality | 0.77(0.73 to 0.80) | 0.69(0.65 to 0.73) | 0.66(0.62 to 0.70)\"; mortality \"Total CVD | 0.81(0.77 to 0.85) | 0.71(0.66 to 0.77) | 0.65(0.60 to 0.71)\"; incidence \"Total CVD | 0.83(0.79 to 0.87) | 0.73(0.69 to 0.79) | 0.67(0.63 to 0.72)\". Abstract: \"196 articles were included, covering 94 cohorts with >30 million participants.\"",
+    "result": "all numbers in the earlier file matched"
+   },
+   "per_increment": [],
+   "other_reported": null
+  },
+  {
+   "id": "activity_cvdincidence_garcia2023",
+   "outcome": "Cardiovascular disease incidence (fatal and non-fatal)",
+   "reference_level": "0 marginal MET-hours per week (inactive)",
+   "ratio_type": "relative risk, 95% CI",
+   "points": [
+    {
+     "exposure": 0,
+     "ratio": 1.0,
+     "lower": null,
+     "upper": null,
+     "label": "reference"
+    },
+    {
+     "exposure": 4.375,
+     "ratio": 0.83,
+     "lower": 0.79,
+     "upper": 0.87
+    },
+    {
+     "exposure": 8.75,
+     "ratio": 0.73,
+     "lower": 0.69,
+     "upper": 0.79
+    },
+    {
+     "exposure": 17.5,
+     "ratio": 0.67,
+     "lower": 0.63,
+     "upper": 0.72
+    }
+   ],
+   "caveats": [
+    "Observational: these are associations between groups of people, not the effect of changing the habit.",
+    "A relative risk compares groups in the study; it is not a personal risk and says nothing about one person's future.",
+    "Self-reported activity, with recall error.",
+    "Wrist-band minutes must not be mapped onto the 150-minutes-a-week axis; device minutes run far higher than self-report."
+   ],
+   "study": "garcia2023",
+   "status": "kept",
+   "exposure": {
+    "name": "Non-occupational physical activity (self-reported)",
+    "unit": "marginal MET-hours per week (8.75 is the authors' equivalent of 150 minutes a week of moderate activity)"
+   },
+   "population": "196 articles covering 94 cohorts; all-cause mortality: 163,415,543 person-years and 811,616 deaths",
+   "n": "more than 30 million (as printed; no exact count)",
+   "follow_up": "not a single figure; reported as person-years",
+   "citation": "Garcia L, Pearce M, Abbas A, et al. Non-occupational physical activity and risk of cardiovascular disease, cancer and mortality outcomes: a dose-response meta-analysis of large prospective studies. Br J Sports Med 2023;57(15):979-989.",
+   "doi": "10.1136/bjsports-2022-105669",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10423495/",
+   "strength_of_evidence": "Strong for an association (very large and consistent evidence base); exposure is self-reported; observational.",
+   "wearer_metric": null,
+   "place_wearer": false,
+   "comparability": "Self-reported leisure activity in MET-hours; nothing from the band maps onto this axis.",
+   "verification": {
+    "route": "Europe PMC REST full-text XML",
+    "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10423495/",
+    "evidence": "Table 1 (RR, 95% CI at 4.375 / 8.75 / 17.5 mMET-hours/week versus 0): \"All-cause mortality | 0.77(0.73 to 0.80) | 0.69(0.65 to 0.73) | 0.66(0.62 to 0.70)\"; mortality \"Total CVD | 0.81(0.77 to 0.85) | 0.71(0.66 to 0.77) | 0.65(0.60 to 0.71)\"; incidence \"Total CVD | 0.83(0.79 to 0.87) | 0.73(0.69 to 0.79) | 0.67(0.63 to 0.72)\". Abstract: \"196 articles were included, covering 94 cohorts with >30 million participants.\"",
+    "result": "all numbers in the earlier file matched"
+   },
+   "per_increment": [],
+   "other_reported": null
+  },
+  {
+   "id": "activity_moderate_cvd_ramakrishnan2021",
+   "outcome": "Incident cardiovascular disease (moderate-intensity activity)",
+   "reference_level": "Lowest quarter of moderate-intensity activity",
+   "ratio_type": "adjusted hazard ratio, 95% CI (corrected values)",
+   "points": [
+    {
+     "exposure": null,
+     "ratio": 1.0,
+     "lower": null,
+     "upper": null,
+     "label": "lowest quarter (reference)"
+    },
+    {
+     "exposure": null,
+     "ratio": 0.79,
+     "lower": 0.73,
+     "upper": 0.86,
+     "label": "second quarter"
+    },
+    {
+     "exposure": null,
+     "ratio": 0.7,
+     "lower": 0.64,
+     "upper": 0.76,
+     "label": "third quarter"
+    },
+    {
+     "exposure": null,
+     "ratio": 0.58,
+     "lower": 0.53,
+     "upper": 0.65,
+     "label": "highest quarter"
+    }
+   ],
+   "caveats": [
+    "Observational: these are associations between groups of people, not the effect of changing the habit.",
+    "A hazard ratio compares groups in the study; it is not a personal risk and says nothing about one person's future.",
+    "Intensity comes from a raw-acceleration threshold specific to this study; quarter cut-points are in a figure and were not read.",
+    "Short follow-up (median 5.2 years)."
+   ],
+   "study": "ramakrishnan2021",
+   "status": "corrected",
+   "exposure": {
+    "name": "Device-measured physical activity",
+    "unit": "quarters of minutes per week (wrist-worn accelerometer, UK Biobank)"
+   },
+   "population": "UK Biobank adults without prior cardiovascular disease; 3,617 incident cases",
+   "n": 90211,
+   "follow_up": "median 5.2 years (IQR 1.2)",
+   "citation": "Ramakrishnan R, Doherty A, Smith-Byrne K, et al. Accelerometer measured physical activity and the incidence of cardiovascular disease: Evidence from the UK Biobank cohort study. PLoS Med 2021;18(1):e1003487. Correction: PLoS Med 2021;18(9):e1003809.",
+   "doi": "10.1371/journal.pmed.1003487",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8480986/",
+   "strength_of_evidence": "Moderate: one large cohort; the published correction weakened every ratio after an age-adjustment coding error was fixed; observational.",
+   "wearer_metric": null,
+   "place_wearer": false,
+   "comparability": "The band export has no comparable activity-intensity minutes.",
+   "verification": {
+    "route": "Europe PMC REST full-text XML (article PMC7802951 and correction PMC8480986)",
+    "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8480986/",
+    "evidence": "Correction notice: \"the authors became aware of a coding error due to which there was an underadjustment for age. ... The correct sentence is: Hazard ratios (HRs) and 95% confidence intervals for increasing quarters of the PA distribution relative to the lowest fourth were for moderate-intensity PA : 0.79 (0.73, 0.86), 0.70 (0.64, 0.76), and 0.58 (0.53, 0.65); for vigorous-intensity PA : 0.79 (0.72, 0.86), 0.65 (0.59,0.72), and 0.56 (0.50,0.62)\". Original article, abstract: \"PA was associated with 3,617 incident CVD cases during 440,004 person-years of follow-up (median (interquartile range [IQR]): 5.2 (1.2) years)\"; Results: \"For the 90,211 participants included in the current study\".",
+    "result": "CORRECTED: the earlier file carried the pre-correction ratios (moderate 0.71, 0.59, 0.46; vigorous 0.70, 0.54, 0.41)"
+   },
+   "per_increment": [],
+   "other_reported": null
+  },
+  {
+   "id": "activity_vigorous_cvd_ramakrishnan2021",
+   "outcome": "Incident cardiovascular disease (vigorous-intensity activity)",
+   "reference_level": "Lowest quarter of vigorous-intensity activity",
+   "ratio_type": "adjusted hazard ratio, 95% CI (corrected values)",
+   "points": [
+    {
+     "exposure": null,
+     "ratio": 1.0,
+     "lower": null,
+     "upper": null,
+     "label": "lowest quarter (reference)"
+    },
+    {
+     "exposure": null,
+     "ratio": 0.79,
+     "lower": 0.72,
+     "upper": 0.86,
+     "label": "second quarter"
+    },
+    {
+     "exposure": null,
+     "ratio": 0.65,
+     "lower": 0.59,
+     "upper": 0.72,
+     "label": "third quarter"
+    },
+    {
+     "exposure": null,
+     "ratio": 0.56,
+     "lower": 0.5,
+     "upper": 0.62,
+     "label": "highest quarter"
+    }
+   ],
+   "caveats": [
+    "Observational: these are associations between groups of people, not the effect of changing the habit.",
+    "A hazard ratio compares groups in the study; it is not a personal risk and says nothing about one person's future.",
+    "Intensity comes from a raw-acceleration threshold specific to this study; quarter cut-points are in a figure and were not read.",
+    "Short follow-up (median 5.2 years)."
+   ],
+   "study": "ramakrishnan2021",
+   "status": "corrected",
+   "exposure": {
+    "name": "Device-measured physical activity",
+    "unit": "quarters of minutes per week (wrist-worn accelerometer, UK Biobank)"
+   },
+   "population": "UK Biobank adults without prior cardiovascular disease; 3,617 incident cases",
+   "n": 90211,
+   "follow_up": "median 5.2 years (IQR 1.2)",
+   "citation": "Ramakrishnan R, Doherty A, Smith-Byrne K, et al. Accelerometer measured physical activity and the incidence of cardiovascular disease: Evidence from the UK Biobank cohort study. PLoS Med 2021;18(1):e1003487. Correction: PLoS Med 2021;18(9):e1003809.",
+   "doi": "10.1371/journal.pmed.1003487",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8480986/",
+   "strength_of_evidence": "Moderate: one large cohort; the published correction weakened every ratio after an age-adjustment coding error was fixed; observational.",
+   "wearer_metric": null,
+   "place_wearer": false,
+   "comparability": "The band export has no comparable activity-intensity minutes.",
+   "verification": {
+    "route": "Europe PMC REST full-text XML (article PMC7802951 and correction PMC8480986)",
+    "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8480986/",
+    "evidence": "Correction notice: \"the authors became aware of a coding error due to which there was an underadjustment for age. ... The correct sentence is: Hazard ratios (HRs) and 95% confidence intervals for increasing quarters of the PA distribution relative to the lowest fourth were for moderate-intensity PA : 0.79 (0.73, 0.86), 0.70 (0.64, 0.76), and 0.58 (0.53, 0.65); for vigorous-intensity PA : 0.79 (0.72, 0.86), 0.65 (0.59,0.72), and 0.56 (0.50,0.62)\". Original article, abstract: \"PA was associated with 3,617 incident CVD cases during 440,004 person-years of follow-up (median (interquartile range [IQR]): 5.2 (1.2) years)\"; Results: \"For the 90,211 participants included in the current study\".",
+    "result": "CORRECTED: the earlier file carried the pre-correction ratios (moderate 0.71, 0.59, 0.46; vigorous 0.70, 0.54, 0.41)"
+   },
+   "per_increment": [],
+   "other_reported": null
+  },
+  {
+   "id": "sleepdur_allcause_yin2017",
+   "outcome": "All-cause mortality",
+   "reference_level": "7 hours per day",
+   "ratio_type": "relative risk, 95% CI (non-linear dose-response model)",
+   "points": [
+    {
+     "exposure": 3,
+     "ratio": 1.12,
+     "lower": 1.1,
+     "upper": 1.14
+    },
+    {
+     "exposure": 4,
+     "ratio": 1.08,
+     "lower": 1.06,
+     "upper": 1.09
+    },
+    {
+     "exposure": 5,
+     "ratio": 1.04,
+     "lower": 1.03,
+     "upper": 1.05
+    },
+    {
+     "exposure": 6,
+     "ratio": 1.01,
+     "lower": 1.0,
+     "upper": 1.01
+    },
+    {
+     "exposure": 7,
+     "ratio": 1.0,
+     "lower": null,
+     "upper": null,
+     "label": "reference"
+    },
+    {
+     "exposure": 8,
+     "ratio": 1.04,
+     "lower": 1.04,
+     "upper": 1.05
+    },
+    {
+     "exposure": 9,
+     "ratio": 1.15,
+     "lower": 1.14,
+     "upper": 1.16
+    },
+    {
+     "exposure": 10,
+     "ratio": 1.32,
+     "lower": 1.29,
+     "upper": 1.35
+    },
+    {
+     "exposure": 11,
+     "ratio": 1.53,
+     "lower": 1.47,
+     "upper": 1.59
+    }
+   ],
+   "per_increment": [
+    {
+     "increment": "each hour below 7",
+     "outcome": "all-cause mortality",
+     "ratio": 1.06,
+     "lower": 1.04,
+     "upper": 1.07
+    },
+    {
+     "increment": "each hour above 7",
+     "outcome": "all-cause mortality",
+     "ratio": 1.13,
+     "lower": 1.11,
+     "upper": 1.15
+    }
+   ],
+   "caveats": [
+    "Observational: these are associations between groups of people, not the effect of changing the habit.",
+    "A relative risk compares groups in the study; it is not a personal risk and says nothing about one person's future.",
+    "Self-reported sleep, not device-measured.",
+    "Narrow intervals reflect the huge pooled sample, not certainty about cause.",
+    "Disagrees with device-measured studies on long sleep; treat long sleep as unsettled."
+   ],
+   "study": "yin2017",
+   "status": "kept",
+   "exposure": {
+    "name": "Sleep duration (self-reported)",
+    "unit": "hours per day (questionnaire or interview in almost all studies)"
+   },
+   "population": "67 articles; 241,107 deaths and 58,919 cardiovascular cases; Europe, United States, Asia, Australia",
+   "n": 3582016,
+   "follow_up": "2.3 to 34 years across studies",
+   "citation": "Yin J, Jin X, Shan Z, et al. Relationship of Sleep Duration With All-Cause Mortality and Cardiovascular Events: A Systematic Review and Dose-Response Meta-Analysis of Prospective Cohort Studies. J Am Heart Assoc 2017;6(9):e005947.",
+   "doi": "10.1161/JAHA.117.005947",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5634263/",
+   "strength_of_evidence": "Strong for an association with self-reported sleep (very large pooled sample); the rise with long sleep is widely thought to reflect underlying illness; observational.",
+   "wearer_metric": "sleep_hours",
+   "place_wearer": false,
+   "comparability": "Self-reported hours are not the same quantity as wrist-measured sleep, so a band value is not placed on this axis. Device-measured studies (Windred 2024, Zhou 2024) do not show the long-sleep rise.",
+   "verification": {
+    "route": "Europe PMC REST full-text XML",
+    "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5634263/",
+    "evidence": "Table 2, 'Association Between Sleep Duration and All-Cause Mortality, Total CVD, CHD and Stroke From Non-Linear Dose-Response Analysis' (rows 3 h to 11 h; 7 h = 1.00), e.g. \"5 h | 1.04 (1.03-1.05) | 1.05 (1.03-1.08)\", \"9 h | 1.15 (1.14-1.16) | 1.16 (1.13-1.19)\". Results: \"a total of 3 582 016 participants, including 241 107 cases of all-cause mortality, 58 919 cases of total CVD ... The follow-up periods ranged from 2.3 to 34 years.\"",
+    "result": "all numbers in the earlier file matched"
+   },
+   "other_reported": null
+  },
+  {
+   "id": "sleepdur_cvd_yin2017",
+   "outcome": "Total cardiovascular disease",
+   "reference_level": "7 hours per day",
+   "ratio_type": "relative risk, 95% CI (non-linear dose-response model)",
+   "points": [
+    {
+     "exposure": 3,
+     "ratio": 1.14,
+     "lower": 1.09,
+     "upper": 1.19
+    },
+    {
+     "exposure": 4,
+     "ratio": 1.09,
+     "lower": 1.06,
+     "upper": 1.13
+    },
+    {
+     "exposure": 5,
+     "ratio": 1.05,
+     "lower": 1.03,
+     "upper": 1.08
+    },
+    {
+     "exposure": 6,
+     "ratio": 1.02,
+     "lower": 1.0,
+     "upper": 1.03
+    },
+    {
+     "exposure": 7,
+     "ratio": 1.0,
+     "lower": null,
+     "upper": null,
+     "label": "reference"
+    },
+    {
+     "exposure": 8,
+     "ratio": 1.03,
+     "lower": 1.02,
+     "upper": 1.05
+    },
+    {
+     "exposure": 9,
+     "ratio": 1.16,
+     "lower": 1.13,
+     "upper": 1.19
+    },
+    {
+     "exposure": 10,
+     "ratio": 1.37,
+     "lower": 1.29,
+     "upper": 1.45
+    }
+   ],
+   "per_increment": [
+    {
+     "increment": "each hour below 7",
+     "outcome": "total cardiovascular disease",
+     "ratio": 1.06,
+     "lower": 1.03,
+     "upper": 1.08
+    },
+    {
+     "increment": "each hour above 7",
+     "outcome": "total cardiovascular disease",
+     "ratio": 1.12,
+     "lower": 1.08,
+     "upper": 1.16
+    }
+   ],
+   "caveats": [
+    "Observational: these are associations between groups of people, not the effect of changing the habit.",
+    "A relative risk compares groups in the study; it is not a personal risk and says nothing about one person's future.",
+    "Self-reported sleep, not device-measured.",
+    "Narrow intervals reflect the huge pooled sample, not certainty about cause.",
+    "Disagrees with device-measured studies on long sleep; treat long sleep as unsettled."
+   ],
+   "study": "yin2017",
+   "status": "kept",
+   "exposure": {
+    "name": "Sleep duration (self-reported)",
+    "unit": "hours per day (questionnaire or interview in almost all studies)"
+   },
+   "population": "67 articles; 241,107 deaths and 58,919 cardiovascular cases; Europe, United States, Asia, Australia",
+   "n": 3582016,
+   "follow_up": "2.3 to 34 years across studies",
+   "citation": "Yin J, Jin X, Shan Z, et al. Relationship of Sleep Duration With All-Cause Mortality and Cardiovascular Events: A Systematic Review and Dose-Response Meta-Analysis of Prospective Cohort Studies. J Am Heart Assoc 2017;6(9):e005947.",
+   "doi": "10.1161/JAHA.117.005947",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5634263/",
+   "strength_of_evidence": "Strong for an association with self-reported sleep (very large pooled sample); the rise with long sleep is widely thought to reflect underlying illness; observational.",
+   "wearer_metric": "sleep_hours",
+   "place_wearer": false,
+   "comparability": "Self-reported hours are not the same quantity as wrist-measured sleep, so a band value is not placed on this axis. Device-measured studies (Windred 2024, Zhou 2024) do not show the long-sleep rise.",
+   "verification": {
+    "route": "Europe PMC REST full-text XML",
+    "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5634263/",
+    "evidence": "Table 2, 'Association Between Sleep Duration and All-Cause Mortality, Total CVD, CHD and Stroke From Non-Linear Dose-Response Analysis' (rows 3 h to 11 h; 7 h = 1.00), e.g. \"5 h | 1.04 (1.03-1.05) | 1.05 (1.03-1.08)\", \"9 h | 1.15 (1.14-1.16) | 1.16 (1.13-1.19)\". Results: \"a total of 3 582 016 participants, including 241 107 cases of all-cause mortality, 58 919 cases of total CVD ... The follow-up periods ranged from 2.3 to 34 years.\"",
+    "result": "all numbers in the earlier file matched"
+   },
+   "other_reported": null
+  },
+  {
+   "id": "sleepdur_allcause_windred2024",
+   "outcome": "All-cause mortality",
+   "reference_level": "Shortest fifth of sleepers (median 5.54 hours, range 0.48 to 6.02)",
+   "ratio_type": "hazard ratio, 95% CI (fully adjusted model)",
+   "points": [
+    {
+     "exposure": 5.54,
+     "ratio": 1.0,
+     "lower": null,
+     "upper": null,
+     "label": "lowest fifth, median (reference)",
+     "group_range": {
+      "low": 0.48,
+      "high": 6.02
+     }
+    },
+    {
+     "exposure": 6.34,
+     "ratio": 0.82,
+     "lower": 0.7,
+     "upper": 0.97,
+     "label": "second fifth, median",
+     "group_range": {
+      "low": 6.02,
+      "high": 6.59
+     }
+    },
+    {
+     "exposure": 6.82,
+     "ratio": 0.83,
+     "lower": 0.71,
+     "upper": 0.97,
+     "label": "middle fifth, median",
+     "group_range": {
+      "low": 6.59,
+      "high": 7.05
+     }
+    },
+    {
+     "exposure": 7.28,
+     "ratio": 0.76,
+     "lower": 0.65,
+     "upper": 0.9,
+     "label": "fourth fifth, median",
+     "group_range": {
+      "low": 7.05,
+      "high": 7.56
+     }
+    },
+    {
+     "exposure": 7.94,
+     "ratio": 0.76,
+     "lower": 0.65,
+     "upper": 0.89,
+     "label": "top fifth, median",
+     "group_range": {
+      "low": 7.56,
+      "high": 13.49
+     }
+    }
+   ],
+   "caveats": [
+    "Observational: these are associations between groups of people, not the effect of changing the habit.",
+    "A hazard ratio compares groups in the study; it is not a personal risk and says nothing about one person's future.",
+    "Sleep here was measured by a research wrist accelerometer and algorithm; the band's own sleep algorithm may give systematically different hours and times.",
+    "One week of measurement per person; UK Biobank volunteers are healthier than the general population.",
+    "Disagrees with the self-report meta-analysis (Yin 2017) on long sleep.",
+    "The ratios shown are from the fully adjusted model, which used 46,721 of the 60,977 people (1,426 deaths, 293 of them cardiometabolic; counts summed from the paper's table)."
+   ],
+   "status": "kept",
+   "exposure": {
+    "name": "Sleep duration (device-measured)",
+    "unit": "hours per night (wrist accelerometer, one week)"
+   },
+   "strength_of_evidence": "Moderate: one large cohort with device-measured sleep; few people slept long by device, so the long-sleep end is untested; observational.",
+   "wearer_metric": "sleep_hours",
+   "place_wearer": true,
+   "comparability": "Sleep here was measured by a research wrist accelerometer and algorithm; the band's own sleep algorithm may give systematically different hours and times.",
+   "verification": {
+    "route": "Europe PMC REST full-text XML",
+    "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10782501/",
+    "evidence": "Table 1, sleep duration by duration quintile: Median \"5.54 | 6.34 | 6.82 | 7.28 | 7.94\"; Range \"0.48-6.02 | 6.02-6.59 | 6.59-7.05 | 7.05-7.56 | 7.56-13.49\". Table 3 (duration), Full model, N = 46 721, all-cause: \"0.82 [0.70 to 0.97]\", \"0.83 [0.71 to 0.97]\", \"0.76 [0.65 to 0.90]\", \"0.76 [0.65 to 0.89]\"; cardiometabolic: \"0.73 [0.52 to 1.02]\", \"0.67 [0.47 to 0.95]\", \"0.59 [0.41 to 0.84]\", \"0.56 [0.39 to 0.80]\". Abstract: \"60 977 UK Biobank participants (62.8 +/- 7.8 years, 55.0% female ...) ... 1859 participants ... mean (+/-SD) follow-up of 6.30 +/- 0.83 years\".",
+    "result": "all numbers in the earlier file matched"
+   },
+   "study": "windred2024",
+   "population": "UK Biobank adults, age 62.8 (SD 7.8), 55.0% female, about 97% White; 1,859 deaths (377 cardiometabolic); fully adjusted models use 46,721 people",
+   "n": 60977,
+   "follow_up": "mean 6.30 years (SD 0.83)",
+   "citation": "Windred DP, Burns AC, Lane JM, et al. Sleep regularity is a stronger predictor of mortality risk than sleep duration: A prospective cohort study. Sleep 2024;47(1):zsad253.",
+   "doi": "10.1093/sleep/zsad253",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10782501/",
+   "per_increment": [],
+   "other_reported": null
+  },
+  {
+   "id": "sleepdur_cardiometabolic_windred2024",
+   "outcome": "Cardiometabolic mortality",
+   "reference_level": "Shortest fifth of sleepers (median 5.54 hours, range 0.48 to 6.02)",
+   "ratio_type": "hazard ratio, 95% CI (fully adjusted model)",
+   "points": [
+    {
+     "exposure": 5.54,
+     "ratio": 1.0,
+     "lower": null,
+     "upper": null,
+     "label": "lowest fifth, median (reference)",
+     "group_range": {
+      "low": 0.48,
+      "high": 6.02
+     }
+    },
+    {
+     "exposure": 6.34,
+     "ratio": 0.73,
+     "lower": 0.52,
+     "upper": 1.02,
+     "label": "second fifth, median",
+     "group_range": {
+      "low": 6.02,
+      "high": 6.59
+     }
+    },
+    {
+     "exposure": 6.82,
+     "ratio": 0.67,
+     "lower": 0.47,
+     "upper": 0.95,
+     "label": "middle fifth, median",
+     "group_range": {
+      "low": 6.59,
+      "high": 7.05
+     }
+    },
+    {
+     "exposure": 7.28,
+     "ratio": 0.59,
+     "lower": 0.41,
+     "upper": 0.84,
+     "label": "fourth fifth, median",
+     "group_range": {
+      "low": 7.05,
+      "high": 7.56
+     }
+    },
+    {
+     "exposure": 7.94,
+     "ratio": 0.56,
+     "lower": 0.39,
+     "upper": 0.8,
+     "label": "top fifth, median",
+     "group_range": {
+      "low": 7.56,
+      "high": 13.49
+     }
+    }
+   ],
+   "caveats": [
+    "Observational: these are associations between groups of people, not the effect of changing the habit.",
+    "A hazard ratio compares groups in the study; it is not a personal risk and says nothing about one person's future.",
+    "Sleep here was measured by a research wrist accelerometer and algorithm; the band's own sleep algorithm may give systematically different hours and times.",
+    "One week of measurement per person; UK Biobank volunteers are healthier than the general population.",
+    "Only 377 cardiometabolic deaths in the whole sample (293 in the fully adjusted model), so intervals are wide.",
+    "The ratios shown are from the fully adjusted model, which used 46,721 of the 60,977 people (1,426 deaths, 293 of them cardiometabolic; counts summed from the paper's table)."
+   ],
+   "status": "kept",
+   "exposure": {
+    "name": "Sleep duration (device-measured)",
+    "unit": "hours per night (wrist accelerometer, one week)"
+   },
+   "strength_of_evidence": "Moderate: one large cohort with device-measured sleep; few people slept long by device, so the long-sleep end is untested; observational.",
+   "wearer_metric": "sleep_hours",
+   "place_wearer": true,
+   "comparability": "Sleep here was measured by a research wrist accelerometer and algorithm; the band's own sleep algorithm may give systematically different hours and times.",
+   "verification": {
+    "route": "Europe PMC REST full-text XML",
+    "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10782501/",
+    "evidence": "Table 1, sleep duration by duration quintile: Median \"5.54 | 6.34 | 6.82 | 7.28 | 7.94\"; Range \"0.48-6.02 | 6.02-6.59 | 6.59-7.05 | 7.05-7.56 | 7.56-13.49\". Table 3 (duration), Full model, N = 46 721, all-cause: \"0.82 [0.70 to 0.97]\", \"0.83 [0.71 to 0.97]\", \"0.76 [0.65 to 0.90]\", \"0.76 [0.65 to 0.89]\"; cardiometabolic: \"0.73 [0.52 to 1.02]\", \"0.67 [0.47 to 0.95]\", \"0.59 [0.41 to 0.84]\", \"0.56 [0.39 to 0.80]\". Abstract: \"60 977 UK Biobank participants (62.8 +/- 7.8 years, 55.0% female ...) ... 1859 participants ... mean (+/-SD) follow-up of 6.30 +/- 0.83 years\".",
+    "result": "all numbers in the earlier file matched"
+   },
+   "study": "windred2024",
+   "population": "UK Biobank adults, age 62.8 (SD 7.8), 55.0% female, about 97% White; 1,859 deaths (377 cardiometabolic); fully adjusted models use 46,721 people",
+   "n": 60977,
+   "follow_up": "mean 6.30 years (SD 0.83)",
+   "citation": "Windred DP, Burns AC, Lane JM, et al. Sleep regularity is a stronger predictor of mortality risk than sleep duration: A prospective cohort study. Sleep 2024;47(1):zsad253.",
+   "doi": "10.1093/sleep/zsad253",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10782501/",
+   "per_increment": [],
+   "other_reported": null
+  },
+  {
+   "id": "sleepdur_cvd_zhou2024",
+   "outcome": "Incident cardiovascular disease",
+   "reference_level": "7 to 9 hours per day",
+   "ratio_type": "hazard ratio, 95% CI",
+   "points": [
+    {
+     "exposure": null,
+     "ratio": 1.06,
+     "lower": 1.02,
+     "upper": 1.1,
+     "label": "under 7 hours",
+     "category": {
+      "low": null,
+      "high": 7.0,
+      "low_inclusive": true,
+      "high_inclusive": false
+     }
+    },
+    {
+     "exposure": null,
+     "ratio": 1.0,
+     "lower": null,
+     "upper": null,
+     "label": "7 to 9 hours (reference)",
+     "category": {
+      "low": 7.0,
+      "high": 9.0,
+      "low_inclusive": true,
+      "high_inclusive": true
+     }
+    }
+   ],
+   "caveats": [
+    "Observational: these are associations between groups of people, not the effect of changing the habit.",
+    "A hazard ratio compares groups in the study; it is not a personal risk and says nothing about one person's future.",
+    "Sleep here was measured by a research wrist accelerometer and algorithm; the band's own sleep algorithm may give systematically different hours and times.",
+    "Abstract only.",
+    "Three broad categories: a value near 7 hours could change category from algorithm differences alone."
+   ],
+   "study": "zhou2024",
+   "status": "kept",
+   "exposure": {
+    "name": "Sleep duration (device-measured)",
+    "unit": "hours per day (wrist accelerometer, 7 days), in three categories"
+   },
+   "population": "UK Biobank adults, mean age 62.4 (SD 7.8), 56.4% female; 13,167 incident cardiovascular cases and 1,079 cardiovascular deaths",
+   "n": 92261,
+   "follow_up": "median 7.0 years",
+   "citation": "Zhou M, Liang YY, Ai S, et al. Associations of accelerometer-measured sleep duration with incident cardiovascular disease and cardiovascular mortality. Sleep 2024;47(11):zsae157.",
+   "doi": "10.1093/sleep/zsae157",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/38995667/",
+   "strength_of_evidence": "Moderate: one large cohort (the same UK Biobank accelerometer sample as Windred 2024, so not an independent replication); observational.",
+   "wearer_metric": "sleep_hours",
+   "place_wearer": true,
+   "comparability": "Sleep here was measured by a research wrist accelerometer and algorithm; the band's own sleep algorithm may give systematically different hours and times.",
+   "other_reported": "More than 9 hours a day was reported as not associated with higher risk; its ratio is not given in the abstract, so no ratio is entered for that range.",
+   "verification": {
+    "route": "publisher abstract as held by Europe PMC / PubMed (full text not open; not read)",
+    "source_url": "https://pubmed.ncbi.nlm.nih.gov/38995667/",
+    "evidence": "Abstract: \"A total of 92 261 participants (mean age: 62.4 +/- 7.8 years, 56.4% female) ... Sleep durations were categorized as <7 hours/day, 7-9 hours/day (reference), and >9 hours/day. ... During a median follow-up period of 7.0 years, a total of 13 167 participants developed CVD, and 1079 participants died of CVD. Compared with a sleep duration 7-9 hours/day, an accelerometer-measured sleep duration <7 hours/day but not >9 hours/day was associated with higher risks of incident CVD (HR 1.06, 95% CI: 1.02 to 1.10), CVD-related mortality (HR 1.29, 95% CI: 1.14 to 1.47)\".",
+    "result": "all numbers in the earlier file matched; full text is not open and was not read"
+   },
+   "per_increment": []
+  },
+  {
+   "id": "sleepdur_cvdmortality_zhou2024",
+   "outcome": "Cardiovascular mortality",
+   "reference_level": "7 to 9 hours per day",
+   "ratio_type": "hazard ratio, 95% CI",
+   "points": [
+    {
+     "exposure": null,
+     "ratio": 1.29,
+     "lower": 1.14,
+     "upper": 1.47,
+     "label": "under 7 hours",
+     "category": {
+      "low": null,
+      "high": 7.0,
+      "low_inclusive": true,
+      "high_inclusive": false
+     }
+    },
+    {
+     "exposure": null,
+     "ratio": 1.0,
+     "lower": null,
+     "upper": null,
+     "label": "7 to 9 hours (reference)",
+     "category": {
+      "low": 7.0,
+      "high": 9.0,
+      "low_inclusive": true,
+      "high_inclusive": true
+     }
+    }
+   ],
+   "caveats": [
+    "Observational: these are associations between groups of people, not the effect of changing the habit.",
+    "A hazard ratio compares groups in the study; it is not a personal risk and says nothing about one person's future.",
+    "Sleep here was measured by a research wrist accelerometer and algorithm; the band's own sleep algorithm may give systematically different hours and times.",
+    "Abstract only.",
+    "Three broad categories: a value near 7 hours could change category from algorithm differences alone."
+   ],
+   "study": "zhou2024",
+   "status": "kept",
+   "exposure": {
+    "name": "Sleep duration (device-measured)",
+    "unit": "hours per day (wrist accelerometer, 7 days), in three categories"
+   },
+   "population": "UK Biobank adults, mean age 62.4 (SD 7.8), 56.4% female; 13,167 incident cardiovascular cases and 1,079 cardiovascular deaths",
+   "n": 92261,
+   "follow_up": "median 7.0 years",
+   "citation": "Zhou M, Liang YY, Ai S, et al. Associations of accelerometer-measured sleep duration with incident cardiovascular disease and cardiovascular mortality. Sleep 2024;47(11):zsae157.",
+   "doi": "10.1093/sleep/zsae157",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/38995667/",
+   "strength_of_evidence": "Moderate: one large cohort (the same UK Biobank accelerometer sample as Windred 2024, so not an independent replication); observational.",
+   "wearer_metric": "sleep_hours",
+   "place_wearer": true,
+   "comparability": "Sleep here was measured by a research wrist accelerometer and algorithm; the band's own sleep algorithm may give systematically different hours and times.",
+   "other_reported": "More than 9 hours a day was reported as not associated with higher risk; its ratio is not given in the abstract, so no ratio is entered for that range.",
+   "verification": {
+    "route": "publisher abstract as held by Europe PMC / PubMed (full text not open; not read)",
+    "source_url": "https://pubmed.ncbi.nlm.nih.gov/38995667/",
+    "evidence": "Abstract: \"A total of 92 261 participants (mean age: 62.4 +/- 7.8 years, 56.4% female) ... Sleep durations were categorized as <7 hours/day, 7-9 hours/day (reference), and >9 hours/day. ... During a median follow-up period of 7.0 years, a total of 13 167 participants developed CVD, and 1079 participants died of CVD. Compared with a sleep duration 7-9 hours/day, an accelerometer-measured sleep duration <7 hours/day but not >9 hours/day was associated with higher risks of incident CVD (HR 1.06, 95% CI: 1.02 to 1.10), CVD-related mortality (HR 1.29, 95% CI: 1.14 to 1.47)\".",
+    "result": "all numbers in the earlier file matched; full text is not open and was not read"
+   },
+   "per_increment": []
+  },
+  {
+   "id": "sleepreg_allcause_windred2024",
+   "outcome": "All-cause mortality",
+   "reference_level": "Least regular fifth (median index 65.10, range 2.46 to 71.65)",
+   "ratio_type": "hazard ratio, 95% CI (fully adjusted model)",
+   "points": [
+    {
+     "exposure": 65.1,
+     "ratio": 1.0,
+     "lower": null,
+     "upper": null,
+     "label": "lowest fifth, median (reference)",
+     "group_range": {
+      "low": 2.46,
+      "high": 71.65
+     }
+    },
+    {
+     "exposure": 75.62,
+     "ratio": 0.8,
+     "lower": 0.69,
+     "upper": 0.93,
+     "label": "second fifth, median",
+     "group_range": {
+      "low": 71.65,
+      "high": 78.56
+     }
+    },
+    {
+     "exposure": 80.99,
+     "ratio": 0.75,
+     "lower": 0.64,
+     "upper": 0.88,
+     "label": "middle fifth, median",
+     "group_range": {
+      "low": 78.56,
+      "high": 83.16
+     }
+    },
+    {
+     "exposure": 85.22,
+     "ratio": 0.72,
+     "lower": 0.61,
+     "upper": 0.84,
+     "label": "fourth fifth, median",
+     "group_range": {
+      "low": 83.17,
+      "high": 87.31
+     }
+    },
+    {
+     "exposure": 89.8,
+     "ratio": 0.7,
+     "lower": 0.59,
+     "upper": 0.83,
+     "label": "top fifth, median",
+     "group_range": {
+      "low": 87.32,
+      "high": 98.53
+     }
+    }
+   ],
+   "caveats": [
+    "Observational: these are associations between groups of people, not the effect of changing the habit.",
+    "A hazard ratio compares groups in the study; it is not a personal risk and says nothing about one person's future.",
+    "The Sleep Regularity Index depends on the sleep/wake algorithm, the epoch length and how naps and night awakenings are handled. The band's index is computed from session start and end times only, so it is an approximation of the study's index.",
+    "Irregular sleep travels with shift work, illness and low income; adjustment is incomplete.",
+    "One week of measurement per person; UK Biobank volunteers.",
+    "The ratios shown are from the fully adjusted model, which used 46,721 of the 60,977 people (1,426 deaths, 293 of them cardiometabolic; counts summed from the paper's table)."
+   ],
+   "status": "kept",
+   "exposure": {
+    "name": "Sleep regularity",
+    "unit": "Sleep Regularity Index, 0 to 100 (wrist accelerometer, one week)"
+   },
+   "strength_of_evidence": "Moderate: one large cohort; device-measured; a second analysis (Chaput 2025) used the same cohort, so it is not an independent replication; observational.",
+   "wearer_metric": "sleep_regularity_index",
+   "place_wearer": true,
+   "comparability": "The Sleep Regularity Index depends on the sleep/wake algorithm, the epoch length and how naps and night awakenings are handled. The band's index is computed from session start and end times only, so it is an approximation of the study's index.",
+   "verification": {
+    "route": "Europe PMC REST full-text XML",
+    "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10782501/",
+    "evidence": "Table 1, SRI by regularity quintile: Median (IQR) \"65.10 (58.4-68.9) | 75.62 (73.8-77.2) | 80.99 (79.8-82.1) | 85.22 (84.2-86.3) | 89.80 (88.5-91.6)\"; Range \"2.46-71.65 | 71.65-78.56 | 78.56-83.16 | 83.17-87.31 | 87.32-98.53\". Table 2 (SRI), Full model, N = 46 721, all-cause: \"0.80 [0.69 to 0.93]\", \"0.75 [0.64 to 0.88]\", \"0.72 [0.61 to 0.84]\", \"0.70 [0.59 to 0.83]\"; cardiometabolic: \"0.78 [0.56 to 1.08]\", \"0.72 [0.51 to 1.01]\", \"0.69 [0.48 to 1.00]\", \"0.62 [0.42 to 0.91]\".",
+    "result": "all numbers in the earlier file matched"
+   },
+   "study": "windred2024",
+   "population": "UK Biobank adults, age 62.8 (SD 7.8), 55.0% female, about 97% White; 1,859 deaths (377 cardiometabolic); fully adjusted models use 46,721 people",
+   "n": 60977,
+   "follow_up": "mean 6.30 years (SD 0.83)",
+   "citation": "Windred DP, Burns AC, Lane JM, et al. Sleep regularity is a stronger predictor of mortality risk than sleep duration: A prospective cohort study. Sleep 2024;47(1):zsad253.",
+   "doi": "10.1093/sleep/zsad253",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10782501/",
+   "per_increment": [],
+   "other_reported": null
+  },
+  {
+   "id": "sleepreg_cardiometabolic_windred2024",
+   "outcome": "Cardiometabolic mortality",
+   "reference_level": "Least regular fifth (median index 65.10, range 2.46 to 71.65)",
+   "ratio_type": "hazard ratio, 95% CI (fully adjusted model)",
+   "points": [
+    {
+     "exposure": 65.1,
+     "ratio": 1.0,
+     "lower": null,
+     "upper": null,
+     "label": "lowest fifth, median (reference)",
+     "group_range": {
+      "low": 2.46,
+      "high": 71.65
+     }
+    },
+    {
+     "exposure": 75.62,
+     "ratio": 0.78,
+     "lower": 0.56,
+     "upper": 1.08,
+     "label": "second fifth, median",
+     "group_range": {
+      "low": 71.65,
+      "high": 78.56
+     }
+    },
+    {
+     "exposure": 80.99,
+     "ratio": 0.72,
+     "lower": 0.51,
+     "upper": 1.01,
+     "label": "middle fifth, median",
+     "group_range": {
+      "low": 78.56,
+      "high": 83.16
+     }
+    },
+    {
+     "exposure": 85.22,
+     "ratio": 0.69,
+     "lower": 0.48,
+     "upper": 1.0,
+     "label": "fourth fifth, median",
+     "group_range": {
+      "low": 83.17,
+      "high": 87.31
+     }
+    },
+    {
+     "exposure": 89.8,
+     "ratio": 0.62,
+     "lower": 0.42,
+     "upper": 0.91,
+     "label": "top fifth, median",
+     "group_range": {
+      "low": 87.32,
+      "high": 98.53
+     }
+    }
+   ],
+   "caveats": [
+    "Observational: these are associations between groups of people, not the effect of changing the habit.",
+    "A hazard ratio compares groups in the study; it is not a personal risk and says nothing about one person's future.",
+    "The Sleep Regularity Index depends on the sleep/wake algorithm, the epoch length and how naps and night awakenings are handled. The band's index is computed from session start and end times only, so it is an approximation of the study's index.",
+    "Irregular sleep travels with shift work, illness and low income; adjustment is incomplete.",
+    "One week of measurement per person; UK Biobank volunteers.",
+    "The top fifth differs significantly from the reference; the fourth fifth's interval ends at 1.00 (the paper marks it p < 0.05); the second and third fifths do not differ significantly. 377 cardiometabolic deaths in the whole sample, 293 in the fully adjusted model.",
+    "The ratios shown are from the fully adjusted model, which used 46,721 of the 60,977 people (1,426 deaths, 293 of them cardiometabolic; counts summed from the paper's table)."
+   ],
+   "status": "kept",
+   "exposure": {
+    "name": "Sleep regularity",
+    "unit": "Sleep Regularity Index, 0 to 100 (wrist accelerometer, one week)"
+   },
+   "strength_of_evidence": "Moderate: one large cohort; device-measured; a second analysis (Chaput 2025) used the same cohort, so it is not an independent replication; observational.",
+   "wearer_metric": "sleep_regularity_index",
+   "place_wearer": true,
+   "comparability": "The Sleep Regularity Index depends on the sleep/wake algorithm, the epoch length and how naps and night awakenings are handled. The band's index is computed from session start and end times only, so it is an approximation of the study's index.",
+   "verification": {
+    "route": "Europe PMC REST full-text XML",
+    "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10782501/",
+    "evidence": "Table 1, SRI by regularity quintile: Median (IQR) \"65.10 (58.4-68.9) | 75.62 (73.8-77.2) | 80.99 (79.8-82.1) | 85.22 (84.2-86.3) | 89.80 (88.5-91.6)\"; Range \"2.46-71.65 | 71.65-78.56 | 78.56-83.16 | 83.17-87.31 | 87.32-98.53\". Table 2 (SRI), Full model, N = 46 721, all-cause: \"0.80 [0.69 to 0.93]\", \"0.75 [0.64 to 0.88]\", \"0.72 [0.61 to 0.84]\", \"0.70 [0.59 to 0.83]\"; cardiometabolic: \"0.78 [0.56 to 1.08]\", \"0.72 [0.51 to 1.01]\", \"0.69 [0.48 to 1.00]\", \"0.62 [0.42 to 0.91]\".",
+    "result": "all numbers in the earlier file matched"
+   },
+   "study": "windred2024",
+   "population": "UK Biobank adults, age 62.8 (SD 7.8), 55.0% female, about 97% White; 1,859 deaths (377 cardiometabolic); fully adjusted models use 46,721 people",
+   "n": 60977,
+   "follow_up": "mean 6.30 years (SD 0.83)",
+   "citation": "Windred DP, Burns AC, Lane JM, et al. Sleep regularity is a stronger predictor of mortality risk than sleep duration: A prospective cohort study. Sleep 2024;47(1):zsad253.",
+   "doi": "10.1093/sleep/zsad253",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10782501/",
+   "per_increment": [],
+   "other_reported": null
+  },
+  {
+   "id": "sleepreg_mace_chaput2025",
+   "study": "chaput2025",
+   "status": "corrected",
+   "exposure": {
+    "name": "Sleep regularity",
+    "unit": "Sleep Regularity Index, 0 to 100 (wrist accelerometer, 7 days), in three categories"
+   },
+   "outcome": "Major adverse cardiovascular events (heart attack, heart failure, stroke; hospital and death records)",
+   "population": "UK Biobank adults aged 40 to 79, mean age 62.1 (SD 7.7), no earlier event and none in the first year; 4,887 events",
+   "n": 72269,
+   "follow_up": "mean 7.8 years (SD 1.3)",
+   "reference_level": "Regular sleepers (index above 87.3)",
+   "ratio_type": "hazard ratio, 95% CI",
+   "points": [
+    {
+     "exposure": null,
+     "ratio": 1.26,
+     "lower": 1.16,
+     "upper": 1.37,
+     "label": "irregular (index under 71.6)",
+     "category": {
+      "low": null,
+      "high": 71.6,
+      "low_inclusive": true,
+      "high_inclusive": false
+     }
+    },
+    {
+     "exposure": null,
+     "ratio": 1.08,
+     "lower": 1.01,
+     "upper": null,
+     "label": "moderately irregular (index 71.6 to 87.3)",
+     "category": {
+      "low": 71.6,
+      "high": 87.3,
+      "low_inclusive": true,
+      "high_inclusive": true
+     },
+     "upper_as_printed": 1.7,
+     "note": "The source prints the interval as 1.01 to 1.70 in both abstract and text. That upper bound is not consistent with an estimate of 1.08 and a lower bound of 1.01 and is probably a misprint, so it is withheld here rather than guessed."
+    },
+    {
+     "exposure": null,
+     "ratio": 1.0,
+     "lower": null,
+     "upper": null,
+     "label": "regular (index above 87.3, reference)",
+     "category": {
+      "low": 87.3,
+      "high": null,
+      "low_inclusive": false,
+      "high_inclusive": false
+     }
+    }
+   ],
+   "other_reported": "Continuous analysis: index 77.1 was associated with hazard ratio 0.85 (0.74 to 0.98) and the median index 80.8 with 0.82 (0.71 to 0.94), but the reference level of that curve is not stated in the text, so those two values are not entered as points.",
+   "citation": "Chaput JP, Biswas RK, Ahmadi M, et al. Sleep regularity and major adverse cardiovascular events: a device-based prospective study in 72 269 UK adults. J Epidemiol Community Health 2025;79(4):257-264.",
+   "doi": "10.1136/jech-2024-222795",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12066246/",
+   "strength_of_evidence": "Moderate: one large cohort, the same UK Biobank accelerometer sample as Windred 2024, so not an independent replication; observational.",
+   "caveats": [
+    "Observational: these are associations between groups of people, not the effect of changing the habit.",
+    "A hazard ratio compares groups in the study; it is not a personal risk and says nothing about one person's future.",
+    "The Sleep Regularity Index depends on the sleep/wake algorithm, the epoch length and how naps and night awakenings are handled. The band's index is computed from session start and end times only, so it is an approximation of the study's index.",
+    "The interval for the middle category is misprinted in the source and is withheld.",
+    "Three broad categories.",
+    "This study's index used only the longest sleep period of each day and did not count naps (stated in the paper's limitations); the Windred 2024 index did count naps. The band's index counts every recorded sleep session."
+   ],
+   "wearer_metric": "sleep_regularity_index",
+   "place_wearer": true,
+   "comparability": "The Sleep Regularity Index depends on the sleep/wake algorithm, the epoch length and how naps and night awakenings are handled. The band's index is computed from session start and end times only, so it is an approximation of the study's index.",
+   "verification": {
+    "route": "NCBI E-utilities efetch (db=pmc) full-text XML (author manuscript) and the published abstract held by Europe PMC",
+    "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12066246/",
+    "evidence": "Results: \"In multivariable-adjusted models, moderately irregular sleepers (HR 1.08, 95% CI 1.01 to 1.70) and irregular sleepers (HR 1.26, 95% CI 1.16 to 1.37) were at higher risk of MACE compared with regular sleepers\". Methods: \"irregular (SRI <71.6; percentile 0-25%), moderately irregular (SRI between 71.6 and 87.3; percentile 25-76%), and regular (SRI >87.3; percentile 76-100%)\"; \"The final analytical sample comprised 72 269 adults with a mean (SD) follow-up duration of 7.8 (1.3) years.\" Figure legend: \"All MACE (n=72 269, events: 4887)\".",
+    "result": "CORRECTED: ratios matched, but the middle category's upper bound (printed 1.70) is internally inconsistent and is now withheld (null) instead of charted"
+   },
+   "per_increment": []
+  },
+  {
+   "id": "sleeponset_cvd_nikbakhtian2021",
+   "study": "nikbakhtian2021",
+   "status": "kept",
+   "exposure": {
+    "name": "Sleep onset time",
+    "unit": "clock time of falling asleep (wrist accelerometer, 7 days), in four categories; category bounds are stored as hours counted from the evening's midnight (24.0 = midnight)"
+   },
+   "outcome": "Incident cardiovascular disease",
+   "population": "UK Biobank adults aged 43 to 79, mean age 61.4 (SD 7.8), 57.9% female, without prior cardiovascular disease, insomnia or sleep apnoea; 3,172 cases",
+   "n": 88026,
+   "follow_up": "mean 5.7 years (SD 0.49)",
+   "reference_level": "Sleep onset from 10:00 p.m. to 10:59 p.m.",
+   "ratio_type": "hazard ratio, 95% CI (fully adjusted model 2: age, sex, sleep duration, sleep irregularity, established cardiovascular risk factors)",
+   "points": [
+    {
+     "exposure": null,
+     "ratio": 1.24,
+     "lower": 1.1,
+     "upper": 1.39,
+     "label": "before 10:00 p.m.",
+     "category": {
+      "low": null,
+      "high": 22.0,
+      "low_inclusive": true,
+      "high_inclusive": false
+     }
+    },
+    {
+     "exposure": null,
+     "ratio": 1.0,
+     "lower": null,
+     "upper": null,
+     "label": "10:00 to 10:59 p.m. (reference)",
+     "category": {
+      "low": 22.0,
+      "high": 23.0,
+      "low_inclusive": true,
+      "high_inclusive": false
+     }
+    },
+    {
+     "exposure": null,
+     "ratio": 1.12,
+     "lower": 1.01,
+     "upper": 1.25,
+     "label": "11:00 to 11:59 p.m.",
+     "category": {
+      "low": 23.0,
+      "high": 24.0,
+      "low_inclusive": true,
+      "high_inclusive": false
+     }
+    },
+    {
+     "exposure": null,
+     "ratio": 1.25,
+     "lower": 1.02,
+     "upper": 1.52,
+     "label": "midnight or later",
+     "category": {
+      "low": 24.0,
+      "high": null,
+      "low_inclusive": true,
+      "high_inclusive": false
+     }
+    }
+   ],
+   "other_reported": "By sex (Table 3), versus 10:00 to 10:59 p.m. Women: before 10:00 p.m. 1.34 (1.11 to 1.61); 11:00 to 11:59 p.m. 1.18 (0.99 to 1.40); midnight or later 1.63 (1.20 to 2.21). Men: 1.17 (1.01 to 1.35); 1.08 (0.94 to 1.24); 1.05 (0.81 to 1.35).",
+   "citation": "Nikbakhtian S, Reed AB, Obika BD, et al. Accelerometer-derived sleep onset timing and cardiovascular disease incidence: a UK Biobank cohort study. Eur Heart J Digit Health 2021;2(4):658-666.",
+   "doi": "10.1093/ehjdh/ztab088",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9708010/",
+   "strength_of_evidence": "Weak to moderate: a single study in one cohort, one-hour categories, and the pattern is carried mostly by women; the authors say it does not show cause. Observational.",
+   "caveats": [
+    "Observational: these are associations between groups of people, not the effect of changing the habit.",
+    "A hazard ratio compares groups in the study; it is not a personal risk and says nothing about one person's future.",
+    "Sleep here was measured by a research wrist accelerometer and algorithm; the band's own sleep algorithm may give systematically different hours and times.",
+    "One-hour categories: a value near a boundary can change category from algorithm differences alone.",
+    "Chronotype, shift work and social schedule all influence bedtime and health.",
+    "In men only the earliest category differed significantly."
+   ],
+   "wearer_metric": "sleep_onset_clock",
+   "place_wearer": true,
+   "comparability": "Sleep here was measured by a research wrist accelerometer and algorithm; the band's own sleep algorithm may give systematically different hours and times.",
+   "verification": {
+    "route": "Europe PMC REST full-text XML",
+    "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9708010/",
+    "evidence": "Table 2, Fully adjusted Model 2: \">=12:00 a.m. ... 1.25 (1.02-1.52)\"; \"11:00 p.m.-11:59 p.m. ... 1.12 (1.01-1.25)\"; \"10:00 p.m.-10:59 p.m. | 1 (ref)\"; \"<10:00 p.m. ... 1.24 (1.10-1.39)\". Results: \"the study was conducted with 88 026 UKB participants. This included 51 214 (57.9%) females ... aged 43-79 ... (mean age 61.43 years +/- 7.8)\"; \"During follow-up (mean 5.7 +/- 0.49 years), there were 3172 participants (3.58%) who developed CVD\". Table 3 for the sex-specific ratios.",
+    "result": "all numbers in the earlier file matched"
+   },
+   "per_increment": []
+  },
+  {
+   "id": "rhr_allcause_zhang2016",
+   "outcome": "All-cause mortality",
+   "reference_level": "Each study's lowest heart-rate category",
+   "ratio_type": "relative risk, 95% CI",
+   "points": [
+    {
+     "exposure": null,
+     "ratio": 1.0,
+     "lower": null,
+     "upper": null,
+     "label": "lowest category (reference)"
+    },
+    {
+     "exposure": null,
+     "ratio": 1.12,
+     "lower": 1.07,
+     "upper": 1.17,
+     "label": "60 to 80 beats per minute",
+     "category": {
+      "low": 60,
+      "high": 80,
+      "low_inclusive": true,
+      "high_inclusive": true
+     }
+    },
+    {
+     "exposure": null,
+     "ratio": 1.45,
+     "lower": 1.34,
+     "upper": 1.57,
+     "label": "above 80 beats per minute",
+     "category": {
+      "low": 80,
+      "high": null,
+      "low_inclusive": false,
+      "high_inclusive": false
+     }
+    }
+   ],
+   "per_increment": [
+    {
+     "increment": "+10 beats per minute",
+     "outcome": "all-cause mortality",
+     "ratio": 1.09,
+     "lower": 1.07,
+     "upper": 1.12
+    },
+    {
+     "increment": "+10 beats per minute, corrected for publication bias (trim and fill)",
+     "outcome": "all-cause mortality",
+     "ratio": 1.04,
+     "lower": 1.02,
+     "upper": 1.06
+    }
+   ],
+   "caveats": [
+    "Observational: these are associations between groups of people, not the effect of changing the habit.",
+    "A relative risk compares groups in the study; it is not a personal risk and says nothing about one person's future.",
+    "A sleeping wrist reading is not a clinic reading: the studies measured this seated at rest in a clinic (or by ECG); the band's value is not placed on this curve.",
+    "The reference is each study's own lowest category, so the categories are not anchored to one number.",
+    "After correcting for publication bias the per-10-beats estimate falls from 1.09 to 1.04.",
+    "Resting heart rate is a marker of fitness, medication and illness; it is not shown to be a lever."
+   ],
+   "study": "zhang2016",
+   "status": "kept",
+   "exposure": {
+    "name": "Resting heart rate (clinic)",
+    "unit": "beats per minute, measured at rest by palpation, ECG or a blood-pressure device"
+   },
+   "population": "46 studies of the general population; all-cause: 1,246,203 people and 78,349 deaths; cardiovascular: 848,320 people and 25,800 deaths",
+   "n": 1246203,
+   "follow_up": "3 to 40 years across studies",
+   "citation": "Zhang D, Shen X, Qi X. Resting heart rate and all-cause and cardiovascular mortality in the general population: a meta-analysis. CMAJ 2016;188(3):E53-E63.",
+   "doi": "10.1503/cmaj.150535",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4754196/",
+   "strength_of_evidence": "Moderate for an association, with very high heterogeneity and publication bias that roughly halves the per-10-beats estimate; observational.",
+   "wearer_metric": null,
+   "place_wearer": false,
+   "comparability": "A sleeping wrist reading is not a clinic reading: the studies measured this seated at rest in a clinic (or by ECG); the band's value is not placed on this curve.",
+   "verification": {
+    "route": "publisher abstract as held by Europe PMC / PubMed (full text not open; not read); trim-and-fill, heterogeneity and follow-up values read from the PMC full text through a page-fetch summariser",
+    "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4754196/",
+    "evidence": "Abstract: \"A total of 46 studies were included in the meta-analysis, involving 1 246 203 patients and 78 349 deaths for all-cause mortality, and 848 320 patients and 25 800 deaths for cardiovascular mortality. The relative risk with 10 beats/min increment of resting heart rate was 1.09 (95% CI 1.07-1.12) for all-cause mortality and 1.08 (95% CI 1.06-1.10) for cardiovascular mortality. Compared with the lowest category, patients with a resting heart rate of 60-80 beats/min had a relative risk of 1.12 (95% CI 1.07-1.17) for all-cause mortality and 1.08 (95% CI 0.99-1.17) for cardiovascular mortality, and those with a resting heart rate of greater than 80 beats/min had a relative risk of 1.45 (95% CI 1.34-1.57) for all-cause mortality and 1.33 (95% CI 1.19-1.47) for cardiovascular mortality.\" Full text: \"the corrected effect with the trim-and-fill method was 1.04 (95% CI 1.02-1.06)\" (all-cause) and \"1.03 (95% CI 1.01-1.06)\" (cardiovascular); \"The follow-up duration ranged from 3 to 40 years.\"",
+    "result": "all numbers in the earlier file matched"
+   },
+   "other_reported": null
+  },
+  {
+   "id": "rhr_cvmortality_zhang2016",
+   "outcome": "Cardiovascular mortality",
+   "reference_level": "Each study's lowest heart-rate category",
+   "ratio_type": "relative risk, 95% CI",
+   "points": [
+    {
+     "exposure": null,
+     "ratio": 1.0,
+     "lower": null,
+     "upper": null,
+     "label": "lowest category (reference)"
+    },
+    {
+     "exposure": null,
+     "ratio": 1.08,
+     "lower": 0.99,
+     "upper": 1.17,
+     "label": "60 to 80 beats per minute",
+     "category": {
+      "low": 60,
+      "high": 80,
+      "low_inclusive": true,
+      "high_inclusive": true
+     }
+    },
+    {
+     "exposure": null,
+     "ratio": 1.33,
+     "lower": 1.19,
+     "upper": 1.47,
+     "label": "above 80 beats per minute",
+     "category": {
+      "low": 80,
+      "high": null,
+      "low_inclusive": false,
+      "high_inclusive": false
+     }
+    }
+   ],
+   "per_increment": [
+    {
+     "increment": "+10 beats per minute",
+     "outcome": "cardiovascular mortality",
+     "ratio": 1.08,
+     "lower": 1.06,
+     "upper": 1.1
+    },
+    {
+     "increment": "+10 beats per minute, corrected for publication bias (trim and fill)",
+     "outcome": "cardiovascular mortality",
+     "ratio": 1.03,
+     "lower": 1.01,
+     "upper": 1.06
+    }
+   ],
+   "caveats": [
+    "Observational: these are associations between groups of people, not the effect of changing the habit.",
+    "A relative risk compares groups in the study; it is not a personal risk and says nothing about one person's future.",
+    "A sleeping wrist reading is not a clinic reading: the studies measured this seated at rest in a clinic (or by ECG); the band's value is not placed on this curve.",
+    "The reference is each study's own lowest category, so the categories are not anchored to one number.",
+    "After correcting for publication bias the per-10-beats estimate falls from 1.08 to 1.03.",
+    "Resting heart rate is a marker of fitness, medication and illness; it is not shown to be a lever."
+   ],
+   "study": "zhang2016",
+   "status": "kept",
+   "exposure": {
+    "name": "Resting heart rate (clinic)",
+    "unit": "beats per minute, measured at rest by palpation, ECG or a blood-pressure device"
+   },
+   "population": "46 studies of the general population; all-cause: 1,246,203 people and 78,349 deaths; cardiovascular: 848,320 people and 25,800 deaths",
+   "n": 1246203,
+   "follow_up": "3 to 40 years across studies",
+   "citation": "Zhang D, Shen X, Qi X. Resting heart rate and all-cause and cardiovascular mortality in the general population: a meta-analysis. CMAJ 2016;188(3):E53-E63.",
+   "doi": "10.1503/cmaj.150535",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4754196/",
+   "strength_of_evidence": "Moderate for an association, with very high heterogeneity and publication bias that roughly halves the per-10-beats estimate; observational.",
+   "wearer_metric": null,
+   "place_wearer": false,
+   "comparability": "A sleeping wrist reading is not a clinic reading: the studies measured this seated at rest in a clinic (or by ECG); the band's value is not placed on this curve.",
+   "verification": {
+    "route": "publisher abstract as held by Europe PMC / PubMed (full text not open; not read); trim-and-fill, heterogeneity and follow-up values read from the PMC full text through a page-fetch summariser",
+    "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4754196/",
+    "evidence": "Abstract: \"A total of 46 studies were included in the meta-analysis, involving 1 246 203 patients and 78 349 deaths for all-cause mortality, and 848 320 patients and 25 800 deaths for cardiovascular mortality. The relative risk with 10 beats/min increment of resting heart rate was 1.09 (95% CI 1.07-1.12) for all-cause mortality and 1.08 (95% CI 1.06-1.10) for cardiovascular mortality. Compared with the lowest category, patients with a resting heart rate of 60-80 beats/min had a relative risk of 1.12 (95% CI 1.07-1.17) for all-cause mortality and 1.08 (95% CI 0.99-1.17) for cardiovascular mortality, and those with a resting heart rate of greater than 80 beats/min had a relative risk of 1.45 (95% CI 1.34-1.57) for all-cause mortality and 1.33 (95% CI 1.19-1.47) for cardiovascular mortality.\" Full text: \"the corrected effect with the trim-and-fill method was 1.04 (95% CI 1.02-1.06)\" (all-cause) and \"1.03 (95% CI 1.01-1.06)\" (cardiovascular); \"The follow-up duration ranged from 3 to 40 years.\"",
+    "result": "all numbers in the earlier file matched"
+   },
+   "other_reported": null
+  },
+  {
+   "id": "rhr_multi_aune2017",
+   "study": "aune2017",
+   "status": "kept",
+   "exposure": {
+    "name": "Resting heart rate (clinic)",
+    "unit": "beats per minute, measured at rest in each study"
+   },
+   "outcome": "All-cause mortality and cardiovascular outcomes (per-10-beats estimates only)",
+   "population": "87 prospective studies; the number of participants is not given in the abstract",
+   "n": null,
+   "follow_up": "not stated in the abstract",
+   "reference_level": "Per-increment estimates (no reference level)",
+   "ratio_type": "summary relative risk per 10 beats per minute, 95% CI",
+   "points": [],
+   "per_increment": [
+    {
+     "increment": "+10 beats per minute",
+     "outcome": "all-cause mortality (48 studies, I2 94.0%)",
+     "ratio": 1.17,
+     "lower": 1.14,
+     "upper": 1.19
+    },
+    {
+     "increment": "+10 beats per minute",
+     "outcome": "cardiovascular disease (35 studies, I2 84.3%)",
+     "ratio": 1.15,
+     "lower": 1.11,
+     "upper": 1.18
+    },
+    {
+     "increment": "+10 beats per minute",
+     "outcome": "coronary heart disease (31 studies, I2 61.9%)",
+     "ratio": 1.07,
+     "lower": 1.05,
+     "upper": 1.1
+    },
+    {
+     "increment": "+10 beats per minute",
+     "outcome": "total stroke (16 studies, I2 59.5%)",
+     "ratio": 1.06,
+     "lower": 1.02,
+     "upper": 1.1
+    },
+    {
+     "increment": "+10 beats per minute",
+     "outcome": "heart failure (8 studies, I2 74.5%)",
+     "ratio": 1.18,
+     "lower": 1.1,
+     "upper": 1.27
+    },
+    {
+     "increment": "+10 beats per minute",
+     "outcome": "atrial fibrillation (9 studies, I2 91.4%)",
+     "ratio": 0.97,
+     "lower": 0.92,
+     "upper": 1.02
+    }
+   ],
+   "citation": "Aune D, Sen A, o'Hartaigh B, et al. Resting heart rate and the risk of cardiovascular disease, total cancer, and all-cause mortality - A systematic review and dose-response meta-analysis of prospective studies. Nutr Metab Cardiovasc Dis 2017;27(6):504-517.",
+   "doi": "10.1016/j.numecd.2017.04.004",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/28552551/",
+   "strength_of_evidence": "Moderate for an association, with extreme heterogeneity between studies (I2 94% for mortality); observational.",
+   "caveats": [
+    "Observational: these are associations between groups of people, not the effect of changing the habit.",
+    "A relative risk compares groups in the study; it is not a personal risk and says nothing about one person's future.",
+    "A sleeping wrist reading is not a clinic reading: the studies measured this seated at rest in a clinic (or by ECG); the band's value is not placed on this curve.",
+    "Larger per-10-beats estimate than Zhang 2016 (1.17 against 1.09): the size of this association is not settled.",
+    "Abstract only."
+   ],
+   "wearer_metric": null,
+   "place_wearer": false,
+   "comparability": "A sleeping wrist reading is not a clinic reading: the studies measured this seated at rest in a clinic (or by ECG); the band's value is not placed on this curve.",
+   "verification": {
+    "route": "publisher abstract as held by Europe PMC / PubMed (full text not open; not read)",
+    "source_url": "https://pubmed.ncbi.nlm.nih.gov/28552551/",
+    "evidence": "Abstract: \"Eighty seven studies were included. The summary RR per 10 beats per minute increase in resting heart rate was 1.07 (95% CI: 1.05-1.10, I2 = 61.9%, n = 31) for coronary heart disease, ... 1.18 (95% CI: 1.10-1.27, I2 = 74.5%, n = 8) for heart failure, 0.97 (95% CI: 0.92-1.02, I2 = 91.4%, n = 9) for atrial fibrillation, 1.06 (95% CI: 1.02-1.10, I2 = 59.5%, n = 16) for total stroke, 1.15 (95% CI: 1.11-1.18, I2 = 84.3%, n = 35) for cardiovascular disease, ... and 1.17 (95% CI: 1.14-1.19, I2 = 94.0%, n = 48) for all-cause mortality.\"",
+    "result": "all numbers in the earlier file matched"
+   },
+   "other_reported": null
+  },
+  {
+   "id": "rhr_mortality_raisiestabragh2020",
+   "study": "raisiestabragh2020",
+   "status": "kept",
+   "exposure": {
+    "name": "Resting heart rate (clinic)",
+    "unit": "beats per minute, seated, from an automated blood-pressure monitor at the UK Biobank baseline visit"
+   },
+   "outcome": "All-cause mortality and cardiovascular mortality (per-10-beats estimates only)",
+   "population": "UK Biobank participants; 20,126 deaths",
+   "n": 502534,
+   "follow_up": "7 to 12 years (median 9.0 years for mortality)",
+   "reference_level": "Per-increment estimates (no reference level)",
+   "ratio_type": "hazard ratio (all-cause) and sub-distribution hazard ratio (cardiovascular) per 10 beats per minute, 95% CI",
+   "points": [],
+   "per_increment": [
+    {
+     "increment": "+10 beats per minute",
+     "outcome": "all-cause mortality, men",
+     "ratio": 1.22,
+     "lower": 1.2,
+     "upper": 1.24
+    },
+    {
+     "increment": "+10 beats per minute",
+     "outcome": "all-cause mortality, women",
+     "ratio": 1.19,
+     "lower": 1.16,
+     "upper": 1.22
+    },
+    {
+     "increment": "+10 beats per minute",
+     "outcome": "cardiovascular mortality, men",
+     "ratio": 1.17,
+     "lower": 1.13,
+     "upper": 1.21
+    },
+    {
+     "increment": "+10 beats per minute",
+     "outcome": "cardiovascular mortality, women",
+     "ratio": 1.14,
+     "lower": 1.07,
+     "upper": 1.22
+    }
+   ],
+   "citation": "Raisi-Estabragh Z, Cooper J, Judge R, et al. Age, sex and disease-specific associations between resting heart rate and cardiovascular mortality in the UK BIOBANK. PLoS One 2020;15(5):e0233898.",
+   "doi": "10.1371/journal.pone.0233898",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7259773/",
+   "strength_of_evidence": "Moderate: one very large cohort; observational.",
+   "caveats": [
+    "Observational: these are associations between groups of people, not the effect of changing the habit.",
+    "A hazard ratio compares groups in the study; it is not a personal risk and says nothing about one person's future.",
+    "A sleeping wrist reading is not a clinic reading: the studies measured this seated at rest in a clinic (or by ECG); the band's value is not placed on this curve.",
+    "Per-10-beats summaries only; no curve points."
+   ],
+   "wearer_metric": null,
+   "place_wearer": false,
+   "comparability": "A sleeping wrist reading is not a clinic reading: the studies measured this seated at rest in a clinic (or by ECG); the band's value is not placed on this curve.",
+   "verification": {
+    "route": "Europe PMC REST full-text XML",
+    "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7259773/",
+    "evidence": "Abstract: \"In men, for every 10bpm increase of RHR there was 22% (HR 1.22, CI 1.20 to 1.24, ...) greater hazard of all-cause and 17% (SHR 1.17, CI 1.13 to 1.21, ...) greater hazard of cardiovascular mortality; for women, corresponding figures were 19% (HR 1.19, CI 1.16 to 1.22, ...) and 14% (SHR 1.14, CI 1.07 to 1.22, ...)\"; \"502,534 individuals from the UK Biobank over 7-12 years of prospective follow-up\". Methods: measured \"using the Omron 705 IT electronic blood pressure monitor\", seated.",
+    "result": "all numbers in the earlier file matched (now read in the open full text rather than the abstract alone)"
+   },
+   "other_reported": null
+  },
+  {
+   "id": "hrv_firstcvd_hillebrand2013",
+   "study": "hillebrand2013",
+   "status": "kept",
+   "exposure": {
+    "name": "Heart rate variability (SDNN, ECG)",
+    "unit": "percentile of SDNN within the study populations"
+   },
+   "outcome": "First cardiovascular event (fatal or non-fatal)",
+   "population": "8 studies of people without known cardiovascular disease",
+   "n": 21988,
+   "follow_up": "not stated in the abstract",
+   "reference_level": "50th percentile of SDNN",
+   "ratio_type": "relative risk, 95% CI (meta-regression prediction)",
+   "points": [
+    {
+     "exposure": 10,
+     "ratio": 1.5,
+     "lower": 1.22,
+     "upper": 1.83,
+     "label": "10th percentile"
+    },
+    {
+     "exposure": 50,
+     "ratio": 1.0,
+     "lower": null,
+     "upper": null,
+     "label": "50th percentile (reference)"
+    },
+    {
+     "exposure": 90,
+     "ratio": 0.67,
+     "lower": 0.41,
+     "upper": 1.09,
+     "label": "90th percentile (not significant)"
+    }
+   ],
+   "other_reported": "Lowest versus highest level: SDNN 1.35 (1.10 to 1.67); low-frequency power 1.45 (1.12 to 1.87); high-frequency power 1.32 (0.96 to 1.81).",
+   "citation": "Hillebrand S, Gast KB, de Mutsert R, et al. Heart rate variability and first cardiovascular event in populations without known cardiovascular disease: meta-analysis and dose-response meta-regression. Europace 2013;15(5):742-749.",
+   "doi": "10.1093/europace/eus341",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/23370966/",
+   "strength_of_evidence": "Weak to moderate: 8 studies, older evidence, mixed recording lengths; observational.",
+   "caveats": [
+    "Observational: these are associations between groups of people, not the effect of changing the habit.",
+    "A relative risk compares groups in the study; it is not a personal risk and says nothing about one person's future.",
+    "The studies measured variability from an ECG (short clinic recordings or 24-hour recordings); the band gives an optical, sleeping value. A sleeping wrist reading is not a clinic reading, and the band's value is not placed on this curve.",
+    "The axis is a percentile within those ECG cohorts; a band value has no known percentile there.",
+    "Abstract only."
+   ],
+   "wearer_metric": null,
+   "place_wearer": false,
+   "comparability": "The studies measured variability from an ECG (short clinic recordings or 24-hour recordings); the band gives an optical, sleeping value. A sleeping wrist reading is not a clinic reading, and the band's value is not placed on this curve.",
+   "verification": {
+    "route": "publisher abstract as held by Europe PMC / PubMed (full text not open; not read)",
+    "source_url": "https://pubmed.ncbi.nlm.nih.gov/23370966/",
+    "evidence": "Abstract: \"Eight studies with a total number of 21 988 participants were included. The pooled relative risk (RR) comparing the lowest level to the highest level of SDNN was 1.35 (95% CI 1.10, 1.67). ... In a meta-regression, the predicted RR of incident CVD of the 10th and 90th HRV (SDNN) percentiles compared with the 50th percentile were 1.50 (95% CI 1.22, 1.83) and 0.67 (95% CI 0.41, 1.09).\"",
+    "result": "all numbers in the earlier file matched"
+   },
+   "per_increment": []
+  },
+  {
+   "id": "hrv_mortality_jarczok2022",
+   "study": "jarczok2022",
+   "status": "kept",
+   "exposure": {
+    "name": "Heart rate variability (RMSSD, 5-minute ECG)",
+    "unit": "lowest quarter versus the other three quarters"
+   },
+   "outcome": "Mortality (the review covers all-cause and cardiac mortality; the abstract does not say which this sub-analysis pooled)",
+   "population": "32 studies plus 2 individual-participant datasets, 37 samples; healthy and patient populations mixed",
+   "n": 38008,
+   "follow_up": "not stated in the abstract",
+   "reference_level": "The upper three quarters of 5-minute RMSSD",
+   "ratio_type": "hazard ratio, 95% CI",
+   "points": [
+    {
+     "exposure": null,
+     "ratio": 1.56,
+     "lower": 1.32,
+     "upper": 1.85,
+     "label": "lowest quarter of 5-minute RMSSD"
+    },
+    {
+     "exposure": null,
+     "ratio": 1.0,
+     "lower": null,
+     "upper": null,
+     "label": "other three quarters (reference)"
+    }
+   ],
+   "citation": "Jarczok MN, Weimer K, Braun C, et al. Heart rate variability in the prediction of mortality: A systematic review and meta-analysis of healthy and patient populations. Neurosci Biobehav Rev 2022;143:104907.",
+   "doi": "10.1016/j.neubiorev.2022.104907",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/36243195/",
+   "strength_of_evidence": "Weak to moderate for healthy people: the pooled studies mix patients with healthy populations; observational.",
+   "caveats": [
+    "Observational: these are associations between groups of people, not the effect of changing the habit.",
+    "A hazard ratio compares groups in the study; it is not a personal risk and says nothing about one person's future.",
+    "The studies measured variability from an ECG (short clinic recordings or 24-hour recordings); the band gives an optical, sleeping value. A sleeping wrist reading is not a clinic reading, and the band's value is not placed on this curve.",
+    "Includes patient populations, which enlarges the ratio compared with healthy people.",
+    "Abstract only; the quarter cut-points in milliseconds are not given."
+   ],
+   "wearer_metric": null,
+   "place_wearer": false,
+   "comparability": "The studies measured variability from an ECG (short clinic recordings or 24-hour recordings); the band gives an optical, sleeping value. A sleeping wrist reading is not a clinic reading, and the band's value is not placed on this curve.",
+   "verification": {
+    "route": "publisher abstract as held by Europe PMC / PubMed (full text not open; not read)",
+    "source_url": "https://pubmed.ncbi.nlm.nih.gov/36243195/",
+    "evidence": "Abstract: \"A total of 32 studies and two individual participant datasets (IPD) with 37 samples and 38,008 participants were included. ... Sub-analyses of studies comparing the lowest quartile of 5-min root mean square of successive differences (RMSSD) vs. the other quartiles yielded a combined HR of 1.56 (95% CI: 1.32-1.85).\"",
+    "result": "numbers matched; the abstract does not name the outcome of that sub-analysis beyond the review's mortality outcomes"
+   },
+   "per_increment": [],
+   "other_reported": null
+  },
+  {
+   "id": "hrv_mace_orini2023",
+   "outcome": "Major adverse cardiovascular events",
+   "reference_level": "Second to fourth fifths of RMSSD",
+   "ratio_type": "adjusted hazard ratio, 95% CI",
+   "points": [
+    {
+     "exposure": null,
+     "ratio": 1.29,
+     "lower": 1.1,
+     "upper": 1.51,
+     "label": "lowest fifth of RMSSD"
+    },
+    {
+     "exposure": null,
+     "ratio": 1.0,
+     "lower": null,
+     "upper": null,
+     "label": "second to fourth fifths (reference)"
+    }
+   ],
+   "caveats": [
+    "Observational: these are associations between groups of people, not the effect of changing the habit.",
+    "A hazard ratio compares groups in the study; it is not a personal risk and says nothing about one person's future.",
+    "The studies measured variability from an ECG (short clinic recordings or 24-hour recordings); the band gives an optical, sleeping value. A sleeping wrist reading is not a clinic reading, and the band's value is not placed on this curve.",
+    "The top fifth's ratios are in the supplement and were not read; the paper describes a U shape, so very high variability is not simply 'better'."
+   ],
+   "study": "orini2023",
+   "status": "kept",
+   "exposure": {
+    "name": "Heart rate variability (RMSSD, 15-second resting ECG)",
+    "unit": "fifths of RMSSD (millisecond cut-points are in the supplement, not read)"
+   },
+   "population": "UK Biobank adults without cardiovascular disease and in normal rhythm, median age 58 (the text gives 54% women; the abstract prints '64% male')",
+   "n": 51628,
+   "follow_up": "median 11.5 years (11.4 to 11.7)",
+   "citation": "Orini M, van Duijvenboden S, Young WJ, et al. Long-term association of ultra-short heart rate variability with cardiovascular events. Sci Rep 2023;13(1):18966.",
+   "doi": "10.1038/s41598-023-45988-2",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10624663/",
+   "strength_of_evidence": "Moderate: one large cohort, modest ratios, adjusted for resting heart rate; observational.",
+   "wearer_metric": null,
+   "place_wearer": false,
+   "comparability": "The studies measured variability from an ECG (short clinic recordings or 24-hour recordings); the band gives an optical, sleeping value. A sleeping wrist reading is not a clinic reading, and the band's value is not placed on this curve.",
+   "verification": {
+    "route": "Europe PMC REST full-text XML",
+    "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10624663/",
+    "evidence": "Results: \"Compared to individuals with RMSSD within the 2nd and 4th quintiles (reference group), those with RMSSD in the lowest quintile showed an adjusted hazard ratio of 1.29 [1.10-1.51], p < 0.01, for MACE, and 1.16 [1.01-1.34], p = 0.04, for mortality\"; \"usHRV was measured in 51,628 UKB participants without cardiovascular disease and showing normal sinus rhythm (54% women, aged 58 [50, 63]\"; \"After 11.5 (11.4-11.7) years\".",
+    "result": "ratios matched; note the paper's own abstract ('64% male') and text ('54% women') disagree on the sex split"
+   },
+   "per_increment": [],
+   "other_reported": null
+  },
+  {
+   "id": "hrv_allcause_orini2023",
+   "outcome": "All-cause mortality",
+   "reference_level": "Second to fourth fifths of RMSSD",
+   "ratio_type": "adjusted hazard ratio, 95% CI",
+   "points": [
+    {
+     "exposure": null,
+     "ratio": 1.16,
+     "lower": 1.01,
+     "upper": 1.34,
+     "label": "lowest fifth of RMSSD"
+    },
+    {
+     "exposure": null,
+     "ratio": 1.0,
+     "lower": null,
+     "upper": null,
+     "label": "second to fourth fifths (reference)"
+    }
+   ],
+   "caveats": [
+    "Observational: these are associations between groups of people, not the effect of changing the habit.",
+    "A hazard ratio compares groups in the study; it is not a personal risk and says nothing about one person's future.",
+    "The studies measured variability from an ECG (short clinic recordings or 24-hour recordings); the band gives an optical, sleeping value. A sleeping wrist reading is not a clinic reading, and the band's value is not placed on this curve.",
+    "The top fifth's ratios are in the supplement and were not read; the paper describes a U shape, so very high variability is not simply 'better'."
+   ],
+   "study": "orini2023",
+   "status": "kept",
+   "exposure": {
+    "name": "Heart rate variability (RMSSD, 15-second resting ECG)",
+    "unit": "fifths of RMSSD (millisecond cut-points are in the supplement, not read)"
+   },
+   "population": "UK Biobank adults without cardiovascular disease and in normal rhythm, median age 58 (the text gives 54% women; the abstract prints '64% male')",
+   "n": 51628,
+   "follow_up": "median 11.5 years (11.4 to 11.7)",
+   "citation": "Orini M, van Duijvenboden S, Young WJ, et al. Long-term association of ultra-short heart rate variability with cardiovascular events. Sci Rep 2023;13(1):18966.",
+   "doi": "10.1038/s41598-023-45988-2",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10624663/",
+   "strength_of_evidence": "Moderate: one large cohort, modest ratios, adjusted for resting heart rate; observational.",
+   "wearer_metric": null,
+   "place_wearer": false,
+   "comparability": "The studies measured variability from an ECG (short clinic recordings or 24-hour recordings); the band gives an optical, sleeping value. A sleeping wrist reading is not a clinic reading, and the band's value is not placed on this curve.",
+   "verification": {
+    "route": "Europe PMC REST full-text XML",
+    "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10624663/",
+    "evidence": "Results: \"Compared to individuals with RMSSD within the 2nd and 4th quintiles (reference group), those with RMSSD in the lowest quintile showed an adjusted hazard ratio of 1.29 [1.10-1.51], p < 0.01, for MACE, and 1.16 [1.01-1.34], p = 0.04, for mortality\"; \"usHRV was measured in 51,628 UKB participants without cardiovascular disease and showing normal sinus rhythm (54% women, aged 58 [50, 63]\"; \"After 11.5 (11.4-11.7) years\".",
+    "result": "ratios matched; note the paper's own abstract ('64% male') and text ('54% women') disagree on the sex split"
+   },
+   "per_increment": [],
+   "other_reported": null
+  },
+  {
+   "id": "hrv_nocturnal_cvd_berger2022",
+   "study": "berger2022",
+   "status": "kept",
+   "exposure": {
+    "name": "Night-time heart rate variability (sleep-laboratory ECG)",
+    "unit": "per 1 standard deviation of each index"
+   },
+   "outcome": "Incident cardiovascular disease (per-standard-deviation estimates only)",
+   "population": "HypnoLaus population cohort (Lausanne), 48.2% men, age 58 (SD 11), free of cardiovascular disease; 67 events",
+   "n": 1784,
+   "follow_up": "mean 4.1 years (SD 1.1)",
+   "reference_level": "Per-increment estimates (no reference level)",
+   "ratio_type": "hazard ratio per 1 standard deviation, 95% CI (fully adjusted)",
+   "points": [],
+   "per_increment": [
+    {
+     "increment": "+1 SD acceleration capacity",
+     "outcome": "incident cardiovascular disease",
+     "ratio": 1.59,
+     "lower": 1.17,
+     "upper": 2.16
+    },
+    {
+     "increment": "+1 SD deceleration capacity",
+     "outcome": "incident cardiovascular disease",
+     "ratio": 0.63,
+     "lower": 0.47,
+     "upper": 0.84
+    },
+    {
+     "increment": "+1 SD heart rate fragmentation",
+     "outcome": "incident cardiovascular disease",
+     "ratio": 1.41,
+     "lower": 1.11,
+     "upper": 1.78
+    }
+   ],
+   "other_reported": "These three were the only indices significantly associated after controlling the false discovery rate; the traditional time- and frequency-domain night-time measures (which include RMSSD) were not.",
+   "citation": "Berger M, Pichot V, Solelhac G, et al. Association between nocturnal heart rate variability and incident cardiovascular disease events: The HypnoLaus population-based study. Heart Rhythm 2022;19(4):632-639.",
+   "doi": "10.1016/j.hrthm.2021.11.033",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/34864166/",
+   "strength_of_evidence": "Weak: 67 events. It is the only night-time study here and it does not support a curve for the night-time RMSSD a band reports.",
+   "caveats": [
+    "Observational: these are associations between groups of people, not the effect of changing the habit.",
+    "A hazard ratio compares groups in the study; it is not a personal risk and says nothing about one person's future.",
+    "The studies measured variability from an ECG (short clinic recordings or 24-hour recordings); the band gives an optical, sleeping value. A sleeping wrist reading is not a clinic reading, and the band's value is not placed on this curve.",
+    "Very few events.",
+    "Abstract only.",
+    "Argues against reading long-term cardiovascular meaning into a band's night-time RMSSD."
+   ],
+   "wearer_metric": null,
+   "place_wearer": false,
+   "comparability": "The studies measured variability from an ECG (short clinic recordings or 24-hour recordings); the band gives an optical, sleeping value. A sleeping wrist reading is not a clinic reading, and the band's value is not placed on this curve.",
+   "verification": {
+    "route": "publisher abstract as held by Europe PMC / PubMed (full text not open; not read)",
+    "source_url": "https://pubmed.ncbi.nlm.nih.gov/34864166/",
+    "evidence": "Abstract: \"A total of 1784 participants (48.2% men; 58 +/- 11 years) from the HypnoLaus population-based cohort free of CVD at baseline were included. ... Sixty-seven participants (3.8%) developed CVD over mean follow-up of 4.1 +/- 1.1 years. In a fully adjusted model, AC (hazard ratio per 1-SD increase; 95% confidence interval: 1.59; 1.17-2.16; P = .004), DC (0.63; 0.47-0.84; P = .002), and HRF (1.41; 1.11-1.78; P = .005) were the only HRV metrics significantly associated with incident CVD events after controlling for false discovery rate.\"",
+    "result": "all numbers in the earlier file matched"
+   }
+  }
+ ],
+ "dropped": [
+  {
+   "id": "steps_multi_ding2025",
+   "citation": "Ding D, Nguyen B, Nau T, et al. Daily steps and health outcomes in adults: a systematic review and dose-response meta-analysis. Lancet Public Health 2025;10(8):e668-e681.",
+   "doi": "10.1016/S2468-2667(25)00164-1",
+   "reason": "A published correction exists (Lancet Public Health 2025;10(9):e731, doi 10.1016/S2468-2667(25)00199-9) and could not be opened (publisher pages returned HTTP 403), and the full text was blocked as well. The abstract's values (7,000 versus 2,000 steps a day: all-cause mortality 0.53, 0.46 to 0.60) were seen, but whether the correction changed them is unknown, so they are not served.",
+   "to_reinstate": "Read the one-page correction notice and the dose-response table in the full text."
+  },
+  {
+   "id": "sleepdur_allcause_device_liang2023",
+   "citation": "Liang YY, Ai S, Xue H, et al. Joint Associations of Device-Measured Sleep Duration and Efficiency With All-Cause and Cause-Specific Mortality. J Gerontol A Biol Sci Med Sci 2023;78(9):1717-1724.",
+   "doi": "10.1093/gerona/glad108",
+   "reason": "The reference level could not be verified: the abstract gives ratios for 'short' (1.27, 1.11 to 1.45) and 'long' (1.16, 1.06 to 1.28) sleep without saying what hours count as short, normal or long, and the full text is not open.",
+   "to_reinstate": "Read the Methods for the category cut-offs."
+  }
+ ],
+ "independent_check": {
+  "date": "2026-12-06",
+  "by": "a second, independent verifier that did not build this file",
+  "method": "Re-fetched every paper (open full text as XML for 12, the PMC page for Zhang 2016, the abstract held by Europe PMC for 7) and searched the source text for each ratio together with its interval; then read population, exposure, outcome and reference level in the text for Paluch 2022, Stens 2023, Paluch 2023, Windred 2024, Zhou 2024, Chaput 2025, Nikbakhtian 2021 and Ramakrishnan 2021 with its correction.",
+  "result": "All 102 ratio-and-interval entries (curve points and per-increment estimates) were found in the sources as written here. No ratio was removed.",
+  "changes_made": [
+   "A caveat on the Zhang 2016 cardiovascular curve quoted the all-cause figures (1.09 to 1.04); it now gives that curve's own figures (1.08 to 1.03).",
+   "Curves that report a relative risk or a log-hazard change no longer call it a hazard ratio in their second caveat.",
+   "The four Windred 2024 curves now say that their ratios come from the fully adjusted model on 46,721 of the 60,977 people, with the event counts in that subset.",
+   "The Windred regularity caveat about which fifths differ significantly now matches the paper's table.",
+   "Chaput 2025 now says that its regularity index did not count naps.",
+   "Paluch 2022 'other_reported' is worded as an association.",
+   "Yin 2017 'comparability' no longer makes an unsourced claim about self-reported hours."
+  ],
+  "still_not_checked": [
+   "Supplementary tables, figures and spline curves.",
+   "Full text of Stens 2023, Banach 2023, Zhou 2024, Aune 2017, Hillebrand 2013, Jarczok 2022 and Berger 2022 (abstract only).",
+   "The Ding 2025 correction notice (the paper stays dropped).",
+   "Whether the band's steps, sleep hours, onset time or regularity index agree with any study device."
+  ]
+ }
+}

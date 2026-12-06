@@ -26,6 +26,7 @@ struct SensrCalmApp: App {
     var body: some Scene {
         WindowGroup {
             RootView()
+                .preferredColorScheme(.light)   // SPEC section 9: the paper theme is light only
         }
     }
 

@@ -29,7 +29,7 @@
  "not_checked": [
   "Supplementary tables and figure-only spline values were not read for any paper.",
   "Full text was not open for Stens 2023, Banach 2023, Zhou 2024, Aune 2017, Hillebrand 2013, Jarczok 2022 and Berger 2022: only the abstract's numbers are served for those.",
-  "Zhang 2016 full text and the Banach corrigendum were read through a page-fetch tool that summarises pages; their headline numbers were also read directly in the abstracts.",
+  "The Banach corrigendum was read through a page-fetch tool that summarises pages (the corrected cut-off, 3,867, is also what the abstract held by Europe PMC shows). The Zhang 2016 trim-and-fill and follow-up values were first read that way and were then confirmed in the raw text of the PMC page by the second check.",
   "Erratum and retraction links were checked in Europe PMC metadata for all 22 papers on 2026-12-06 (three had one: Ramakrishnan 2021, Banach 2023, Ding 2025); notices published elsewhere or later would be missed.",
   "No search was made for newer studies; this is a check of the earlier list, not a fresh review.",
   "The band's step, sleep and regularity algorithms have not been compared with any study device."
@@ -70,7 +70,7 @@
      "label": "quartile 4 median"
     }
    ],
-   "other_reported": "Splines (figure only, not read as numbers): risk fell with more steps until about 6,000 to 8,000 a day in adults aged 60 and over and about 8,000 to 10,000 a day in adults under 60 (age interaction p=0.012).",
+   "other_reported": "Splines (figure only, not read as numbers): the hazard ratio was progressively lower at higher step counts up to about 6,000 to 8,000 a day in adults aged 60 and over and about 8,000 to 10,000 a day in adults under 60 (age interaction p=0.012).",
    "strength_of_evidence": "Moderate to strong for an association: 15 cohorts, device-measured steps, consistent direction; observational, so not proof that walking more causes the difference.",
    "caveats": [
     "Observational: these are associations between groups of people, not the effect of changing the habit.",
@@ -397,7 +397,7 @@
    "strength_of_evidence": "Moderate: one large cohort and the only wrist-worn steps study here; no hazard-ratio points were printed, so it supports direction only. Observational.",
    "caveats": [
     "Observational: these are associations between groups of people, not the effect of changing the habit.",
-    "A hazard ratio compares groups in the study; it is not a personal risk and says nothing about one person's future.",
+    "These estimates compare groups in the study; they are not a personal risk and say nothing about one person's future.",
     "Wrist-worn like the band, but a research device and step algorithm; the band is not calibrated against it.",
     "UK Biobank volunteers are healthier and wealthier than the general population.",
     "No curve points, so nobody is placed on this study."
@@ -512,7 +512,7 @@
    ],
    "caveats": [
     "Observational: these are associations between groups of people, not the effect of changing the habit.",
-    "A hazard ratio compares groups in the study; it is not a personal risk and says nothing about one person's future.",
+    "A relative risk compares groups in the study; it is not a personal risk and says nothing about one person's future.",
     "Self-reported activity, with recall error.",
     "Wrist-band minutes must not be mapped onto the 150-minutes-a-week axis; device minutes run far higher than self-report."
    ],
@@ -575,7 +575,7 @@
    ],
    "caveats": [
     "Observational: these are associations between groups of people, not the effect of changing the habit.",
-    "A hazard ratio compares groups in the study; it is not a personal risk and says nothing about one person's future.",
+    "A relative risk compares groups in the study; it is not a personal risk and says nothing about one person's future.",
     "Self-reported activity, with recall error.",
     "Wrist-band minutes must not be mapped onto the 150-minutes-a-week axis; device minutes run far higher than self-report."
    ],
@@ -638,7 +638,7 @@
    ],
    "caveats": [
     "Observational: these are associations between groups of people, not the effect of changing the habit.",
-    "A hazard ratio compares groups in the study; it is not a personal risk and says nothing about one person's future.",
+    "A relative risk compares groups in the study; it is not a personal risk and says nothing about one person's future.",
     "Self-reported activity, with recall error.",
     "Wrist-band minutes must not be mapped onto the 150-minutes-a-week axis; device minutes run far higher than self-report."
    ],
@@ -727,7 +727,7 @@
    "verification": {
     "route": "Europe PMC REST full-text XML (article PMC7802951 and correction PMC8480986)",
     "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8480986/",
-    "evidence": "Correction notice: \"the authors became aware of a coding error due to which there was an underadjustment for age. ... The correct sentence is: Hazard ratios (HRs) and 95% confidence intervals for increasing quarters of the PA distribution relative to the lowest fourth were for moderate-intensity PA : 0.79 (0.73, 0.86), 0.70 (0.64, 0.76), and 0.58 (0.53, 0.65); for vigorous-intensity PA : 0.79 (0.72, 0.86), 0.65 (0.59,0.72), and 0.56 (0.50,0.62)\". Original article: \"For the 90,211 participants included in the current study, 3,617 were diagnosed with CVD ... (median (IQR): 5.2 (1.2) years)\".",
+    "evidence": "Correction notice: \"the authors became aware of a coding error due to which there was an underadjustment for age. ... The correct sentence is: Hazard ratios (HRs) and 95% confidence intervals for increasing quarters of the PA distribution relative to the lowest fourth were for moderate-intensity PA : 0.79 (0.73, 0.86), 0.70 (0.64, 0.76), and 0.58 (0.53, 0.65); for vigorous-intensity PA : 0.79 (0.72, 0.86), 0.65 (0.59,0.72), and 0.56 (0.50,0.62)\". Original article, abstract: \"PA was associated with 3,617 incident CVD cases during 440,004 person-years of follow-up (median (interquartile range [IQR]): 5.2 (1.2) years)\"; Results: \"For the 90,211 participants included in the current study\".",
     "result": "CORRECTED: the earlier file carried the pre-correction ratios (moderate 0.71, 0.59, 0.46; vigorous 0.70, 0.54, 0.41)"
    },
    "per_increment": [],
@@ -793,7 +793,7 @@
    "verification": {
     "route": "Europe PMC REST full-text XML (article PMC7802951 and correction PMC8480986)",
     "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8480986/",
-    "evidence": "Correction notice: \"the authors became aware of a coding error due to which there was an underadjustment for age. ... The correct sentence is: Hazard ratios (HRs) and 95% confidence intervals for increasing quarters of the PA distribution relative to the lowest fourth were for moderate-intensity PA : 0.79 (0.73, 0.86), 0.70 (0.64, 0.76), and 0.58 (0.53, 0.65); for vigorous-intensity PA : 0.79 (0.72, 0.86), 0.65 (0.59,0.72), and 0.56 (0.50,0.62)\". Original article: \"For the 90,211 participants included in the current study, 3,617 were diagnosed with CVD ... (median (IQR): 5.2 (1.2) years)\".",
+    "evidence": "Correction notice: \"the authors became aware of a coding error due to which there was an underadjustment for age. ... The correct sentence is: Hazard ratios (HRs) and 95% confidence intervals for increasing quarters of the PA distribution relative to the lowest fourth were for moderate-intensity PA : 0.79 (0.73, 0.86), 0.70 (0.64, 0.76), and 0.58 (0.53, 0.65); for vigorous-intensity PA : 0.79 (0.72, 0.86), 0.65 (0.59,0.72), and 0.56 (0.50,0.62)\". Original article, abstract: \"PA was associated with 3,617 incident CVD cases during 440,004 person-years of follow-up (median (interquartile range [IQR]): 5.2 (1.2) years)\"; Results: \"For the 90,211 participants included in the current study\".",
     "result": "CORRECTED: the earlier file carried the pre-correction ratios (moderate 0.71, 0.59, 0.46; vigorous 0.70, 0.54, 0.41)"
    },
    "per_increment": [],
@@ -879,7 +879,7 @@
    ],
    "caveats": [
     "Observational: these are associations between groups of people, not the effect of changing the habit.",
-    "A hazard ratio compares groups in the study; it is not a personal risk and says nothing about one person's future.",
+    "A relative risk compares groups in the study; it is not a personal risk and says nothing about one person's future.",
     "Self-reported sleep, not device-measured.",
     "Narrow intervals reflect the huge pooled sample, not certainty about cause.",
     "Disagrees with device-measured studies on long sleep; treat long sleep as unsettled."
@@ -899,7 +899,7 @@
    "strength_of_evidence": "Strong for an association with self-reported sleep (very large pooled sample); the rise with long sleep is widely thought to reflect underlying illness; observational.",
    "wearer_metric": "sleep_hours",
    "place_wearer": false,
-   "comparability": "Self-reported hours usually run longer than wrist-measured sleep, so a band value is not placed on this axis. Device-measured studies (Windred 2024, Zhou 2024) do not show the long-sleep rise.",
+   "comparability": "Self-reported hours are not the same quantity as wrist-measured sleep, so a band value is not placed on this axis. Device-measured studies (Windred 2024, Zhou 2024) do not show the long-sleep rise.",
    "verification": {
     "route": "Europe PMC REST full-text XML",
     "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5634263/",
@@ -982,7 +982,7 @@
    ],
    "caveats": [
     "Observational: these are associations between groups of people, not the effect of changing the habit.",
-    "A hazard ratio compares groups in the study; it is not a personal risk and says nothing about one person's future.",
+    "A relative risk compares groups in the study; it is not a personal risk and says nothing about one person's future.",
     "Self-reported sleep, not device-measured.",
     "Narrow intervals reflect the huge pooled sample, not certainty about cause.",
     "Disagrees with device-measured studies on long sleep; treat long sleep as unsettled."
@@ -1002,7 +1002,7 @@
    "strength_of_evidence": "Strong for an association with self-reported sleep (very large pooled sample); the rise with long sleep is widely thought to reflect underlying illness; observational.",
    "wearer_metric": "sleep_hours",
    "place_wearer": false,
-   "comparability": "Self-reported hours usually run longer than wrist-measured sleep, so a band value is not placed on this axis. Device-measured studies (Windred 2024, Zhou 2024) do not show the long-sleep rise.",
+   "comparability": "Self-reported hours are not the same quantity as wrist-measured sleep, so a band value is not placed on this axis. Device-measured studies (Windred 2024, Zhou 2024) do not show the long-sleep rise.",
    "verification": {
     "route": "Europe PMC REST full-text XML",
     "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5634263/",
@@ -1078,7 +1078,8 @@
     "A hazard ratio compares groups in the study; it is not a personal risk and says nothing about one person's future.",
     "Sleep here was measured by a research wrist accelerometer and algorithm; the band's own sleep algorithm may give systematically different hours and times.",
     "One week of measurement per person; UK Biobank volunteers are healthier than the general population.",
-    "Disagrees with the self-report meta-analysis (Yin 2017) on long sleep."
+    "Disagrees with the self-report meta-analysis (Yin 2017) on long sleep.",
+    "The ratios shown are from the fully adjusted model, which used 46,721 of the 60,977 people (1,426 deaths, 293 of them cardiometabolic; counts summed from the paper's table)."
    ],
    "status": "kept",
    "exposure": {
@@ -1172,7 +1173,8 @@
     "A hazard ratio compares groups in the study; it is not a personal risk and says nothing about one person's future.",
     "Sleep here was measured by a research wrist accelerometer and algorithm; the band's own sleep algorithm may give systematically different hours and times.",
     "One week of measurement per person; UK Biobank volunteers are healthier than the general population.",
-    "Only 377 cardiometabolic deaths, so intervals are wide."
+    "Only 377 cardiometabolic deaths in the whole sample (293 in the fully adjusted model), so intervals are wide.",
+    "The ratios shown are from the fully adjusted model, which used 46,721 of the 60,977 people (1,426 deaths, 293 of them cardiometabolic; counts summed from the paper's table)."
    ],
    "status": "kept",
    "exposure": {
@@ -1396,7 +1398,8 @@
     "A hazard ratio compares groups in the study; it is not a personal risk and says nothing about one person's future.",
     "The Sleep Regularity Index depends on the sleep/wake algorithm, the epoch length and how naps and night awakenings are handled. The band's index is computed from session start and end times only, so it is an approximation of the study's index.",
     "Irregular sleep travels with shift work, illness and low income; adjustment is incomplete.",
-    "One week of measurement per person; UK Biobank volunteers."
+    "One week of measurement per person; UK Biobank volunteers.",
+    "The ratios shown are from the fully adjusted model, which used 46,721 of the 60,977 people (1,426 deaths, 293 of them cardiometabolic; counts summed from the paper's table)."
    ],
    "status": "kept",
    "exposure": {
@@ -1491,7 +1494,8 @@
     "The Sleep Regularity Index depends on the sleep/wake algorithm, the epoch length and how naps and night awakenings are handled. The band's index is computed from session start and end times only, so it is an approximation of the study's index.",
     "Irregular sleep travels with shift work, illness and low income; adjustment is incomplete.",
     "One week of measurement per person; UK Biobank volunteers.",
-    "Only the top fifth differs significantly from the reference (377 cardiometabolic deaths)."
+    "The top fifth differs significantly from the reference; the fourth fifth's interval ends at 1.00 (the paper marks it p < 0.05); the second and third fifths do not differ significantly. 377 cardiometabolic deaths in the whole sample, 293 in the fully adjusted model.",
+    "The ratios shown are from the fully adjusted model, which used 46,721 of the 60,977 people (1,426 deaths, 293 of them cardiometabolic; counts summed from the paper's table)."
    ],
    "status": "kept",
    "exposure": {
@@ -1585,7 +1589,8 @@
     "A hazard ratio compares groups in the study; it is not a personal risk and says nothing about one person's future.",
     "The Sleep Regularity Index depends on the sleep/wake algorithm, the epoch length and how naps and night awakenings are handled. The band's index is computed from session start and end times only, so it is an approximation of the study's index.",
     "The interval for the middle category is misprinted in the source and is withheld.",
-    "Three broad categories."
+    "Three broad categories.",
+    "This study's index used only the longest sleep period of each day and did not count naps (stated in the paper's limitations); the Windred 2024 index did count naps. The band's index counts every recorded sleep session."
    ],
    "wearer_metric": "sleep_regularity_index",
    "place_wearer": true,
@@ -1748,7 +1753,7 @@
    ],
    "caveats": [
     "Observational: these are associations between groups of people, not the effect of changing the habit.",
-    "A hazard ratio compares groups in the study; it is not a personal risk and says nothing about one person's future.",
+    "A relative risk compares groups in the study; it is not a personal risk and says nothing about one person's future.",
     "A sleeping wrist reading is not a clinic reading: the studies measured this seated at rest in a clinic (or by ECG); the band's value is not placed on this curve.",
     "The reference is each study's own lowest category, so the categories are not anchored to one number.",
     "After correcting for publication bias the per-10-beats estimate falls from 1.09 to 1.04.",
@@ -1836,10 +1841,10 @@
    ],
    "caveats": [
     "Observational: these are associations between groups of people, not the effect of changing the habit.",
-    "A hazard ratio compares groups in the study; it is not a personal risk and says nothing about one person's future.",
+    "A relative risk compares groups in the study; it is not a personal risk and says nothing about one person's future.",
     "A sleeping wrist reading is not a clinic reading: the studies measured this seated at rest in a clinic (or by ECG); the band's value is not placed on this curve.",
     "The reference is each study's own lowest category, so the categories are not anchored to one number.",
-    "After correcting for publication bias the per-10-beats estimate falls from 1.09 to 1.04.",
+    "After correcting for publication bias the per-10-beats estimate falls from 1.08 to 1.03.",
     "Resting heart rate is a marker of fitness, medication and illness; it is not shown to be a lever."
    ],
    "study": "zhang2016",
@@ -1931,7 +1936,7 @@
    "strength_of_evidence": "Moderate for an association, with extreme heterogeneity between studies (I2 94% for mortality); observational.",
    "caveats": [
     "Observational: these are associations between groups of people, not the effect of changing the habit.",
-    "A hazard ratio compares groups in the study; it is not a personal risk and says nothing about one person's future.",
+    "A relative risk compares groups in the study; it is not a personal risk and says nothing about one person's future.",
     "A sleeping wrist reading is not a clinic reading: the studies measured this seated at rest in a clinic (or by ECG); the band's value is not placed on this curve.",
     "Larger per-10-beats estimate than Zhang 2016 (1.17 against 1.09): the size of this association is not settled.",
     "Abstract only."
@@ -2057,7 +2062,7 @@
    "strength_of_evidence": "Weak to moderate: 8 studies, older evidence, mixed recording lengths; observational.",
    "caveats": [
     "Observational: these are associations between groups of people, not the effect of changing the habit.",
-    "A hazard ratio compares groups in the study; it is not a personal risk and says nothing about one person's future.",
+    "A relative risk compares groups in the study; it is not a personal risk and says nothing about one person's future.",
     "The studies measured variability from an ECG (short clinic recordings or 24-hour recordings); the band gives an optical, sleeping value. A sleeping wrist reading is not a clinic reading, and the band's value is not placed on this curve.",
     "The axis is a percentile within those ECG cohorts; a band value has no known percentile there.",
     "Abstract only."
@@ -2307,5 +2312,26 @@
    "reason": "The reference level could not be verified: the abstract gives ratios for 'short' (1.27, 1.11 to 1.45) and 'long' (1.16, 1.06 to 1.28) sleep without saying what hours count as short, normal or long, and the full text is not open.",
    "to_reinstate": "Read the Methods for the category cut-offs."
   }
- ]
+ ],
+ "independent_check": {
+  "date": "2026-12-06",
+  "by": "a second, independent verifier that did not build this file",
+  "method": "Re-fetched every paper (open full text as XML for 12, the PMC page for Zhang 2016, the abstract held by Europe PMC for 7) and searched the source text for each ratio together with its interval; then read population, exposure, outcome and reference level in the text for Paluch 2022, Stens 2023, Paluch 2023, Windred 2024, Zhou 2024, Chaput 2025, Nikbakhtian 2021 and Ramakrishnan 2021 with its correction.",
+  "result": "All 102 ratio-and-interval entries (curve points and per-increment estimates) were found in the sources as written here. No ratio was removed.",
+  "changes_made": [
+   "A caveat on the Zhang 2016 cardiovascular curve quoted the all-cause figures (1.09 to 1.04); it now gives that curve's own figures (1.08 to 1.03).",
+   "Curves that report a relative risk or a log-hazard change no longer call it a hazard ratio in their second caveat.",
+   "The four Windred 2024 curves now say that their ratios come from the fully adjusted model on 46,721 of the 60,977 people, with the event counts in that subset.",
+   "The Windred regularity caveat about which fifths differ significantly now matches the paper's table.",
+   "Chaput 2025 now says that its regularity index did not count naps.",
+   "Paluch 2022 'other_reported' is worded as an association.",
+   "Yin 2017 'comparability' no longer makes an unsourced claim about self-reported hours."
+  ],
+  "still_not_checked": [
+   "Supplementary tables, figures and spline curves.",
+   "Full text of Stens 2023, Banach 2023, Zhou 2024, Aune 2017, Hillebrand 2013, Jarczok 2022 and Berger 2022 (abstract only).",
+   "The Ding 2025 correction notice (the paper stays dropped).",
+   "Whether the band's steps, sleep hours, onset time or regularity index agree with any study device."
+  ]
+ }
 }

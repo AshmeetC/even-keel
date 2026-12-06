@@ -1,0 +1,21 @@
+{
+ "note": "Research track 'beats': recovering beat intervals the band did not report, from the raw optical signal. Built, independently checked, and STOPPED by its own go/no-go rule before any tournament. Numbers are from the open development split and from open-half band wearers only; nothing here was run on sealed data.",
+ "status": "STOPPED",
+ "title": "Recovering missed beats from the raw optical signal",
+ "plain": "We tried to read the band's raw optical signal ourselves to fill in heartbeats its firmware did not report. Our own rule, written first, said the gain had to beat simple gap-filling by a clear margin. It did not, and our simulation of the band's gaps was not close enough to the real band. So we stopped.",
+ "rule": "Written before scoring: a standard detector had to return at least 0.05 more of the true intervals than gap-filling that never looks at the optical signal, and the simulated device gaps on public recordings had to resemble the band's real ones.",
+ "results": [
+  {"what": "share of true intervals the device-style series returns (public recordings, ECG truth)", "value": 0.582, "lo": 0.527, "hi": 0.635, "n": "72 public people, 88,518 true intervals"},
+  {"what": "gap-filling without looking at the optical signal", "value": 0.726, "lo": 0.676, "hi": 0.774},
+  {"what": "best standard detector with gap-filling", "value": 0.755, "gain_over_floor": 0.029, "required_gain": 0.05},
+  {"what": "simulated against real band coverage while asleep", "simulated": 0.631, "real": 0.752, "verdict": "too far apart by the rule"}
+ ],
+ "what_we_learned_about_the_band": [
+  {"finding": "While awake, the intervals the band reports cover about 0.28 of a reading on average, and 27% of awake readings have none; asleep they cover 0.69 to 0.75.", "basis": "open-half band wearers, person-level means"},
+  {"finding": "The export stamps beat times in packets of five rows: only the first row of a packet carries a measured time, and each later row is the previous time plus the previous interval. Undoing that brings the band's beat times to within about 1.4 ms (asleep) and 2.0 ms (awake) of the pulse onsets in its own optical signal, against about 35 ms as delivered.", "basis": "450 of 764 open-half readings where the packet phase is unambiguous; what happens where rows are dropped is not yet known"},
+  {"finding": "Why it would matter: on public finger recordings from 18 people with rhythm labels, the frozen rhythm model flagged readings from people in atrial fibrillation 0.61 of the time when fed device-style intervals with gaps and 0.98 of the time when fed every true interval.", "basis": "public finger recordings, not the band; a fixed comparison threshold, not a calibrated operating point"}
+ ],
+ "safe_to_show": "We tried to recover the heartbeats the band skips by reading its raw optical signal. By the rule we wrote first, the gain over simple gap-filling was too small (0.03 against a required 0.05) and our stand-in for the band's gaps was not close enough to the real thing, so we stopped; along the way we measured how much of each reading the band actually reports and how its export stamps beat times.",
+ "must_not_claim": ["That beats were recovered on the band, or that anything here improves the rhythm screen on the band.", "Any accuracy for the band's beat timing beyond agreement with its own optical signal; there is no ECG reference on the band.", "That the 0.61 against 0.98 comparison is a sensitivity figure for the band or a calibrated operating point.", "That the firmware is wrong or faulty: the packet stamping is a description of the export, measured on open-half readings."],
+ "source": "E:\\sensorbio\\research\\logs\\beats_build_result.json"
+}

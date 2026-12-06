@@ -1,0 +1,988 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Even Keel · Breathe: Water Surface</title>
+<style>
+@font-face { font-family: "Archivo"; src: url("../../fonts/archivo-var-latin.woff2") format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
+@font-face { font-family: "Inconsolata"; src: url("../../fonts/inconsolata-var-latin.woff2") format("woff2"); font-weight: 200 900; font-stretch: 50% 200%; font-display: swap; }
+@font-face { font-family: "Atkinson Hyperlegible"; src: url("../../fonts/atkinson-hyperlegible-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Atkinson Hyperlegible"; src: url("../../fonts/atkinson-hyperlegible-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+
+:root {
+  --paper: #F2E8D3;
+  --paper-hi: #FBF5E6;
+  --paper-lo: #E6D9BE;
+  --ink: #0C0A08;
+  --ink-2: #3B3328;
+  --ink-3: #5F5444;
+  --on-ink: #FBF5E6;
+  --on-ink-2: #CFC3AA;
+
+  --heat-deep: #101C7A;
+  --heat-blue: #1F3FE0;
+  --heat-red: #FF3D2E;
+  --heat-yellow: #FFD21F;
+
+  --font-display: "Archivo", "Bahnschrift", "Arial Narrow", system-ui, sans-serif;
+  --font-text: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "Inconsolata", "Consolas", ui-monospace, monospace;
+
+  --gutter: 20px;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+@media (min-width: 1024px) { :root { --gutter: 36px; } }
+
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--paper); color: var(--ink); overflow-x: clip; }
+body {
+  margin: 0;
+  min-height: 100svh;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 1rem/1.45 var(--font-text);
+  -webkit-font-smoothing: antialiased;
+  display: flex;
+  flex-direction: column;
+}
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  pointer-events: none;
+  opacity: 0.52;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 0.35  0 0 0 0 0.27  0 0 0 0 0.16  0 0 0 0.55 -0.12'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+h1, h2, h3, p { margin: 0; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; touch-action: manipulation; user-select: none; }
+canvas { display: block; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; box-shadow: 0 0 0 6px var(--heat-yellow); }
+
+.bar {
+  height: 58px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 0 var(--gutter);
+  border-bottom: 3px solid var(--ink);
+  background: var(--paper);
+  flex: none;
+}
+.bar__brand { display: flex; align-items: baseline; gap: 14px; }
+.bar__name { font: 900 1.45rem/1 var(--font-display); font-stretch: 66%; text-transform: uppercase; letter-spacing: 0.01em; }
+.bar__sub { font: 700 0.875rem/1 var(--font-mono); color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.06em; }
+.bar__controls { display: flex; align-items: center; gap: 10px; }
+
+.rate-label { font: 700 0.8125rem/1 var(--font-mono); color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.06em; display: none; }
+@media (min-width: 720px) { .rate-label { display: inline; } }
+
+.rate-group { display: inline-flex; border: 2.5px solid var(--ink); background: var(--paper-hi); }
+.rate-btn {
+  min-width: 52px; min-height: 38px; padding: 0 12px;
+  font: 900 1.05rem/1 var(--font-display); font-stretch: 70%; text-transform: uppercase;
+  border-right: 2px solid var(--ink);
+  transition: background-color 140ms ease, color 140ms ease, transform 100ms var(--ease-out);
+}
+.rate-btn:last-child { border-right: 0; }
+.rate-btn[aria-pressed="true"] { background: var(--ink); color: var(--on-ink); }
+.rate-btn:active { transform: translate(1px, 1px); }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 40px; min-width: 88px; padding: 0 16px;
+  font: 800 0.95rem/1 var(--font-display); font-stretch: 74%; text-transform: uppercase; letter-spacing: 0.05em;
+  background: var(--ink); color: var(--on-ink); border: 2.5px solid var(--ink);
+  transition: transform 110ms var(--ease-out), box-shadow 140ms var(--ease-out), background-color 140ms ease, color 140ms ease;
+}
+.btn:active { transform: translate(2px, 2px); }
+.btn--quiet { background: var(--paper-hi); color: var(--ink); }
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover { box-shadow: 4px 4px 0 var(--heat-red); }
+  .btn--quiet:hover { background: var(--heat-yellow); box-shadow: 4px 4px 0 var(--ink); }
+  .rate-btn:not([aria-pressed="true"]):hover { background: var(--heat-yellow); }
+}
+
+.poster {
+  flex: 1 1 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  padding: 20px var(--gutter) 28px;
+  align-items: stretch;
+}
+@media (min-width: 1024px) {
+  .poster {
+    grid-template-columns: minmax(0, 1.5fr) minmax(370px, 0.9fr);
+    gap: 32px;
+    padding: 24px var(--gutter) 28px;
+    height: calc(100svh - 58px);
+    max-height: 920px;
+  }
+}
+
+.basin-wrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 360px;
+  background: var(--paper-hi);
+  border: 3px solid var(--ink);
+  box-shadow: 7px 7px 0 var(--ink);
+  overflow: hidden;
+}
+.basin-canvas { width: 100%; height: 100%; flex: 1 1 auto; }
+
+/* Reduced-motion duotone cross-fade plates */
+.rm-stage { display: none; position: absolute; inset: 0; }
+.rm-canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; will-change: opacity; }
+.rm-badge {
+  position: absolute;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 4px 10px;
+  background: var(--ink);
+  color: var(--on-ink);
+  font: 700 0.78rem/1 var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+html[data-motion="reduce"] .basin-canvas { display: none; }
+html[data-motion="reduce"] .rm-stage { display: block; }
+
+.rail { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 24px; min-width: 0; }
+
+.rate-block {
+  background: var(--ink);
+  color: var(--on-ink);
+  border: 3px solid var(--ink);
+  box-shadow: 7px 7px 0 var(--heat-blue);
+  padding: 22px 24px 20px;
+  display: grid;
+  gap: 16px;
+}
+.rate-block__row { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; }
+.num {
+  font-family: var(--font-display);
+  font-stretch: 62%;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums lining-nums;
+  letter-spacing: -0.04em;
+  line-height: 0.78;
+}
+.rate-block__num { font-size: clamp(6.5rem, 9.5vw, 9.5rem); }
+.rate-block__unit { font: 800 1.25rem/1 var(--font-display); font-stretch: 72%; text-transform: uppercase; color: var(--on-ink-2); }
+.rate-block__phase { text-align: right; display: grid; gap: 4px; }
+.rate-block__cue { font: 900 clamp(2.6rem, 3.8vw, 3.6rem)/0.84 var(--font-display); font-stretch: 68%; text-transform: uppercase; color: var(--on-ink); }
+.rate-block__sec { font: 700 0.95rem/1.2 var(--font-mono); color: var(--on-ink-2); font-variant-numeric: tabular-nums; }
+
+.level-strip {
+  height: 16px;
+  background: #1B1713;
+  border: 2px solid var(--on-ink-2);
+  position: relative;
+  overflow: hidden;
+}
+.level-strip__fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 100%;
+  background: var(--heat-blue);
+  transform-origin: left center;
+  transform: scaleX(0);
+  will-change: transform;
+}
+.rate-block__foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 10px;
+  border-top: 2px solid rgba(251, 245, 230, 0.24);
+  font: 700 0.875rem/1.2 var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--on-ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.trace-panel {
+  background: var(--paper-hi);
+  border: 3px solid var(--ink);
+  box-shadow: 7px 7px 0 var(--ink);
+  padding: 18px 20px 16px;
+  display: grid;
+  grid-template-rows: auto auto minmax(180px, 1fr) auto;
+  gap: 12px;
+  min-width: 0;
+}
+.trace-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.trace-title { font: 900 1.5rem/0.95 var(--font-display); font-stretch: 70%; text-transform: uppercase; }
+.chip {
+  display: inline-flex; align-items: center; min-height: 26px; padding: 0 9px;
+  font: 800 0.8125rem/1 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--ink); background: var(--paper-hi); box-shadow: inset 0 0 0 2px var(--ink);
+}
+.chip--sim { background: repeating-linear-gradient(135deg, transparent 0 5px, rgba(12, 10, 8, 0.16) 5px 6.5px), var(--heat-yellow); }
+
+.trace-readout {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+  padding-bottom: 10px; border-bottom: 2px solid var(--ink);
+  font: 700 0.875rem/1.2 var(--font-mono); font-variant-numeric: tabular-nums;
+}
+.trace-bpm { display: inline-flex; align-items: baseline; gap: 6px; }
+.trace-bpm b { font: 900 2.15rem/0.85 var(--font-display); font-stretch: 66%; letter-spacing: -0.02em; }
+.trace-key { display: flex; align-items: center; gap: 14px; font: 700 0.8125rem/1 var(--font-mono); color: var(--ink-2); }
+.key-swatch { display: inline-flex; align-items: center; gap: 6px; }
+.key-line-ink { width: 18px; height: 4px; background: var(--ink); }
+.key-line-blue { width: 18px; height: 0; border-top: 3px dashed var(--heat-blue); }
+
+.trace-canvas-wrap { position: relative; min-height: 180px; width: 100%; }
+.trace-canvas { width: 100%; height: 100%; }
+.trace-note { font: 600 0.8125rem/1.38 var(--font-mono); color: var(--ink-3); }
+
+@media (max-width: 1023px) {
+  .bar { height: auto; padding: 12px var(--gutter); flex-wrap: wrap; }
+  .bar__sub { display: none; }
+  .poster { gap: 18px; padding: 16px var(--gutter) 24px; }
+  .basin-wrap { aspect-ratio: 1 / 0.94; min-height: 310px; }
+  .rate-block { padding: 18px 18px 16px; }
+  .rate-block__num { font-size: 5.5rem; }
+  .trace-canvas-wrap { min-height: 160px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn, .rate-btn { transition: none; }
+}
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="bar__brand">
+    <span class="bar__name">Even Keel</span>
+    <span class="bar__sub">Breathe · Water Surface</span>
+  </div>
+  <div class="bar__controls" role="group" aria-label="Pacer controls">
+    <span class="rate-label">Breaths/min</span>
+    <div class="rate-group" role="group" aria-label="Breaths per minute">
+      <button class="rate-btn" type="button" data-rate="5" aria-pressed="false">5</button>
+      <button class="rate-btn" type="button" data-rate="6" aria-pressed="true">6</button>
+      <button class="rate-btn" type="button" data-rate="10" aria-pressed="false">10</button>
+    </div>
+    <button class="btn" id="toggleBtn" type="button" aria-pressed="true">Stop</button>
+  </div>
+</header>
+
+<main class="poster">
+  <section class="basin-wrap" aria-label="Duotone water surface breathing pacer">
+    <canvas class="basin-canvas" id="waterCanvas" aria-hidden="true"></canvas>
+
+    <div class="rm-stage" id="rmStage" aria-hidden="true">
+      <canvas class="rm-canvas" id="rmOutCanvas"></canvas>
+      <canvas class="rm-canvas" id="rmInCanvas"></canvas>
+      <span class="rm-badge">Reduced motion · duotone cross-fade</span>
+    </div>
+  </section>
+
+  <aside class="rail">
+    <section class="rate-block" aria-label="Breathing cadence">
+      <div class="rate-block__row">
+        <div style="display:flex;align-items:baseline;gap:10px;">
+          <span class="num rate-block__num" id="rateNum">6</span>
+          <span class="rate-block__unit">breaths<br>/ min</span>
+        </div>
+        <div class="rate-block__phase">
+          <span class="rate-block__cue" id="cueWord">IN</span>
+          <span class="rate-block__sec" id="cueSec">0.0 / 4.5 s</span>
+        </div>
+      </div>
+      <div class="level-strip" aria-hidden="true">
+        <div class="level-strip__fill" id="tideFill"></div>
+      </div>
+      <div class="rate-block__foot">
+        <span id="cadenceLabel">4.5 s in · 5.5 s out</span>
+        <span id="breathCounter">Breath 01</span>
+      </div>
+    </section>
+
+    <section class="trace-panel" aria-label="Simulated heart rhythm paired with pacer">
+      <div class="trace-head">
+        <h2 class="trace-title">Heart Rhythm</h2>
+        <span class="chip chip--sim">Simulated</span>
+      </div>
+      <div class="trace-readout">
+        <span class="trace-bpm"><b id="simBpm">62</b><span>bpm · <span id="simRr">968</span> ms</span></span>
+        <div class="trace-key">
+          <span class="key-swatch"><i class="key-line-ink"></i>Beats</span>
+          <span class="key-swatch"><i class="key-line-blue"></i>Breath</span>
+        </div>
+      </div>
+      <div class="trace-canvas-wrap">
+        <canvas class="trace-canvas" id="traceCanvas" aria-hidden="true"></canvas>
+      </div>
+      <p class="trace-note">Simulated beats following the pacer over a 30 s window. Real sessions check 6 windows of 30 s.</p>
+    </section>
+  </aside>
+</main>
+
+<script type="module">
+const HEAT_STOPS = [[40, [16,28,122]], [50, [31,63,224]], [58, [138,43,209]], [65, [224,33,138]], [73, [255,61,46]], [82, [255,138,31]], [95, [255,210,31]], [120, [255,248,214]]];
+function heatCSS(bpm) {
+  if (!(bpm > HEAT_STOPS[0][0])) return `rgb(${HEAT_STOPS[0][1].join(" ")})`;
+  for (let i = 1; i < HEAT_STOPS.length; i++) {
+    if (bpm <= HEAT_STOPS[i][0]) {
+      const [b0, c0] = HEAT_STOPS[i - 1], [b1, c1] = HEAT_STOPS[i], f = (bpm - b0) / (b1 - b0);
+      return `rgb(${Math.round(c0[0] + (c1[0] - c0[0]) * f)} ${Math.round(c0[1] + (c1[1] - c0[1]) * f)} ${Math.round(c0[2] + (c1[2] - c0[2]) * f)})`;
+    }
+  }
+  return `rgb(${HEAT_STOPS[HEAT_STOPS.length - 1][1].join(" ")})`;
+}
+
+// ---------- Motion preference ----------
+const params = new URLSearchParams(location.search);
+const mqReduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+let forcedMotion = params.get("motion");
+function isReduced() {
+  return forcedMotion === "reduce" ? true : forcedMotion === "full" ? false : mqReduce.matches;
+}
+function syncMotionAttr() { document.documentElement.dataset.motion = isReduced() ? "reduce" : "full"; }
+mqReduce.addEventListener("change", syncMotionAttr);
+syncMotionAttr();
+
+// ---------- Drift-free clock against performance.now() ----------
+const IN_FRAC = 0.45;
+const WINDOW_MS = 30000;
+let rate = 6;
+let periodMs = 60000 / rate;
+let running = false;
+let baseCycles = 0;
+let anchorMs = performance.now();
+let lastBreathIdx = 0;
+let rafId = 0;
+const breathListeners = new Set();
+
+function totalCyclesAt(now) { return running ? baseCycles + (now - anchorMs) / periodMs : baseCycles; }
+function phaseAt(now) { const c = totalCyclesAt(now); return ((c % 1) + 1) % 1; }
+function continuousPhaseAt(tMs) { const c = baseCycles + (tMs - anchorMs) / periodMs; return ((c % 1) + 1) % 1; }
+function breathLevel(p) {
+  if (p < IN_FRAC) return 0.5 - 0.5 * Math.cos(Math.PI * (p / IN_FRAC));
+  return 0.5 + 0.5 * Math.cos(Math.PI * ((p - IN_FRAC) / (1 - IN_FRAC)));
+}
+
+// ---------- Simulated RSA Heartbeats ----------
+const simBeats = [];
+let nextBeatMs = 0;
+const BASE_HR = 62;
+const RSA_LAG = 0.07;
+function rsaAmpForRate(r) { return r <= 5.5 ? 6.2 : r <= 7.5 ? 6.8 : 4.2; }
+function simHrAt(tMs, historical = false) {
+  const p = historical ? continuousPhaseAt(tMs) : phaseAt(tMs);
+  const shifted = ((p - RSA_LAG) % 1 + 1) % 1;
+  const wave = breathLevel(shifted) * 2 - 1;
+  const drift = 0.65 * Math.sin(tMs * 0.00027) + 0.4 * Math.cos(tMs * 0.00071);
+  return BASE_HR + rsaAmpForRate(rate) * wave + drift;
+}
+function seedSimBeats(now) {
+  simBeats.length = 0;
+  let t = now - WINDOW_MS - 1200;
+  while (t <= now) {
+    const hr = simHrAt(t, true), rr = 60000 / hr;
+    simBeats.push({ t, bpm: hr, rr });
+    t += rr;
+  }
+  nextBeatMs = t;
+}
+function advanceSimBeats(now) {
+  if (!running) return;
+  let guard = 0;
+  while (now >= nextBeatMs && guard++ < 40) {
+    const hr = simHrAt(nextBeatMs, false), rr = 60000 / hr;
+    simBeats.push({ t: nextBeatMs, bpm: hr, rr });
+    nextBeatMs += rr;
+  }
+  const cutoff = now - WINDOW_MS - 2500;
+  while (simBeats.length > 2 && simBeats[0].t < cutoff) simBeats.shift();
+}
+
+// ---------- Real 2D Damped Wave-Equation Height Field (256x256) ----------
+// Rendered as a clean two-ink risograph/duotone print on warm bone paper (#FBF5E6 / #F2E8D3)
+// with saturated cobalt blue (#1F3FE0), deep indigo (#101C7A), and SDF anti-aliased contours!
+const GRID = 256;
+const TOTAL = GRID * GRID;
+let hPrev = new Float32Array(TOTAL);
+let hCurr = new Float32Array(TOTAL);
+let hNext = new Float32Array(TOTAL);
+
+const coreKernel = new Float32Array(TOTAL);
+const ringKernel = new Float32Array(TOTAL);
+const dampField = new Float32Array(TOTAL);
+const radialField = new Float32Array(TOTAL);
+{
+  const half = (GRID - 1) * 0.5;
+  const invHalf = 1 / half;
+  for (let y = 0; y < GRID; y++) {
+    const dy = (y - half) * invHalf;
+    for (let x = 0; x < GRID; x++) {
+      const dx = (x - half) * invHalf;
+      const i = y * GRID + x;
+      const r = Math.sqrt(dx * dx + dy * dy);
+      radialField[i] = r;
+
+      coreKernel[i] = Math.exp(-(r * r) / (2 * 0.16 * 0.16));
+      const dr = r - 0.25;
+      ringKernel[i] = Math.exp(-(dr * dr) / (2 * 0.042 * 0.042));
+
+      // Perfectly circular radial absorbing sponge so ripples stay strictly round!
+      const sponge = r > 0.78 ? Math.min(1, (r - 0.78) / 0.24) : 0;
+      dampField[i] = 0.008 + 0.145 * sponge * sponge;
+    }
+  }
+}
+
+// Authentic 2-ink Duotone Print LUT (RGB channels stored separately for silky SDF contour anti-aliasing):
+// 0.0 = deep ink (#0C0A08) -> 0.18 = deep indigo (#101C7A) -> 0.44 = cobalt (#1F3FE0)
+// -> 0.74 = warm paper (#F2E8D3) -> 1.0 = bright cream highlight (#FBF5E6)
+// Notice: tight transition from cobalt to warm bone paper keeps the print crisp & saturated, NEVER muddy grey-blue!
+const R_LUT = new Uint8Array(256);
+const G_LUT = new Uint8Array(256);
+const B_LUT = new Uint8Array(256);
+const STOPS = [
+  [0.00, [12, 10, 8]],
+  [0.18, [16, 28, 122]],
+  [0.44, [31, 63, 224]],
+  [0.64, [156, 168, 226]],
+  [0.78, [242, 232, 211]],
+  [1.00, [251, 245, 230]],
+];
+for (let i = 0; i < 256; i++) {
+  const raw = i / 255;
+  // Subtle terraced topographic relief print bands blended smoothly with raking light
+  const terrace = Math.floor(raw * 10) / 10;
+  const t = raw * 0.76 + terrace * 0.24;
+  for (let s = 1; s < STOPS.length; s++) {
+    const [t0, c0] = STOPS[s - 1], [t1, c1] = STOPS[s];
+    if (t <= t1 || s === STOPS.length - 1) {
+      const f = Math.max(0, Math.min(1, (t - t0) / (t1 - t0)));
+      R_LUT[i] = Math.round(c0[0] + (c1[0] - c0[0]) * f);
+      G_LUT[i] = Math.round(c0[1] + (c1[1] - c0[1]) * f);
+      B_LUT[i] = Math.round(c0[2] + (c1[2] - c0[2]) * f);
+      break;
+    }
+  }
+}
+
+const simCanvas = document.createElement("canvas");
+simCanvas.width = GRID;
+simCanvas.height = GRID;
+const simCtx = simCanvas.getContext("2d", { alpha: false });
+const imgData = simCtx.createImageData(GRID, GRID);
+const img32 = new Uint32Array(imgData.data.buffer);
+
+let lastSimMs = 0;
+const SIM_STEP_MS = 1000 / 60;
+const C2 = 0.21;
+
+function stepWaveField(p) {
+  const inhaling = p < IN_FRAC;
+  let coreDrive, ringDrive;
+  if (inhaling) {
+    const u = p / IN_FRAC;
+    // Buoyant central dome rising cleanly + gentle harmonic ripples radiating outward
+    coreDrive = 0.96 * Math.sin(Math.PI * 0.5 * u);
+    ringDrive = 0.36 * Math.sin(Math.PI * 2.5 * u) * Math.sin(Math.PI * u);
+  } else {
+    const v = (p - IN_FRAC) / (1 - IN_FRAC);
+    // Clean release launches a proud liquid wave crest outward while center opens back to calm warm paper
+    coreDrive = 0.96 * Math.cos(Math.PI * Math.min(1, v * 1.65)) * Math.exp(-1.9 * v) - 0.38 * Math.sin(Math.PI * v) * Math.exp(-1.2 * v);
+    ringDrive = -0.32 * Math.sin(Math.PI * Math.min(1, v * 2.0)) * Math.exp(-1.4 * v);
+  }
+
+  for (let y = 1; y < GRID - 1; y++) {
+    const row = y * GRID;
+    for (let x = 1; x < GRID - 1; x++) {
+      const i = row + x;
+      const c = hCurr[i];
+      const lap = hCurr[i - 1] + hCurr[i + 1] + hCurr[i - GRID] + hCurr[i + GRID] - 4 * c;
+      const d = dampField[i];
+      let nxt = (2 - d) * c - (1 - d) * hPrev[i] + C2 * lap;
+      const kc = coreKernel[i];
+      if (kc > 0.004) nxt += (coreDrive - nxt) * (0.048 * kc);
+      const kr = ringKernel[i];
+      if (kr > 0.004) nxt += ringDrive * (0.036 * kr);
+      hNext[i] = nxt;
+    }
+  }
+  const tmp = hPrev; hPrev = hCurr; hCurr = hNext; hNext = tmp;
+}
+
+function warmUpWave(now) {
+  hPrev.fill(0); hCurr.fill(0); hNext.fill(0);
+  const steps = 240;
+  const t0 = now - steps * SIM_STEP_MS;
+  for (let s = 0; s < steps; s++) stepWaveField(continuousPhaseAt(t0 + s * SIM_STEP_MS));
+  lastSimMs = now;
+}
+
+// Smooth anti-aliased duotone shader:
+// On INHALE (level -> 1): rich saturated cobalt/indigo water with bright sunlit cream crests & smooth white contours.
+// On EXHALE (level -> 0): warm bone paper basin (#F2E8D3) with crisp cobalt-blue traveling waves & smooth ink contours.
+function shadeFieldToImage(field, level) {
+  const tideBias = 0.84 - 0.50 * level; // 0.84 (pure warm bone paper) on exhale <-> 0.34 (deep cobalt) on inhale!
+  const contourScale = 4.6;
+
+  for (let y = 1; y < GRID - 1; y++) {
+    const row = y * GRID;
+    for (let x = 1; x < GRID - 1; x++) {
+      const i = row + x;
+      const h = field[i];
+      const gx = field[i + 1] - field[i - 1];
+      const gy = field[i + GRID] - field[i - GRID];
+
+      // Raking directional hillshade from upper-left (-0.72, -0.72) -> real sculptural liquid light!
+      const slope = (-gx - gy) * 4.8;
+      let tone = tideBias - h * 0.44 + slope * 0.36;
+      if (tone < 0.04) tone = 0.04;
+      else if (tone > 0.995) tone = 0.995;
+
+      const idx = (tone * 255) | 0;
+      let r = R_LUT[idx], g = G_LUT[idx], b = B_LUT[idx];
+
+      // True SDF anti-aliased elevation contours (zero stair-stepping, zero flat-zone moire!)
+      const gradPx = Math.sqrt(gx * gx + gy * gy) * 0.5 * contourScale;
+      if (gradPx > 0.016) {
+        const q = h * contourScale;
+        const dist = Math.abs(q - Math.round(q)) / gradPx; // distance to nearest contour in pixels!
+        if (dist < 1.15) {
+          // Smooth anti-aliased stroke + gentle fade on very flat ripples
+          const slopeFade = Math.min(1, (gradPx - 0.016) * 28);
+          const a = (1 - dist / 1.15) * slopeFade * 0.72;
+          // Cream contour lines on dark blue crests, deep ink contour lines on warm paper waves
+          const isDarkBg = tone < 0.52;
+          const tr = isDarkBg ? 251 : 12;
+          const tg = isDarkBg ? 245 : 10;
+          const tb = isDarkBg ? 230 : 8;
+          r = (r + (tr - r) * a) | 0;
+          g = (g + (tg - g) * a) | 0;
+          b = (b + (tb - b) * a) | 0;
+        }
+      }
+
+      img32[i] = (255 << 24) | (b << 16) | (g << 8) | r;
+    }
+  }
+  // Fill 1px border cleanly with adjacent pixel
+  for (let k = 0; k < GRID; k++) {
+    img32[k] = img32[GRID + k];
+    img32[(GRID - 1) * GRID + k] = img32[(GRID - 2) * GRID + k];
+    img32[k * GRID] = img32[k * GRID + 1];
+    img32[k * GRID + GRID - 1] = img32[k * GRID + GRID - 2];
+  }
+  simCtx.putImageData(imgData, 0, 0);
+}
+
+function buildReducedMotionPlates() {
+  const rmIn = document.getElementById("rmInCanvas");
+  const rmOut = document.getElementById("rmOutCanvas");
+  rmIn.width = GRID; rmIn.height = GRID;
+  rmOut.width = GRID; rmOut.height = GRID;
+
+  const fIn = new Float32Array(TOTAL);
+  const fOut = new Float32Array(TOTAL);
+  for (let i = 0; i < TOTAL; i++) {
+    const r = radialField[i];
+    fIn[i] = 0.84 * Math.exp(-r * r * 5.0) + 0.18 * Math.cos(r * 20) * Math.exp(-r * 2.0);
+    fOut[i] = -0.20 * Math.exp(-r * r * 4.5) + 0.30 * Math.exp(-Math.pow((r - 0.56) * 7.5, 2)) - 0.14 * Math.exp(-Math.pow((r - 0.74) * 7.5, 2));
+  }
+  shadeFieldToImage(fIn, 1.0);
+  rmIn.getContext("2d").drawImage(simCanvas, 0, 0);
+  shadeFieldToImage(fOut, 0.0);
+  rmOut.getContext("2d").drawImage(simCanvas, 0, 0);
+}
+
+// ---------- Display canvases ----------
+const waterCanvas = document.getElementById("waterCanvas");
+const wCtx = waterCanvas.getContext("2d", { alpha: false });
+const traceCanvas = document.getElementById("traceCanvas");
+const tCtx = traceCanvas.getContext("2d", { alpha: false });
+let wW = 600, wH = 600, wDpr = 1;
+let tW = 360, tH = 180, tDpr = 1;
+
+function resizeCanvases() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const wr = waterCanvas.parentElement.getBoundingClientRect();
+  wW = Math.max(240, Math.round(wr.width));
+  wH = Math.max(240, Math.round(wr.height));
+  wDpr = dpr;
+  waterCanvas.width = Math.round(wW * dpr);
+  waterCanvas.height = Math.round(wH * dpr);
+
+  const tr = traceCanvas.parentElement.getBoundingClientRect();
+  tW = Math.max(200, Math.round(tr.width));
+  tH = Math.max(150, Math.round(tr.height));
+  tDpr = dpr;
+  traceCanvas.width = Math.round(tW * dpr);
+  traceCanvas.height = Math.round(tH * dpr);
+}
+new ResizeObserver(resizeCanvases).observe(waterCanvas.parentElement);
+new ResizeObserver(resizeCanvases).observe(traceCanvas.parentElement);
+resizeCanvases();
+buildReducedMotionPlates();
+
+function drawWaterDisplay(p, level, inhaling) {
+  const ctx = wCtx;
+  ctx.save();
+  ctx.scale(wDpr, wDpr);
+
+  const size = Math.max(wW, wH);
+  const ox = (wW - size) * 0.5;
+  const oy = (wH - size) * 0.5;
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(simCanvas, ox, oy, size, size);
+
+  const cx = wW * 0.5;
+  const cy = wH * 0.5;
+  const dialR = Math.min(wW, wH) * 0.42;
+
+  ctx.strokeStyle = inhaling ? "rgba(251, 245, 230, 0.42)" : "rgba(12, 10, 8, 0.28)";
+  ctx.lineWidth = 1.5;
+  ctx.setLineDash([4, 6]);
+  ctx.beginPath();
+  ctx.arc(cx, cy, dialR, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  const startA = -Math.PI / 2;
+  ctx.lineWidth = inhaling ? 6.5 : 3.5;
+  ctx.strokeStyle = inhaling ? "#FBF5E6" : "#0C0A08";
+  ctx.beginPath();
+  if (inhaling) {
+    ctx.arc(cx, cy, dialR, startA, startA + Math.PI * 2 * (p / IN_FRAC));
+  } else {
+    const v = (p - IN_FRAC) / (1 - IN_FRAC);
+    ctx.arc(cx, cy, dialR, startA + Math.PI * 2 * v, startA + Math.PI * 2);
+  }
+  ctx.stroke();
+
+  const rDot = 6 + 7 * level;
+  ctx.fillStyle = inhaling ? "#FBF5E6" : "#0C0A08";
+  ctx.strokeStyle = inhaling ? "#0C0A08" : "#FBF5E6";
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.arc(cx, cy, rDot, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.restore();
+}
+
+// ---------- Simulated Heart-Rhythm Trace (warm bone paper + cobalt cap, zero grey) ----------
+function drawTrace(now, reduced) {
+  const ctx = tCtx;
+  ctx.save();
+  ctx.scale(tDpr, tDpr);
+  ctx.fillStyle = "#FBF5E6";
+  ctx.fillRect(0, 0, tW, tH);
+
+  const ml = 34, mr = 14, mt = 16, mb = 24;
+  const pw = tW - ml - mr, ph = tH - mt - mb;
+  const yMin = 52, yMax = 72;
+  const toY = bpm => mt + ph * (1 - (bpm - yMin) / (yMax - yMin));
+  const viewNow = reduced ? Math.floor(now / 1000) * 1000 : now;
+  const tStart = viewNow - WINDOW_MS;
+  const toX = t => ml + ((t - tStart) / WINDOW_MS) * pw;
+
+  const steps = 120;
+  let inStart = null;
+  for (let i = 0; i <= steps; i++) {
+    const frac = i / steps;
+    const t = tStart + frac * WINDOW_MS;
+    const inh = continuousPhaseAt(t) < IN_FRAC;
+    const x = ml + frac * pw;
+    if (inh && inStart === null) inStart = x;
+    if ((!inh || i === steps) && inStart !== null) {
+      ctx.fillStyle = "#F2E8D3";
+      ctx.fillRect(inStart, mt, x - inStart, ph);
+      ctx.fillStyle = "#1F3FE0";
+      ctx.fillRect(inStart, mt, x - inStart, 3.5);
+      inStart = null;
+    }
+  }
+
+  ctx.font = '700 12px "Inconsolata", monospace';
+  ctx.textAlign = "right";
+  ctx.textBaseline = "middle";
+  for (const tk of [55, 62, 70]) {
+    const y = Math.round(toY(tk)) + 0.5;
+    ctx.strokeStyle = "rgba(12, 10, 8, 0.22)";
+    ctx.lineWidth = 1;
+    ctx.setLineDash([2, 5]);
+    ctx.beginPath();
+    ctx.moveTo(ml, y); ctx.lineTo(tW - mr, y);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = "#3B3328";
+    ctx.fillText(String(tk), ml - 7, y);
+  }
+
+  ctx.strokeStyle = "#1F3FE0";
+  ctx.lineWidth = 2.5;
+  ctx.setLineDash([6, 5]);
+  ctx.beginPath();
+  const amp = rsaAmpForRate(rate);
+  for (let i = 0; i <= steps; i++) {
+    const frac = i / steps;
+    const t = tStart + frac * WINDOW_MS;
+    const wave = breathLevel(continuousPhaseAt(t)) * 2 - 1;
+    const bx = ml + frac * pw, by = toY(BASE_HR + amp * wave);
+    if (i === 0) ctx.moveTo(bx, by); else ctx.lineTo(bx, by);
+  }
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(ml - 2, mt - 8, pw + 12, ph + 16);
+  ctx.clip();
+
+  const visible = simBeats.filter(b => b.t >= tStart - 1500 && b.t <= viewNow + 50);
+  if (visible.length >= 2) {
+    ctx.strokeStyle = "#0C0A08";
+    ctx.lineWidth = 3.5;
+    ctx.lineJoin = "round";
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    visible.forEach((b, idx) => {
+      const x = toX(b.t), y = toY(b.bpm);
+      if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+  }
+
+  let latest = null;
+  for (const b of visible) {
+    const x = toX(b.t);
+    if (x < ml - 2 || x > tW - mr + 4) continue;
+    const y = toY(b.bpm);
+    latest = { b, x, y };
+    ctx.fillStyle = "#0C0A08";
+    ctx.beginPath();
+    ctx.arc(x, y, 4.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "#FBF5E6";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+  }
+  if (latest) {
+    const pulse = reduced ? 0 : Math.max(0, 1 - Math.max(0, now - latest.b.t) / 450);
+    ctx.fillStyle = heatCSS(latest.b.bpm);
+    ctx.beginPath();
+    ctx.arc(latest.x, latest.y, 6.5 + 3.2 * pulse, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "#0C0A08";
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  const ay = Math.round(mt + ph) + 0.5;
+  ctx.strokeStyle = "#0C0A08";
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.moveTo(ml, ay); ctx.lineTo(tW - mr, ay);
+  ctx.stroke();
+
+  ctx.fillStyle = "#3B3328";
+  ctx.textBaseline = "top";
+  ctx.textAlign = "left"; ctx.fillText("-30 s", ml, ay + 6);
+  ctx.textAlign = "center"; ctx.fillText("-15 s", ml + pw * 0.5, ay + 6);
+  ctx.textAlign = "right"; ctx.fillText("now", tW - mr, ay + 6);
+  ctx.restore();
+}
+
+// ---------- DOM refs & telemetry ----------
+const rateNumEl = document.getElementById("rateNum");
+const cueWordEl = document.getElementById("cueWord");
+const cueSecEl = document.getElementById("cueSec");
+const tideFillEl = document.getElementById("tideFill");
+const breathCounterEl = document.getElementById("breathCounter");
+const cadenceLabelEl = document.getElementById("cadenceLabel");
+const simBpmEl = document.getElementById("simBpm");
+const simRrEl = document.getElementById("simRr");
+const toggleBtn = document.getElementById("toggleBtn");
+const rateBtns = [...document.querySelectorAll(".rate-btn")];
+const rmInCanvas = document.getElementById("rmInCanvas");
+const rmOutCanvas = document.getElementById("rmOutCanvas");
+
+let lastCue = "", lastSecStr = "", lastBreathStr = "", lastBpmStr = "";
+const workSamples = [], dtSamples = [];
+let prevFrameMs = 0, frameCount = 0;
+
+function updateRateUI() {
+  rateNumEl.textContent = Number.isInteger(rate) ? String(rate) : rate.toFixed(1);
+  const inS = ((periodMs * IN_FRAC) / 1000).toFixed(1);
+  const outS = ((periodMs * (1 - IN_FRAC)) / 1000).toFixed(1);
+  cadenceLabelEl.textContent = `${inS} s in · ${outS} s out`;
+  for (const b of rateBtns) b.setAttribute("aria-pressed", String(Number(b.dataset.rate) === rate));
+}
+
+function renderFrame(now) {
+  const workStart = performance.now();
+  const cycles = totalCyclesAt(now);
+  const p = ((cycles % 1) + 1) % 1;
+  const breathIdx = Math.floor(cycles);
+
+  if (running && breathIdx > lastBreathIdx) {
+    lastBreathIdx = breathIdx;
+    for (const cb of breathListeners) {
+      try { cb(breathIdx); } catch (err) { console.error(err); }
+    }
+  }
+
+  advanceSimBeats(now);
+  const level = breathLevel(p);
+  const inhaling = p < IN_FRAC;
+  const reduced = isReduced();
+
+  const cue = inhaling ? "IN" : "OUT";
+  if (cue !== lastCue) { cueWordEl.textContent = cue; lastCue = cue; }
+
+  const phaseSec = inhaling ? (p * periodMs) / 1000 : ((p - IN_FRAC) * periodMs) / 1000;
+  const phaseTotal = inhaling ? (IN_FRAC * periodMs) / 1000 : ((1 - IN_FRAC) * periodMs) / 1000;
+  const secStr = `${phaseSec.toFixed(1)} / ${phaseTotal.toFixed(1)} s`;
+  if (secStr !== lastSecStr) { cueSecEl.textContent = secStr; lastSecStr = secStr; }
+
+  const bStr = `Breath ${String(Math.max(1, breathIdx + 1)).padStart(2, "0")}`;
+  if (bStr !== lastBreathStr) { breathCounterEl.textContent = bStr; lastBreathStr = bStr; }
+
+  if (simBeats.length) {
+    const lb = simBeats[simBeats.length - 1];
+    const bVal = String(Math.round(lb.bpm));
+    if (bVal !== lastBpmStr) {
+      simBpmEl.textContent = bVal;
+      simRrEl.textContent = String(Math.round(lb.rr));
+      lastBpmStr = bVal;
+    }
+  }
+
+  if (reduced) {
+    rmInCanvas.style.opacity = level.toFixed(3);
+    rmOutCanvas.style.opacity = (1 - level * 0.85).toFixed(3);
+    tideFillEl.style.transform = "scaleX(1)";
+    tideFillEl.style.opacity = (0.18 + 0.82 * level).toFixed(3);
+  } else {
+    tideFillEl.style.opacity = "1";
+    tideFillEl.style.transform = `scaleX(${Math.max(0.015, level).toFixed(4)})`;
+    if (running) {
+      let elapsed = now - lastSimMs;
+      if (elapsed > 250) { lastSimMs = now - SIM_STEP_MS; elapsed = SIM_STEP_MS; }
+      let steps = 0;
+      while (elapsed >= SIM_STEP_MS * 0.85 && steps < 4) {
+        lastSimMs += SIM_STEP_MS;
+        stepWaveField(phaseAt(lastSimMs));
+        elapsed -= SIM_STEP_MS;
+        steps++;
+      }
+    }
+    shadeFieldToImage(hCurr, level);
+    drawWaterDisplay(p, level, inhaling);
+  }
+
+  drawTrace(now, reduced);
+
+  const workMs = performance.now() - workStart;
+  if (prevFrameMs > 0) {
+    const dt = now - prevFrameMs;
+    if (dt > 0 && dt < 250) { dtSamples.push(dt); if (dtSamples.length > 240) dtSamples.shift(); }
+  }
+  prevFrameMs = now;
+  workSamples.push(workMs);
+  if (workSamples.length > 240) workSamples.shift();
+  frameCount++;
+
+  if (running) rafId = requestAnimationFrame(renderFrame);
+}
+
+// ---------- Public window.pacer API ----------
+const pacer = {
+  setRate(breathsPerMinute) {
+    const bpm = Number(breathsPerMinute);
+    if (!(bpm > 0 && Number.isFinite(bpm))) return;
+    const now = performance.now();
+    if (running) {
+      baseCycles = totalCyclesAt(now);
+      anchorMs = now;
+    }
+    rate = bpm;
+    periodMs = 60000 / rate;
+    lastBreathIdx = Math.floor(baseCycles);
+    updateRateUI();
+    seedSimBeats(now);
+    if (!running) renderFrame(now);
+  },
+  start() {
+    if (running) return;
+    const now = performance.now();
+    anchorMs = now;
+    lastSimMs = now;
+    running = true;
+    prevFrameMs = 0;
+    if (!simBeats.length || now - simBeats[simBeats.length - 1].t > 4000) seedSimBeats(now);
+    toggleBtn.textContent = "Stop";
+    toggleBtn.setAttribute("aria-pressed", "true");
+    toggleBtn.classList.remove("btn--quiet");
+    rafId = requestAnimationFrame(renderFrame);
+  },
+  stop() {
+    if (!running) return;
+    const now = performance.now();
+    baseCycles = totalCyclesAt(now);
+    running = false;
+    cancelAnimationFrame(rafId);
+    toggleBtn.textContent = "Start";
+    toggleBtn.setAttribute("aria-pressed", "false");
+    toggleBtn.classList.add("btn--quiet");
+    renderFrame(now);
+  },
+  phase() { return phaseAt(performance.now()); },
+  onBreath(cb) {
+    if (typeof cb !== "function") return () => {};
+    breathListeners.add(cb);
+    return () => breathListeners.delete(cb);
+  },
+  stats() {
+    const sorted = [...workSamples].sort((a, b) => a - b);
+    const avgWork = sorted.length ? sorted.reduce((s, v) => s + v, 0) / sorted.length : 0;
+    const p95Work = sorted.length ? sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * 0.95))] : 0;
+    const avgDt = dtSamples.length ? dtSamples.reduce((s, v) => s + v, 0) / dtSamples.length : 16.67;
+    return {
+      fps: Number((1000 / avgDt).toFixed(1)),
+      avgWorkMs: Number(avgWork.toFixed(3)),
+      p95WorkMs: Number(p95Work.toFixed(3)),
+      maxWorkMs: Number((sorted[sorted.length - 1] || 0).toFixed(3)),
+      frames: frameCount,
+      rate,
+      running,
+      reduced: isReduced(),
+    };
+  },
+};
+window.pacer = pacer;
+
+for (const btn of rateBtns) btn.addEventListener("click", () => pacer.setRate(Number(btn.dataset.rate)));
+toggleBtn.addEventListener("click", () => (running ? pacer.stop() : pacer.start()));
+
+const initRate = Number(params.get("rate"));
+if (initRate > 0 && Number.isFinite(initRate)) rate = initRate, periodMs = 60000 / rate;
+updateRateUI();
+const bootNow = performance.now();
+anchorMs = bootNow;
+warmUpWave(bootNow);
+pacer.start();
+</script>
+</body>
+</html>

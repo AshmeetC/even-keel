@@ -1,0 +1,2046 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Even Keel — Backup Pitch Deck</title>
+<style>
+/* Local fonts copied from webapp/fonts/ — zero network calls */
+@font-face {
+  font-family: "Archivo";
+  src: url("fonts/archivo-var-latin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Inconsolata";
+  src: url("fonts/inconsolata-var-latin.woff2") format("woff2");
+  font-weight: 200 900;
+  font-stretch: 50% 200%;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Atkinson Hyperlegible";
+  src: url("fonts/atkinson-hyperlegible-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Atkinson Hyperlegible";
+  src: url("fonts/atkinson-hyperlegible-latin-400-italic.woff2") format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Atkinson Hyperlegible";
+  src: url("fonts/atkinson-hyperlegible-latin-700-normal.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Design tokens: HEAT POSTER (matches webapp/css/tokens.css) */
+:root {
+  --paper: #F2E8D3;
+  --paper-hi: #FBF5E6;
+  --paper-lo: #E6D9BE;
+  --receipt: #FFFCF2;
+  --ink: #0C0A08;
+  --ink-2: #3B3328;
+  --ink-3: #5F5444;
+  --rule: rgba(12, 10, 8, 0.24);
+  --on-ink: #FBF5E6;
+  --on-ink-2: #CFC3AA;
+
+  --heat-deep: #101C7A;
+  --heat-blue: #1F3FE0;
+  --heat-violet: #8A2BD1;
+  --heat-pink: #E0218A;
+  --heat-red: #FF3D2E;
+  --heat-orange: #FF8A1F;
+  --heat-yellow: #FFD21F;
+  --heat-pale: #FFF8D6;
+  --heat-ramp: linear-gradient(90deg, #101C7A 0%, #1F3FE0 12.5%, #8A2BD1 22.5%, #E0218A 31.3%, #FF3D2E 41.3%, #FF8A1F 52.5%, #FFD21F 68.8%, #FFF8D6 100%);
+
+  --stamp-held: #0B6B41;
+  --stamp-weak: #8F5200;
+  --stamp-stopped: #C8170F;
+  --stamp-stopped-dark: #FF5A4C;
+
+  --font-display: "Archivo", "Bahnschrift", "Arial Narrow", "Segoe UI", system-ui, sans-serif;
+  --font-text: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "Inconsolata", "Consolas", ui-monospace, monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 18px/1.42 var(--font-text);
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+
+/* Printed paper grain overlay */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  pointer-events: none;
+  opacity: 0.45;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 0.35  0 0 0 0 0.27  0 0 0 0 0.16  0 0 0 0.55 -0.12'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+h1, h2, h3, h4, p, ul, ol, dl, dd { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+
+.display, h1, h2, h3 {
+  font-family: var(--font-display);
+  font-stretch: 66%;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: -0.02em;
+  line-height: 0.86;
+}
+.num {
+  font-family: var(--font-display);
+  font-stretch: 62%;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums lining-nums;
+  letter-spacing: -0.035em;
+  line-height: 0.78;
+}
+.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Deck Stage ---------- */
+.deck {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  background: var(--paper);
+}
+.slide {
+  display: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--paper);
+  color: var(--ink);
+  cursor: pointer;
+}
+.slide.is-active {
+  display: grid;
+}
+
+/* ---------- Shared Brand & Stamp Primitives ---------- */
+.brand-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.brand-mark {
+  width: 34px;
+  height: 34px;
+  flex: none;
+}
+.brand-name {
+  font: 900 22px/1 var(--font-display);
+  font-stretch: 66%;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+.brand-meta {
+  font: 700 14px/1 var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-3);
+}
+
+.stamp {
+  display: inline-block;
+  padding: 5px 10px 3px;
+  border: 3px solid currentColor;
+  border-radius: 4px;
+  font: 900 18px/1 var(--font-display);
+  font-stretch: 72%;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transform: rotate(-6deg);
+  box-shadow: inset 0 0 0 2px var(--stamp-bg, var(--receipt)), inset 0 0 0 3.5px currentColor;
+  -webkit-mask: radial-gradient(circle at 22% 30%, #0000 0 1px, #000 1.5px) 0 0 / 9px 7px,
+                radial-gradient(circle at 70% 75%, #0000 0 0.8px, #000 1.3px) 3px 2px / 11px 9px;
+          mask: radial-gradient(circle at 22% 30%, #0000 0 1px, #000 1.5px) 0 0 / 9px 7px,
+                radial-gradient(circle at 70% 75%, #0000 0 0.8px, #000 1.3px) 3px 2px / 11px 9px;
+  -webkit-mask-composite: source-in;
+          mask-composite: intersect;
+}
+.stamp[data-grade="held"] { color: var(--stamp-held); }
+.stamp[data-grade="weak"] { color: var(--stamp-weak); }
+.stamp[data-grade="stopped"] { color: var(--stamp-stopped); }
+.stamp--sm {
+  font-size: 13.5px;
+  padding: 3px 7px 2px;
+  border-width: 2px;
+  box-shadow: none;
+  transform: rotate(-4deg);
+}
+.stamp--xl {
+  font-size: 76px;
+  padding: 12px 24px 6px;
+  border-width: 6px;
+  border-radius: 7px;
+  box-shadow: inset 0 0 0 4px var(--stamp-bg, var(--ink)), inset 0 0 0 7px currentColor;
+}
+
+/* ---------- Interval Strip (matches webapp Lab wall) ---------- */
+.iv {
+  --iv-ink: var(--ink);
+  --iv-fill: var(--receipt);
+  display: grid;
+  gap: 3px;
+}
+.iv--final { --iv-fill: var(--heat-yellow); }
+.iv__line {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font: 700 13.5px/1.2 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.iv__line::before {
+  content: "";
+  order: 1;
+  flex: 1 1 auto;
+  min-width: 6px;
+  border-bottom: 2px dotted currentColor;
+  opacity: 0.38;
+  transform: translateY(-3px);
+}
+.iv__k { order: 0; text-transform: uppercase; letter-spacing: 0.05em; }
+.iv__v { order: 2; white-space: nowrap; }
+.iv--final .iv__k, .iv--final .iv__v { font-weight: 800; }
+.iv__track {
+  position: relative;
+  height: 13px;
+  margin: 2px 0 3px;
+}
+.iv--final .iv__track { height: 18px; }
+.iv__track::before {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; top: 50%;
+  margin-top: -1px;
+  border-top: 2px solid var(--iv-ink);
+}
+.iv__track::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-inline: 2px solid var(--iv-ink);
+}
+.iv.is-empty .iv__track::before { border-top-style: dashed; opacity: 0.55; }
+.iv.is-empty .iv__track::after { opacity: 0.55; }
+.iv__bar {
+  position: absolute;
+  top: 0; bottom: 0;
+  left: var(--lo);
+  width: calc(var(--hi) - var(--lo));
+  min-width: 4px;
+  background: var(--iv-fill);
+  box-shadow: inset 0 0 0 2px var(--iv-ink);
+}
+.iv__dot {
+  position: absolute;
+  top: 50%;
+  left: var(--v);
+  width: 10px; height: 10px;
+  margin: -5px 0 0 -5px;
+  border-radius: 50%;
+  background: var(--iv-dot, var(--iv-ink));
+  box-shadow: 0 0 0 2px var(--iv-fill);
+}
+.iv--final .iv__dot {
+  width: 12px; height: 12px;
+  margin: -6px 0 0 -6px;
+}
+.iv__mark {
+  position: absolute;
+  top: -4px; bottom: -4px;
+  left: var(--x);
+  margin-left: -1px;
+  border-left: 2px dashed var(--iv-ink);
+  z-index: 2;
+}
+.iv__axis {
+  position: relative;
+  height: 14px;
+  font: 700 11.5px/1 var(--font-mono);
+  color: var(--ink-3);
+}
+.iv__axis span { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
+.iv__axis span:first-child { transform: none; }
+.iv__axis span.is-end { transform: translateX(-100%); }
+
+/* ============================================================================
+   SLIDE 1: TITLE & ONE SENTENCE
+   ============================================================================ */
+.s1 {
+  grid-template-columns: minmax(0, 1fr) 530px;
+  grid-template-rows: 1fr;
+}
+.s1__left {
+  grid-column: 1;
+  grid-row: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 40px 56px 36px 56px;
+}
+.s1__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 18px;
+  border-bottom: 3px solid var(--ink);
+}
+.s1__hero {
+  margin: auto 0;
+  padding: 16px 0;
+}
+.s1__title {
+  font-size: 230px;
+  font-stretch: 62%;
+  line-height: 0.77;
+  letter-spacing: -0.04em;
+  margin-left: -7px;
+}
+.s1__one {
+  margin-top: 28px;
+  font-size: 33px;
+  line-height: 1.24;
+  font-weight: 700;
+  max-width: 28ch;
+  color: var(--ink);
+}
+.s1__sub {
+  margin-top: 16px;
+  font: 600 17px/1.42 var(--font-mono);
+  color: var(--ink-2);
+  max-width: 56ch;
+}
+.s1__heat {
+  display: grid;
+  gap: 8px;
+}
+.s1__heatbar {
+  height: 24px;
+  background: var(--heat-ramp);
+  box-shadow: inset 0 0 0 3px var(--ink);
+}
+.s1__heatcap {
+  display: flex;
+  justify-content: space-between;
+  font: 700 13.5px/1 var(--font-mono);
+  color: var(--ink-2);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.s1__right {
+  grid-column: 2;
+  grid-row: 1;
+  background: var(--heat-yellow);
+  border-left: 3px solid var(--ink);
+  display: grid;
+  place-items: center;
+  padding: 36px 40px 76px;
+}
+
+/* Tilted Till Receipt on Slide 1 */
+.s1__rcpt-wrap {
+  width: 406px;
+  transform: rotate(-2deg);
+  filter: drop-shadow(0 1px 0 rgba(12, 10, 8, 0.45)) drop-shadow(8px 10px 0 rgba(12, 10, 8, 0.94));
+}
+.s1__rcpt {
+  --zz: 6px;
+  padding: 28px 24px 32px;
+  background: var(--receipt) linear-gradient(90deg, rgba(120, 90, 30, 0.07), transparent 12% 88%, rgba(120, 90, 30, 0.07));
+  color: var(--ink);
+  font: 600 16px/1.4 var(--font-mono);
+  -webkit-mask:
+    conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / calc(2 * var(--zz)) 51% repeat-x,
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / calc(2 * var(--zz)) 51% repeat-x;
+          mask:
+    conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / calc(2 * var(--zz)) 51% repeat-x,
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / calc(2 * var(--zz)) 51% repeat-x;
+}
+.rcpt-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding-bottom: 10px;
+  border-bottom: 2px dashed var(--ink);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.rcpt-head b {
+  font: 900 25px/1 var(--font-display);
+  font-stretch: 66%;
+  letter-spacing: 0.02em;
+}
+.rcpt-meta {
+  margin: 8px 0 12px;
+  font-size: 13px;
+  color: var(--ink-3);
+}
+.rcpt-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 4.5px 0;
+}
+.rcpt-row::before {
+  content: "";
+  order: 1;
+  flex: 1 1 auto;
+  border-bottom: 2px dotted var(--ink-3);
+  opacity: 0.65;
+  transform: translateY(-3px);
+}
+.rcpt-row > span:first-child { order: 0; }
+.rcpt-row > span:last-child { order: 2; font-weight: 800; }
+.rcpt-cut {
+  border: 0;
+  border-top: 2px dashed var(--ink);
+  margin: 14px 0;
+  opacity: 0.55;
+}
+.rcpt-grades {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0 4px;
+}
+.rcpt-barcode {
+  height: 44px;
+  margin: 14px 0 8px;
+  background: repeating-linear-gradient(90deg,
+    var(--ink) 0 3px, transparent 3px 5px,
+    var(--ink) 5px 7px, transparent 7px 11px,
+    var(--ink) 11px 16px, transparent 16px 18px,
+    var(--ink) 18px 20px, transparent 20px 23px,
+    var(--ink) 23px 28px, transparent 28px 31px,
+    var(--ink) 31px 33px, transparent 33px 37px,
+    var(--ink) 37px 41px, transparent 41px 43px);
+}
+.rcpt-foot {
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.38;
+  color: var(--ink-3);
+}
+
+/* ============================================================================
+   SLIDE 2: THE PROBLEM
+   ============================================================================ */
+.s2 {
+  grid-template-rows: auto 1fr auto;
+  padding: 38px 52px 28px;
+  gap: 24px;
+}
+.s2__head {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 0.92fr);
+  gap: 36px;
+  align-items: end;
+  padding-bottom: 18px;
+  border-bottom: 3px solid var(--ink);
+}
+.s2__head h2 {
+  font-size: 80px;
+  line-height: 0.84;
+}
+.s2__lede {
+  font-size: 20px;
+  line-height: 1.36;
+  color: var(--ink-2);
+  padding-bottom: 4px;
+}
+.s2__body {
+  display: grid;
+  grid-template-columns: 446px minmax(0, 1fr);
+  gap: 46px;
+  align-items: stretch;
+  min-height: 0;
+}
+.s2__hero-block {
+  background: var(--heat-red);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 3px var(--ink), 8px 8px 0 var(--ink);
+  padding: 30px 30px 26px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.s2__big {
+  font-size: 170px;
+  line-height: 0.78;
+  margin-left: -4px;
+}
+.s2__big-k {
+  font: 800 15.5px/1.2 var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-top: 12px;
+}
+.s2__big-p {
+  font-size: 21px;
+  line-height: 1.34;
+  font-weight: 700;
+  margin-top: 18px;
+}
+.s2__big-src {
+  font: 700 14.5px/1.4 var(--font-mono);
+  padding-top: 14px;
+  border-top: 3px solid var(--ink);
+}
+.s2__rows {
+  display: grid;
+  grid-template-rows: repeat(3, 1fr);
+  border-top: 3px solid var(--ink);
+}
+.s2__row {
+  display: grid;
+  grid-template-columns: 224px minmax(0, 1fr);
+  gap: 28px;
+  align-items: center;
+  padding: 16px 0;
+  border-bottom: 3px solid var(--ink);
+}
+.s2__stat {
+  display: grid;
+  gap: 6px;
+  align-content: center;
+}
+.s2__stat-num {
+  font-family: var(--font-display);
+  font-stretch: 62%;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums lining-nums;
+  font-size: 76px;
+  line-height: 0.8;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.s2__stat-num small {
+  font-size: 36px;
+  margin-right: 4px;
+  letter-spacing: 0;
+}
+.s2__stat-lbl {
+  font: 700 13.5px/1.25 var(--font-mono);
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.s2__row-copy h3 {
+  font-size: 30px;
+  font-stretch: 70%;
+  line-height: 0.94;
+  margin-bottom: 8px;
+}
+.s2__row-copy p {
+  font-size: 18px;
+  line-height: 1.38;
+  color: var(--ink-2);
+}
+.s2__thesis {
+  background: var(--ink);
+  color: var(--on-ink);
+  padding: 16px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin-right: 148px;
+}
+.s2__thesis p {
+  font: 700 18px/1.3 var(--font-mono);
+}
+.s2__thesis b {
+  color: var(--heat-yellow);
+  font-weight: 800;
+}
+
+/* ============================================================================
+   SLIDE 3: WHAT EVEN KEEL TELLS YOU (THE EVIDENCE WALL ON BLUE)
+   ============================================================================ */
+.s3 {
+  background: var(--heat-blue);
+  color: var(--on-ink);
+  grid-template-rows: auto 1fr auto;
+  padding: 28px 34px 24px;
+  gap: 16px;
+}
+.s3__head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 444px;
+  gap: 28px;
+  align-items: end;
+}
+.s3__head h2 {
+  font-size: 86px;
+  line-height: 0.82;
+  color: var(--on-ink);
+}
+.s3__sub {
+  margin-top: 8px;
+  font-size: 18px;
+  line-height: 1.35;
+  color: var(--on-ink);
+  max-width: 60ch;
+}
+.s3__key {
+  background: var(--receipt);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 3px var(--ink), 6px 6px 0 var(--ink);
+  padding: 12px 16px;
+  display: grid;
+  gap: 6px;
+}
+.s3__key-t {
+  font: 800 13px/1.1 var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+.s3__key-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font: 700 13px/1.25 var(--font-mono);
+}
+.key-swatch {
+  display: inline-block;
+  width: 26px;
+  height: 12px;
+  box-shadow: inset 0 0 0 2px var(--ink);
+  vertical-align: -2px;
+  margin-right: 5px;
+}
+.key-swatch--val { background: var(--receipt); }
+.key-swatch--fin { background: var(--heat-yellow); }
+
+.s3__rail {
+  padding-top: 24px;
+  background: linear-gradient(var(--ink) 0 0) 0 10px / 100% 4px no-repeat;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 16px;
+  align-items: stretch;
+  min-height: 0;
+}
+.s3__rcpt {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  transform: rotate(var(--tilt, 0deg));
+  transform-origin: 50% 0;
+  filter: drop-shadow(0 1px 0 rgba(12, 10, 8, 0.5)) drop-shadow(5px 7px 0 rgba(12, 10, 8, 0.92));
+}
+.s3__rcpt::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -20px;
+  z-index: 3;
+  width: 18px;
+  height: 28px;
+  margin-left: -9px;
+  background: var(--heat-yellow);
+  box-shadow: inset 0 0 0 3px var(--ink);
+}
+.s3__paper {
+  --zz: 5px;
+  flex: 1 1 auto;
+  padding: 20px 14px 26px;
+  background: var(--receipt) linear-gradient(90deg, rgba(120, 90, 30, 0.06), transparent 12% 88%, rgba(120, 90, 30, 0.06));
+  color: var(--ink);
+  font: 600 13.5px/1.38 var(--font-mono);
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  -webkit-mask:
+    linear-gradient(#000 0 0) top / 100% 50% no-repeat,
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / calc(2 * var(--zz)) 51% repeat-x;
+          mask:
+    linear-gradient(#000 0 0) top / 100% 50% no-repeat,
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / calc(2 * var(--zz)) 51% repeat-x;
+}
+.s3__rhead {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 6px;
+}
+.s3__rhead h3 {
+  font: 800 18px/1.05 var(--font-mono);
+  font-stretch: 100%;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+}
+.s3__rwho {
+  font-size: 12.5px;
+  line-height: 1.35;
+  color: var(--ink-3);
+  padding: 7px 0;
+  border-block: 2px dashed rgba(12, 10, 8, 0.5);
+}
+.s3__metric-name {
+  font-weight: 800;
+  font-size: 12.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+.s3__iv-group {
+  display: grid;
+  gap: 8px;
+}
+.s3__extra {
+  display: grid;
+  gap: 6px;
+  padding-top: 9px;
+  border-top: 1px dotted var(--ink-3);
+  font-size: 12.5px;
+}
+.s3__extra-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+}
+.s3__extra-row span:first-child { color: var(--ink-2); }
+.s3__extra-row span:last-child { font-weight: 800; text-align: right; white-space: nowrap; }
+.s3__limit {
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 2px dashed rgba(12, 10, 8, 0.5);
+  font: 500 14px/1.38 var(--font-text);
+  color: var(--ink-2);
+}
+.s3__limit b {
+  display: block;
+  font: 800 11.5px/1.2 var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink);
+  margin-bottom: 4px;
+}
+.s3__rid {
+  font: 700 11px/1.2 var(--font-mono);
+  color: var(--ink-3);
+  padding-top: 6px;
+  border-top: 1px dotted var(--ink-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.s3__foot {
+  font: 700 14px/1.25 var(--font-mono);
+  color: var(--on-ink);
+  padding-right: 152px;
+}
+
+/* ============================================================================
+   SLIDE 4: WHAT IT REFUSES TO TELL YOU (FULL BLACK POSTER)
+   ============================================================================ */
+.s4 {
+  --stamp-bg: var(--ink);
+  background: var(--ink);
+  color: var(--on-ink);
+  grid-template-rows: auto 1fr auto;
+  padding: 36px 52px 26px;
+  gap: 22px;
+}
+.s4__head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 32px;
+}
+.s4__head h2 {
+  font-size: 98px;
+  line-height: 0.83;
+  letter-spacing: -0.025em;
+  color: var(--on-ink);
+}
+.s4__head .stamp {
+  color: var(--stamp-stopped-dark);
+  margin-bottom: 6px;
+  margin-right: 8px;
+  transform: rotate(-7deg);
+}
+.s4__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: 3px solid var(--on-ink);
+  border-bottom: 3px solid var(--on-ink);
+  min-height: 0;
+}
+.s4__col {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 26px 30px 22px;
+  border-left: 3px solid var(--on-ink);
+}
+.s4__col:first-child { padding-left: 0; border-left: 0; }
+.s4__col:last-child { padding-right: 0; }
+.s4__col-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+.s4__col h3 {
+  font-size: 38px;
+  font-stretch: 68%;
+  line-height: 0.92;
+  color: var(--on-ink);
+}
+.s4__col h3 span {
+  background: linear-gradient(var(--stamp-stopped-dark) 0 0) 0 54% / 100% 0.12em no-repeat;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+.s4__col .stamp {
+  color: var(--stamp-stopped-dark);
+  font-size: 14px;
+  padding: 3px 7px 2px;
+}
+.s4__num {
+  font-size: 112px;
+  line-height: 0.8;
+  color: var(--on-ink);
+  margin-top: 8px;
+}
+.s4__num small {
+  font-size: 48px;
+  margin-right: 6px;
+  letter-spacing: 0;
+}
+.s4__metric {
+  font: 700 15.5px/1.3 var(--font-mono);
+  color: var(--heat-yellow);
+  margin-top: 8px;
+}
+.s4__plot {
+  margin-top: 12px;
+}
+.s4 .iv {
+  --iv-ink: var(--on-ink);
+  --iv-dot: var(--ink);
+}
+.s4 .iv__axis { color: var(--on-ink-2); }
+.s4__why {
+  font-size: 20px;
+  line-height: 1.38;
+  color: var(--on-ink);
+  font-weight: 700;
+}
+.s4__detail {
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 2px dashed rgba(251, 245, 230, 0.38);
+  font: 600 14.5px/1.42 var(--font-mono);
+  color: var(--on-ink-2);
+}
+.s4__foot {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding-right: 152px;
+}
+.s4__fp-badge {
+  flex: none;
+  background: var(--heat-pink);
+  color: var(--ink);
+  padding: 7px 12px 5px;
+  font: 900 16px/1 var(--font-display);
+  font-stretch: 72%;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.s4__foot p {
+  font: 600 15.5px/1.35 var(--font-mono);
+  color: var(--on-ink-2);
+}
+.s4__foot b { color: var(--on-ink); }
+
+/* ============================================================================
+   SLIDE 5: HOW IT WAS TESTED & SENSOR BIO STACK
+   ============================================================================ */
+.s5 {
+  grid-template-rows: auto 1fr auto;
+  padding: 30px 48px 24px;
+  gap: 18px;
+}
+.s5__head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 28px;
+  padding-bottom: 14px;
+  border-bottom: 3px solid var(--ink);
+}
+.s5__head h2 {
+  font-size: 74px;
+  line-height: 0.84;
+}
+.s5__head p {
+  font-size: 18px;
+  line-height: 1.35;
+  color: var(--ink-2);
+  max-width: 44ch;
+  text-align: right;
+}
+.s5__top {
+  display: grid;
+  grid-template-columns: 424px minmax(0, 1fr);
+  gap: 34px;
+  align-items: stretch;
+  min-height: 0;
+}
+.s5__yellow {
+  background: var(--heat-yellow);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 3px var(--ink), 7px 7px 0 var(--ink);
+  padding: 20px 24px 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 7px;
+}
+.s5__counts {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  padding-bottom: 14px;
+  border-bottom: 3px solid var(--ink);
+}
+.s5__count .num {
+  display: block;
+  font-size: 86px;
+  line-height: 0.8;
+}
+.s5__count span {
+  display: block;
+  margin-top: 6px;
+  font: 800 13.5px/1.1 var(--font-display);
+  font-stretch: 75%;
+  text-transform: uppercase;
+}
+.s5__agents {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  padding-bottom: 12px;
+  border-bottom: 3px solid var(--ink);
+}
+.s5__agents .num {
+  font-size: 74px;
+  line-height: 0.8;
+  flex: none;
+}
+.s5__agents p {
+  font: 700 15px/1.28 var(--font-text);
+}
+.s5__tally {
+  display: grid;
+  gap: 5px;
+  font: 700 14.5px/1.3 var(--font-mono);
+}
+.s5__tally-row {
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 1px dotted rgba(12, 10, 8, 0.45);
+  padding-bottom: 3px;
+}
+.s5__tally-note {
+  font: 600 12px/1.3 var(--font-mono);
+  color: var(--ink-2);
+}
+
+.s5__tracks-wrap {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+}
+.s5__tracks {
+  display: grid;
+  border-top: 3px solid var(--ink);
+}
+.s5__track {
+  display: grid;
+  grid-template-columns: 230px minmax(0, 1fr);
+  gap: 14px;
+  align-items: center;
+  padding: 7px 0;
+  border-bottom: 2px solid var(--ink);
+}
+.s5__tname {
+  font: 900 17px/1.05 var(--font-display);
+  font-stretch: 72%;
+  text-transform: uppercase;
+}
+.s5__tsay {
+  display: block;
+  font: 600 12.5px/1.2 var(--font-mono);
+  color: var(--ink-2);
+  margin-top: 2px;
+}
+.s5__units {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.sq {
+  width: 22px;
+  height: 22px;
+  box-shadow: inset 0 0 0 2.5px var(--ink);
+}
+.sq--fin { background: var(--ink); }
+.sq--val { background: var(--heat-yellow); }
+.sq--dev { background: var(--paper-hi); }
+.sq--none { box-shadow: none; border: 2px dashed var(--ink-3); }
+
+.s5__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  font: 700 13px/1 var(--font-mono);
+  color: var(--ink-2);
+}
+.s5__legend span { display: inline-flex; align-items: center; gap: 6px; }
+.s5__legend .sq { width: 14px; height: 14px; }
+
+.s5__rules {
+  background: var(--ink);
+  color: var(--on-ink);
+  padding: 11px 15px;
+  font: 700 13.5px/1.35 var(--font-mono);
+}
+.s5__rules b { color: var(--heat-yellow); }
+
+/* Bottom Sensor Bio Stack: 1 Band branching into 3 parallel paths */
+.s5__pipe {
+  border-top: 3px solid var(--ink);
+  padding-top: 14px;
+  display: grid;
+  grid-template-columns: 268px 34px 1fr;
+  align-items: stretch;
+  padding-right: 126px;
+}
+.s5__fork {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.s5__fork svg {
+  width: 34px;
+  height: 100%;
+  min-height: 120px;
+}
+.s5__paths {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.s5__box {
+  padding: 13px 15px;
+  background: var(--paper-hi);
+  box-shadow: inset 0 0 0 3px var(--ink), 5px 5px 0 var(--ink);
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  margin-bottom: 5px;
+}
+.s5__box--band {
+  background: var(--heat-orange);
+}
+.s5__box--sdk {
+  background: var(--paper);
+  box-shadow: none;
+  border: 3px dashed var(--ink);
+  margin-bottom: 0;
+}
+.s5__box h3 {
+  font-size: 22px;
+  font-stretch: 72%;
+  line-height: 0.96;
+}
+.s5__box p {
+  font-size: 14.5px;
+  line-height: 1.32;
+  color: var(--ink-2);
+}
+.s5__box--band p { color: var(--ink); font-weight: 700; }
+.s5__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.s5__tag {
+  background: var(--ink);
+  color: var(--on-ink);
+  padding: 2px 6px;
+  font: 700 11.5px/1.2 var(--font-mono);
+}
+
+/* ============================================================================
+   SLIDE 6: THE ASK & WHAT IS NEXT
+   ============================================================================ */
+.s6 {
+  grid-template-rows: auto 1fr auto;
+  padding: 38px 52px 26px;
+  gap: 24px;
+}
+.s6__head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 32px;
+  padding-bottom: 18px;
+  border-bottom: 3px solid var(--ink);
+}
+.s6__head h2 {
+  font-size: 92px;
+  line-height: 0.82;
+}
+.s6__head-note {
+  font: 700 17px/1.35 var(--font-mono);
+  color: var(--ink-2);
+  max-width: 38ch;
+  text-align: right;
+}
+.s6__body {
+  display: grid;
+  grid-template-columns: 1.04fr 1fr;
+  gap: 44px;
+  align-items: stretch;
+  min-height: 0;
+}
+.s6__ask {
+  background: var(--ink);
+  color: var(--on-ink);
+  box-shadow: 9px 9px 0 var(--heat-yellow);
+  padding: 30px 32px 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  margin-bottom: 9px;
+}
+.s6__ask-title {
+  font-size: 46px;
+  line-height: 0.88;
+  color: var(--heat-yellow);
+  padding-bottom: 16px;
+  border-bottom: 3px solid rgba(251, 245, 230, 0.28);
+}
+.s6__ask-list {
+  display: grid;
+  gap: 22px;
+  margin: auto 0;
+  padding: 16px 0;
+}
+.s6__ask-item {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+.s6__ask-n {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  background: var(--heat-yellow);
+  color: var(--ink);
+  font: 900 28px/1 var(--font-display);
+  font-stretch: 66%;
+}
+.s6__ask-item h3 {
+  font-size: 26px;
+  font-stretch: 72%;
+  line-height: 0.96;
+  color: var(--on-ink);
+  margin-bottom: 6px;
+}
+.s6__ask-item p {
+  font-size: 17.5px;
+  line-height: 1.38;
+  color: var(--on-ink-2);
+}
+.s6__ask-foot {
+  padding-top: 14px;
+  border-top: 2px dashed rgba(251, 245, 230, 0.35);
+  font: 700 14.5px/1.35 var(--font-mono);
+  color: var(--on-ink-2);
+}
+
+.s6__next {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.s6__next-head {
+  font-size: 42px;
+  line-height: 0.9;
+  padding-bottom: 14px;
+  border-bottom: 3px solid var(--ink);
+}
+.s6__milestones {
+  display: grid;
+  grid-template-rows: repeat(3, 1fr);
+  flex: 1 1 auto;
+}
+.s6__ms {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  gap: 22px;
+  align-items: center;
+  padding: 16px 0;
+  border-bottom: 3px solid var(--ink);
+}
+.s6__ms-block {
+  width: 112px;
+  height: 92px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  box-shadow: inset 0 0 0 3px var(--ink), 5px 5px 0 var(--ink);
+}
+.s6__ms-val {
+  font: 900 42px/0.85 var(--font-display);
+  font-stretch: 62%;
+  letter-spacing: -0.03em;
+}
+.s6__ms-unit {
+  font: 800 11px/1 var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.s6__ms-block--blue { background: var(--heat-blue); color: var(--on-ink); }
+.s6__ms-block--orange { background: var(--heat-orange); color: var(--ink); }
+.s6__ms-block--pink { background: var(--heat-pink); color: var(--ink); }
+.s6__ms h3 {
+  font-size: 27px;
+  font-stretch: 72%;
+  line-height: 0.96;
+  margin-bottom: 6px;
+}
+.s6__ms p {
+  font-size: 17.5px;
+  line-height: 1.38;
+  color: var(--ink-2);
+}
+
+.s6__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding-top: 12px;
+  border-top: 3px solid var(--ink);
+  padding-right: 156px;
+}
+.s6__foot-note {
+  font: 700 14.5px/1.3 var(--font-mono);
+  color: var(--ink-2);
+}
+
+/* ---------- Navigation Chrome (screen only) ---------- */
+.deck-nav {
+  position: fixed;
+  right: 20px;
+  bottom: 18px;
+  z-index: 150;
+  display: flex;
+  align-items: center;
+  background: var(--paper-hi);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 3px var(--ink), 4px 4px 0 var(--ink);
+  font: 800 14px/1 var(--font-mono);
+}
+.deck-nav button {
+  width: 38px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  font: 900 18px/1 var(--font-mono);
+}
+.deck-nav button:hover { background: var(--heat-yellow); }
+.deck-nav button:disabled { opacity: 0.35; cursor: default; }
+.deck-nav button:disabled:hover { background: transparent; }
+.deck-nav__count {
+  padding: 0 12px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-inline: 3px solid var(--ink);
+  letter-spacing: 0.05em;
+}
+.deck-nav :focus-visible {
+  outline: 3px solid var(--heat-red);
+  outline-offset: -3px;
+}
+
+/* ---------- Print to PDF: every slide = 1 exact landscape page ---------- */
+@page {
+  size: 1440px 900px;
+  margin: 0;
+}
+@media print {
+  html, body {
+    width: 1440px;
+    height: auto;
+    overflow: visible;
+    background: var(--paper);
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  body::after { display: none !important; }
+  .deck-nav { display: none !important; }
+  .deck {
+    position: static;
+    width: 1440px;
+    height: auto;
+  }
+  .slide {
+    display: grid !important;
+    position: relative !important;
+    inset: auto !important;
+    width: 1440px !important;
+    height: 900px !important;
+    page-break-after: always;
+    break-after: page;
+    overflow: hidden !important;
+    cursor: default;
+  }
+  .slide:last-of-type {
+    page-break-after: auto;
+    break-after: auto;
+  }
+  .s2__thesis, .s3__foot, .s4__foot, .s5__pipe, .s6__foot {
+    padding-right: 0 !important;
+    margin-right: 0 !important;
+  }
+}
+</style>
+</head>
+<body>
+<main class="deck" id="deck" aria-live="polite">
+
+  <!-- ======================================================================
+       SLIDE 1: TITLE AND ONE SENTENCE
+       ====================================================================== -->
+  <section class="slide s1 is-active" data-slide="1" aria-label="Slide 1 of 6: Even Keel">
+    <div class="s1__left">
+      <div class="s1__top">
+        <div class="brand-row">
+          <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+            <rect width="32" height="32" fill="#0C0A08"/>
+            <path d="M6 13h20" stroke="#F2E8D3" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M9 18c2 5 12 5 14 0" fill="none" stroke="#FF3D2E" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>
+          <span class="brand-name">Even Keel</span>
+        </div>
+        <span class="brand-meta">Team 18 · Hack the Waveform · Sensor Bio V2</span>
+      </div>
+
+      <div class="s1__hero">
+        <h1 class="s1__title">EVEN<br>KEEL</h1>
+        <p class="s1__one">The Sensor Bio wellness app that shows its receipts, and lists what a wrist band cannot prove.</p>
+        <p class="s1__sub">Every claim opens to its unseen-person result, its 95% interval, and its limit. Ideas that failed testing were cut and printed in full.</p>
+      </div>
+
+      <div class="s1__heat">
+        <div class="s1__heatbar" role="img" aria-label="Heart rate color scale from 40 to 120 beats per minute"></div>
+        <div class="s1__heatcap">
+          <span>40 bpm · sleep</span>
+          <span>65 bpm · waking</span>
+          <span>95+ bpm · exertion</span>
+          <span>120 bpm</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="s1__right">
+      <div class="s1__rcpt-wrap">
+        <article class="s1__rcpt" aria-label="Even Keel proof summary receipt">
+          <div class="rcpt-head">
+            <b>Even Keel</b>
+            <span>Proof Receipt</span>
+          </div>
+          <p class="rcpt-meta">Registry tally · 2026-12-06 · Sealed person splits</p>
+          <div class="rcpt-row"><span>Competing methods</span><span>54</span></div>
+          <div class="rcpt-row"><span>Sealed validation runs</span><span>49</span></div>
+          <div class="rcpt-row"><span>One-time final tests</span><span>13</span></div>
+          <div class="rcpt-row"><span>Research tracks</span><span>6</span></div>
+          <div class="rcpt-row"><span>Ideas stopped and cut</span><span>3</span></div>
+          <div class="rcpt-row"><span>Org bands / raw export</span><span>50 / ~13 GB</span></div>
+          <hr class="rcpt-cut">
+          <div class="rcpt-grades">
+            <span class="stamp stamp--sm" data-grade="held">Held up</span>
+            <span class="stamp stamp--sm" data-grade="weak">Weak</span>
+            <span class="stamp stamp--sm" data-grade="stopped">Stopped</span>
+          </div>
+          <div class="rcpt-barcode" aria-hidden="true"></div>
+          <p class="rcpt-foot">Wellness device. Flags candidate episodes.<br>Never detects or diagnoses.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       SLIDE 2: THE PROBLEM
+       ====================================================================== -->
+  <section class="slide s2" data-slide="2" aria-label="Slide 2 of 6: The problem">
+    <header class="s2__head">
+      <h2>Wearables say more<br>than they can back up.</h2>
+      <p class="s2__lede">Wrist-band apps serve confident daily scores for stress, recovery, and readiness, while hiding whether the math survives people it has never seen.</p>
+    </header>
+
+    <div class="s2__body">
+      <div class="s2__hero-block">
+        <div>
+          <span class="num s2__big">0.000</span>
+          <p class="s2__big-k">Skill over a person's own average</p>
+          <p class="s2__big-p">Every model we tested to forecast tomorrow's resting heart rate or HRV added zero skill beyond your own running mean.</p>
+        </div>
+        <p class="s2__big-src">Sealed validation: 0.000 [0.000, 0.000]<br>8 unseen people · 68 nights · ceiling audit: stop</p>
+      </div>
+
+      <div class="s2__rows">
+        <div class="s2__row">
+          <div class="s2__stat">
+            <span class="s2__stat-num">0.573</span>
+            <span class="s2__stat-lbl">Arousal final AUROC<br>(down from 0.694 val)</span>
+          </div>
+          <div class="s2__row-copy">
+            <h3>Scores fall on strangers</h3>
+            <p>Arousal temporal AUROC fell from 0.694 [0.587, 0.804] on validation to 0.573 [0.482, 0.665] on the final test, crossing a coin flip. Irregular-rhythm flagging fell from 0.815 to 0.619.</p>
+          </div>
+        </div>
+
+        <div class="s2__row">
+          <div class="s2__stat">
+            <span class="s2__stat-num"><small>p</small>0.394</span>
+            <span class="s2__stat-lbl">Matched window<br>(vs p 0.0005 summary)</span>
+          </div>
+          <div class="s2__row-copy">
+            <h3>Summary numbers hide artefacts</h3>
+            <p>On short nights the band's resting HR rises (p = 0.0005, 8 people), but over a matched sleep window no effect remains (p = 0.3943). That is a formula artefact, not the body.</p>
+          </div>
+        </div>
+
+        <div class="s2__row">
+          <div class="s2__stat">
+            <span class="s2__stat-num">0.94</span>
+            <span class="s2__stat-lbl">Top-1 wearer match<br>(chance 0.125)</span>
+          </div>
+          <div class="s2__row-copy">
+            <h3>Physiology is a fingerprint</h3>
+            <p>Reserved-half testing matched a night of physiology to the right wearer at 0.94 [0.81, 1.00] (8 people, p = 0.0001). Shipping raw data to a cloud without receipts is a privacy risk.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="s2__thesis">
+      <p><b>Even Keel's rule:</b> print the unseen-person result, its 95% interval, and what it cannot tell you beside every number.</p>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       SLIDE 3: WHAT EVEN KEEL TELLS YOU (THE EVIDENCE WALL)
+       ====================================================================== -->
+  <section class="slide s3" data-slide="3" aria-label="Slide 3 of 6: What Even Keel tells you">
+    <header class="s3__head">
+      <div>
+        <h2>What Even Keel tells you</h2>
+        <p class="s3__sub">Five surviving features, each pinned with its sealed unseen-person result, its 95% bootstrap interval over people, and its explicit limit.</p>
+      </div>
+      <div class="s3__key">
+        <span class="s3__key-t">How to read every receipt</span>
+        <div class="s3__key-row">
+          <span><i class="key-swatch key-swatch--val"></i>Validation 95% CI</span>
+          <span><i class="key-swatch key-swatch--fin"></i>One-time final 95% CI</span>
+        </div>
+        <span class="mono" style="font-size:12px;color:var(--ink-2)">Dot = point result. Wider bar = less known. Final shown wherever run.</span>
+      </div>
+    </header>
+
+    <div class="s3__rail">
+      <!-- 1. PACER CHECK -->
+      <article class="s3__rcpt" style="--tilt:-0.7deg">
+        <div class="s3__paper">
+          <div class="s3__rhead">
+            <h3>Pacer check</h3>
+            <span class="stamp stamp--sm" data-grade="held">Held up</span>
+          </div>
+          <p class="s3__rwho">Paced: 9 val / 8 final<br>(67 val / 64 final split)</p>
+          <p class="s3__metric-name">30 s sensitivity (higher better)</p>
+          <div class="s3__iv-group">
+            <div class="iv">
+              <div class="iv__line"><span class="iv__k">val</span><span class="iv__v">0.927 [0.792, 1.000]</span></div>
+              <div class="iv__track"><div class="iv__bar" style="--lo:79.2%;--hi:100%"></div><div class="iv__dot" style="--v:92.7%"></div></div>
+            </div>
+            <div class="iv iv--final">
+              <div class="iv__line"><span class="iv__k">final</span><span class="iv__v">0.863 [0.728, 0.987]</span></div>
+              <div class="iv__track"><div class="iv__bar" style="--lo:72.8%;--hi:98.7%"></div><div class="iv__dot" style="--v:86.3%"></div></div>
+              <div class="iv__axis"><span style="left:0%">0</span><span style="left:50%">0.5</span><span class="is-end" style="left:100%">1</span></div>
+            </div>
+          </div>
+          <div class="s3__extra">
+            <div class="s3__extra-row"><span>Wrong-rate (fin)</span><span>0.027 [0.010, 0.066]</span></div>
+            <div class="s3__extra-row"><span>0.1 Hz rhythm</span><span>0.263 [0.120, 0.423]</span></div>
+            <div class="s3__extra-row"><span>20 s sens (fin)</span><span>0.753 [0.544, 0.918]</span></div>
+          </div>
+          <p class="s3__limit"><b>Cannot tell you</b>Public ECG study only; not yet recorded on the band. Accepts about 1 in 4 natural 0.1 Hz rhythms.</p>
+          <p class="s3__rid">pacecheck-r1-sinusoid-15070ff1</p>
+        </div>
+      </article>
+
+      <!-- 2. BREATHING RATE -->
+      <article class="s3__rcpt" style="--tilt:0.6deg">
+        <div class="s3__paper">
+          <div class="s3__rhead">
+            <h3>Breathing rate</h3>
+            <span class="stamp stamp--sm" data-grade="held">Held up</span>
+          </div>
+          <p class="s3__rwho">No-fit · 45 s burst (plain JS)<br>23 slow of 67 val / 64 final</p>
+          <p class="s3__metric-name">Slow MAE &lt;=9/min (lower better)</p>
+          <div class="s3__iv-group">
+            <div class="iv">
+              <div class="iv__line"><span class="iv__k">val</span><span class="iv__v">1.129 [0.456, 2.041]</span></div>
+              <div class="iv__track"><div class="iv__bar" style="--lo:9.1%;--hi:40.8%"></div><div class="iv__dot" style="--v:22.6%"></div></div>
+            </div>
+            <div class="iv iv--final">
+              <div class="iv__line"><span class="iv__k">final</span><span class="iv__v">0.873 [0.485, 1.378]</span></div>
+              <div class="iv__track"><div class="iv__bar" style="--lo:9.7%;--hi:27.6%"></div><div class="iv__dot" style="--v:17.5%"></div></div>
+              <div class="iv__axis"><span style="left:0%">0</span><span style="left:50%">2.5</span><span class="is-end" style="left:100%">5 /min</span></div>
+            </div>
+          </div>
+          <div class="s3__extra">
+            <div class="s3__extra-row"><span>All rates (fin)</span><span>3.182 [2.507, 3.911]</span></div>
+            <div class="s3__extra-row"><span>Optical slow</span><span>0.952 [0.506, 1.469]</span></div>
+          </div>
+          <p class="s3__limit"><b>Cannot tell you</b>Public recordings, never checked against a band reference. Off ~3/min overall; fails above 20/min.</p>
+          <p class="s3__rid">breath-r1-ar-counting-7b825e28</p>
+        </div>
+      </article>
+
+      <!-- 3. IRREGULAR RHYTHM -->
+      <article class="s3__rcpt" style="--tilt:-0.5deg">
+        <div class="s3__paper">
+          <div class="s3__rhead">
+            <h3>Irregular rhythm</h3>
+            <span class="stamp stamp--sm" data-grade="held">Held up</span>
+          </div>
+          <p class="s3__rwho">Learned (59 feat) · 1-in-2000 budget<br>57 val / 62 final; 6 / 4 band people</p>
+          <p class="s3__metric-name">AF-like bursts flagged (higher)</p>
+          <div class="s3__iv-group">
+            <div class="iv">
+              <div class="iv__line"><span class="iv__k">val</span><span class="iv__v">0.815 [0.701, 0.921]</span></div>
+              <div class="iv__track"><div class="iv__bar" style="--lo:70.1%;--hi:92.1%"></div><div class="iv__dot" style="--v:81.5%"></div></div>
+            </div>
+            <div class="iv iv--final">
+              <div class="iv__line"><span class="iv__k">final</span><span class="iv__v">0.619 [0.319, 0.903]</span></div>
+              <div class="iv__track"><div class="iv__bar" style="--lo:31.9%;--hi:90.3%"></div><div class="iv__dot" style="--v:61.9%"></div></div>
+              <div class="iv__axis"><span style="left:0%">0</span><span style="left:50%">0.5</span><span class="is-end" style="left:100%">1</span></div>
+            </div>
+          </div>
+          <div class="s3__extra">
+            <div class="s3__extra-row"><span>Normal (38 subj)</span><span>0.005 [0.000, 0.021]</span></div>
+            <div class="s3__extra-row"><span>No-fit (fin)</span><span>0.376 [0.160, 0.815]</span></div>
+          </div>
+          <p class="s3__limit"><b>Cannot tell you</b>Degraded public ECG; never shown a real band AF case. Candidate flag requiring persistence; not a diagnosis.</p>
+          <p class="s3__rid">rhythm-r1-learned-band-neg-6f545131</p>
+        </div>
+      </article>
+
+      <!-- 4. PERSONAL BASELINE -->
+      <article class="s3__rcpt" style="--tilt:0.7deg">
+        <div class="s3__paper">
+          <div class="s3__rhead">
+            <h3>Personal baseline</h3>
+            <span class="stamp stamp--sm" data-grade="held">Held up</span>
+          </div>
+          <p class="s3__rwho">Own running 80% usual range<br>8 people · 68 nights (val)</p>
+          <p class="s3__metric-name">Share inside 80% range</p>
+          <div class="s3__iv-group">
+            <div class="iv">
+              <div class="iv__line"><span class="iv__k">val</span><span class="iv__v">0.774 [0.751, 0.797]</span></div>
+              <div class="iv__track"><div class="iv__mark" style="--x:80%"></div><div class="iv__bar" style="--lo:75.1%;--hi:79.7%"></div><div class="iv__dot" style="--v:77.4%"></div></div>
+            </div>
+            <div class="iv iv--final is-empty">
+              <div class="iv__line"><span class="iv__k">final</span><span class="iv__v">final pending</span></div>
+              <div class="iv__track"><div class="iv__mark" style="--x:80%"></div></div>
+              <div class="iv__axis"><span style="left:0%">0</span><span style="left:78%">0.80</span><span class="is-end" style="left:100%">1</span></div>
+            </div>
+          </div>
+          <div class="s3__extra">
+            <div class="s3__extra-row"><span>Sleep skill (val)</span><span>0.706 [0.564, 0.824]</span></div>
+            <div class="s3__extra-row"><span>All-3 skill (val)</span><span>0.235 [0.188, 0.275]</span></div>
+            <div class="s3__extra-row"><span>RHR skill (val)</span><span>0.000 [0.000, 0.000]</span></div>
+          </div>
+          <p class="s3__limit"><b>Cannot tell you</b>Sleep score rises 15.3 pts/hr to 7 h (band formula, association not cause). No heart forecast.</p>
+          <p class="s3__rid">twin-r1-simplest-2b9e4c3b</p>
+        </div>
+      </article>
+
+      <!-- 5. AROUSAL STEP -->
+      <article class="s3__rcpt" style="--tilt:-0.8deg">
+        <div class="s3__paper">
+          <div class="s3__rhead">
+            <h3>Arousal step</h3>
+            <span class="stamp stamp--sm" data-grade="weak">Weak</span>
+          </div>
+          <p class="s3__rwho">Still HR rise (&gt;15.21 bpm)<br>23 val / 18 final subjects</p>
+          <p class="s3__metric-name">Temporal AUROC (0.50 = coin flip)</p>
+          <div class="s3__iv-group">
+            <div class="iv">
+              <div class="iv__line"><span class="iv__k">val</span><span class="iv__v">0.694 [0.587, 0.804]</span></div>
+              <div class="iv__track"><div class="iv__mark" style="--x:50%"></div><div class="iv__bar" style="--lo:58.7%;--hi:80.4%"></div><div class="iv__dot" style="--v:69.4%"></div></div>
+            </div>
+            <div class="iv iv--final">
+              <div class="iv__line"><span class="iv__k">final</span><span class="iv__v">0.573 [0.482, 0.665]</span></div>
+              <div class="iv__track"><div class="iv__mark" style="--x:50%"></div><div class="iv__bar" style="--lo:48.2%;--hi:66.5%"></div><div class="iv__dot" style="--v:57.3%"></div></div>
+              <div class="iv__axis"><span style="left:0%">0</span><span style="left:50%">0.5 coin flip</span><span class="is-end" style="left:100%">1</span></div>
+            </div>
+          </div>
+          <div class="s3__extra">
+            <div class="s3__extra-row"><span>Flagged @ 5% rest</span><span>0.215 [0.085, 0.415]</span></div>
+            <div class="s3__extra-row"><span>Freeform (fin)</span><span>0.617 [0.519, 0.718]</span></div>
+            <div class="s3__extra-row"><span>Unseen WESAD</span><span>0.740 [0.578, 0.857]</span></div>
+          </div>
+          <p class="s3__limit"><b>Cannot tell you</b>Flags a candidate HR step while still. Never detects or measures stress, anxiety, or panic.</p>
+          <p class="s3__rid">arousal-r1-temporal-4a4f2a70</p>
+        </div>
+      </article>
+    </div>
+
+    <p class="s3__foot">Python-only learned breathing models (not in browser): spectral_harmonic MAE all final 2.137 [1.677, 2.614]; ppg_fusion 1.707 [1.287, 2.172] (use no-fit for slow breathing).</p>
+  </section>
+
+  <!-- ======================================================================
+       SLIDE 4: WHAT IT REFUSES TO TELL YOU AND WHY
+       ====================================================================== -->
+  <section class="slide s4" data-slide="4" aria-label="Slide 4 of 6: What Even Keel refuses to tell you">
+    <header class="s4__head">
+      <h2>We tested it. It failed.<br>So we cut it.</h2>
+      <span class="stamp stamp--xl" data-grade="stopped">Stopped</span>
+    </header>
+
+    <div class="s4__grid">
+      <article class="s4__col">
+        <div class="s4__col-head">
+          <h3><span>Nightly heart<br>what-if</span></h3>
+          <span class="stamp stamp--sm" data-grade="stopped">Stopped</span>
+        </div>
+        <div>
+          <p class="num s4__num">0.000</p>
+          <p class="s4__metric">skill over own average [0.000, 0.000]</p>
+        </div>
+        <p class="s4__why">Nothing beat a person's own running average for tomorrow's resting HR or HRV, so Even Keel does not forecast heart measures.</p>
+        <p class="s4__detail">Sealed val: 8 people, 68 nights. Resting HR and HRV skill 0.000 for every promoted model. Ceiling audit: stop at this sample size.</p>
+      </article>
+
+      <article class="s4__col">
+        <div class="s4__col-head">
+          <h3><span>Night breathing<br>events screen</span></h3>
+          <span class="stamp stamp--sm" data-grade="stopped">Stopped</span>
+        </div>
+        <div>
+          <p class="num s4__num">0.58</p>
+          <p class="s4__metric">open-split AUROC [0.35, 0.81] · gate 0.65</p>
+          <div class="s4__plot">
+            <div class="iv iv--final">
+              <div class="iv__track">
+                <div class="iv__mark" style="--x:65%"></div>
+                <div class="iv__bar" style="--lo:35%;--hi:81%"></div>
+                <div class="iv__dot" style="--v:58%"></div>
+              </div>
+              <div class="iv__axis">
+                <span style="left:0%">0</span>
+                <span style="left:65%">needed 0.65</span>
+                <span class="is-end" style="left:100%">1</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p class="s4__why">Stopped automatically by its pre-registered go/no-go rule before any tournament ran. The app has no apnea or night-events screen.</p>
+        <p class="s4__detail">Pre-registered gate: open-split night AUROC >= 0.65. Reference method: 0.58 [0.35, 0.81] across 21 severe vs 9 clear nights.</p>
+      </article>
+
+      <article class="s4__col">
+        <div class="s4__col-head">
+          <h3><span>Short-night<br>resting HR</span></h3>
+          <span class="stamp stamp--sm" data-grade="stopped">Stopped</span>
+        </div>
+        <div>
+          <p class="num s4__num"><small>p</small>0.3943</p>
+          <p class="s4__metric">matched window · vs p 0.0005 band summary</p>
+        </div>
+        <p class="s4__why">The apparent resting HR spike after short sleep came from how the band computes its nightly summary, not from a change in the body.</p>
+        <p class="s4__detail">Life-events test (sealed half, 8 people): band summary p = 0.0005, matched sleep window p = 0.3943. Removed rather than misread.</p>
+      </article>
+    </div>
+
+    <div class="s4__foot">
+      <span class="s4__fp-badge">Privacy finding · Held up</span>
+      <p><b>Physiology identifies the wearer:</b> reserved-half top-1 accuracy <b>0.94 [0.81, 1.00]</b> vs 0.125 chance (8 people, p = 0.0001). Even Keel keeps individual data local on device.</p>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       SLIDE 5: HOW IT WAS TESTED & SENSOR BIO INTEGRATION
+       ====================================================================== -->
+  <section class="slide s5" data-slide="5" aria-label="Slide 5 of 6: How it was tested and Sensor Bio stack">
+    <header class="s5__head">
+      <h2>How it was tested &amp; wired</h2>
+      <p>Sealed person-level evaluation across 6 tracks, connected to all three Sensor Bio data paths.</p>
+    </header>
+
+    <div class="s5__top">
+      <div class="s5__yellow">
+        <div class="s5__counts">
+          <div class="s5__count">
+            <span class="num">54</span>
+            <span>Methods<br>entered</span>
+          </div>
+          <div class="s5__count">
+            <span class="num">49</span>
+            <span>Sealed<br>val runs</span>
+          </div>
+          <div class="s5__count">
+            <span class="num">13</span>
+            <span>One-time<br>final runs</span>
+          </div>
+        </div>
+
+        <div class="s5__agents">
+          <span class="num">~70</span>
+          <p>research agents proposed methods, built them, and tried to break each other's work (~12M tokens, approx.).</p>
+        </div>
+
+        <div class="s5__tally">
+          <div class="s5__tally-row"><span>Research tasks</span><span>35</span></div>
+          <div class="s5__tally-row"><span>Registry ledger entries</span><span>965</span></div>
+          <div class="s5__tally-row"><span>Bands in org / raw export</span><span>50 / ~13 GB</span></div>
+        </div>
+        <p class="s5__tally-note">Counts from webapp/data/program.json (2026-12-06). Agent, token, and GB totals are approximate.</p>
+      </div>
+
+      <div class="s5__tracks-wrap">
+        <ul class="s5__tracks" aria-label="Competing methods per research track">
+          <li class="s5__track">
+            <div><span class="s5__tname">Breathing rate</span><span class="s5__tsay">17 entered · 14 val · 5 final</span></div>
+            <div class="s5__units" aria-hidden="true">
+              <i class="sq sq--fin"></i><i class="sq sq--fin"></i><i class="sq sq--fin"></i><i class="sq sq--fin"></i><i class="sq sq--fin"></i>
+              <i class="sq sq--val"></i><i class="sq sq--val"></i><i class="sq sq--val"></i><i class="sq sq--val"></i><i class="sq sq--val"></i><i class="sq sq--val"></i><i class="sq sq--val"></i><i class="sq sq--val"></i><i class="sq sq--val"></i>
+              <i class="sq sq--none"></i><i class="sq sq--none"></i><i class="sq sq--none"></i>
+            </div>
+          </li>
+          <li class="s5__track">
+            <div><span class="s5__tname">Irregular rhythm</span><span class="s5__tsay">12 entered · 12 val · 3 final</span></div>
+            <div class="s5__units" aria-hidden="true">
+              <i class="sq sq--fin"></i><i class="sq sq--fin"></i><i class="sq sq--fin"></i>
+              <i class="sq sq--val"></i><i class="sq sq--val"></i><i class="sq sq--val"></i><i class="sq sq--val"></i><i class="sq sq--val"></i><i class="sq sq--val"></i><i class="sq sq--val"></i><i class="sq sq--val"></i><i class="sq sq--val"></i>
+            </div>
+          </li>
+          <li class="s5__track">
+            <div><span class="s5__tname">Arousal step</span><span class="s5__tsay">10 entered · 10 val · 3 final</span></div>
+            <div class="s5__units" aria-hidden="true">
+              <i class="sq sq--fin"></i><i class="sq sq--fin"></i><i class="sq sq--fin"></i>
+              <i class="sq sq--val"></i><i class="sq sq--val"></i><i class="sq sq--val"></i><i class="sq sq--val"></i><i class="sq sq--val"></i><i class="sq sq--val"></i><i class="sq sq--val"></i>
+            </div>
+          </li>
+          <li class="s5__track">
+            <div><span class="s5__tname">Personal baseline</span><span class="s5__tsay">7 entered · 7 val · 0 final</span></div>
+            <div class="s5__units" aria-hidden="true">
+              <i class="sq sq--val"></i><i class="sq sq--val"></i><i class="sq sq--val"></i><i class="sq sq--val"></i><i class="sq sq--val"></i><i class="sq sq--val"></i><i class="sq sq--val"></i>
+            </div>
+          </li>
+          <li class="s5__track">
+            <div><span class="s5__tname">Pacer check</span><span class="s5__tsay">6 entered · 6 val · 2 final</span></div>
+            <div class="s5__units" aria-hidden="true">
+              <i class="sq sq--fin"></i><i class="sq sq--fin"></i>
+              <i class="sq sq--val"></i><i class="sq sq--val"></i><i class="sq sq--val"></i><i class="sq sq--val"></i>
+            </div>
+          </li>
+          <li class="s5__track">
+            <div><span class="s5__tname">Night breathing events</span><span class="s5__tsay">2 entered · 0 val · stopped</span></div>
+            <div class="s5__units" aria-hidden="true">
+              <i class="sq sq--dev"></i><i class="sq sq--dev"></i>
+            </div>
+          </li>
+        </ul>
+
+        <div class="s5__legend">
+          <span><i class="sq sq--fin"></i>One-time final</span>
+          <span><i class="sq sq--val"></i>Sealed validation</span>
+          <span><i class="sq sq--dev"></i>Open dev only</span>
+          <span><i class="sq sq--none"></i>Entered, not run</span>
+        </div>
+
+        <div class="s5__rules">
+          <b>5 sealed rules:</b> Frozen before sealed data · Splits by unseen person · Exactly 1 final run per finalist · Pre-registered stop rules · Independent verifier attacked every finalist.
+        </div>
+      </div>
+    </div>
+
+    <div class="s5__pipe" aria-label="Sensor Bio data architecture: one band feeding three parallel paths">
+      <div class="s5__box s5__box--band">
+        <h3>Sensor Bio V2 Band</h3>
+        <p>50 Hz optical PPG (green 45s/5m awake; G/R/IR 60s/2m asleep), 50 Hz accel/gyro, beat intervals. Feeds all 3 paths →</p>
+      </div>
+      <div class="s5__fork" aria-hidden="true">
+        <svg viewBox="0 0 34 120" preserveAspectRatio="none">
+          <path d="M0 60 H16 M16 14 V106 M16 14 H32 M16 60 H32 M16 106 H32" fill="none" stroke="#0C0A08" stroke-width="3.5"/>
+        </svg>
+      </div>
+      <div class="s5__paths">
+        <div class="s5__box">
+          <h3>Path 1 · REST API</h3>
+          <div class="s5__tags">
+            <span class="s5__tag">/v1/biometrics</span>
+            <span class="s5__tag">/v1/sleep</span>
+            <span class="s5__tag">/v1/steps</span>
+            <span class="s5__tag">/v1/scores</span>
+          </div>
+          <p>HTTP/2 on-demand sync pulls latest nights &amp; 5-min readings into the local snapshot.</p>
+        </div>
+        <div class="s5__box">
+          <h3>Path 2 · Raw Export</h3>
+          <div class="s5__tags">
+            <span class="s5__tag">~13 GB CSV</span>
+            <span class="s5__tag">bbiVal</span>
+            <span class="s5__tag">50 Hz PPG</span>
+          </div>
+          <p>Dashboard ZIPs across 50 bands power offline research, burst cutting, and rhythm scoring.</p>
+        </div>
+        <div class="s5__box s5__box--sdk">
+          <h3>Path 3 · Phone SDK v7.0</h3>
+          <div class="s5__tags">
+            <span class="s5__tag">live bbi/ppg/snr</span>
+            <span class="s5__tag">haptic/LED</span>
+          </div>
+          <p>Streams live beats 1/sec over local SSE relay straight into browser JS pacer &amp; breathing.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       SLIDE 6: THE ASK AND WHAT IS NEXT
+       ====================================================================== -->
+  <section class="slide s6" data-slide="6" aria-label="Slide 6 of 6: The ask and what is next">
+    <header class="s6__head">
+      <h2>The ask &amp; what is next</h2>
+      <p class="s6__head-note">Every open item comes straight from a caveat printed on our own receipts.</p>
+    </header>
+
+    <div class="s6__body">
+      <div class="s6__ask">
+        <h3 class="s6__ask-title">What we need from Sensor Bio</h3>
+        <ol class="s6__ask-list">
+          <li class="s6__ask-item">
+            <span class="s6__ask-n">1</span>
+            <div>
+              <h3>Reference-backed band recordings</h3>
+              <p>Collect paired paced-breathing (6/min) and chest-strap breathing sessions directly on V2 bands so pacer check and breathing rate are verified on wrist hardware, not only public ECG.</p>
+            </div>
+          </li>
+          <li class="s6__ask-item">
+            <span class="s6__ask-n">2</span>
+            <div>
+              <h3>Close the unseen-wearer gaps</h3>
+              <p>Run the pending final split on personal baseline, and expand unseen band wearers past 4–6 people to tighten the 1-in-2000 irregular-rhythm threshold and measure its spread.</p>
+            </div>
+          </li>
+          <li class="s6__ask-item">
+            <span class="s6__ask-n">3</span>
+            <div>
+              <h3>Programmatic beat-interval access</h3>
+              <p>Expose raw beat intervals over the API or SDK without manual 7-day dashboard ZIPs, and pair with clinical studies before any on-band irregular-rhythm claims.</p>
+            </div>
+          </li>
+        </ol>
+        <p class="s6__ask-foot">No fake numbers. No skipped splits. Every upgrade ships with a new receipt.</p>
+      </div>
+
+      <div class="s6__next">
+        <h3 class="s6__next-head">Next three milestones</h3>
+        <div class="s6__milestones">
+          <div class="s6__ms">
+            <div class="s6__ms-block s6__ms-block--blue">
+              <span class="s6__ms-val">0.87</span>
+              <span class="s6__ms-unit">slow mae</span>
+            </div>
+            <div>
+              <h3>On-device Swift feature port</h3>
+              <p>Run the verified JS/Python pacer check, no-fit breathing rate, and live SNR strap-fit gating natively on iOS with zero cloud round trip.</p>
+            </div>
+          </div>
+          <div class="s6__ms">
+            <div class="s6__ms-block s6__ms-block--orange">
+              <span class="s6__ms-val">1:2K</span>
+              <span class="s6__ms-unit">fp budget</span>
+            </div>
+            <div>
+              <h3>Multi-burst rhythm persistence</h3>
+              <p>Require persistent candidate irregular-rhythm flags across consecutive 45 s bursts and refit the 1-in-2000 budget automatically as unseen wearers grow.</p>
+            </div>
+          </div>
+          <div class="s6__ms">
+            <div class="s6__ms-block s6__ms-block--pink">
+              <span class="s6__ms-val">0.94</span>
+              <span class="s6__ms-unit">top-1 re-id</span>
+            </div>
+            <div>
+              <h3>Local-first privacy &amp; open receipts</h3>
+              <p>Keep raw physiology local (given 0.94 [0.81, 1.00] cross-night re-identification) and make machine-readable proof receipts standard on every wellness metric.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer class="s6__foot">
+      <div class="brand-row">
+        <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+          <rect width="32" height="32" fill="#0C0A08"/>
+          <path d="M6 13h20" stroke="#F2E8D3" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M9 18c2 5 12 5 14 0" fill="none" stroke="#FF3D2E" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
+        <span class="brand-name">Even Keel</span>
+        <span class="s6__foot-note">· Team 18 · Wellness device, flags candidates, never diagnoses.</span>
+      </div>
+      <span class="stamp stamp--sm" data-grade="held" style="--stamp-bg:var(--paper)">Receipts open</span>
+    </footer>
+  </section>
+
+</main>
+
+<nav class="deck-nav" aria-label="Slide navigation" data-no-advance>
+  <button type="button" id="btn-prev" aria-label="Previous slide">←</button>
+  <span class="deck-nav__count" id="nav-count">1 / 6</span>
+  <button type="button" id="btn-next" aria-label="Next slide">→</button>
+</nav>
+
+<script>
+(() => {
+  const slides = [...document.querySelectorAll(".slide")];
+  const total = slides.length;
+  const btnPrev = document.getElementById("btn-prev");
+  const btnNext = document.getElementById("btn-next");
+  const navCount = document.getElementById("nav-count");
+
+  function parseSlideFromURL() {
+    const params = new URLSearchParams(window.location.search);
+    const q = parseInt(params.get("slide"), 10);
+    if (q >= 1 && q <= total) return q;
+    const m = window.location.hash.match(/slide=(\d+)/);
+    if (m) {
+      const h = parseInt(m[1], 10);
+      if (h >= 1 && h <= total) return h;
+    }
+    return 1;
+  }
+
+  let current = parseSlideFromURL();
+
+  function show(n, updateUrl = true) {
+    current = Math.max(1, Math.min(total, n));
+    slides.forEach((el, i) => {
+      const active = i + 1 === current;
+      el.classList.toggle("is-active", active);
+      el.setAttribute("aria-hidden", active ? "false" : "true");
+    });
+    navCount.textContent = `${current} / ${total}`;
+    btnPrev.disabled = current === 1;
+    btnNext.disabled = current === total;
+    document.title = `Even Keel — Slide ${current} of ${total}`;
+
+    if (updateUrl) {
+      try {
+        const url = new URL(window.location.href);
+        url.searchParams.set("slide", String(current));
+        window.history.replaceState(null, "", url.toString());
+      } catch (_) {
+        window.location.hash = `slide=${current}`;
+      }
+    }
+  }
+
+  btnPrev.addEventListener("click", (e) => { e.stopPropagation(); show(current - 1); });
+  btnNext.addEventListener("click", (e) => { e.stopPropagation(); show(current + 1); });
+
+  document.getElementById("deck").addEventListener("click", (e) => {
+    if (e.target.closest("a, button, [data-no-advance]")) return;
+    if (window.getSelection && String(window.getSelection()).trim()) return;
+    show(e.shiftKey ? current - 1 : current + 1);
+  });
+
+  window.addEventListener("keydown", (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key === "ArrowRight" || e.key === "ArrowDown" || e.key === "PageDown" || e.key === " ") {
+      e.preventDefault();
+      show(current + 1);
+    } else if (e.key === "ArrowLeft" || e.key === "ArrowUp" || e.key === "PageUp" || e.key === "Backspace") {
+      e.preventDefault();
+      show(current - 1);
+    } else if (e.key === "Home") {
+      e.preventDefault();
+      show(1);
+    } else if (e.key === "End") {
+      e.preventDefault();
+      show(total);
+    } else if (e.key >= "1" && e.key <= String(total)) {
+      e.preventDefault();
+      show(Number(e.key));
+    }
+  });
+
+  window.addEventListener("popstate", () => show(parseSlideFromURL(), false));
+  window.addEventListener("hashchange", () => show(parseSlideFromURL(), false));
+
+  show(current, false);
+})();
+</script>
+</body>
+</html>

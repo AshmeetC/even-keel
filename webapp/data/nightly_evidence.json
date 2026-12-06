@@ -1,0 +1,304 @@
+{
+ "title": "Does night heart rate depend on night length? Band figure against a matched window",
+ "kind": "descriptive, open half only, not a sealed test",
+ "generated_local": "2026-12-06 04:55",
+ "plan": {
+  "provenance": "Written by the builder in the same session as the analysis. There is no timestamped record that it was fixed before the first slope was computed, so read it as a description of what was done, not as a pre-registration.",
+  "people": "OPEN half only (first byte of sha256(user id) even), with a raw export and a REST pull, and at least 5 eligible nights.",
+  "eligible_night": "Main sleep of a /v1/sleep date key with the band's resting_bpm above zero AND a matched-window heart rate (night of 4 h or more, 20 readings in the 0.5-4.0 h window with 5 in each half).",
+  "night_length": "Session length in hours (end - start). Sensitivity: hours asleep (light + deep + REM).",
+  "primary": "Pooled within-person slope of heart rate on night length (bpm per extra hour): both centred on each person's own mean, one slope over all people. Computed for the band's resting heart rate and for the matched-window heart rate on the SAME nights, and their difference (band - matched).",
+  "interval": "Person-level bootstrap: resample people with replacement 10000 times (seed 20261206), 2.5th to 97.5th percentile.",
+  "chance": "Night lengths shuffled within each person 5000 times (seed 20261206); two-sided p = (1 + count of |shuffled slope| >= |observed|) / (5000 + 1).",
+  "secondary": [
+   "mean of per-person slopes (people whose night lengths have a standard deviation of 0.5 h or more)",
+   "short nights (session more than 1 h under the person's own median) against the person's other nights, people with at least 1 short and 3 other nights",
+   "whole-session median heart rate from the same readings",
+   "beat-to-beat variation: band resting HRV and matched-window RMSSD",
+   "the band's slope over all of its nights of 3 h or more, including those the matched window cannot score"
+  ]
+ },
+ "sample": {
+  "open_people_with_raw_and_computed": 12,
+  "people_used": 9,
+  "nights_seen": 111,
+  "band_figure": 108,
+  "shorter_than_4h": 7,
+  "too_few_readings": 9,
+  "eligible": 91,
+  "people_under_5_nights": 3,
+  "night_length_h": {
+   "p10": 5.75,
+   "median": 7.63,
+   "p90": 9.43,
+   "mean_within_person_sd": 1.39
+  }
+ },
+ "primary": {
+  "unit": "bpm per extra hour of night, within person",
+  "band_resting_hr": {
+   "people": 9,
+   "nights": 91,
+   "slope_per_hour": -0.513,
+   "ci95": [
+    -1.11,
+    -0.123
+   ],
+   "p_shuffle": 0.0292,
+   "people_with_negative_slope": 8,
+   "mean_of_person_slopes": {
+    "people": 9,
+    "value": -0.815,
+    "ci95": [
+     -1.406,
+     -0.286
+    ]
+   }
+  },
+  "matched_window_hr": {
+   "people": 9,
+   "nights": 91,
+   "slope_per_hour": 0.263,
+   "ci95": [
+    -0.497,
+    0.854
+   ],
+   "p_shuffle": 0.5755,
+   "people_with_negative_slope": 4,
+   "mean_of_person_slopes": {
+    "people": 9,
+    "value": -0.155,
+    "ci95": [
+     -0.884,
+     0.566
+    ]
+   }
+  },
+  "difference_band_minus_matched": {
+   "value": -0.776,
+   "ci95": [
+    -1.292,
+    -0.292
+   ],
+   "share_of_resamples_below_zero": 1.0
+  }
+ },
+ "secondary": {
+  "whole_session_median_hr": {
+   "people": 9,
+   "nights": 91,
+   "slope_per_hour": -0.108,
+   "ci95": [
+    -0.816,
+    0.418
+   ],
+   "p_shuffle": 0.7974,
+   "people_with_negative_slope": 7,
+   "mean_of_person_slopes": {
+    "people": 9,
+    "value": -0.482,
+    "ci95": [
+     -1.06,
+     0.117
+    ]
+   }
+  },
+  "by_hours_asleep": {
+   "band_resting_hr": {
+    "people": 9,
+    "nights": 91,
+    "slope_per_hour": -0.431,
+    "ci95": [
+     -1.029,
+     -0.042
+    ],
+    "p_shuffle": 0.0702,
+    "people_with_negative_slope": 8,
+    "mean_of_person_slopes": {
+     "people": 9,
+     "value": -0.702,
+     "ci95": [
+      -1.281,
+      -0.191
+     ]
+    }
+   },
+   "matched_window_hr": {
+    "people": 9,
+    "nights": 91,
+    "slope_per_hour": 0.333,
+    "ci95": [
+     -0.422,
+     0.912
+    ],
+    "p_shuffle": 0.5319,
+    "people_with_negative_slope": 4,
+    "mean_of_person_slopes": {
+     "people": 9,
+     "value": -0.058,
+     "ci95": [
+      -0.631,
+      0.533
+     ]
+    }
+   }
+  },
+  "short_nights_vs_other": {
+   "unit": "bpm, short minus other",
+   "band_resting_hr": {
+    "people": 9,
+    "short_nights": 17,
+    "mean_difference": 3.53,
+    "ci95": [
+     1.585,
+     5.561
+    ],
+    "people_higher_on_short_nights": 9
+   },
+   "matched_window_hr": {
+    "people": 9,
+    "short_nights": 17,
+    "mean_difference": 1.387,
+    "ci95": [
+     -1.691,
+     4.125
+    ],
+    "people_higher_on_short_nights": 6
+   },
+   "whole_session_median_hr": {
+    "people": 9,
+    "short_nights": 17,
+    "mean_difference": 2.549,
+    "ci95": [
+     -0.553,
+     5.445
+    ],
+    "people_higher_on_short_nights": 6
+   }
+  },
+  "variation": {
+   "unit": "ms per extra hour of night, within person",
+   "band_resting_hrv": {
+    "people": 9,
+    "nights": 91,
+    "slope_per_hour": 1.89,
+    "ci95": [
+     -0.944,
+     5.153
+    ],
+    "p_shuffle": 0.202,
+    "people_with_negative_slope": 1,
+    "mean_of_person_slopes": {
+     "people": 9,
+     "value": 2.805,
+     "ci95": [
+      0.306,
+      5.41
+     ]
+    }
+   },
+   "matched_window_rmssd": {
+    "people": 9,
+    "nights": 88,
+    "slope_per_hour": -0.527,
+    "ci95": [
+     -2.33,
+     1.559
+    ],
+    "p_shuffle": 0.6367,
+    "people_with_negative_slope": 4,
+    "mean_of_person_slopes": {
+     "people": 9,
+     "value": 0.668,
+     "ci95": [
+      -1.545,
+      3.175
+     ]
+    }
+   }
+  },
+  "band_all_nights_of_3h_or_more": {
+   "people": 9,
+   "nights": 104,
+   "slope_per_hour": -0.419,
+   "ci95": [
+    -0.704,
+    -0.197
+   ],
+   "p_shuffle": 0.0308,
+   "people_with_negative_slope": 8,
+   "mean_of_person_slopes": {
+    "people": 9,
+    "value": -0.504,
+    "ci95": [
+     -0.778,
+     -0.275
+    ]
+   }
+  }
+ },
+ "off_usual_flag_rate": {
+  "people": 9,
+  "nights_judged": 59,
+  "flags": 14,
+  "mean_rate_per_person": 0.211,
+  "ci95": [
+   0.139,
+   0.287
+  ],
+  "flags_where_only_heart_rate_and_variation_moved": 5,
+  "measures": {
+   "breath_per_min": {
+    "nights_judged": 59,
+    "nights_off": 11
+   },
+   "hr_bpm": {
+    "nights_judged": 46,
+    "nights_off": 15
+   },
+   "ln_rmssd": {
+    "nights_judged": 43,
+    "nights_off": 9
+   },
+   "skin_temp_c": {
+    "nights_judged": 56,
+    "nights_off": 9
+   },
+   "spo2_pct": {
+    "nights_judged": 59,
+    "nights_off": 6
+   }
+  },
+  "note": "How often the off-your-usual-range flag fired on the recorded nights. No label says which nights were truly unusual (the period includes a holiday and a hackathon), so this is a firing rate, not an accuracy."
+ },
+ "reading": {
+  "shows": [
+   "In 9 open-half people over 91 nights, the band's own resting heart rate changed by -0.51 bpm for each extra hour of night within the same person (95% interval -1.11 to -0.12; 8 of 9 people had a falling slope; shuffle p 0.0292).",
+   "On the same nights the matched-window heart rate (0.5 to 4.0 h after the session begins) changed by +0.26 bpm per extra hour (95% interval -0.50 to +0.85; 4 of 9 people falling; shuffle p 0.5755), an interval that includes zero.",
+   "The two slopes differ: band minus matched -0.78 bpm per hour (95% interval -1.29 to -0.29, same resampled people for both). The band's figure moves with night length more than the matched-window figure does.",
+   "Short nights (more than 1 h under the person's own median; 17 nights in 9 people) against that person's other nights: band figure +3.53 bpm (+1.58 to +5.56), matched window +1.39 bpm (-1.69 to +4.12)."
+  ],
+  "does_not_show": [
+   "It does not show that the matched-window figure is free of any night-length effect: its interval is wide (-0.50 to +0.85 bpm per hour), so 9 people cannot rule out an effect of that size in either direction.",
+   "It does not show why the band's figure moves. How the band computes its resting heart rate is not documented to us; 'a by-product of how it is computed' is the reading of the earlier sealed study, which this is consistent with and does not prove.",
+   "It is not a sealed or confirmatory test. It is descriptive, on the open half only, on people the research program had already looked at for a similar question. The sealed confirmation in features/RESULTS.md used a different window (the first 3 h of the night), not this one.",
+   "It says nothing about nights under 4 h: the matched window cannot score them (7 of 111 nights here), and those are the nights where the band's figure is likely to be furthest off.",
+   "It is not accuracy. Neither figure was compared with a reference device, and the two are different quantities: the matched-window median sits above the band's resting figure and should not be shown as a replacement for it on the same scale.",
+   "It is not cause. Short nights differ in other ways (late bedtime, travel, alcohol, a hard day); the fixed window removes the session-length effect only.",
+   "9 wearers from one cohort, about 10 nights each. A person-level bootstrap on so few people gives approximate intervals. Nobody outside the open half was read."
+  ],
+  "off_usual": "The off-your-usual-range rule fired on 14 of 59 judged nights in 9 people (mean per-person rate 0.21, 95% interval 0.14 to 0.29). That is about one night in 5: describe the night, do not present it as an alert. No label exists to say which of those nights were truly unusual.",
+  "safe_wording": "Among 9 band wearers (91 nights of 4 hours or more), the band's own resting heart rate read about 0.5 bpm lower for each extra hour of night, while a heart rate measured over the same fixed window every night did not fall the same way (difference 0.78 bpm per hour, 95% interval 0.29 to 1.29). Even Keel shows the fixed-window figure beside the band's, so nights of 4 hours or more are read over the same stretch of the night. A descriptive check on part of the cohort, not a sealed test.",
+  "do_not_claim": [
+   "that the fixed-window figure is artifact-free or validated",
+   "that the band's figure is wrong",
+   "any accuracy against a reference device",
+   "that short sleep does or does not raise heart rate",
+   "anything about nights under 4 hours",
+   "that this was a sealed test",
+   "that the plan was pre-registered",
+   "that the fixed-window figure is a resting heart rate or a corrected version of the band's",
+   "that a night off your usual range means illness, strain or any other cause"
+  ]
+ }
+}

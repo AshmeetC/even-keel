@@ -23,6 +23,8 @@ sync();
 // finish everything now and behave as reduced motion from then on.
 let frames = 0, seen = 0, checks = 0, counting = true;
 requestAnimationFrame(function count() { frames++; if (counting) requestAnimationFrame(count); });
+// #/?fps=1 writes the frames drawn in the first three seconds to <html data-fps>, to compare the cost of an entrance before and after a change.
+if (/[?&]fps=1/.test(location.hash)) setTimeout(() => { document.documentElement.dataset.fps = String(frames); }, 3000);
 const watch = setInterval(() => {
   const alive = frames - seen >= 3; seen = frames;
   if (++checks > 12 || motion.reduced || /[?&]t=\d/.test(location.hash)) { counting = false; return clearInterval(watch); }

@@ -1,107 +1,142 @@
 import SwiftUI
 import SensorBioSDK
+#if canImport(EvenKeelKit)
+import EvenKeelKit
+#endif
 
+/// SPEC section 3 item 2. Title EVEN KEEL; band block (yellow, the live heart rate
+/// as the hero numeral); Link block; problems with their actions; BREATHE,
+/// RHYTHM CHECK, LOG; gear to Settings; the wellness line.
 struct HomeView: View {
     let session: SB_Session
 
     @State private var band = BandMonitor.shared
+    @State private var recorder = RecordingController.shared
+    @State private var link = LinkStore.shared
     @State private var notices = AppNotices.shared
-    @State private var presentingCalm = false
+    @State private var presentingBreathe = false
+    @State private var presentingRhythm = false
     @State private var presentingPair = false
+
+    /// Same sentence as `footer.wellness` in CONTRACTS 8 (kit Wording.swift).
+    static let wellnessLine = "Wellness feature. Not a medical device. Nothing here is medical advice."
 
     var body: some View {
         NavigationStack {
-            List {
-                statusSection
+            PosterScreen("Even Keel") {
+                VStack(alignment: .leading, spacing: 22) {
+                    bandBlock
 
-                if let notice = notices.deviceNotice {
-                    Section {
-                        Label(notice, systemImage: "exclamationmark.triangle.fill")
-                            .foregroundStyle(.orange)
-                        Button("Dismiss") { notices.deviceNotice = nil }
+                    if recorder.adoptedAtLaunch {
+                        launchRecordingBlock
                     }
-                }
 
-                IssueSections(issues: band.issues)
-
-                Section {
-                    Button {
-                        presentingCalm = true
-                    } label: {
-                        HStack(spacing: 14) {
-                            Image(systemName: "wind")
-                                .font(.system(size: 34))
-                                .foregroundStyle(Color.teal)
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text("Calm").font(.title2.bold()).foregroundStyle(Color.primary)
-                                Text("3 minutes of paced breathing with the band")
-                                    .font(.subheadline).foregroundStyle(.secondary)
+                    if let notice = notices.deviceNotice {
+                        PosterBlock(tone: Theme.heatOrange) {
+                            VStack(alignment: .leading, spacing: 10) {
+                                Text(notice)
+                                    .font(Theme.body)
+                                    .fixedSize(horizontal: false, vertical: true)
+                                Button("DISMISS") { notices.deviceNotice = nil }
+                                    .buttonStyle(PosterButtonStyle(quiet: true))
                             }
+                            .frame(maxWidth: .infinity, alignment: .leading)
                         }
-                        .padding(.vertical, 10)
                     }
-                }
 
-                Section {
-                    NavigationLink {
-                        PaceView()
-                    } label: {
-                        Label("Pace: heart-rate ceiling during activity", systemImage: "figure.run")
-                    }
-                    NavigationLink {
-                        SessionLogView()
-                    } label: {
-                        Label("Session log", systemImage: "list.bullet.rectangle")
-                    }
+                    linkBlock
+
+                    IssueSections(issues: band.issues)
+
+                    buttons
+
+                    Text(HomeView.wellnessLine)
+                        .font(Theme.mono(12))
+                        .foregroundStyle(Theme.ink3)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
                     NavigationLink {
                         SettingsView(session: session)
                     } label: {
-                        Label("Settings", systemImage: "gearshape")
+                        Image(systemName: "gearshape.fill")
+                            .foregroundStyle(Theme.ink)
+                            .accessibilityLabel("Settings")
                     }
                 }
-
-                Section {
-                    EmptyView()
-                } footer: {
-                    Text("Sensr Calm is a wellness app for a hackathon. It is not a medical device and does not diagnose anything.")
-                }
             }
-            .navigationTitle("Sensr Calm")
         }
-        .fullScreenCover(isPresented: $presentingCalm) {
-            CalmView()
+        .fullScreenCover(isPresented: $presentingBreathe) {
+            BreatheView()
+        }
+        .fullScreenCover(isPresented: $presentingRhythm) {
+            RhythmCheckView()
         }
         .sheet(isPresented: $presentingPair) {
             PairDeviceView()
         }
-        // §3.4: the server refused to link the band (serial-enforced subscription).
+        // SDK L360: the server refused to link the band (serial-enforced subscription).
         .onReceive(sensorBio.deviceLinkFailed.receive(on: DispatchQueue.main)) { failure in
             notices.deviceNotice = "Sensor Bio refused to link this band to the account (\(String(describing: failure))). Check that the band's subscription belongs to this organization."
         }
     }
 
+    // MARK: Band
+
     @ViewBuilder
-    private var statusSection: some View {
-        Section("Band") {
-            if band.haveDevice, let device = band.pairedDevice {
-                HStack {
-                    Image(systemName: band.connected ? "dot.radiowaves.left.and.right" : "antenna.radiowaves.left.and.right.slash")
-                        .foregroundStyle(band.connected ? Color.green : Color.secondary)
-                    VStack(alignment: .leading) {
-                        Text(device.name)
-                        Text(statusLine).font(.caption).foregroundStyle(.secondary)
+    private var bandBlock: some View {
+        if band.haveDevice, let device = band.pairedDevice {
+            PosterBlock(tone: Theme.heatYellow) {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(device.name)
+                        .font(Theme.display(24))
+                        .textCase(.uppercase)
+                    Text(statusLine)
+                        .font(Theme.body)
+                    TimelineView(.periodic(from: .now, by: 1)) { _ in
+                        heartRateHero
                     }
-                    Spacer()
-                    if let hr = band.freshHR {
-                        Text("\(hr) bpm").font(.headline.monospacedDigit())
-                    }
+                    Text("Stream: \(recorder.state.word)")
+                        .font(Theme.mono(13))
                 }
-            } else {
-                Button {
-                    presentingPair = true
-                } label: {
-                    Label("Pair your band", systemImage: "antenna.radiowaves.left.and.right")
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        } else {
+            PosterBlock(tone: Theme.paperHi) {
+                VStack(alignment: .leading, spacing: 12) {
+                    Text("No band")
+                        .font(Theme.display(40))
+                        .textCase(.uppercase)
+                    Text("Pair the Sensor Bio band to start.")
+                        .font(Theme.body)
+                    Button("PAIR BAND") { presentingPair = true }
+                        .buttonStyle(PosterButtonStyle())
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
+    }
+
+    /// The live heart rate as the hero numeral when it is fresh (10 s).
+    @ViewBuilder
+    private var heartRateHero: some View {
+        if let hr = band.freshHR {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Text("\(hr)")
+                    .font(Theme.display(96))
+                    .monospacedDigit()
+                Text("BPM")
+                    .font(Theme.display(24))
+            }
+        } else {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("--")
+                    .font(Theme.display(96))
+                Text("The live heart rate shows while the stream runs.")
+                    .font(Theme.mono(12))
             }
         }
     }
@@ -109,6 +144,7 @@ struct HomeView: View {
     private var statusLine: String {
         var parts: [String] = [band.connected ? "Connected" : "Not connected"]
         if let battery = band.battery { parts.append("\(battery)%") }
+        if band.charging == true { parts.append("charging") }
         switch band.worn {
         case .some(true): parts.append("on wrist")
         case .some(false): parts.append("not on wrist")
@@ -116,5 +152,84 @@ struct HomeView: View {
         }
         if !band.bluetoothAvailable { parts.append("Bluetooth off") }
         return parts.joined(separator: " · ")
+    }
+
+    // MARK: Recording found at launch
+
+    /// SDK L1489-1494: a recording survives an app kill. RecordingController has
+    /// adopted it as the stream; the wearer chooses to keep it or stop it.
+    private var launchRecordingBlock: some View {
+        PosterBlock(tone: Theme.heatOrange) {
+            VStack(alignment: .leading, spacing: 10) {
+                Text("Stream still running")
+                    .font(Theme.display(22))
+                    .textCase(.uppercase)
+                Text("The band kept recording since the app last ran (\(band.runningRecordingLabel ?? "a recording")). Continue uses it for the stream; Stop discards it without saving.")
+                    .font(Theme.body)
+                    .fixedSize(horizontal: false, vertical: true)
+                HStack(spacing: 12) {
+                    Button("CONTINUE") { recorder.keepAdopted() }
+                        .buttonStyle(PosterButtonStyle())
+                    Button("STOP") { recorder.stop(upload: false) }
+                        .buttonStyle(PosterButtonStyle(quiet: true))
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
+    // MARK: Link
+
+    private var linkBlock: some View {
+        NavigationLink {
+            LinkView()
+        } label: {
+            PosterBlock(tone: Theme.paperHi) {
+                HStack(alignment: .center, spacing: 12) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("Laptop link")
+                            .font(Theme.display(20))
+                            .textCase(.uppercase)
+                        Text(link.addressText.isEmpty ? "No laptop address yet" : link.addressText)
+                            .font(Theme.mono(13))
+                            .lineLimit(1)
+                    }
+                    Spacer(minLength: 8)
+                    LinkBadge()
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
+        .buttonStyle(.plain)
+    }
+
+    // MARK: Buttons
+
+    private var buttons: some View {
+        let blocked = !band.blockers.isEmpty
+        return VStack(spacing: 14) {
+            Button {
+                presentingBreathe = true
+            } label: {
+                Text("BREATHE").frame(maxWidth: .infinity)
+            }
+            .buttonStyle(PosterButtonStyle())
+            .disabled(blocked)
+
+            Button {
+                presentingRhythm = true
+            } label: {
+                Text("RHYTHM CHECK").frame(maxWidth: .infinity)
+            }
+            .buttonStyle(PosterButtonStyle())
+            .disabled(blocked)
+
+            NavigationLink {
+                SessionLogView()
+            } label: {
+                Text("LOG").frame(maxWidth: .infinity)
+            }
+            .buttonStyle(PosterButtonStyle(quiet: true))
+        }
     }
 }

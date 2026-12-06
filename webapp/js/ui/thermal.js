@@ -19,7 +19,7 @@ const LUT_N = 512, LUT = heatLUT(LUT_N);
  *   rowLabel: r => "Nov 19", colLabel: c => "6 AM", rowTicks: [0, 3, ...], colTicks: [0, 6, 12, 18],
  *   describe: (r, c, v) => ({title: "62 bpm", line: "Wed 25 Nov, 2 PM to 3 PM", say: "..."}),
  *   mark: {r, c, label} | null, // the pulsing "latest" marker
- *   gapLabel: "no readings", gapAt: 0.5, label: "aria label for the plot", select: {r, c} | null, intro: true,
+ *   gapLabel: "no readings", gapNote: "1 Dec to 2 Dec" (one small line under it), gapAt: 0.5, label: "aria label for the plot", select: {r, c} | null, intro: true,
  *   inset: {node, r, c} | null, // lay a node on the map with its top left corner at a cell (use largestEmptyRect to find open paper)
  * }) -> {el, destroy(), select(r, c)}
  */
@@ -42,11 +42,14 @@ export function thermalMap(o) {
   const canvas = h("canvas", { class: "thermal__fill", "aria-hidden": "true" });
   const land = h("div", { class: "thermal__land" }, canvas);
   const sweep = h("div", { class: "thermal__sweep", "aria-hidden": "true" });
-  const svg = s("svg", { class: "thermal__lines", "aria-hidden": "true" });
+  const svgFine = s("svg", { class: "thermal__lines", "aria-hidden": "true" });         // the 5-step lines
+  const svg = s("svg", { class: "thermal__lines", "aria-hidden": "true" });             // index lines, coast, numbers
+  // each layer sits in a "curtain" (overflow hidden) so the entrance can be two opposite transforms: composite only, nothing repaints
+  const landCurtain = h("div", { class: "thermal__curtain" }, land), fineCurtain = h("div", { class: "thermal__curtain" }, svgFine), lineCurtain = h("div", { class: "thermal__curtain" }, svg);
   const cursor = h("div", { class: "thermal__cursor", hidden: true });
   const live = h("p", { class: "sr-only", "aria-live": "polite" });
   const hit = h("div", { class: "thermal__hit", tabindex: "0", role: "group", "aria-label": o.label || "Map of readings. Arrow keys move through the cells; each reading is announced." });
-  const plot = h("div", { class: "thermal__plot", style: { "--cols": C, "--rows": R } }, land, sweep, svg, cursor, hit);
+  const plot = h("div", { class: "thermal__plot", style: { "--cols": C, "--rows": R } }, landCurtain, sweep, fineCurtain, lineCurtain, cursor, hit);
 
   // axis labels, in the paper margin
   const xAxis = h("div", { class: "thermal__x", "aria-hidden": "true" }), yAxis = h("div", { class: "thermal__y", "aria-hidden": "true" });
@@ -59,7 +62,9 @@ export function thermalMap(o) {
   let best = null; for (let r = 0, run = 0; r <= empty.length; r++) { if (empty[r]) run++; else { if (run && (!best || run > best.n)) best = { at: r - run, n: run }; run = 0; } }
   if (best && o.gapLabel) {
     const mid = (best.at + best.n / 2) / o.grid.length * 100;
-    plot.append(h("span", { class: "thermal__gap" + (T ? " is-tall" : ""), style: T ? { left: `${mid}%` } : { top: `${mid}%`, left: `${(o.gapAt || 0.5) * 100}%` } }, o.gapLabel));
+    // lettered like a sea on a map: big, widely spaced, sized to the band it names. o.gapNote adds one small line under it.
+    plot.append(h("span", { class: "thermal__gap" + (T ? " is-tall" : "") + (best.n >= 2 ? " is-sea" : ""), style: { "--gap-rows": Math.min(best.n, 3), ...(T ? { left: `${mid}%` } : { top: `${mid}%`, left: `${(o.gapAt || 0.5) * 100}%` }) } },
+      o.gapNote && !T ? h("small", {}, o.gapNote) : null, h("b", {}, o.gapLabel)));
   }
 
   // the "latest" marker: a dot with slow ripples
@@ -120,17 +125,15 @@ export function thermalMap(o) {
     paint(w, hgt);
     const sx = w / (C * K), sy = hgt / (R * K);
     const path = lines => { let dd = ""; for (const pts of lines) { if (pts.length < 3) continue; dd += "M" + pts.map(p => `${(p[0] * sx).toFixed(1)} ${(p[1] * sy).toFixed(1)}`).join("L"); } return dd; };
-    svg.setAttribute("viewBox", `0 0 ${w} ${hgt}`);
-    const kids = [], drawn = [];
+    svg.setAttribute("viewBox", `0 0 ${w} ${hgt}`); svgFine.setAttribute("viewBox", `0 0 ${w} ${hgt}`);
+    const kids = [], fine = [];
     for (const { L, lines } of levels) {
       const dd = path(lines); if (!dd) continue;
       const index = L % (step * 2) === 0;
       if (index) kids.push(s("path", { class: "thermal__case", d: dd }));
-      const p = s("path", { class: "thermal__line" + (index ? " is-index" : ""), d: dd, pathLength: 1 });
-      kids.push(p); drawn.push(p);
+      (index ? kids : fine).push(s("path", { class: "thermal__line" + (index ? " is-index" : ""), d: dd }));
     }
-    const coastPath = s("path", { class: "thermal__coast", d: path(coast), pathLength: 1 });
-    kids.push(coastPath);
+    kids.push(s("path", { class: "thermal__coast", d: path(coast) }));
     const labels = [];
     for (const { L, lines } of levels) {                                               // index lines carry their value, like a real map
       if (L % (step * 2) || !lines.length || lines[0].length < 46) continue;
@@ -140,28 +143,29 @@ export function thermalMap(o) {
     }
     const lab = s("g", { class: "thermal__nums" }, labels);
     kids.push(lab);
-    svg.replaceChildren(...kids);
-    if (first) { first = false; intro(drawn, coastPath, lab); }
+    svg.replaceChildren(...kids); svgFine.replaceChildren(...fine);
+    if (first) { first = false; intro(lab); }
   }
 
-  // entrance: the fill prints across, the lines draw from low ground to high, a light passes over, the marker lands
-  function intro(drawn, coastPath, lab) {
+  // entrance: the color prints across, the coast and index lines follow it, then the fine lines, then the marker lands.
+  // Each layer is a curtain: the outer box slides in from the edge while its content slides the opposite way by the same
+  // amount, so the content stays still and is uncovered. Transforms only, so the compositor does all of it.
+  function intro(lab) {
     if (motion.reduced) return;
     el.classList.add("is-arriving");
-    animate(land, [{ clipPath: T ? "inset(0 0 100% 0)" : "inset(0 100% 0 0)" }, { clipPath: "inset(0 0 0 0)" }], { duration: 1050, delay: 80, easing: "cubic-bezier(0.65, 0, 0.2, 1)" });
-    drawn.forEach((p, i) => {
-      p.style.strokeDasharray = "1";
-      const an = animate(p, [{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: 1150, delay: 520 + 70 * i, easing: "cubic-bezier(0.5, 0, 0.2, 1)" });
-      if (an) an.finished.then(() => { p.style.strokeDasharray = ""; }).catch(() => {});
-    });
-    coastPath.style.strokeDasharray = "1";
-    const ca = animate(coastPath, [{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: 1300, delay: 300, easing: "cubic-bezier(0.5, 0, 0.2, 1)" });
-    if (ca) ca.finished.then(() => { coastPath.style.strokeDasharray = ""; }).catch(() => {});
-    animate(lab, [{ opacity: 0 }, { opacity: 1 }], { duration: 400, delay: 1900, easing: "ease" });
+    const from = T ? ["translateY(-100%)", "translateY(100%)"] : ["translateX(-100%)", "translateX(100%)"];
+    const curtain = (outer, inner, delay, duration) => {
+      const opts = { duration, delay, easing: "cubic-bezier(0.65, 0, 0.2, 1)" };
+      animate(outer, [{ transform: from[0] }, { transform: "none" }], opts);
+      animate(inner, [{ transform: from[1] }, { transform: "none" }], opts);
+    };
+    curtain(landCurtain, land, 80, 1050);
+    curtain(lineCurtain, svg, 300, 1150);
+    curtain(fineCurtain, svgFine, 520, 1250);
+    animate(lab, [{ opacity: 0 }, { opacity: 1 }], { duration: 400, delay: 1500, easing: "ease" });
     for (const g of plot.querySelectorAll(".thermal__gap")) animate(g, [{ opacity: 0 }, { opacity: 1 }], { duration: 400, delay: 1500, easing: "ease" });
     if (mark) animate(mark, [{ opacity: 0, transform: "scale(0.4)" }, { opacity: 1, transform: "scale(1)" }], { duration: 520, delay: 2050, easing: "cubic-bezier(0.34, 1.56, 0.64, 1)" });
     setTimeout(() => el.classList.remove("is-arriving"), 2300);
-    motion.onSettle(() => { for (const p of [...drawn, coastPath]) p.style.strokeDasharray = ""; });
   }
 
   // readout under the pointer or the arrow keys

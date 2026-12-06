@@ -1,0 +1,1 @@
+second set of workers (g7-g9) exit after their current task: their guard wrongly blocked the agent's own scratch files

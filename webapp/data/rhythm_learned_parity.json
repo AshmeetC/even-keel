@@ -1,0 +1,209 @@
+{
+ "what": "Parity of the browser (JavaScript) learned irregular-rhythm model with the Python original",
+ "passed": true,
+ "tolerance": 1e-9,
+ "candidate": "rhythm-r1-learned-band-negatives-6f545131",
+ "model_sha256": "5c0f67f0cc8d753079e8c53a7f932c5f8f1fabe0d7f64034b399b38bab5fd46c",
+ "files_to_copy_into_the_app": [
+  {
+   "path": "features/js/rhythm_learned.js",
+   "bytes": 16189,
+   "sha256": "8251f8e2fa019a85611b272e3bda04d77b50c9b653395011cae97668c1f07e30"
+  },
+  {
+   "path": "features/js/models/rhythm_model.js",
+   "bytes": 218070,
+   "sha256": "b87ee9fc92c5f1d60417d4d82619eaf10411558ecd8426c5a68a4928b0e069f2"
+  }
+ ],
+ "use": {
+  "import": "import { rhythm_score_learned } from \"./rhythm_learned.js\";  // keep models/rhythm_model.js beside it",
+  "call": "rhythm_score_learned(rr_ms) -> number, synchronous; rr_ms = the beat intervals (ms) of one reading, at least 5, all finite and above 0, else it throws RangeError",
+  "meaning": "Higher = the beat timing of that reading looks more like atrial fibrillation. A raw model output on an arbitrary scale, not a probability. It flags candidate irregular-rhythm episodes; it never detects or diagnoses, and a low score is not reassurance.",
+  "threshold": "There is no default threshold in this module. One is set by scoring readings of band wearers the model never saw and taking the person-weighted 1-in-2000 level (threshold_from_unseen_wearers); refit as wearers grow, report its spread, require persistence before any alert. Never reuse the development value 0.38."
+ },
+ "sealed_results_from_results_json": {
+  "numbers": [
+   {
+    "metric": "learned: AF bursts flagged at 1-in-2000 band budget",
+    "candidate": "rhythm-r1-learned-band-negatives-6f545131",
+    "people": "57 val / 62 final public subjects; 6 / 4 band people set the threshold",
+    "val": {
+     "value": 0.814982853754497,
+     "ci95": [
+      0.7007333942409094,
+      0.9213153493642721
+     ],
+     "n_band_people": 6,
+     "n_bursts": 8099,
+     "n_subjects": 57,
+     "n_people_split": null
+    },
+    "final": {
+     "value": 0.6188875971394333,
+     "ci95": [
+      0.31851611892267284,
+      0.9033129672396848
+     ],
+     "n_band_people": 4,
+     "n_bursts": 8457,
+     "n_subjects": 62,
+     "n_people_split": null
+    }
+   },
+   {
+    "metric": "learned: normal-rhythm bursts flagged",
+    "candidate": "rhythm-r1-learned-band-negatives-6f545131",
+    "people": "38 sinus subjects",
+    "val": {
+     "value": 0.0016385160672705325,
+     "ci95": [
+      0.00013706140350877192,
+      0.004893398422953322
+     ],
+     "n_band_people": 6,
+     "n_bursts": 3469,
+     "n_subjects": 38,
+     "n_people_split": null
+    },
+    "final": {
+     "value": 0.004606801100816774,
+     "ci95": [
+      0.00013513513513513514,
+      0.020901027077497664
+     ],
+     "n_band_people": 4,
+     "n_bursts": 3632,
+     "n_subjects": 38,
+     "n_people_split": null
+    }
+   }
+  ],
+  "caveat": "Never shown on a real band AF case. Learned threshold must be set on band wearers the model never saw: score their bursts, take the person-weighted 1-in-2000 level (threshold_from_unseen_wearers), refit as wearers grow, report its spread; never reuse dev 0.38.",
+  "safe_wording": "On public ECG recordings degraded to mimic the band, this wellness screen flagged about 4 in 5 bursts of AF-like rhythm on validation (about 3 in 5 on the final test); it points to candidate irregular-rhythm episodes worth checking, it is not a diagnosis.",
+  "do_not_claim": "That it detects or diagnoses AF; any sensitivity on the band; reassurance from a low score; alerts from a single burst (require persistence).",
+  "note": "These are the Python model's sealed results. This test adds only that the JavaScript gives the same score; it did not re-run any sealed test."
+ },
+ "python": {
+  "python": "3.12.10",
+  "numpy": "2.5.5",
+  "lightgbm": "4.7.0"
+ },
+ "node": "22.14.0",
+ "readings": {
+  "total": 599,
+  "benchmark": 549,
+  "public_subjects": 183,
+  "subjects_by_public_dataset": {
+   "cpsc2021": 52,
+   "ltafdb": 42,
+   "mitbih_afdb": 12,
+   "mitbih_arrhythmia": 22,
+   "mitbih_nsrdb": 9,
+   "shdb_af": 46
+  },
+  "edge_cases": 50,
+  "intervals_min": 5,
+  "intervals_max": 400,
+  "source": "rhythm benchmark v1, open dev inputs, public subjects only; no band stream"
+ },
+ "features": {
+  "values_checked": 35341,
+  "max_abs_diff": 3.552713678800501e-15,
+  "bit_identical": 34937,
+  "over_tolerance": 0,
+  "largest_differences": [
+   {
+    "feature": 43,
+    "max_abs_diff": 3.552713678800501e-15
+   },
+   {
+    "feature": 45,
+    "max_abs_diff": 8.881784197001252e-16
+   },
+   {
+    "feature": 47,
+    "max_abs_diff": 8.881784197001252e-16
+   },
+   {
+    "feature": 49,
+    "max_abs_diff": 8.881784197001252e-16
+   },
+   {
+    "feature": 51,
+    "max_abs_diff": 8.881784197001252e-16
+   }
+  ]
+ },
+ "score": {
+  "readings_checked": 599,
+  "max_abs_diff": 0,
+  "bit_identical": 599,
+  "over_tolerance": 0,
+  "min": -8.92834169427684,
+  "max": 6.6576550113901725
+ },
+ "split_decisions": {
+  "total": 831943,
+  "differing": 0,
+  "on_values_differing_in_last_bits": 8300,
+  "closest_distance_to_threshold": 0.0001892651158067471
+ },
+ "tree_walk": {
+  "synthetic_vectors": 300,
+  "identical_to_lightgbm": 300,
+  "max_abs_diff": 0
+ },
+ "refusals": {
+  "fewer_than_5_intervals": 5,
+  "of": 5,
+  "bad_values": 7,
+  "of_bad_values": 7
+ },
+ "threshold_function": {
+  "checks": 12,
+  "max_abs_diff": 0
+ },
+ "wide_check": {
+  "readings": 61374,
+  "public_subjects": 183,
+  "bit_identical": 61374,
+  "over_tolerance": 0,
+  "max_abs_diff": 0,
+  "source": "every reading of every public subject in the rhythm v1 open dev inputs, score only"
+ },
+ "speed": {
+  "readings_per_second": 15586,
+  "runs": [
+   15464,
+   15483,
+   15586,
+   15857,
+   16102
+  ],
+  "features_only_per_second": 19819,
+  "trees_only_per_second": 90887,
+  "mean_intervals_per_reading": 54.387978142076506,
+  "note": "one thread, Node; a phone browser will be slower"
+ },
+ "browser_check": {
+  "readings": 599,
+  "feature_values": 35341,
+  "features_bit_identical": 35338,
+  "features_max_abs_diff": 8.881784197001252e-16,
+  "scores_bit_identical": 599,
+  "score_max_abs_diff": 0,
+  "over_tolerance": 0,
+  "refused": "5/5",
+  "readings_per_second": 12793,
+  "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+  "how": "one-off: a scratch page served on localhost imported js/rhythm_learned.js and compared every reading of the vectors file"
+ },
+ "not_checked": [
+  "Firefox and Safari (other JavaScript engines: their Math.log and Math.pow may differ in the last bits)",
+  "a phone",
+  "readings from the band (none are used in this test)",
+  "what threshold to use: there is no default"
+ ],
+ "problems": []
+}

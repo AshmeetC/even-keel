@@ -1,13 +1,22 @@
-# Sensr Calm: building on a Mac and running on an iPhone
+# Even Keel: building on a Mac and running on an iPhone
 
-This app was written on a Windows PC. It has **never been compiled**. Every SDK call was copied
-from the SensorBioSDK **7.0.0** interface file (`SDK_INTERFACE.md`) or its example app, but expect
-to fix a few compiler errors. The most likely ones, and their fixes, are listed in step 9.
+This app was written on a Windows PC and has **never been compiled**. Every SDK call was copied from
+the SensorBioSDK **7.0.0** interface (`SPEC/sdk/SDK_INTERFACE.md`); calls or behaviour the author
+could not confirm carry a `// VERIFY: SDK_INTERFACE.md L<line>` comment with the fallback next to it.
+Expect a few compile errors; the table in section 7 lists the likely ones.
 
-- SDK: `https://github.com/GetSensr-io/mobile_sensorbio_sdk_ios_binary`, **exact version 7.0.0**
-  (released 3 Dec 2026, the newest release as of 5 Dec 2026).
-- App folder: `app/ios/` contains `project.yml` (XcodeGen), `SensrCalm/` (11 Swift files,
-  `Info.plist`, an empty `Assets.xcassets`) and this file.
+Read first: `SPEC/SPEC.md` (what the app is, screens, the stream, cut lines and times),
+`SPEC/WORK_PACKAGES.md` (packages P0 to P5 with prompts for AI agents and a fix table each),
+`SPEC/CONTRACTS.md` (relay JSON, log format, SDK calls, app interfaces), `SPEC/TEST_PLAN.md`,
+`SPEC/RISKS.md` (unknowns, each with a five-minute test). The SDK's own documents are in `SPEC/sdk/`.
+
+- SDK: `https://github.com/GetSensr-io/mobile_sensorbio_sdk_ios_binary`, **exact version 7.0.0**.
+- Folder and target are still named `SensrCalm`; the app shows as **Even Keel** on the phone.
+- Layout: `project.yml` (XcodeGen), `SensrCalm/` (app sources, `Info.plist`, `Assets.xcassets`),
+  `EvenKeelKit/` (local Swift package: features port, beat clock, engines, relay; no SDK),
+  `Tools/fake_relay.py` (a stand-in for the laptop), `SPEC/`.
+- Excluded from the build on purpose: `SensrCalm/CalmView.swift`, `SensrCalm/PaceView.swift`
+  (old screens kept as reference) and `SensrCalm/Stretch/**` (stretch packages).
 
 ---
 
@@ -15,233 +24,165 @@ to fix a few compiler errors. The most likely ones, and their fixes, are listed 
 
 | Item | Requirement |
 |---|---|
-| Xcode | **16.3 or newer** (SDK requirement: Swift 6.1 toolchain). Use the newest Xcode the Mac can run. |
-| Xcode vs. iPhone | Xcode can only install on an iOS version it knows. If the iPhone runs **iOS 26.x, you need Xcode 26.x**. Check *Settings > General > About > iOS Version* first. |
-| macOS | Whatever that Xcode needs (Xcode 16.3 needs macOS Sequoia 15.2 or later; Xcode 26 needs a newer Sequoia or Tahoe; check the App Store page). |
-| iPhone | **iOS 18.0 or later** (SDK minimum), a cable, Bluetooth on. |
-| Apple ID | Any Apple ID. A free "Personal Team" is enough. |
-| Network | The first package resolve downloads two binary frameworks from GitHub (tens of MB). |
-| Optional | Homebrew + XcodeGen for Path A. |
-
-Installing Xcode, signing in with an Apple ID and accepting Xcode's licence are things the Mac owner
-does themselves.
+| Xcode | **16.3 or newer** (SDK requirement: Swift 6.1 toolchain). |
+| Xcode vs. iPhone | Xcode installs only on an iOS it knows. iPhone on **iOS 26.x needs Xcode 26.x**. Check *Settings > General > About* on the phone first (RISKS R14). |
+| iPhone | **iOS 18.0 or later**, a cable, Bluetooth on. |
+| Apple ID | Any; a free Personal Team is enough. |
+| Network | First package resolve downloads two binary frameworks (about 100 MB each). Start it first. |
+| Tools | Homebrew + XcodeGen (`brew install xcodegen`), Python 3 for `Tools/fake_relay.py`. |
 
 ## 2. Get the folder onto the Mac
 
-Copy the whole `app/ios/` folder (git, USB stick or AirDrop). Nothing else from the repo is needed.
+Copy the whole `app/ios/` folder (git, USB stick or AirDrop). Nothing else from the repository is needed.
 
-## 3. Create the Xcode project: pick one path
-
-### Path A (recommended): XcodeGen
+## 3. Kit tests first (agent B, no device, no SDK)
 
 ```bash
-# once: install Homebrew from https://brew.sh if it isn't there, then
-brew install xcodegen
+cd app/ios/EvenKeelKit
+swift build
+swift test 2>&1 | tail -40
+```
 
-cd path/to/app/ios
+Each parity test prints `function: n cases, max abs error e`. Fix order and the usual causes:
+`SPEC/WORK_PACKAGES.md` package P5. The vectors in `Tests/EvenKeelKitTests/Vectors/` are the truth;
+never edit them or loosen a tolerance. If `Bundle.module` is not found, the test target needs
+`resources: [.copy("Vectors")]` in `Package.swift`.
+
+## 4. Generate and build the app (agent A)
+
+### Path A (default): XcodeGen with the kit as a local package
+
+```bash
+cd app/ios
 xcodegen generate          # writes SensrCalm.xcodeproj
 open SensrCalm.xcodeproj
 ```
 
-`project.yml` mirrors the SDK example app's own XcodeGen file: iOS 18.0, Swift 5 language mode,
-`GCC_PREPROCESSOR_DEFINITIONS = $(inherited) FX_PLATFORM_UNIX=1`, our `Info.plist`, and the
-package from GitHub at `exactVersion: 7.0.0`.
+`project.yml`: iOS 18.0, Swift 5 language mode (`SWIFT_VERSION: "5"`), `GCC_PREPROCESSOR_DEFINITIONS =
+$(inherited) FX_PLATFORM_UNIX=1`, our `Info.plist`, SensorBioSDK from GitHub at `exactVersion: 7.0.0`,
+and the local package `EvenKeelKit` (`packages: EvenKeelKit: {path: EvenKeelKit}` plus the target
+dependency `- package: EvenKeelKit`).
 
-Wait for "Resolving Package Graph" to finish (top of the Xcode window). Then in the Project
-navigator, **Package Dependencies** should list `SensorBioSDK 7.0.0`. If it is stuck:
-*File > Packages > Reset Package Caches*.
+Wait for "Resolving Package Graph". *Package Dependencies* should list `SensorBioSDK 7.0.0` and
+`EvenKeelKit`. Stuck: *File > Packages > Reset Package Caches*. Every `xcodegen generate` rewrites the
+project, so put the Team ID into `project.yml` (`DEVELOPMENT_TEAM`, commented out) or re-pick the team
+after each generate.
 
-Every `xcodegen generate` rewrites the project, so put your Team ID into `project.yml`
-(`DEVELOPMENT_TEAM: XXXXXXXXXX`, line is commented out) or re-pick the team after each generate.
+### Fallback: kit sources straight in the app target
 
-### Path B (no Homebrew): reuse the SDK's example project
+If the local package does not resolve within 10 minutes:
 
-The example app is a ready Xcode project that already links the SDK, so it can be gutted and
-refilled:
+1. In `project.yml` delete the `EvenKeelKit:` entry under `packages:` and the line
+   `- package: EvenKeelKit` under the target's `dependencies:`.
+2. Add under the target's `sources:` (next to `- path: SensrCalm`):
+   ```yaml
+         - path: EvenKeelKit/Sources/EvenKeelKit
+   ```
+3. `xcodegen generate` again.
+
+Every app file that uses kit types imports it as
+`#if canImport(EvenKeelKit)` / `import EvenKeelKit` / `#endif`, so the same sources compile either way.
+Kit types are `public`, which is harmless inside one module. A name clash between kit and app
+("invalid redeclaration") is fixed by renaming the app's one.
+
+### Path B (no XcodeGen, or still not compiling at 1:50): the SDK's example project
 
 ```bash
 git clone https://github.com/GetSensr-io/mobile_sensorbio_sdk_ios_binary.git
 cd mobile_sensorbio_sdk_ios_binary
-git checkout v7.0.0                  # the project's package is the local "..", i.e. this tag's Package.swift
+git checkout v7.0.0
 open ExampleApp/ExampleApp.xcodeproj
 ```
 
-In Xcode:
+1. In the `ExampleApp` group delete **all 24 example `.swift` files** (Move to Trash). Our
+   `PairDevice.swift` and `SDKTokenExchange.swift` contain copies of the example's code; leaving the
+   originals causes "invalid redeclaration". Keep its `Info.plist` and `Assets.xcassets`.
+2. Drag in every `.swift` file and folder of `app/ios/SensrCalm/` **except** `CalmView.swift`,
+   `PaceView.swift` and `Stretch/`. Tick *Copy items if needed* and target *ExampleApp*.
+3. Drag in the folder `app/ios/EvenKeelKit/Sources/EvenKeelKit` the same way (the kit as plain sources).
+4. Replace the contents of `ExampleApp/ExampleApp/Info.plist` with `app/ios/SensrCalm/Info.plist`.
+5. Target *Build Settings*: *Swift Language Version* = **5**; *Preprocessor Macros* keep
+   **`FX_PLATFORM_UNIX=1`** (the example already sets it).
+6. *Signing & Capabilities*: your **Team** (the committed one is Sensor Bio's) and a personal
+   **Bundle Identifier**.
 
-1. In the `ExampleApp` group, select **all 24 `.swift` files** and *Delete > Move to Trash*:
-   `AppDateContext, CaloriesDetailView, ContentView, DashboardState, DashboardView, HRDetailView,
-   HRVDetailView, InsightsState, InsightsView, MainTabView, Metric, PairDeviceState, PairDeviceView,
-   ProfileView, RecoveryDetailView, RegisterFormState, RegisterView, RRDetailView, SDKExampleApp,
-   SDKTokenExchange, SDKTokenSheet, SleepDetailView, StepsDetailView, TemperatureDetailView`.
-   (Our `PairDevice.swift` and `SDKTokenExchange.swift` contain copies of the example's
-   pairing and token code; leaving the originals in causes "invalid redeclaration" errors.)
-   Keep `Info.plist` and `Assets.xcassets`.
-2. Drag the 11 `.swift` files from `app/ios/SensrCalm/` into the `ExampleApp` group.
-   Tick *Copy items if needed* and target *ExampleApp*.
-3. Replace the contents of `ExampleApp/ExampleApp/Info.plist` with `app/ios/SensrCalm/Info.plist`
-   (same Bluetooth keys and background mode, plus Files-app sharing for the session log).
-4. Target *ExampleApp > Signing & Capabilities*: change **Team** (the committed `2V6RCD4SM4` is
-   Sensor Bio's own team and will not sign for you) and **Bundle Identifier** (for example
-   `io.hackathon.team18.sensrcalm`).
+## 5. Signing and running on the iPhone
 
-The app will be called "ExampleApp" on the home screen unless you rename the product; that is
-harmless.
+1. *Xcode > Settings > Accounts > +*, add the Apple ID. Target > *Signing & Capabilities*: automatic
+   signing, your team. "Failed to register bundle identifier": change it to something personal.
+2. Plug in the iPhone, unlock, **Trust**. *Settings > Privacy & Security > Developer Mode* on, restart.
+3. Choose the iPhone as run destination, **Cmd+R**. "Untrusted Developer": *Settings > General >
+   VPN & Device Management*, trust, launch again. Allow **Bluetooth** when asked.
+4. Free-team builds stop launching after 7 days; at most 3 such apps per phone.
 
-### Path C: new project by hand
+The Simulator builds too (the SDK has a simulator slice) but has no Bluetooth. Debug builds have
+*Settings > Simulated beats (testing)*, which feeds the whole app (Signal, Link, Breathe, Rhythm) without
+a band; every screen then shows a striped SIMULATED chip. It is off at every launch and does not exist in
+Release builds.
 
-1. *File > New > Project > iOS > App*. Product Name `SensrCalm`, Interface **SwiftUI**, Language
-   **Swift**, Storage None, no tests.
-2. Delete the generated `SensrCalmApp.swift` and `ContentView.swift`. Drag in the 11 `.swift`
-   files and `Info.plist` from `app/ios/SensrCalm/` (copy items, target ticked).
-3. *File > Add Package Dependencies…*, URL
-   `https://github.com/GetSensr-io/mobile_sensorbio_sdk_ios_binary.git`, Dependency Rule
-   **Exact Version `7.0.0`**, add the **SensorBioSDK** library to the SensrCalm target.
-4. Target *Build Settings* (All, Combined):
-   - *iOS Deployment Target* = **18.0**
-   - *Swift Language Version* = **Swift 5**
-   - *Preprocessor Macros* (`GCC_PREPROCESSOR_DEFINITIONS`), Debug and Release: add
-     **`FX_PLATFORM_UNIX=1`** (the SDK example sets this; headers inside the framework `#error`
-     without it).
-   - *Generate Info.plist File* = **No**, *Info.plist File* = `SensrCalm/Info.plist`.
-   - If Xcode put `Info.plist` into *Build Phases > Copy Bundle Resources*, remove it there.
-5. Alternatively keep Xcode's generated Info.plist and add, in the target's *Info* tab:
-   `NSBluetoothAlwaysUsageDescription`, `NSBluetoothPeripheralUsageDescription`,
-   `UIFileSharingEnabled = YES`, `LSSupportsOpeningDocumentsInPlace = YES`; and in
-   *Signing & Capabilities > + Capability > Background Modes* tick **Uses Bluetooth LE accessories**
-   (that is `UIBackgroundModes = bluetooth-central`).
+## 6. What to type, then the first checks
 
-## 4. What the SDK needs in Info.plist (already in our file)
+1. Sign in: **Production** (unless the key is a staging key), the team's SDK key typed or pasted **on
+   the phone** (kept only in the Keychain; never in code, chat or git), a user id such as `team18-stage`.
+   Sign in on mobile data (RISKS R15). Do not sign out afterwards: sign-out unpairs the band.
+2. *Settings > Pair band*; press the band's button when asked. Force-quit the official Sensor Bio app
+   first (RISKS R3).
+3. Home: Connected, battery, "on wrist" (P0 acceptance).
+4. *Link > START STREAM* (or BREATHE, which starts it), then *Settings > Signal*. Within 20 s `bbi` should
+   show about one event a second. Write down what WORK_PACKAGES **P1** steps 3 and 4 ask (events per
+   second, the last three raw tuples, the unit guessed, the clock source, `ppg` rate) into
+   `SPEC/TEST_RESULTS.txt`. No `bbi` after 40 s: STOP, *Settings > Stream source > Coherence*, START;
+   then *Spot check* (RISKS R1).
+5. Laptop: `python3 Tools/fake_relay.py --port 8770 --token demo` on the Mac for the Simulator, then
+   the real laptop (`webapp\server.py --host 0.0.0.0`) over the phone's hotspot (SPEC section 5).
+   The first request triggers the Local Network prompt: answer Allow.
+6. Then TEST_PLAN section 2 (D1 to D18) in order.
 
-| Key | Value | Why |
-|---|---|---|
-| `NSBluetoothAlwaysUsageDescription` | text | Without it there is no Bluetooth prompt and BLE is denied. |
-| `NSBluetoothPeripheralUsageDescription` | text | Legacy key, the SDK says include it anyway. |
-| `UIBackgroundModes` | `bluetooth-central` | Keeps the band connected and syncing when the app is in the background. |
+Stream controls (SPEC section 4): STOP discards the recording at once (`cancelCurrentRecording()`);
+"Stop and upload" saves it to Sensor Bio and takes up to about a minute. Never upload after 5 PM. If
+the app is killed while streaming, Home offers **Continue** or **Stop** for the recording that kept
+running. The screen stays awake while the stream is on.
 
-No `BGTaskScheduler` identifiers, `fetch` or `processing` modes are needed (SDK_INTERFACE.md §1.4).
-Messages and the contact picker need no Info.plist keys: the contact picker runs outside the app,
-so no Contacts permission is asked for. `UIFileSharingEnabled` + `LSSupportsOpeningDocumentsInPlace`
-only make `session-log.json` visible in the Files app.
+## 7. If it doesn't build (WORK_PACKAGES P0)
 
-## 5. Signing with a personal team
-
-1. *Xcode > Settings > Accounts > +* and add the Apple ID.
-2. Target > *Signing & Capabilities*: tick *Automatically manage signing*, Team =
-   "<name> (Personal Team)".
-3. If Xcode says the bundle identifier is not available, change it to something personal.
-
-Free-team limits: the app stops launching after 7 days (just run it from Xcode again), and at most
-3 such apps per phone. Background Modes work on a free team.
-
-## 6. Run on the iPhone
-
-1. Plug the iPhone in, unlock it, tap **Trust** on the phone.
-2. iOS 16+: *Settings > Privacy & Security > Developer Mode* > on, restart, confirm. (The switch
-   appears only after Xcode has seen the phone once.)
-3. In Xcode's toolbar choose the iPhone as the run destination, press **Cmd+R**.
-4. First launch only: if the phone says "Untrusted Developer", open *Settings > General >
-   VPN & Device Management*, tap your Apple ID, **Trust**, then launch again.
-5. When asked, **allow Bluetooth**.
-
-The Simulator builds (the SDK has a simulator slice) but has no Bluetooth: only the sign-in screen
-can be tried there.
-
-## 7. What to type into the app
-
-1. **Environment**: *Production*, unless the SDK Key was made on staging. A change needs an app
-   restart.
-2. **SDK Key**: the team's `sbsk_…` key from the Sensor Bio dashboard (*Developer Settings*).
-   Type or paste it on the phone. Do not put it in code, chat or git. With *Remember key on this
-   phone* on, it is kept in the iOS Keychain only (never in UserDefaults or a file); turn it off to
-   keep it in memory only. *Settings > Forget the saved SDK key* removes it.
-3. **User ID**: any stable name, for example `team18-alex`. Same ID later = same user and data.
-4. Tap **Sign in**. The app trades the key for a single-use token with Sensor Bio
-   (`POST /sdk/v1/token`) and calls `registerUser`.
-5. *Settings > Pair band*, then press the button on the band when the screen asks.
-6. *Settings > Someone to text*: choose a contact (or type a number) and adjust the message.
-
-## 8. First things to test on the phone, in this order
-
-Write down what happens at each step; most of these are things nobody has checked yet.
-
-1. **Does a band that is already paired with the official Sensor Bio app pair with this one?**
-   - Leave the official app as it is. In Sensr Calm: *Settings > Pair band*.
-   - Note: is the band in the list? Does "Connecting" finish? Does the band blink and accept the
-     button press? Do you reach "All set"?
-   - If the band never shows up or the connect times out: force-quit the official app (swipe it
-     away), and if needed turn its Bluetooth access off (*Settings > Privacy & Security >
-     Bluetooth*), then tap **Retry**. A band usually talks to one phone app at a time.
-   - Only if it still fails: look in *iOS Settings > Bluetooth > My Devices*. Forgetting the band
-     there, or unpairing it in the official app, may affect the official app's account; ask the
-     band's owner before doing that.
-   - If Home shows "Sensor Bio refused to link this band…", the server rejected the link
-     (`deviceLinkFailed`, serial-enforced subscription): the band's subscription belongs to another
-     organization. Report the exact text.
-   - Afterwards, check whether the official app still connects. Keep it closed during the demo.
-2. **Status line on Home**: Connected, battery %, "on wrist". Check whether a heart rate appears
-   on Home before any recording starts (the live `hr` stream may only run during a recording;
-   unknown).
-3. **Vibration**: *Settings > Pacer > Test: one steady buzz* and *Test: two seconds of pulses*.
-   Do both reach the band, do they feel different, is the strength right? If the screen shows
-   "The band didn't take the vibration command", note the error.
-4. **Calm, full 3 minutes**, band snug, arm resting:
-   - Do the band cues line up with the circle (steady buzz = breathe in 4 s, pulses = breathe out 6 s)?
-   - Heart rate tile updates? Breathing tile appears (needs the coherence library to find a
-     breathing wave)? Alignment appears after about 18 s?
-   - Do the band cues still arrive *during* the recording? (Untested: whether the band accepts
-     motor commands while it streams for a recording.)
-   - Result screen wording; then "Saving to your Sensor Bio timeline…" should change to "Saved"
-     within about a minute.
-   - Then repeat once with *Vibrate the band as a pacer* off and compare: if alignment is much
-     lower or "Rest your arm and keep the band snug" shows a lot with vibration on, the motor is
-     disturbing the optical sensor; lower the strength.
-   - *Settings > Account* shows whether coherence is enabled for the org. If it says No, the SDK
-     still runs the session and shows readings but uploads no coherence package.
-5. **Text someone**: run Calm and breathe normally (or tap *End now and save* after more than a
-   minute) so it does not settle. Tap **Text <name>**: Messages should open with the number and text
-   filled in. Press **Cancel** unless you mean to send it.
-6. **Pace**: set the limit low (for example 70 bpm), start, walk around. After 20 s above the
-   limit the band should buzz once and a red banner appear; confirm no second buzz within a
-   minute. *End and save*.
-7. **Unhappy paths**:
-   - Bluetooth off in Control Center: Home shows "Bluetooth is off…", Calm/Pace Start is disabled,
-     pairing says to turn it on.
-   - Band off the wrist: "not on wrist" on Home and a warning before Start.
-   - Start Pace, kill the app (swipe up), reopen: Home should say a recording is running and offer
-     *End and save* / *Discard*.
-   - Session expiry and subscription loss cannot be forced from the phone; the code paths are there
-     (`reauthenticationRequired`, `hydrateSession() == .needsRegistration`, `subscriptionLost`).
-8. **Session log**: *Session log > Share log (JSON)*, AirDrop it to the Mac and open it. It is
-   also in the Files app under *On My iPhone > Sensr Calm* (or "ExampleApp" for Path B).
-
-## 9. If it doesn't build
-
-| Error | Fix |
+| Symptom | Fix |
 |---|---|
-| `No such module 'SensorBioSDK'` | Package not resolved or not linked: *File > Packages > Reset Package Caches*; target *General > Frameworks, Libraries…* must list SensorBioSDK. |
-| `#error` in `fx_datatypes.h` | `FX_PLATFORM_UNIX=1` missing from Preprocessor Macros. |
-| `Ambiguous use of 'coherenceReport'` (CalmView.swift, `CalmSession.init`) | The SDK has a subject and a method with this name; the explicit type on that line should pick the subject. If it still fails, delete that subscription (the `let reports` line and the 4 lines after it): only the "average alignment" sentence and its log field are lost. |
-| A `switch` over `SB_CoherenceReason` or `SB_RecordingError` reports a missing or unknown case | Replace the failing `case` lines with `default:`. Case names were copied from SDK_INTERFACE.md §6.3 / §6.3.1. |
-| `Value of type 'SB_SDK' has no member '$recordingState'` (BandMonitor.swift) | Delete that 2-line subscription; the "recording already running" check then only refreshes when Home reappears. |
-| `Reference to captured var … in concurrently-executing code` or other concurrency errors | Make sure *Swift Language Version* is **5**, not 6. |
-| Warnings "default will never be executed" | Harmless. |
-| Signing: "Failed to register bundle identifier" | Change the bundle identifier. |
+| `No such module 'SensorBioSDK'` | *File > Packages > Reset Package Caches*; target > *General > Frameworks* must list SensorBioSDK. |
+| `#error` in `fx_datatypes.h` | Preprocessor Macros must contain `FX_PLATFORM_UNIX=1` (it is in `project.yml`). |
+| `No such module 'EvenKeelKit'` | `project.yml` needs `packages: EvenKeelKit: {path: EvenKeelKit}` and the target dependency `- package: EvenKeelKit`. If the local package will not resolve in 10 minutes: the fallback in section 4 (kit sources in the target). |
+| `invalid redeclaration` of a kit type in the app | A name clash between kit and app: rename the app's one. |
+| Errors in `CalmView.swift` or `PaceView.swift` | They must be excluded: `sources: - path: SensrCalm, excludes: [Info.plist, CalmView.swift, PaceView.swift, "Stretch/**"]`. |
+| `Cannot find 'IssueSections'` / `'LiveBanners'` | They live in `SensrCalm/BandIssueViews.swift` now; make sure it is in the target. |
+| Concurrency errors ("captured var", "sending", "main actor-isolated") | Swift Language Version must be 5 for the app. In the kit, `Package.swift` must say `swift-tools-version: 5.9` and no `swiftLanguageModes: [.v6]`. For a single call: wrap in `Task { @MainActor in ... }`. |
+| `Value of type 'SB_SDK' has no member '$recordingState'` | Delete that subscription in `BandMonitor` (two lines, marked VERIFY); `RecordingController` polls `sensorBio.activeRecording` once a second and refreshes the label itself. |
+| A `switch` over an SDK enum is "not exhaustive" or has an unknown case | Replace the failing cases with `default:`. |
+| Closure "expects 1 argument, but 2 were used" on a stream `sink` | Take one parameter `sample` and use `sample.0`, `sample.1`. |
+| `Bundle.module` not found in kit tests | The test target needs `resources: [.copy("Vectors")]`. |
+| "Failed to register bundle identifier" | Change `PRODUCT_BUNDLE_IDENTIFIER` to something personal. |
+| "Untrusted Developer" on the phone | *Settings > General > VPN & Device Management* > trust. Developer Mode on (Privacy & Security). |
+| Sign-in: "Token exchange failed (HTTP 401)" | The whole key was not pasted, or wrong environment. |
+| Sign-in fails with 464 or an HTTP/1 note | The phone is on a network that downgrades HTTP/2; use mobile data. |
+| The band never shows in the pairing list | Force-quit the official Sensor Bio app; RISKS R3. |
+| Request error -1009 at once (Safari works) | Local Network permission: *Settings > Privacy & Security > Local Network > Even Keel* on. Not listed: `NSLocalNetworkUsageDescription` missing; add, rebuild, delete and reinstall. |
+| Request error -1022 | ATS: replace the `NSAppTransportSecurity` dictionary in `Info.plist` with `NSAllowsArbitraryLoads = true` only (not both keys). |
 
-If a symbol seems missing, the SDK README says: do **not** add another package to supply it.
+If a symbol seems missing, the SDK README says: do **not** add another package to supply it. Do not
+rewrite a whole file to fix one line; hand a file back to its package owner after fixing it.
 
-## Appendix: why the pacer vibrates the way it does
+## 8. Where things are
 
-6 breaths a minute (4 s in, 6 s out) is the usual slow "resonance" breathing pace, with the
-out-breath longer than the in-breath. The band gives one cue at the start of each phase, and the
-two cues feel different so they can be followed with eyes closed: one steady 1 s buzz starts the
-in-breath, 2 s of pulses start the out-breath (`hapticMotor(pulse:intensity:for:)`; the iOS file
-does not define `pulse`, the Android file says pulse = pulsed vs. solid and intensity = 0–100 %).
-The motor is on at most 3 s of every 10 s. `SB_CoherenceSettings` is set to inhale 4 / exhale 6 so
-the uploaded session records what the wearer was shown.
+| What | Where |
+|---|---|
+| Screens, stream, Link, Breathe, Rhythm, look, timetable | `SPEC/SPEC.md` |
+| Work packages, agent prompts, fix tables | `SPEC/WORK_PACKAGES.md` |
+| Relay JSON, session log v2, SDK calls with line numbers, app interfaces, wording | `SPEC/CONTRACTS.md` |
+| Unit tests, phone checklist, stage rehearsal and fallbacks | `SPEC/TEST_PLAN.md` |
+| Unknowns and five-minute tests | `SPEC/RISKS.md` |
+| The SDK's interface, README, example app | `SPEC/sdk/` |
+| Stream state machine | `SensrCalm/Stream/RecordingController.swift` |
+| Beat batching and clock, 15-minute ring | `SensrCalm/Stream/BeatHub.swift` (one constant `forceCumulative` for RISKS R2) |
+| Live stream readout | `SensrCalm/Stream/SignalView.swift` (Settings > Signal) |
+| SDK subscriptions, LED and buzz helpers | `SensrCalm/BandMonitor.swift` |
 
-"Settled" means the breathing rate in the last 30 s of the session (median of the coherence
-library's `breathsPerMinute`; the band's `rr` stream if coherence found none; the session mean from
-the coherence report as a last resort) was **8 a minute or less**. Heart rate change is the mean
-of the first 30 s against the mean of the last 30 s of the live `hr` stream.
-
-This is a wellness feature. It does not diagnose anything.
+Wellness feature. Not a medical device. Nothing here is medical advice. The app "flags a candidate
+episode" and uses only the wording of CONTRACTS section 8 and `features\RESULTS.md`.

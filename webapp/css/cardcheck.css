@@ -1,0 +1,187 @@
+/* CARD CHECK: the signature line on a receipt (.cardstamp, used app-wide; js/ui/cardcheck.js adds this file itself
+   the first time it draws a stamp) and the review screen #/cardcheck (.cc-*). See DESIGN.md: same tokens, ink rules,
+   heat blocks, till receipts. */
+
+/* ---------- THE SIGNATURE LINE: printed on the till receipt, under the grade ---------- */
+.cardstamp {
+  --cs-ink: var(--ink);
+  position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 3px; margin: 16px 2px 4px; padding: 10px 12px 9px;
+  color: var(--cs-ink); background: transparent;
+  box-shadow: inset 0 0 0 3px var(--cs-ink), inset 0 0 0 5px var(--stamp-bg, var(--receipt)), inset 0 0 0 6.5px var(--cs-ink);
+  transform: rotate(-1.4deg); transform-origin: 30% 50%;
+  animation: cardstamp-in 300ms var(--ease-overshoot) 1300ms both;
+}
+.cardstamp:has(.cardstamp__seal) { grid-template-columns: auto minmax(0, 1fr); column-gap: 10px; }
+.cardstamp__seal { grid-row: 1 / span 3; align-self: center; width: 34px; height: 34px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.cardstamp__seal circle:nth-child(2) { stroke-width: 1.4; stroke-dasharray: 2 2.6; }
+.cardstamp__word { font: 900 1.1875rem/1 var(--font-display); font-stretch: 70%; letter-spacing: 0.07em; text-transform: uppercase; }
+.cardstamp__key { font: 800 0.8125rem/1.2 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; overflow-wrap: anywhere; }
+.cardstamp__note { font: 500 0.8125rem/1.35 var(--font-mono); color: var(--ink-2); overflow-wrap: anywhere; }
+.cardstamp__sim { justify-self: start; margin-top: 4px; }
+.cardstamp[data-status="invalid"] { background: var(--heat-red); box-shadow: inset 0 0 0 3px var(--ink), 4px 4px 0 var(--ink); transform: rotate(1.2deg); }
+.cardstamp[data-status="invalid"] .cardstamp__note { color: var(--ink); }
+.cardstamp[data-status="invalid"]::after {        /* VOID: a hand-ruled cross-out through the line */
+  content: ""; position: absolute; left: 6px; right: 6px; top: 50%; height: 3px; background: var(--ink); transform: rotate(-4deg); opacity: 0.85;
+}
+.cardstamp[data-status="unsupported"], .cardstamp[data-status="pending"] { --cs-ink: var(--ink-2); box-shadow: none; outline: 2px dashed var(--ink-3); outline-offset: -2px; transform: none; }
+.cardstamp[data-status="pending"] .cardstamp__word { color: var(--ink-3); }
+@keyframes cardstamp-in { from { opacity: 0; transform: rotate(-1.4deg) scale(1.5); } to { opacity: 1; transform: rotate(-1.4deg) scale(1); } }
+.cardstamp[data-status="invalid"] { animation-name: cardstamp-in-void; }
+@keyframes cardstamp-in-void { from { opacity: 0; transform: rotate(1.2deg) scale(1.5); } to { opacity: 1; transform: rotate(1.2deg) scale(1); } }
+.cardstamp[data-status="unsupported"], .cardstamp[data-status="pending"] { animation: none; }
+html[data-motion="reduce"] .cardstamp { animation: none; }
+
+/* ---------- REVIEW SCREEN ---------- */
+.cc-boot { padding: var(--s7) var(--gutter); }
+.cc-head h1 { font-size: clamp(5rem, 1.2rem + 17vw, 16rem); }
+.cc-head .screen__stat .chip { justify-self: start; color: var(--ink); }
+
+/* The finding: one red block, the count at poster size, and the till tape of what differs */
+.cc-find { display: grid; gap: var(--s6); align-items: start; }
+.cc-find__block {
+  display: grid; gap: var(--s3); align-content: end; justify-self: start; min-width: min(100%, 300px); margin-right: 7px;
+  padding: var(--s5) var(--s5) var(--s4); background: var(--heat-red); color: var(--ink); box-shadow: inset 0 0 0 3px var(--ink), 7px 7px 0 var(--ink);
+}
+.cc-find[data-clean="true"] .cc-find__block { background: var(--heat-blue); color: var(--on-ink); }
+.cc-find__block .num { font-size: clamp(9rem, 5rem + 14vw, 20rem); line-height: 0.74; margin-left: -0.04em; }
+.cc-find__label { font: 900 clamp(1.5rem, 1.1rem + 1.4vw, 2.25rem)/0.95 var(--font-display); font-stretch: 68%; text-transform: uppercase; max-width: 13ch; }
+.cc-find__of { font: 800 var(--fs-5)/1.3 var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; max-width: 28ch; }
+.cc-find__words { display: grid; gap: var(--s5); min-width: 0; }
+.cc-find__words h2 { max-width: 12ch; }
+.cc-tape {
+  --zz: 7px; display: grid; gap: 0; padding: 18px 18px 22px; background: var(--receipt); font: 500 0.9375rem/1.4 var(--font-mono);
+  filter: drop-shadow(0 1px 0 rgba(12, 10, 8, 0.35)) drop-shadow(5px 6px 0 rgba(12, 10, 8, 0.9));
+  -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / calc(2 * var(--zz)) 51% repeat-x, linear-gradient(#000 0 0) top / 100% 50% no-repeat;
+          mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / calc(2 * var(--zz)) 51% repeat-x, linear-gradient(#000 0 0) top / 100% 50% no-repeat;
+}
+.cc-tape > li { padding: 10px 0 12px; border-bottom: 2px dashed rgba(12, 10, 8, 0.5); }
+.cc-tape > li:last-child { border-bottom: 0; }
+.cc-tape__name { display: inline-flex; align-items: center; min-height: 44px; text-align: left; cursor: pointer; font: 900 1.375rem/1 var(--font-display); font-stretch: 70%; text-transform: uppercase; letter-spacing: 0.02em; text-decoration: none; }
+@media (hover: hover) and (pointer: fine) { .cc-tape__name:hover { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 4px; } }
+.cc-tape__row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; padding: 6px 0; border-top: 1px dotted var(--ink-3); }
+.cc-tape__where { font-weight: 800; }
+.cc-tape__vals s, .cc-row__diffs s { text-decoration: line-through 2.5px var(--heat-red); color: var(--ink-2); }
+.cc-tape__vals b, .cc-row__diffs b { font-weight: 800; }
+.cc-tape__note { font-size: 0.8125rem; color: var(--ink-3); }
+@media (min-width: 720px) {
+  .cc-tape__row { grid-template-columns: minmax(0, 15rem) minmax(0, 12rem) minmax(0, 1fr); column-gap: var(--s4); align-items: baseline; }
+}
+@media (min-width: 1024px) {
+  .cc-find { grid-template-columns: auto minmax(0, 1fr); column-gap: var(--s8); }
+  .cc-find__block { position: sticky; top: calc(var(--bar-h) + var(--s5)); }
+}
+
+/* The gaps: receipts with no card, on black */
+.cc-gap { display: grid; gap: var(--s5); padding: var(--s7) var(--gutter); background: var(--ink); color: var(--on-ink); border-top: 3px solid var(--ink); }
+.cc-gap__num { display: grid; justify-items: start; gap: var(--s2); }
+.cc-gap__num .num { font-size: var(--fs-num); color: var(--heat-yellow); }
+.cc-gap__unit { font: 800 var(--fs-5)/1.3 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--on-ink-2); max-width: 16ch; }
+.cc-gap__words { display: grid; gap: var(--s4); }
+.cc-gap h2 { font-size: clamp(2.25rem, 1.4rem + 3.6vw, 4.5rem); }
+.cc-gap p { color: var(--on-ink-2); font-size: 1.125rem; }
+.cc-gap__list { display: grid; gap: 0; }
+.cc-gap__list li { padding: 12px 0; border-top: 1px dashed rgba(251, 245, 230, 0.35); color: var(--on-ink-2); max-width: 72ch; }
+.cc-gap__list b { color: var(--on-ink); font-family: var(--font-display); font-stretch: 75%; font-weight: 800; text-transform: uppercase; letter-spacing: 0.03em; font-size: 1.125rem; margin-right: 6px; }
+@media (min-width: 1024px) {
+  .cc-gap { grid-template-columns: auto minmax(0, 1fr); column-gap: var(--s8); align-items: start; padding: var(--s8) var(--gutter); }
+}
+
+/* Receipt by receipt */
+.cc-wall { display: grid; gap: 0; }
+.cc-wall__head { display: grid; gap: var(--s4); padding-bottom: var(--s6); }
+.cc-wall__head .section__lede { font-size: 1.1875rem; max-width: 52ch; }
+@media (min-width: 1024px) { .cc-wall__head { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); column-gap: var(--s7); align-items: end; } }
+.cc-row { display: grid; gap: var(--s5); padding: var(--s6) 0 var(--s7); border-top: 3px solid var(--ink); scroll-margin-top: calc(var(--bar-h) + 12px); }
+.cc-row__side { display: grid; gap: var(--s4); align-content: start; min-width: 0; }
+.cc-row__name { font-size: clamp(2.25rem, 1.2rem + 3.6vw, 4.75rem); font-stretch: 64%; font-weight: 900; line-height: 0.86; letter-spacing: -0.015em; max-width: 14ch; }
+.cc-row__block {
+  --tone: var(--heat-blue); --tone-ink: var(--on-ink);
+  display: grid; gap: 6px; justify-self: start; min-width: min(100%, 220px); margin-right: 7px; padding: var(--s4) var(--s5);
+  background: var(--tone); color: var(--tone-ink); box-shadow: inset 0 0 0 3px var(--ink), 7px 7px 0 var(--ink);
+}
+.cc-row[data-state="differ"] .cc-row__block { --tone: var(--heat-red); --tone-ink: var(--ink); }
+.cc-row[data-state="none"] .cc-row__block { --tone: var(--ink); --tone-ink: var(--on-ink); box-shadow: 7px 7px 0 var(--heat-yellow); }
+.cc-row__block .num { font-size: clamp(4.5rem, 3rem + 4vw, 7.5rem); line-height: 0.78; }
+.cc-row__block .unit { font-size: 0.3em; }
+.cc-row__block p { font: 800 var(--fs-5)/1.25 var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; max-width: 24ch; }
+.cc-row__facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; margin: 0; border-top: 3px solid var(--ink); }
+.cc-row__facts > div { padding: 8px 0; border-bottom: 1px solid var(--rule); }
+.cc-row__facts dt { font: 800 var(--fs-5)/1.3 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); }
+.cc-row__facts dd { margin: 0; font: 800 1.25rem/1.1 var(--font-display); font-stretch: 75%; text-transform: uppercase; }
+.cc-row__facts .cc-row__detail { grid-column: 1 / -1; }
+.cc-row__facts .cc-row__detail dd { font: 400 var(--fs-4)/1.45 var(--font-text); text-transform: none; color: var(--ink-2); overflow-wrap: anywhere; }
+.cc-row__diffs { display: grid; font: 500 0.875rem/1.35 var(--font-mono); }
+.cc-row__diffs li { display: grid; gap: 2px; padding: 7px 0; border-bottom: 1px dotted var(--ink-3); }
+.cc-row__diffs li > span:first-child { color: var(--ink-2); }
+
+.cc-checks { border-top: 3px solid var(--ink); }
+.cc-checks summary {
+  display: inline-flex; align-items: center; gap: 10px; min-height: 44px; margin-top: 12px; padding: 0 14px; cursor: pointer; list-style: none;
+  font: 800 1rem/1 var(--font-display); font-stretch: 75%; letter-spacing: 0.06em; text-transform: uppercase;
+  background: var(--paper-hi); box-shadow: inset 0 0 0 2px var(--ink); transition: transform var(--t-press) var(--ease-out);
+}
+.cc-checks summary::-webkit-details-marker { display: none; }
+.cc-checks summary::after { content: ""; width: 9px; height: 9px; border-right: 2.5px solid currentColor; border-bottom: 2.5px solid currentColor; transform: translateY(-2px) rotate(45deg); transition: transform var(--t-fast) var(--ease-out); }
+.cc-checks[open] summary::after { transform: translateY(2px) rotate(-135deg); }
+.cc-checks summary:active { transform: translate(2px, 2px); }
+@media (hover: hover) and (pointer: fine) { .cc-checks summary:hover { background: var(--heat-yellow); box-shadow: inset 0 0 0 2px var(--ink), 4px 4px 0 var(--ink); } }
+.cc-checks ol { margin-top: 12px; font: 500 0.8125rem/1.35 var(--font-mono); }
+.cc-checks li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; padding: 5px 6px; border-bottom: 1px dotted var(--ink-3); }
+.cc-checks__where { grid-column: 1 / -1; color: var(--ink-3); overflow-wrap: anywhere; }
+.cc-checks__shown { font-weight: 800; overflow-wrap: anywhere; }
+.cc-checks__card { color: var(--ink-2); text-align: right; }
+.cc-checks li:not([data-status="same"]) { background: var(--heat-red); }
+.cc-checks li:not([data-status="same"]) > span { color: var(--ink); }
+
+.cc-row__paper { min-width: 0; display: flex; justify-content: center; padding: 8px 0 12px; }
+.cc-receipt.receipt { max-height: min(78vh, 760px); width: min(100%, 440px); filter: drop-shadow(0 1px 0 rgba(12, 10, 8, 0.35)) drop-shadow(5px 6px 0 rgba(12, 10, 8, 0.85)); }
+.cc-receipt .receipt__grab { cursor: default; touch-action: auto; }
+/* hold the receipt's own print until its row is on screen, so it prints where it is seen */
+.cc-row:not(.is-in) .cc-receipt .receipt__print, .cc-row:not(.is-in) .cc-receipt .stamp, .cc-row:not(.is-in) .cardstamp { animation-play-state: paused; }
+@media (min-width: 1024px) {
+  .cc-row { grid-template-columns: minmax(0, 1fr) minmax(360px, 470px); column-gap: var(--s7); align-items: start; padding: var(--s7) 0 var(--s8); }
+  .cc-row__paper { position: sticky; top: calc(var(--bar-h) + var(--s5)); justify-content: flex-end; }
+}
+@media (min-width: 1280px) {
+  .cc-row__side { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--s6); }
+  .cc-row__name, .cc-row__block { grid-column: 1; }
+  .cc-row__facts { grid-column: 2; grid-row: 1 / span 2; align-self: end; }
+  .cc-row__diffs, .cc-checks, .cc-row__side > .micro { grid-column: 1 / -1; }
+}
+
+/* the red pen: a number its card does not carry, ringed on the receipt */
+.cc-pen { position: relative; background: none; color: inherit; white-space: nowrap; }
+.cc-pen::after {
+  content: ""; position: absolute; inset: -5px -8px -4px -7px; border: 3px solid var(--heat-red); border-radius: 50%;
+  transform: rotate(-5deg); pointer-events: none; opacity: 0;
+}
+.cc-row.is-in .cc-pen::after { animation: cc-pen 420ms var(--ease-out) 1100ms both; }
+@keyframes cc-pen { from { opacity: 0; transform: rotate(-5deg) scale(1.6); } to { opacity: 1; transform: rotate(-5deg) scale(1); } }
+html[data-motion="reduce"] .cc-pen::after { animation: none; opacity: 1; }
+
+.cc-colophon { padding: var(--s6) var(--gutter) var(--s8); border-top: 3px solid var(--ink); max-width: 110ch; }
+
+/* the tick sheet: every number the receipt prints, one printed cell each; red where the card differs, black where no card */
+.cc-ticks { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 0; border-top: 3px solid var(--ink); border-left: 1.5px solid var(--ink); }
+.cc-ticks li {
+  position: relative; display: flex; align-items: center; min-height: 40px; padding: 4px 6px 4px 24px;
+  border-right: 1.5px solid var(--ink); border-bottom: 1.5px solid var(--ink); background: var(--paper-hi);
+  font: 700 0.8125rem/1.1 var(--font-mono); font-variant-numeric: tabular-nums; overflow-wrap: anywhere;
+}
+.cc-ticks li::before {          /* the tick */
+  content: ""; position: absolute; top: calc(50% - 5px); left: 7px; width: 9px; height: 5px; border-left: 2.5px solid var(--ink); border-bottom: 2.5px solid var(--ink); transform: rotate(-45deg);
+}
+.cc-ticks li[data-status="differs"], .cc-ticks li[data-status="missing"] { background: var(--heat-red); }
+.cc-ticks li[data-status="differs"]::before, .cc-ticks li[data-status="missing"]::before {   /* a cross instead */
+  width: 11px; height: 0; top: 50%; border-left: 0; border-bottom: 2.5px solid var(--ink); transform: rotate(45deg); box-shadow: none;
+}
+.cc-ticks li[data-status="differs"]::after, .cc-ticks li[data-status="missing"]::after {
+  content: ""; position: absolute; top: 50%; left: 7px; width: 11px; border-bottom: 2.5px solid var(--ink); transform: rotate(-45deg);
+}
+.cc-row[data-state="none"] .cc-ticks li { background: var(--ink); color: var(--on-ink); border-color: var(--paper); }
+.cc-row[data-state="none"] .cc-ticks { border-color: var(--ink); }
+.cc-row[data-state="none"] .cc-ticks li::before, .cc-row[data-state="none"] .cc-ticks li::after { border-color: var(--heat-yellow); }
+.cc-row.is-in .cc-ticks li { animation: cc-tick 240ms var(--ease-out) both; animation-delay: calc(var(--i, 0) * 14ms + 300ms); }
+@keyframes cc-tick { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+html[data-motion="reduce"] .cc-ticks li { animation: none; }
+@media (min-width: 1280px) { .cc-ticks { grid-column: 1 / -1; } }

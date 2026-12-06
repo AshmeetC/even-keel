@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en" data-motion="full">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F2E8D3">
+<meta name="color-scheme" content="light">
+<title>Lab chapters (harness) | Even Keel</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230C0A08'/%3E%3Cpath d='M6 13h20' stroke='%23F2E8D3' stroke-width='2.5' stroke-linecap='round'/%3E%3Cpath d='M9 18c2 5 12 5 14 0' fill='none' stroke='%23FF3D2E' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preload" href="../../fonts/archivo-var-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../fonts/atkinson-hyperlegible-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../fonts/inconsolata-var-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../css/tokens.css">
+<link rel="stylesheet" href="../../css/base.css">
+<link rel="stylesheet" href="../../css/components.css">
+<link rel="stylesheet" href="../../css/screens/lab.css">
+<link rel="stylesheet" href="../../css/screens/lab-chapters.css" data-lab-chapters>
+<style>
+  /* harness chrome only: the chapter index as the bar's navigation */
+  .lch-nav { display: flex; gap: 0; margin-left: auto; align-self: stretch; }
+  .lch-nav a { display: flex; align-items: center; padding: 0 14px; min-height: 44px; text-decoration: none; font: 800 0.9375rem/1 var(--font-display); font-stretch: 75%; text-transform: uppercase; letter-spacing: 0.05em; }
+  .lch-nav a[aria-current="true"] { background: var(--ink); color: var(--on-ink); }
+  .lch-stage { padding-bottom: 0; }
+  @media (max-width: 719px) { .brand__name { display: none; } .lch-nav a { padding: 0 9px; font-size: 0.8125rem; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="shell">
+  <header class="bar">
+    <a class="brand" href="../../#/lab" aria-label="Even Keel, the Lab">
+      <svg class="brand__mark" viewBox="0 0 32 32" width="32" height="32" aria-hidden="true">
+        <rect width="32" height="32" fill="currentColor"/>
+        <path d="M6 13h20" stroke="var(--paper)" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M9 18c2 5 12 5 14 0" fill="none" stroke="var(--heat-red)" stroke-width="2.5" stroke-linecap="round"/>
+      </svg>
+      <span class="brand__name">Even Keel</span>
+      <span class="brand__line">Lab chapters, harness.</span>
+    </a>
+    <nav class="lch-nav" aria-label="Chapters">
+      <a href="?chapter=cards" data-to="cards">Receipts</a>
+      <a href="?chapter=privacy" data-to="privacy">Privacy</a>
+      <a href="?chapter=longview" data-to="longview">Long view</a>
+    </nav>
+  </header>
+  <main id="main" class="stage lch-stage" tabindex="-1">
+    <div class="screen lab" id="lab-root"><p class="boot">Loading the chapters.</p></div>
+  </main>
+</div>
+<script type="module">
+  // Mounts the three Lab chapters exactly as js/screens/lab.js mounts an extension: an empty
+  // <section class="section lab-ext" data-chapter="<id>">, then render(section, data, ctx).
+  // URL: ?chapter=cards|privacy|longview (only that chapter; all three when absent), ?tamper=1, ?card=<id>,
+  //      ?verify=unsupported, ?cand=<id>, ?motion=reduce
+  import { motion } from "../../js/ui/motion.js";
+  import { h } from "../../js/ui/dom.js";
+  import * as cards from "../../js/screens/lab/chapters/cards.js";
+  import * as privacy from "../../js/screens/lab/chapters/privacy.js";
+  import * as longview from "../../js/screens/lab/chapters/longview_method.js";
+
+  const query = Object.fromEntries(new URLSearchParams(location.search));
+  if (query.motion) motion.force(query.motion);
+  const setQuery = patch => {
+    const next = new URLSearchParams(location.search);
+    for (const [k, v] of Object.entries(patch || {})) (v === null || v === undefined || v === "") ? next.delete(k) : next.set(k, String(v));
+    const qs = next.toString();
+    history.replaceState(null, "", location.pathname + (qs ? "?" + qs : ""));
+  };
+  for (const a of document.querySelectorAll(".lch-nav a")) if (a.dataset.to === query.chapter) a.setAttribute("aria-current", "true");
+
+  const get = p => fetch(p, { cache: "no-store" }).then(r => r.ok ? r.json() : null).catch(() => null);
+  const state = await get("../../data/state.json");
+  const ctx = { state: state || { thresholds: {} }, query, setQuery, motion, navigate() {} };
+  const CH = [
+    { id: "cards", label: "Signed receipts", mod: cards, data: "../../data/cards.json" },
+    { id: "privacy", label: "The privacy study", mod: privacy, data: "../../data/privacy.json" },
+    { id: "longview", label: "How the long view was checked", mod: longview, data: "../../data/longview.json" },
+  ];
+  const root = document.getElementById("lab-root");
+  root.replaceChildren();
+  for (const c of CH) {
+    if (query.chapter && query.chapter !== c.id) continue;
+    const sec = h("section", { class: "section lab-ext", id: `lab-${c.id}`, dataset: { chapter: c.id, label: c.label } });
+    root.append(sec);
+    const data = await get(c.data);
+    if (data) c.mod.render(sec, data, ctx);
+  }
+</script>
+</body>
+</html>

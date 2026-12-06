@@ -39,8 +39,8 @@ RHYTHM_THRESHOLD = 1.276
 RHYTHM_THRESHOLDS_ALSO = (0.38, 2.206)
 FEATURES_DIR = Path(__file__).resolve().parents[3] / "features" / "python"
 FROZEN_SHA256 = {
-    "sbfeatures/models/rhythm_model.txt": None,          # filled by the builder; None = not checked
-    "sbfeatures/_frozen/rhythm_features.py": None,
+    "sbfeatures/models/rhythm_model.txt": "5c0f67f0cc8d753079e8c53a7f932c5f8f1fabe0d7f64034b399b38bab5fd46c",
+    "sbfeatures/_frozen/rhythm_features.py": "8e4dcc8f88892945cef4c1826923b2c220884f317d54ac5a744a2e46542964b7",
 }
 HR_BANDS = ((0, 600), (600, 800), (800, 1000), (1000, 1e9))
 SQI_BANDS = ((-1, 0.8), (0.8, 0.95), (0.95, 2))
@@ -61,9 +61,15 @@ INPUTS: --inputs <dir> holds JSON files, <dir>/<subject>.json =
                                       # recordings: their single channel), 50 Hz, band-passed 0.5-8 Hz, pulse
                                       # upstroke positive, median 0, robust SD 1, 3 decimals. No red/infrared,
                                       # no accelerometer (the band's export has none).
-      "device_t_s":   [1.412, 2.201, ...],   # device-reported intervals: end time of each (s from reading start,
-      "device_ibi_ms": [803, 789, ...]}]}    # device clock) and its length in whole ms. May be empty. Device times
-                                             # lead/lag the optical pulses by a roughly constant fraction of a second.
+      "device_t_s":   [1.412, 2.201, ...],   # device-reported rows: timestamp of each (s from reading start,
+      "device_ibi_ms": [803, 789, ...]}]}    # device clock) and interval length in whole ms. May be empty.
+  DEVICE TIMESTAMPS (measured on open band people, 2026-12-06). The band writes rows in packets of five. The first
+  row of a packet is stamped at the end of its interval (the pulse onset; about 2 ms robust SD against the optical
+  signal). Every later row is stamped 'previous timestamp + the PREVIOUS row's interval', so it misses the end of
+  its own interval by (the packet's first interval - its own interval): tens of ms in a variable rhythm, nothing
+  in a steady one. Interval lengths are exact throughout. In benchmark v1 the SIMULATED series of public readings
+  do not have this structure: independent noise of the same size was added to every timestamp instead, which
+  also lets the two kinds of reading be told apart. v1 is to be rebuilt for this reason; do not build on it.
   Readings are (a) public recordings with a simultaneous ECG (wrist and finger sensors), whose device series is
   SIMULATED from the band's measured reporting behaviour, and (b) real band readings, awake and asleep, some with a
   run of device intervals deliberately hidden. Nothing says which is which; treat every reading alike and on its own.
@@ -72,8 +78,9 @@ OUTPUT: <out>/intervals.csv (UTF-8), header exactly
   subject,reading_id,t_s,ibi_ms
   one row per returned interval: it ends at t_s (seconds from reading start, any consistent pulse fiducial) and is
   ibi_ms long. Rules: finite numbers; 300 <= ibi_ms <= 2000; the interval lies inside the reading
-  (t_s - ibi_ms/1000 >= 0, t_s <= 40); intervals of one reading do not overlap by more than 20 ms; at most 200 rows
-  per reading. A reading may have no rows (nothing returned). Same inputs -> byte-identical output. No network.
+  (t_s - ibi_ms/1000 >= 0, t_s <= 40); at most 200 rows per reading. Intervals may overlap (the device's own
+  often do, by some ms): an interval that claims an already-claimed true interval simply counts as false.
+  A reading may have no rows (nothing returned). Same inputs -> byte-identical output. No network.
 
 CONTRACT CHECKS: determinism (two runs identical); valid_interval_rows; stateless_per_reading (200 readings, each
   alone in its own file under fresh ids, must give exactly the same rows): no state, statistics or matching across
@@ -85,8 +92,8 @@ SCORING (protocol/beats.json). Public readings, truth = ECG-timed beats shifted 
   within 50 ms of it; each true interval can be claimed once. Any other returned interval is FALSE.
   interval_recall (primary, max): correct / true intervals, pooled within a person, mean over people.
   false_interval_share (min): false / returned, pooled within person, mean over people. Constraints:
-    false_interval_share <= 0.05, false_share_excess_over_device <= 0.01 (against the device-style series scored
-    the same way), interval_mae_excess_over_device_ms <= 3, nonaf_flag_excess <= 0.02.
+    false_share_excess_over_device <= 0.02 (against the device-style series scored the same way),
+    interval_mae_excess_over_device_ms <= 3, nonaf_flag_excess <= 0.02.
   Also: recall_gain_over_device, recall_in_device_gaps, wrist_interval_recall, interval_recall_strict (20 ms),
   interval_mae_ms; tables by heart rate, signal quality, share of beats the device series lacked, source and site.
   Downstream, on recordings with rhythm labels: the frozen irregular-rhythm model at a fixed threshold, fed your
@@ -94,7 +101,10 @@ SCORING (protocol/beats.json). Public readings, truth = ECG-timed beats shifted 
   flagged).
   Band readings (no ECG; descriptive only): share of the 40 s covered by your intervals against the device's,
   share of the device's own intervals you kept, recovery of deliberately hidden device intervals, and the share
-  of readings the frozen rhythm model flags with your intervals against the device's.
+  of readings the frozen rhythm model flags with your intervals against the device's. band_fill_share_awake /
+  _asleep (share of the time the device left uncovered that you cover) is reported next to public_wrist_fill_share
+  / public_finger_fill_share: a method that fills gaps where it is scored and stays silent on band readings shows
+  as a band_minus_public_fill_share_* far below the references' (-0.10 to -0.29 on dev; they treat all readings alike).
   95% intervals: bootstrap over people (2000 resamples, seed 20261205).
   Dev labels are in the benchmark's dev/labels/; val and final are sealed. candidate.json 'uses': ["ppg", "ibi"]."""
 
@@ -173,15 +183,6 @@ def validate_predictions(pred_dir, inputs_dir):
     many = [k for k, v in per.items() if len(v) > MAX_ROWS_PER_READING]
     if many:
         problems.append(f"{name}: {len(many)} readings with more than {MAX_ROWS_PER_READING} rows, e.g. {many[:3]}")
-    over = []
-    for k, v in per.items():
-        v.sort()
-        for (t0, _), (t1, i1) in zip(v[:-1], v[1:]):
-            if t1 - i1 / 1000.0 < t0 - 0.020 - 1e-9:
-                over.append(k)
-                break
-    if over:
-        problems.append(f"{name}: {len(over)} readings with overlapping intervals, e.g. {sorted(over)[:3]}")
     return problems
 
 
@@ -523,6 +524,12 @@ def score(pred_dir, labels_dir, inputs_dir, protocol, rhythm_scorer=None):
         o["wrist_false_interval_share"] = _ratio_mean(g("f"), g("r"), mp * wrist, zero_if_empty=True)
         o["public_coverage_returned"] = _ratio_mean(g("cov"), g("n"), mp)
         o["public_coverage_device"] = _ratio_mean(g("dcov"), g("n"), mp)
+        # Shortcut measure (added by the verifier): band readings can be told from public ones (dev: AUC 0.98 from
+        # a summary of the optical signal alone), so a method could fill gaps freely where it is scored and stay
+        # silent on the band. fill_share = share of the time the device left uncovered that the returned intervals
+        # cover; the band value is reported next to the public value of the matching sensor site.
+        o["public_wrist_fill_share"] = _ratio_mean(g("cov") - g("dcov"), g("n") - g("dcov"), mp * wrist)
+        o["public_finger_fill_share"] = _ratio_mean(g("cov") - g("dcov"), g("n") - g("dcov"), mp * (1.0 - wrist))
         th = RHYTHM_THRESHOLD
         for pre, nm in (("af", "af"), ("na", "nonaf")):
             for src, lab in (("ret", "returned"), ("dev", "device"), ("tru", "truth")):
@@ -548,6 +555,12 @@ def score(pred_dir, labels_dir, inputs_dir, protocol, rhythm_scorer=None):
                 o[f"band_coverage_device_{mode}"] = _ratio_mean(gb(f"dcov_{mode}"), gb(f"n_{mode}"), mb)
                 o[f"band_flag_share_returned_{mode}"] = _ratio_mean(gb(f"fl_{mode}"), gb(f"n_{mode}"), mb)
                 o[f"band_flag_share_device_{mode}"] = _ratio_mean(gb(f"dfl_{mode}"), gb(f"n_{mode}"), mb)
+                o[f"band_fill_share_{mode}"] = _ratio_mean(gb(f"cov_{mode}") - gb(f"dcov_{mode}"),
+                                                           gb(f"n_{mode}") - gb(f"dcov_{mode}"), mb)
+            # awake band readings against public wrist recordings, asleep against public finger recordings
+            for mode, pubk in (("awake", "public_wrist_fill_share"), ("asleep", "public_finger_fill_share")):
+                a, b = o[f"band_fill_share_{mode}"], o[pubk]
+                o[f"band_minus_public_fill_share_{mode}"] = None if a is None or b is None else a - b
         return o
 
     point = metrics(np.ones(len(P)), np.ones(len(Bp)))
@@ -571,8 +584,10 @@ def score(pred_dir, labels_dir, inputs_dir, protocol, rhythm_scorer=None):
         if name.startswith("band_"):
             res["n_people"] = len(Bp)
             res["claim"] = "band, descriptive (no ECG on the band): says what was returned, not that it is right"
-        elif name.startswith("wrist_"):
+        elif name.startswith("wrist_") or name.startswith("public_wrist_"):
             res["n_people"] = n_basis["wrist_people"]
+        elif name.startswith("public_finger_"):
+            res["n_people"] = len(P) - n_basis["wrist_people"]
         elif name.startswith("af_"):
             res["n_people"] = n_basis["af_people"]
         elif name.startswith("nonaf_"):

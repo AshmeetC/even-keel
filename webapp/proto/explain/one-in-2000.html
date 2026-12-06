@@ -1,0 +1,635 @@
+<!doctype html>
+<!--
+  EVEN KEEL EXPLAINER: THE 1-IN-2,000 LINE & WHY CLUSTERS MATTER
+  ==============================================================================
+  Function to lift : mountOneIn2000Explainer(container, options)
+                     -> { play(), pause(), seek(ms), setReduced(bool), destroy() }
+  Properties       : transform, opacity, clip-path ONLY (100% composite-only).
+                     The 4,000-dot base field is painted ONCE onto a static canvas
+                     at mount (0 redraws per frame).
+  Reduced motion   : Respects prefers-reduced-motion, html[data-motion="reduce"], ?motion=reduce
+                     and shows both lone chance crossings and a cluster labelled side-by-side.
+  URL controls     : ?t=<ms> holds exact timestamp in 10000ms loop; ?motion=reduce shows still.
+  Numbers source   : features/RESULTS.md & appdata/rhythm_learned_parity.json
+                     (rhythm-r1-learned-band-negatives-6f545131).
+  ==============================================================================
+-->
+<html lang="en" data-motion="full">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>One in 2,000 — Even Keel</title>
+<style>
+@font-face { font-family: "Archivo"; src: url("../../fonts/archivo-var-latin.woff2") format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
+@font-face { font-family: "Inconsolata"; src: url("../../fonts/inconsolata-var-latin.woff2") format("woff2"); font-weight: 200 900; font-stretch: 50% 200%; font-display: swap; }
+@font-face { font-family: "Atkinson Hyperlegible"; src: url("../../fonts/atkinson-hyperlegible-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Atkinson Hyperlegible"; src: url("../../fonts/atkinson-hyperlegible-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+
+:root {
+  --paper: #F2E8D3;
+  --paper-hi: #FBF5E6;
+  --paper-lo: #E6D9BE;
+  --receipt: #FFFCF2;
+  --ink: #0C0A08;
+  --ink-2: #3B3328;
+  --ink-3: #5F5444;
+  --on-ink: #FBF5E6;
+  --on-ink-2: #CFC3AA;
+  --heat-blue: #1F3FE0;
+  --heat-pink: #E0218A;
+  --heat-red: #FF3D2E;
+  --heat-orange: #FF8A1F;
+  --heat-yellow: #FFD21F;
+  --stamp-held: #0B6B41;
+  --stamp-weak: #8F5200;
+  --stamp-stopped: #C8170F;
+  --font-display: "Archivo", "Bahnschrift", "Arial Narrow", system-ui, sans-serif;
+  --font-text: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "Inconsolata", "Consolas", ui-monospace, monospace;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --gutter: clamp(16px, 2.8vw, 40px);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--paper); overflow-x: clip; }
+body {
+  margin: 0; min-height: 100svh; background: var(--paper); color: var(--ink);
+  font: 400 1.0625rem/1.45 var(--font-text); -webkit-font-smoothing: antialiased;
+  display: grid; grid-template-rows: auto auto 1fr auto;
+}
+body::after {
+  content: ""; position: fixed; inset: 0; z-index: 200; pointer-events: none; opacity: 0.5; mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.27 0 0 0 0 0.16 0 0 0 0.55 -0.12'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+h1, h2, h3, p { margin: 0; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; box-shadow: 0 0 0 6px var(--heat-yellow); }
+
+.bar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px;
+  min-height: 52px; padding: 6px var(--gutter); background: var(--paper); border-bottom: 3px solid var(--ink);
+}
+.brand {
+  display: inline-flex; align-items: center; gap: 9px; text-decoration: none; color: var(--ink);
+  font: 900 1.25rem/1 var(--font-display); font-stretch: 66%; text-transform: uppercase; letter-spacing: 0.01em;
+}
+.brand__mark { width: 26px; height: 26px; flex: none; }
+.nav { display: flex; flex-wrap: wrap; gap: 4px; }
+.nav a {
+  display: inline-flex; align-items: center; min-height: 34px; padding: 0 11px; text-decoration: none; color: var(--ink);
+  font: 800 0.875rem/1 var(--font-display); font-stretch: 72%; text-transform: uppercase; letter-spacing: 0.04em;
+}
+.nav a[aria-current="page"] { background: var(--ink); color: var(--on-ink); }
+.bar__controls { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+@media (max-width: 719px) {
+  .brand { order: 1; }
+  .bar__controls { order: 2; }
+  .nav { order: 3; width: 100%; border-top: 2px solid var(--ink); padding-top: 6px; gap: 2px; flex-wrap: nowrap; justify-content: space-between; }
+  .nav a { padding: 0 5px; font-size: 0.72rem; letter-spacing: 0.02em; min-height: 30px; white-space: nowrap; }
+}
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 36px; padding: 0 12px;
+  font: 800 0.875rem/1 var(--font-display); font-stretch: 75%; text-transform: uppercase; letter-spacing: 0.05em;
+  background: var(--paper-hi); color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink);
+  transition: transform 120ms var(--ease-out), background-color 140ms ease;
+}
+.btn:active { transform: translate(2px, 2px); }
+.btn[aria-pressed="true"] { background: var(--ink); color: var(--heat-yellow); }
+@media (hover: hover) and (pointer: fine) {
+  .nav a:not([aria-current="page"]):hover { background: var(--heat-yellow); }
+  .btn:hover { background: var(--heat-yellow); box-shadow: inset 0 0 0 2px var(--ink), 3px 3px 0 var(--ink); }
+  .btn[aria-pressed="true"]:hover { background: var(--ink); color: var(--heat-yellow); }
+}
+
+.head {
+  padding: 16px var(--gutter) 16px; border-bottom: 3px solid var(--ink);
+  display: grid; gap: 12px 32px; align-items: end;
+}
+.head__title {
+  font: 900 clamp(2.4rem, 5.2vw, 4.75rem)/0.84 var(--font-display); font-stretch: 62%;
+  text-transform: uppercase; letter-spacing: -0.025em;
+}
+.head__lede { font-size: clamp(1rem, 1.25vw, 1.2rem); color: var(--ink-2); max-width: 54ch; margin-top: 8px; }
+.head__stat {
+  background: var(--heat-red); color: var(--ink); padding: 12px 18px 13px;
+  box-shadow: inset 0 0 0 3px var(--ink), 6px 6px 0 var(--ink);
+  display: flex; align-items: baseline; gap: 14px; justify-self: start;
+}
+.head__num {
+  font: 900 clamp(2.6rem, 4vw, 4rem)/0.8 var(--font-display); font-stretch: 62%;
+  font-variant-numeric: tabular-nums; letter-spacing: -0.03em; white-space: nowrap;
+}
+.head__stat-copy { font: 700 0.84rem/1.3 var(--font-mono); text-transform: uppercase; letter-spacing: 0.06em; max-width: 24ch; }
+@media (min-width: 1024px) {
+  .head { grid-template-columns: minmax(0, 1fr) auto; }
+  .head__stat { justify-self: end; }
+}
+
+.stage-wrap {
+  padding: 16px var(--gutter) 18px; display: flex; flex-direction: column; justify-content: center;
+}
+
+/* === LIFT: ONE-IN-2000 EXPLAINER CSS === */
+.ek-2000 {
+  position: relative; background: var(--paper-hi); box-shadow: inset 0 0 0 3px var(--ink), 7px 7px 0 var(--ink);
+  padding: 14px 16px 14px; display: grid; gap: 12px;
+}
+.ek-2000__top {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px;
+}
+.ek-2000__chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.ek-chip {
+  display: inline-flex; align-items: center; min-height: 26px; padding: 0 9px;
+  font: 800 0.78rem/1 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase;
+  background: var(--paper); color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink);
+}
+.ek-chip--sim {
+  background: repeating-linear-gradient(135deg, transparent 0 5px, rgba(12, 10, 8, 0.14) 5px 6.5px), var(--heat-yellow);
+}
+.ek-chip--still { background: var(--ink); color: var(--heat-yellow); display: none; }
+.ek-2000[data-still="1"] .ek-chip--still { display: inline-flex; }
+
+.ek-2000__acts {
+  position: relative; min-width: 290px; min-height: 30px;
+}
+.ek-2000__act {
+  position: absolute; right: 0; top: 50%; transform: translateY(-50%);
+  padding: 5px 11px; font: 900 0.84rem/1 var(--font-mono); letter-spacing: 0.07em; text-transform: uppercase;
+  white-space: nowrap; box-shadow: inset 0 0 0 2px var(--ink); opacity: 0; will-change: opacity;
+}
+.ek-2000__act--line   { background: var(--heat-yellow); color: var(--ink); }
+.ek-2000__act--chance { background: var(--paper); color: var(--ink); }
+.ek-2000__act--clust  { background: var(--heat-red); color: var(--ink); }
+
+.ek-2000__field {
+  position: relative; width: 100%; aspect-ratio: 1200 / 340; background: var(--ink);
+  box-shadow: inset 0 0 0 3px var(--ink); overflow: hidden;
+}
+.ek-2000__canvas {
+  position: absolute; inset: 0; width: 100%; height: 100%; display: block; will-change: clip-path;
+}
+.ek-2000__overlay {
+  position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none;
+}
+.ek-2000__line { transform-box: fill-box; transform-origin: left center; will-change: transform; }
+.ek-2000__dot  { transform-box: fill-box; transform-origin: center; will-change: transform, opacity; }
+.ek-2000__ring { transform-box: fill-box; transform-origin: center; will-change: transform, opacity; }
+.ek-2000__g    { will-change: opacity, transform; }
+
+/* Bottom comparison pair: Lone crossings vs Cluster (crisp bone paper base + solid heat-red fill layer so red never fades to salmon) */
+.ek-2000__compare {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px;
+}
+.ek-2000__case {
+  position: relative; padding: 11px 14px; background: var(--paper); box-shadow: inset 0 0 0 2.5px var(--ink);
+  display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 14px; align-items: center; overflow: hidden;
+}
+.ek-2000__case-bg {
+  position: absolute; inset: 0; pointer-events: none; opacity: 0; will-change: opacity;
+}
+.ek-2000__case--chance .ek-2000__case-bg { background: var(--heat-yellow); }
+.ek-2000__case--hot .ek-2000__case-bg { background: var(--heat-red); }
+.ek-2000__case-num, .ek-2000__case h2, .ek-2000__case p { position: relative; z-index: 1; }
+.ek-2000__case-num {
+  grid-row: 1 / span 2; font: 900 clamp(2.2rem, 3.2vw, 3.1rem)/0.82 var(--font-display); font-stretch: 62%;
+  font-variant-numeric: tabular-nums; letter-spacing: -0.03em;
+}
+.ek-2000__case h2 {
+  font: 900 clamp(1.1rem, 1.5vw, 1.4rem)/0.95 var(--font-display); font-stretch: 70%; text-transform: uppercase;
+}
+.ek-2000__case p { font: 600 0.85rem/1.3 var(--font-mono); color: var(--ink-2); }
+.ek-2000__case--hot p { color: var(--ink); }
+.ek-2000__svg-head { font-family: var(--font-display); font-stretch: 66%; font-weight: 900; text-transform: uppercase; }
+.ek-2000__svg-mono { font-family: var(--font-mono); font-weight: 800; }
+
+.ek-2000__prog {
+  height: 6px; background: var(--paper-lo); box-shadow: inset 0 0 0 1.5px var(--ink); overflow: hidden;
+}
+.ek-2000__prog-bar { height: 100%; background: var(--ink); transform-origin: left center; will-change: transform; }
+
+@media (max-width: 799px) {
+  .ek-2000__compare { grid-template-columns: 1fr; }
+  .ek-2000__acts { min-width: 0; width: 100%; }
+  .ek-2000__act { right: auto; left: 0; }
+}
+/* === END LIFT: ONE-IN-2000 EXPLAINER CSS === */
+
+.foot {
+  padding: 12px var(--gutter) 14px; border-top: 3px solid var(--ink); background: var(--ink); color: var(--on-ink);
+  display: grid; gap: 8px 28px; align-items: center;
+}
+.foot__facts { display: flex; flex-wrap: wrap; gap: 10px 26px; font: 700 0.85rem/1.35 var(--font-mono); }
+.foot__facts b { color: var(--heat-yellow); }
+.foot__limit { font: 500 0.84rem/1.35 var(--font-mono); color: var(--on-ink-2); }
+@media (min-width: 1024px) {
+  .foot { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
+  .foot__limit { text-align: right; }
+}
+</style>
+</head>
+<body>
+<header class="bar">
+  <a class="brand" href="index.html">
+    <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true">
+      <rect width="32" height="32" fill="currentColor"/>
+      <path d="M6 13h20" stroke="#F2E8D3" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M9 18c2 5 12 5 14 0" fill="none" stroke="#FF3D2E" stroke-width="2.5" stroke-linecap="round"/>
+    </svg>
+    <span>Even Keel</span>
+  </a>
+  <nav class="nav" aria-label="Explainers">
+    <a href="rsa.html">Breathing</a>
+    <a href="pacer-check.html">Pacer check</a>
+    <a href="one-in-2000.html" aria-current="page">1 in 2,000</a>
+    <a href="sealed-test.html">Sealed test</a>
+    <a href="short-night.html">Short night</a>
+  </nav>
+  <div class="bar__controls">
+    <button class="btn" id="btn-play" type="button" aria-pressed="false">Pause</button>
+    <button class="btn" id="btn-still" type="button" aria-pressed="false">Still</button>
+  </div>
+</header>
+
+<section class="head">
+  <div>
+    <h1 class="head__title">One in two thousand</h1>
+    <p class="head__lede">Place a line so only 1 ordinary reading in 2,000 lands above it. Across thousands of readings, two lone crossings fit chance. A tight cluster does not.</p>
+  </div>
+  <div class="head__stat">
+    <span class="head__num">1 / 2,000</span>
+    <p class="head__stat-copy">band false-flag budget set on unseen wearers (6 val / 4 final)</p>
+  </div>
+</section>
+
+<main class="stage-wrap">
+  <div id="mount"></div>
+</main>
+
+<footer class="foot">
+  <div class="foot__facts">
+    <span><b>81.5%</b> val / <b>61.9%</b> final AF-like bursts flagged (57 / 62 public ECG subjects)</span>
+    <span><b>0.2%</b> val / <b>0.5%</b> final sinus bursts flagged (38 subjects)</span>
+  </div>
+  <p class="foot__limit">Never tested on a real band AF case. Flags candidate irregular-rhythm episodes; never diagnoses. A low score is not reassurance.</p>
+</footer>
+
+<script>
+/* === LIFT: mountOneIn2000Explainer === */
+function mountOneIn2000Explainer(container, options = {}) {
+  const DURATION = options.durationMs || 10000;
+  const NS = "http://www.w3.org/2000/svg";
+  const W = 1200, H = 340;
+  const LINE_Y = 104;       // horizontal 1-in-2000 line
+  const BASE_B = 314;       // bottom axis
+
+  const svgEl = (tag, attrs = {}, text) => {
+    const el = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, String(v));
+    if (text !== undefined) el.textContent = text;
+    return el;
+  };
+
+  // Deterministic PRNG (Mulberry32) so the 4,000-dot cloud is identical every render
+  function mulberry(seed) {
+    let a = seed >>> 0;
+    return () => {
+      a = (a + 0x6D2B79F5) >>> 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  const root = document.createElement("section");
+  root.className = "ek-2000";
+  root.setAttribute("role", "img");
+  root.setAttribute("aria-label", "Illustration of 4,000 readings below a 1-in-2,000 threshold line. Two isolated crossings days apart match what chance predicts. A tight cluster of crossings in one short stretch stands out as a candidate episode worth a second look.");
+
+  root.innerHTML = `
+    <div class="ek-2000__top">
+      <div class="ek-2000__chips">
+        <span class="ek-chip ek-chip--sim">Illustration · 4,000 readings</span>
+        <span class="ek-chip">4,000 ÷ 2,000 = 2 by chance</span>
+        <span class="ek-chip ek-chip--still">Reduced motion still</span>
+      </div>
+      <div class="ek-2000__acts" aria-hidden="true">
+        <span class="ek-2000__act ek-2000__act--line">1 in 2,000 line placed</span>
+        <span class="ek-2000__act ek-2000__act--chance">2 lone crossings = chance</span>
+        <span class="ek-2000__act ek-2000__act--clust">Cluster = candidate episode</span>
+      </div>
+    </div>
+    <div class="ek-2000__field">
+      <canvas class="ek-2000__canvas" width="${W}" height="${H}" aria-hidden="true"></canvas>
+    </div>
+    <div class="ek-2000__compare">
+      <div class="ek-2000__case ek-2000__case--chance" data-case="chance">
+        <div class="ek-2000__case-bg"></div>
+        <span class="ek-2000__case-num">2</span>
+        <h2>Lone crossings, days apart</h2>
+        <p>Matches 1 in 2,000 across 4,000 readings. No alert from a single reading.</p>
+      </div>
+      <div class="ek-2000__case ek-2000__case--hot" data-case="cluster">
+        <div class="ek-2000__case-bg"></div>
+        <span class="ek-2000__case-num">4×</span>
+        <h2>Cluster in one short stretch</h2>
+        <p>Persistence changes the call: flags a candidate episode worth a second look.</p>
+      </div>
+    </div>
+    <div class="ek-2000__prog" aria-hidden="true"><div class="ek-2000__prog-bar"></div></div>
+  `;
+
+  // Paint the 4,000 ordinary dots ONCE at mount onto the static canvas (zero per-frame redraws)
+  const cv = root.querySelector(".ek-2000__canvas");
+  const ctx = cv.getContext("2d");
+  ctx.fillStyle = "#0C0A08";
+  ctx.fillRect(0, 0, W, H);
+
+  // Subtle day ticks along bottom inside static canvas
+  ctx.strokeStyle = "rgba(251, 245, 230, 0.16)";
+  ctx.lineWidth = 1.5;
+  for (let d = 1; d < 14; d++) {
+    const x = Math.round((d / 14) * W) + 0.5;
+    ctx.beginPath();
+    ctx.moveTo(x, LINE_Y + 6);
+    ctx.lineTo(x, BASE_B);
+    ctx.stroke();
+  }
+
+  // 4,000 dots packed naturally below LINE_Y (right-skewed score distribution)
+  const rand = mulberry(182000);
+  const N_DOTS = 4000;
+  for (let i = 0; i < N_DOTS; i++) {
+    const x = 18 + rand() * (W - 36);
+    // Concentrate density in the normal bulk, thinning out as score rises toward LINE_Y
+    const u = Math.pow(rand(), 2.25);
+    const y = BASE_B - 6 - (1 - u) * (BASE_B - LINE_Y - 18) * (0.28 + 0.72 * Math.pow(rand(), 1.65));
+    const clampedY = Math.max(LINE_Y + 6, Math.min(BASE_B - 5, y));
+    // Asleep-like dots solid warm cream; awake-like dots slightly dimmer amber
+    ctx.fillStyle = (i % 3 === 0) ? "rgba(255, 210, 31, 0.52)" : "rgba(251, 245, 230, 0.62)";
+    ctx.beginPath();
+    ctx.arc(x, clampedY, i % 5 === 0 ? 2.1 : 1.6, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Axis baseline & time markers painted once on static canvas
+  ctx.strokeStyle = "#FBF5E6";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(0, BASE_B);
+  ctx.lineTo(W, BASE_B);
+  ctx.stroke();
+  ctx.fillStyle = "#CFC3AA";
+  ctx.font = "700 13px Inconsolata, Consolas, monospace";
+  ctx.fillText("DAY 1", 18, H - 8);
+  ctx.fillText("4,000 ORDINARY READINGS OVER TWO WEEKS (ILLUSTRATION)", W / 2 - 205, H - 8);
+  ctx.fillText("DAY 14", W - 64, H - 8);
+
+  // Build composite-only SVG overlay for the 1-in-2000 line, 2 lone crossings, and the cluster
+  const ov = svgEl("svg", { class: "ek-2000__overlay", viewBox: `0 0 ${W} ${H}`, "aria-hidden": "true" });
+
+  // 1-in-2000 line (animated via scaleX) — compact label cleanly parked on left, well clear of first lone dot at x=336
+  const lineG = svgEl("g", { class: "ek-2000__line" });
+  lineG.append(
+    svgEl("line", { x1: 0, x2: W, y1: LINE_Y, y2: LINE_Y, stroke: "#FFD21F", "stroke-width": 4 })
+  );
+  const lineLbl = svgEl("g", { class: "ek-2000__g" });
+  lineLbl.append(
+    svgEl("rect", { x: 18, y: LINE_Y - 36, width: 220, height: 28, fill: "#FFD21F", stroke: "#0C0A08", "stroke-width": 2 }),
+    svgEl("text", {
+      class: "ek-2000__svg-mono", x: 128, y: LINE_Y - 17, "text-anchor": "middle", fill: "#0C0A08",
+      "font-size": "14", "letter-spacing": "0.8"
+    }, "THE LINE · 1 IN 2,000")
+  );
+
+  // Act 1: Two lone crossings far apart (Day 4 and Day 10) — zero overlap with left label!
+  const LONE_PTS = [{ x: 336, y: 66 }, { x: 756, y: 58 }];
+  const loneG = svgEl("g", { class: "ek-2000__g" });
+  const loneDots = LONE_PTS.map(pt => {
+    const g = svgEl("g", { class: "ek-2000__dot" });
+    g.append(
+      svgEl("line", { x1: pt.x, x2: pt.x, y1: pt.y + 9, y2: LINE_Y, stroke: "#FF3D2E", "stroke-width": 2.5 }),
+      svgEl("circle", { cx: pt.x, cy: pt.y, r: 9, fill: "#FF3D2E", stroke: "#FBF5E6", "stroke-width": 3 })
+    );
+    loneG.append(g);
+    return g;
+  });
+  // Span bracket connecting the two lone crossings
+  const spanG = svgEl("g", { class: "ek-2000__g" });
+  spanG.append(
+    svgEl("line", { x1: 350, x2: 742, y1: 36, y2: 36, stroke: "#FBF5E6", "stroke-width": 2, "stroke-dasharray": "5 5" }),
+    svgEl("line", { x1: 350, x2: 350, y1: 28, y2: 44, stroke: "#FBF5E6", "stroke-width": 2 }),
+    svgEl("line", { x1: 742, x2: 742, y1: 28, y2: 44, stroke: "#FBF5E6", "stroke-width": 2 }),
+    svgEl("rect", { x: 421, y: 20, width: 250, height: 28, fill: "#FBF5E6", stroke: "#0C0A08", "stroke-width": 2 }),
+    svgEl("text", {
+      class: "ek-2000__svg-mono", x: 546, y: 38.5, "text-anchor": "middle", fill: "#0C0A08",
+      "font-size": "13.5", "letter-spacing": "0.6"
+    }, "2 LONE CROSSINGS · DAYS APART")
+  );
+  loneG.append(spanG);
+
+  // Act 2: Tight cluster inside one short stretch (right side, x: 960..1026) — crisp solid red outline, ZERO transparency wash
+  const CLUST_PTS = [
+    { x: 970, y: 64 },
+    { x: 988, y: 46 },
+    { x: 1004, y: 54 },
+    { x: 1020, y: 38 }
+  ];
+  const clustG = svgEl("g", { class: "ek-2000__g" });
+  const clustBand = svgEl("rect", {
+    x: 948, y: 14, width: 94, height: BASE_B - 14,
+    fill: "none", stroke: "#FF3D2E", "stroke-width": 3.5, "stroke-dasharray": "8 5"
+  });
+  clustG.append(clustBand);
+
+  const clustDots = CLUST_PTS.map(pt => {
+    const g = svgEl("g", { class: "ek-2000__dot" });
+    g.append(
+      svgEl("line", { x1: pt.x, x2: pt.x, y1: pt.y + 8, y2: LINE_Y, stroke: "#FFD21F", "stroke-width": 2 }),
+      svgEl("circle", { cx: pt.x, cy: pt.y, r: 8.5, fill: "#FF3D2E", stroke: "#FFD21F", "stroke-width": 3 })
+    );
+    clustG.append(g);
+    return g;
+  });
+  const clustRing = svgEl("circle", {
+    class: "ek-2000__ring", cx: 995, cy: 50, r: 42,
+    fill: "none", stroke: "#FFD21F", "stroke-width": 3
+  });
+  const clustTag = svgEl("g", { class: "ek-2000__g" });
+  clustTag.append(
+    svgEl("rect", { x: 878, y: 122, width: 234, height: 34, fill: "#FF3D2E", stroke: "#0C0A08", "stroke-width": 2.5 }),
+    svgEl("text", {
+      class: "ek-2000__svg-head", x: 995, y: 145, "text-anchor": "middle", fill: "#0C0A08",
+      "font-size": "20", "letter-spacing": "0.4"
+    }, "CLUSTER · SECOND LOOK")
+  );
+  clustG.append(clustRing, clustTag);
+
+  ov.append(lineG, lineLbl, loneG, clustG);
+  root.querySelector(".ek-2000__field").append(ov);
+  container.replaceChildren(root);
+
+  const actLine   = root.querySelector(".ek-2000__act--line");
+  const actChance = root.querySelector(".ek-2000__act--chance");
+  const actClust  = root.querySelector(".ek-2000__act--clust");
+  const caseChanceBg = root.querySelector('[data-case="chance"] .ek-2000__case-bg');
+  const caseClustBg  = root.querySelector('[data-case="cluster"] .ek-2000__case-bg');
+  const progBar = root.querySelector(".ek-2000__prog-bar");
+
+  const clamp01 = v => (v < 0 ? 0 : v > 1 ? 1 : v);
+
+  function renderStill() {
+    root.dataset.still = "1";
+    cv.style.clipPath = "inset(0 0% 0 0)";
+    lineG.style.transform = "scaleX(1)";
+    lineLbl.style.opacity = "1";
+    loneG.style.opacity = "1";
+    loneDots.forEach(d => { d.style.opacity = "1"; d.style.transform = "scale(1)"; });
+    spanG.style.opacity = "1";
+    clustG.style.opacity = "1";
+    clustDots.forEach(d => { d.style.opacity = "1"; d.style.transform = "scale(1)"; });
+    clustRing.style.opacity = "0.85";
+    clustRing.style.transform = "scale(1)";
+    clustTag.style.opacity = "1";
+    clustTag.style.transform = "scale(1)";
+    actLine.style.opacity = "0";
+    actChance.style.opacity = "0";
+    actClust.style.opacity = "1";
+    caseChanceBg.style.opacity = "0";
+    caseClustBg.style.opacity = "1";
+    progBar.style.transform = "scaleX(1)";
+  }
+
+  function renderAt(ms) {
+    root.dataset.still = "0";
+    const t = ((ms % DURATION) + DURATION) % DURATION;
+
+    // 0..1700ms: uncover 4,000 dots left to right
+    const fieldP = clamp01(t / 1700);
+    cv.style.clipPath = `inset(0 ${((1 - fieldP) * 100).toFixed(2)}% 0 0)`;
+
+    // 1600..2600ms: 1-in-2000 yellow threshold line sweeps across
+    const lineP = clamp01((t - 1600) / 850);
+    lineG.style.transform = `scaleX(${lineP.toFixed(4)})`;
+    lineLbl.style.opacity = clamp01((t - 2100) / 350).toFixed(3);
+
+    // 2800..5400ms: Act 1 — two lone crossings appear far apart
+    const lone1 = clamp01((t - 2800) / 360);
+    const lone2 = clamp01((t - 3400) / 360);
+    const spanP = clamp01((t - 3900) / 450);
+    const loneDim = t >= 5700 && t < 8000 ? 0.45 : 1;
+    loneG.style.opacity = String(loneDim);
+    [lone1, lone2].forEach((p, idx) => {
+      const sc = p < 0.7 ? 0.2 + (p / 0.7) * 1.1 : 1.3 - ((p - 0.7) / 0.3) * 0.3;
+      loneDots[idx].style.opacity = p.toFixed(3);
+      loneDots[idx].style.transform = `scale(${(p > 0 ? sc : 0.2).toFixed(3)})`;
+    });
+    spanG.style.opacity = spanP.toFixed(3);
+
+    // 5700..7800ms: Act 2 — tight cluster erupts inside one short stretch
+    const cBase = clamp01((t - 5700) / 350);
+    clustG.style.opacity = cBase.toFixed(3);
+    clustDots.forEach((d, idx) => {
+      const p = clamp01((t - (5900 + idx * 180)) / 300);
+      const sc = p < 0.7 ? 0.2 + (p / 0.7) * 1.15 : 1.35 - ((p - 0.7) / 0.3) * 0.35;
+      d.style.opacity = p.toFixed(3);
+      d.style.transform = `scale(${(p > 0 ? sc : 0.2).toFixed(3)})`;
+    });
+    const ringP = clamp01((t - 6500) / 900);
+    clustRing.style.opacity = (ringP > 0 ? (t > 7800 ? 0.85 : (1 - ringP * 0.3)) : 0).toFixed(3);
+    clustRing.style.transform = `scale(${(0.55 + 0.45 * ringP).toFixed(3)})`;
+
+    const tagP = clamp01((t - 6700) / 340);
+    const tagSc = tagP < 0.65 ? 1.45 - (tagP / 0.65) * 0.5 : 0.95 + ((tagP - 0.65) / 0.35) * 0.05;
+    clustTag.style.opacity = tagP.toFixed(3);
+    clustTag.style.transform = `scale(${(tagP > 0 ? tagSc : 1.45).toFixed(3)})`;
+
+    // Phase chips
+    actLine.style.opacity   = (t >= 1600 && t < 2900) ? "1" : "0";
+    actChance.style.opacity = (t >= 2900 && t < 5700) ? "1" : "0";
+    actClust.style.opacity  = (t >= 5700) ? "1" : "0";
+
+    // Crisp flat color fills turn on cleanly for each act (zero washed-out opacity dimming!)
+    caseChanceBg.style.opacity = (t >= 2900 && t < 5700) ? "1" : "0";
+    caseClustBg.style.opacity  = t >= 6100 ? "1" : "0";
+
+    progBar.style.transform = `scaleX(${(t / DURATION).toFixed(4)})`;
+  }
+
+  let reduced = !!options.reduced;
+  let playing = !reduced && options.holdAtMs === undefined;
+  let curMs = options.holdAtMs !== undefined ? options.holdAtMs : 0;
+  let rafId = 0, lastTs = 0, frameCount = 0, seenFrames = 0, checks = 0;
+
+  function tick(ts) {
+    if (!playing || reduced) return;
+    frameCount++;
+    if (lastTs) curMs = (curMs + Math.min(64, ts - lastTs)) % DURATION;
+    lastTs = ts;
+    renderAt(curMs);
+    rafId = requestAnimationFrame(tick);
+  }
+
+  const settleTimer = setInterval(() => {
+    const alive = frameCount - seenFrames >= 3;
+    seenFrames = frameCount;
+    if (!playing || reduced || ++checks > 6) { clearInterval(settleTimer); return; }
+    if (!alive) { clearInterval(settleTimer); playing = false; cancelAnimationFrame(rafId); renderStill(); }
+  }, 500);
+
+  if (reduced) renderStill();
+  else if (options.holdAtMs !== undefined) renderAt(curMs);
+  else { renderAt(0); rafId = requestAnimationFrame(tick); }
+
+  return {
+    play() { if (!reduced && !playing) { playing = true; lastTs = 0; rafId = requestAnimationFrame(tick); } },
+    pause() { playing = false; cancelAnimationFrame(rafId); },
+    seek(ms) { curMs = ms; if (!reduced) renderAt(curMs); },
+    setReduced(flag) {
+      reduced = !!flag;
+      cancelAnimationFrame(rafId);
+      if (reduced) { playing = false; renderStill(); }
+      else { playing = true; lastTs = 0; renderAt(curMs); rafId = requestAnimationFrame(tick); }
+    },
+    destroy() { playing = false; cancelAnimationFrame(rafId); clearInterval(settleTimer); }
+  };
+}
+/* === END LIFT: mountOneIn2000Explainer === */
+
+(function boot() {
+  const q = new URLSearchParams(location.search);
+  const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const initReduced = q.get("motion") === "reduce" || (q.get("motion") !== "full" && mq.matches);
+  const holdParam = q.get("t");
+  const holdAtMs = holdParam !== null && holdParam !== "" && !Number.isNaN(Number(holdParam)) ? Number(holdParam) : undefined;
+  if (initReduced) document.documentElement.dataset.motion = "reduce";
+
+  const ctrl = mountOneIn2000Explainer(document.getElementById("mount"), { reduced: initReduced, holdAtMs });
+  const btnPlay = document.getElementById("btn-play");
+  const btnStill = document.getElementById("btn-still");
+  let paused = holdAtMs !== undefined || initReduced;
+  let still = initReduced;
+
+  function syncButtons() {
+    btnPlay.textContent = paused ? "Play" : "Pause";
+    btnPlay.setAttribute("aria-pressed", String(paused));
+    btnPlay.disabled = still;
+    btnStill.setAttribute("aria-pressed", String(still));
+  }
+  btnPlay.addEventListener("click", () => {
+    paused = !paused;
+    if (paused) ctrl.pause(); else ctrl.play();
+    syncButtons();
+  });
+  btnStill.addEventListener("click", () => {
+    still = !still;
+    document.documentElement.dataset.motion = still ? "reduce" : "full";
+    paused = still;
+    ctrl.setReduced(still);
+    syncButtons();
+  });
+  syncButtons();
+  window.mountOneIn2000Explainer = mountOneIn2000Explainer;
+})();
+</script>
+</body>
+</html>

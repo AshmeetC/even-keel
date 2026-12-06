@@ -1,0 +1,1397 @@
+{
+ "title": "Privacy study, open half: does sharing only your change from your own usual make you harder to pick out?",
+ "status": "OPEN HALF ONLY. Not confirmed: the single confirmation on the reserved half has not been run.",
+ "generated_local": "2026-12-06 04:45",
+ "question": "Can a simple change to the nightly numbers, done on the device, make it much harder to tell which person a night belongs to, and still keep each person's night-to-night changes relative to their own usual range?",
+ "sample": {
+  "half": "open (first byte of sha256(user id) even)",
+  "people": 9,
+  "chance": 0.1111,
+  "people_with_4_or_more_nights": 10,
+  "features": 22,
+  "feature_names": [
+   "n_rest_bpm",
+   "b_hr",
+   "b_hr_p10",
+   "d_bpm",
+   "d_bpm_p10",
+   "d_still_hr",
+   "cos_mesor",
+   "n_rest_hrv",
+   "n_hrv",
+   "b_lnrmssd",
+   "b_sdnn",
+   "b_pnn50",
+   "d_hrv",
+   "d_still_lnrmssd",
+   "n_brpm",
+   "b_br",
+   "d_brpm",
+   "b_temp",
+   "d_temp",
+   "b_nrmssd_raw",
+   "b_turning",
+   "cos_amp"
+  ],
+  "nights": {
+   "valid_total": 104,
+   "training_total": 35,
+   "test_total": 33,
+   "training_median_per_person": 4.0,
+   "test_median_per_person": 4.0
+  },
+  "warm_up_nights_never_released": 3,
+  "gap_between_training_and_test_days": "at least 1 full day",
+  "bootstrap_draws_over_people": 2000,
+  "permutations": 10000
+ },
+ "attackers": {
+  "centroid": "Nearest average (standardised features)",
+  "trees": "Gradient-boosted trees (LightGBM)",
+  "gauss": "Level and spread model (Gaussian per person)"
+ },
+ "outcome_definition": "Share of people correctly picked out of the group from their later nights, by an attacker trained on their earlier nights in the same released form (all later nights of a person taken together). Intervals: 95% bootstrap over people.",
+ "frozen_transformation": {
+  "id": "own_level",
+  "label": "Only the difference from your own running average of earlier nights",
+  "how": "Each night's value minus the average of that person's own earlier nights. Needs only the person's own history; the first 3 nights are never shared.",
+  "chosen_by": "pre-registered rule: among candidates that keep utility, lowest worst-attacker rate, then lowest identification AUC"
+ },
+ "headline": {
+  "before_worst_attacker": {
+   "value": 0.8889,
+   "lo": 0.6667,
+   "hi": 1.0
+  },
+  "after_worst_attacker": {
+   "value": 0.2222,
+   "lo": 0.0,
+   "hi": 0.4444
+  },
+  "chance": 0.1111,
+  "rank_agreement": {
+   "value": 1.0,
+   "lo": 1.0,
+   "hi": 1.0
+  },
+  "flag_agreement": {
+   "value": 0.9396,
+   "lo": 0.8812,
+   "hi": 0.9841
+  },
+  "flag_kappa": 0.8204,
+  "flag_cells": 154,
+  "rules": {
+   "useful": true,
+   "every_attacker_drop_interval_above_0": true,
+   "worst_attacker_at_most_half_of_raw": true,
+   "much_harder": true,
+   "not_shown_above_chance": true
+  }
+ },
+ "candidates": [
+  {
+   "id": "raw",
+   "label": "Nothing changed (nightly values as measured)",
+   "frozen": false,
+   "noise_draws_averaged": 1,
+   "reidentification_worst_attacker": {
+    "value": 0.8889,
+    "lo": 0.6667,
+    "hi": 1.0
+   },
+   "reidentification_by_attacker": {
+    "centroid": {
+     "value": 0.8889,
+     "lo": 0.6667,
+     "hi": 1.0
+    },
+    "trees": {
+     "value": 0.7778,
+     "lo": 0.4444,
+     "hi": 1.0
+    },
+    "gauss": {
+     "value": 0.5556,
+     "lo": 0.2222,
+     "hi": 0.8889
+    }
+   },
+   "single_night_reidentification_by_attacker": {
+    "centroid": {
+     "value": 0.6167,
+     "lo": 0.4,
+     "hi": 0.8038
+    },
+    "trees": {
+     "value": 0.5222,
+     "lo": 0.2963,
+     "hi": 0.7222
+    },
+    "gauss": {
+     "value": 0.6389,
+     "lo": 0.4296,
+     "hi": 0.8222
+    }
+   },
+   "identification_auc_by_attacker": {
+    "centroid": {
+     "value": 0.9722,
+     "lo": 0.9167,
+     "hi": 1.0
+    },
+    "trees": {
+     "value": 0.8611,
+     "lo": 0.6382,
+     "hi": 1.0
+    },
+    "gauss": {
+     "value": 0.9028,
+     "lo": 0.8056,
+     "hi": 0.9722
+    }
+   },
+   "p_above_chance_by_attacker": {
+    "centroid": 0.0001,
+    "trees": 0.0001,
+    "gauss": 0.0009
+   },
+   "drop_vs_nothing_by_attacker": null,
+   "utility_rank_agreement": {
+    "value": 1.0,
+    "lo": 1.0,
+    "hi": 1.0
+   },
+   "utility_flag_agreement": {
+    "value": 1.0,
+    "lo": 1.0,
+    "hi": 1.0
+   },
+   "utility_flag_kappa": 1.0,
+   "meets_utility_rule": true,
+   "meets_much_harder_rule": null,
+   "not_shown_above_chance": false
+  },
+  {
+   "id": "own_level",
+   "label": "Only the difference from your own running average of earlier nights",
+   "frozen": true,
+   "noise_draws_averaged": 1,
+   "reidentification_worst_attacker": {
+    "value": 0.2222,
+    "lo": 0.0,
+    "hi": 0.4444
+   },
+   "reidentification_by_attacker": {
+    "centroid": {
+     "value": 0.1111,
+     "lo": 0.0,
+     "hi": 0.3333
+    },
+    "trees": {
+     "value": 0.2222,
+     "lo": 0.0,
+     "hi": 0.4444
+    },
+    "gauss": {
+     "value": 0.1111,
+     "lo": 0.0,
+     "hi": 0.3333
+    }
+   },
+   "single_night_reidentification_by_attacker": {
+    "centroid": {
+     "value": 0.0944,
+     "lo": 0.0,
+     "hi": 0.2278
+    },
+    "trees": {
+     "value": 0.15,
+     "lo": 0.0,
+     "hi": 0.3
+    },
+    "gauss": {
+     "value": 0.2185,
+     "lo": 0.0741,
+     "hi": 0.3926
+    }
+   },
+   "identification_auc_by_attacker": {
+    "centroid": {
+     "value": 0.5139,
+     "lo": 0.2778,
+     "hi": 0.75
+    },
+    "trees": {
+     "value": 0.6111,
+     "lo": 0.4306,
+     "hi": 0.7778
+    },
+    "gauss": {
+     "value": 0.5417,
+     "lo": 0.3194,
+     "hi": 0.7365
+    }
+   },
+   "p_above_chance_by_attacker": {
+    "centroid": 0.6679,
+    "trees": 0.2645,
+    "gauss": 0.6535
+   },
+   "drop_vs_nothing_by_attacker": {
+    "centroid": {
+     "value": 0.7778,
+     "lo": 0.5556,
+     "hi": 1.0
+    },
+    "trees": {
+     "value": 0.5556,
+     "lo": 0.2222,
+     "hi": 0.8889
+    },
+    "gauss": {
+     "value": 0.4444,
+     "lo": 0.1111,
+     "hi": 0.7778
+    }
+   },
+   "utility_rank_agreement": {
+    "value": 1.0,
+    "lo": 1.0,
+    "hi": 1.0
+   },
+   "utility_flag_agreement": {
+    "value": 0.9396,
+    "lo": 0.8812,
+    "hi": 0.9841
+   },
+   "utility_flag_kappa": 0.8204,
+   "meets_utility_rule": true,
+   "meets_much_harder_rule": true,
+   "not_shown_above_chance": true
+  },
+  {
+   "id": "own_level_spread",
+   "label": "That difference, divided by your own usual spread",
+   "frozen": false,
+   "noise_draws_averaged": 1,
+   "reidentification_worst_attacker": {
+    "value": 0.2222,
+    "lo": 0.0,
+    "hi": 0.4444
+   },
+   "reidentification_by_attacker": {
+    "centroid": {
+     "value": 0.1111,
+     "lo": 0.0,
+     "hi": 0.3333
+    },
+    "trees": {
+     "value": 0.2222,
+     "lo": 0.0,
+     "hi": 0.4444
+    },
+    "gauss": {
+     "value": 0.0,
+     "lo": 0.0,
+     "hi": 0.0
+    }
+   },
+   "single_night_reidentification_by_attacker": {
+    "centroid": {
+     "value": 0.0722,
+     "lo": 0.0,
+     "hi": 0.1611
+    },
+    "trees": {
+     "value": 0.1056,
+     "lo": 0.0,
+     "hi": 0.2167
+    },
+    "gauss": {
+     "value": 0.087,
+     "lo": 0.0222,
+     "hi": 0.1759
+    }
+   },
+   "identification_auc_by_attacker": {
+    "centroid": {
+     "value": 0.4722,
+     "lo": 0.2639,
+     "hi": 0.6806
+    },
+    "trees": {
+     "value": 0.6667,
+     "lo": 0.4722,
+     "hi": 0.8333
+    },
+    "gauss": {
+     "value": 0.4444,
+     "lo": 0.25,
+     "hi": 0.6389
+    }
+   },
+   "p_above_chance_by_attacker": {
+    "centroid": 0.6994,
+    "trees": 0.2596,
+    "gauss": 1.0
+   },
+   "drop_vs_nothing_by_attacker": {
+    "centroid": {
+     "value": 0.7778,
+     "lo": 0.5556,
+     "hi": 1.0
+    },
+    "trees": {
+     "value": 0.5556,
+     "lo": 0.2222,
+     "hi": 0.8889
+    },
+    "gauss": {
+     "value": 0.5556,
+     "lo": 0.2222,
+     "hi": 0.8889
+    }
+   },
+   "utility_rank_agreement": {
+    "value": 0.9888,
+    "lo": 0.9854,
+    "hi": 0.9923
+   },
+   "utility_flag_agreement": {
+    "value": 1.0,
+    "lo": 1.0,
+    "hi": 1.0
+   },
+   "utility_flag_kappa": 1.0,
+   "meets_utility_rule": true,
+   "meets_much_harder_rule": true,
+   "not_shown_above_chance": true
+  },
+  {
+   "id": "frozen_ref",
+   "label": "Difference from a one-time calibration (your first 3 nights)",
+   "frozen": false,
+   "noise_draws_averaged": 1,
+   "reidentification_worst_attacker": {
+    "value": 0.5556,
+    "lo": 0.2222,
+    "hi": 0.8889
+   },
+   "reidentification_by_attacker": {
+    "centroid": {
+     "value": 0.5556,
+     "lo": 0.2222,
+     "hi": 0.8889
+    },
+    "trees": {
+     "value": 0.3333,
+     "lo": 0.0,
+     "hi": 0.6667
+    },
+    "gauss": {
+     "value": 0.4444,
+     "lo": 0.1111,
+     "hi": 0.7778
+    }
+   },
+   "single_night_reidentification_by_attacker": {
+    "centroid": {
+     "value": 0.3833,
+     "lo": 0.185,
+     "hi": 0.5685
+    },
+    "trees": {
+     "value": 0.287,
+     "lo": 0.1333,
+     "hi": 0.4426
+    },
+    "gauss": {
+     "value": 0.4833,
+     "lo": 0.2667,
+     "hi": 0.6741
+    }
+   },
+   "identification_auc_by_attacker": {
+    "centroid": {
+     "value": 0.7083,
+     "lo": 0.4722,
+     "hi": 0.9306
+    },
+    "trees": {
+     "value": 0.8472,
+     "lo": 0.7639,
+     "hi": 0.9306
+    },
+    "gauss": {
+     "value": 0.7222,
+     "lo": 0.5278,
+     "hi": 0.9028
+    }
+   },
+   "p_above_chance_by_attacker": {
+    "centroid": 0.0007,
+    "trees": 0.0692,
+    "gauss": 0.0088
+   },
+   "drop_vs_nothing_by_attacker": {
+    "centroid": {
+     "value": 0.3333,
+     "lo": 0.1111,
+     "hi": 0.6667
+    },
+    "trees": {
+     "value": 0.4444,
+     "lo": 0.1111,
+     "hi": 0.7778
+    },
+    "gauss": {
+     "value": 0.1111,
+     "lo": 0.0,
+     "hi": 0.3333
+    }
+   },
+   "utility_rank_agreement": {
+    "value": 0.9988,
+    "lo": 0.9961,
+    "hi": 1.0
+   },
+   "utility_flag_agreement": {
+    "value": 0.9396,
+    "lo": 0.8812,
+    "hi": 0.9841
+   },
+   "utility_flag_kappa": 0.8204,
+   "meets_utility_rule": true,
+   "meets_much_harder_rule": false,
+   "not_shown_above_chance": false
+  },
+  {
+   "id": "project_1",
+   "label": "Remove the 1 direction in which other people's averages differ most",
+   "frozen": false,
+   "noise_draws_averaged": 1,
+   "reidentification_worst_attacker": {
+    "value": 0.8889,
+    "lo": 0.6667,
+    "hi": 1.0
+   },
+   "reidentification_by_attacker": {
+    "centroid": {
+     "value": 0.6667,
+     "lo": 0.3333,
+     "hi": 0.8889
+    },
+    "trees": {
+     "value": 0.8889,
+     "lo": 0.6667,
+     "hi": 1.0
+    },
+    "gauss": {
+     "value": 0.7778,
+     "lo": 0.4444,
+     "hi": 1.0
+    }
+   },
+   "single_night_reidentification_by_attacker": {
+    "centroid": {
+     "value": 0.5704,
+     "lo": 0.3611,
+     "hi": 0.7833
+    },
+    "trees": {
+     "value": 0.6611,
+     "lo": 0.4369,
+     "hi": 0.8593
+    },
+    "gauss": {
+     "value": 0.6833,
+     "lo": 0.4519,
+     "hi": 0.8963
+    }
+   },
+   "identification_auc_by_attacker": {
+    "centroid": {
+     "value": 0.9583,
+     "lo": 0.9167,
+     "hi": 0.9861
+    },
+    "trees": {
+     "value": 0.8889,
+     "lo": 0.6667,
+     "hi": 1.0
+    },
+    "gauss": {
+     "value": 0.9722,
+     "lo": 0.9306,
+     "hi": 1.0
+    }
+   },
+   "p_above_chance_by_attacker": {
+    "centroid": 0.0001,
+    "trees": 0.0001,
+    "gauss": 0.0001
+   },
+   "drop_vs_nothing_by_attacker": {
+    "centroid": {
+     "value": 0.2222,
+     "lo": 0.0,
+     "hi": 0.5556
+    },
+    "trees": {
+     "value": -0.1111,
+     "lo": -0.3333,
+     "hi": 0.0
+    },
+    "gauss": {
+     "value": -0.2222,
+     "lo": -0.6667,
+     "hi": 0.2222
+    }
+   },
+   "utility_rank_agreement": {
+    "value": 0.6687,
+    "lo": 0.5951,
+    "hi": 0.7473
+   },
+   "utility_flag_agreement": {
+    "value": 0.8104,
+    "lo": 0.7508,
+    "hi": 0.8587
+   },
+   "utility_flag_kappa": 0.345,
+   "meets_utility_rule": false,
+   "meets_much_harder_rule": false,
+   "not_shown_above_chance": false
+  },
+  {
+   "id": "project_2",
+   "label": "Remove the 2 directions in which other people's averages differ most",
+   "frozen": false,
+   "noise_draws_averaged": 1,
+   "reidentification_worst_attacker": {
+    "value": 0.7778,
+    "lo": 0.6667,
+    "hi": 1.0
+   },
+   "reidentification_by_attacker": {
+    "centroid": {
+     "value": 0.7778,
+     "lo": 0.4444,
+     "hi": 1.0
+    },
+    "trees": {
+     "value": 0.7778,
+     "lo": 0.4444,
+     "hi": 1.0
+    },
+    "gauss": {
+     "value": 0.7778,
+     "lo": 0.4444,
+     "hi": 1.0
+    }
+   },
+   "single_night_reidentification_by_attacker": {
+    "centroid": {
+     "value": 0.4389,
+     "lo": 0.2296,
+     "hi": 0.6574
+    },
+    "trees": {
+     "value": 0.5778,
+     "lo": 0.3574,
+     "hi": 0.7796
+    },
+    "gauss": {
+     "value": 0.5889,
+     "lo": 0.3629,
+     "hi": 0.7926
+    }
+   },
+   "identification_auc_by_attacker": {
+    "centroid": {
+     "value": 0.9444,
+     "lo": 0.8611,
+     "hi": 1.0
+    },
+    "trees": {
+     "value": 0.875,
+     "lo": 0.6528,
+     "hi": 1.0
+    },
+    "gauss": {
+     "value": 0.9583,
+     "lo": 0.9028,
+     "hi": 1.0
+    }
+   },
+   "p_above_chance_by_attacker": {
+    "centroid": 0.0001,
+    "trees": 0.0002,
+    "gauss": 0.0001
+   },
+   "drop_vs_nothing_by_attacker": {
+    "centroid": {
+     "value": 0.1111,
+     "lo": 0.0,
+     "hi": 0.3333
+    },
+    "trees": {
+     "value": 0.0,
+     "lo": -0.3333,
+     "hi": 0.3333
+    },
+    "gauss": {
+     "value": -0.2222,
+     "lo": -0.6667,
+     "hi": 0.2222
+    }
+   },
+   "utility_rank_agreement": {
+    "value": 0.6318,
+    "lo": 0.5713,
+    "hi": 0.6938
+   },
+   "utility_flag_agreement": {
+    "value": 0.7831,
+    "lo": 0.7127,
+    "hi": 0.8428
+   },
+   "utility_flag_kappa": 0.2738,
+   "meets_utility_rule": false,
+   "meets_much_harder_rule": false,
+   "not_shown_above_chance": false
+  },
+  {
+   "id": "project_4",
+   "label": "Remove the 4 directions in which other people's averages differ most",
+   "frozen": false,
+   "noise_draws_averaged": 1,
+   "reidentification_worst_attacker": {
+    "value": 0.7778,
+    "lo": 0.4444,
+    "hi": 1.0
+   },
+   "reidentification_by_attacker": {
+    "centroid": {
+     "value": 0.7778,
+     "lo": 0.4444,
+     "hi": 1.0
+    },
+    "trees": {
+     "value": 0.7778,
+     "lo": 0.4444,
+     "hi": 1.0
+    },
+    "gauss": {
+     "value": 0.7778,
+     "lo": 0.4444,
+     "hi": 1.0
+    }
+   },
+   "single_night_reidentification_by_attacker": {
+    "centroid": {
+     "value": 0.5204,
+     "lo": 0.3167,
+     "hi": 0.7148
+    },
+    "trees": {
+     "value": 0.5056,
+     "lo": 0.3074,
+     "hi": 0.6926
+    },
+    "gauss": {
+     "value": 0.6648,
+     "lo": 0.4704,
+     "hi": 0.8167
+    }
+   },
+   "identification_auc_by_attacker": {
+    "centroid": {
+     "value": 0.9028,
+     "lo": 0.7361,
+     "hi": 1.0
+    },
+    "trees": {
+     "value": 0.8194,
+     "lo": 0.5694,
+     "hi": 1.0
+    },
+    "gauss": {
+     "value": 0.875,
+     "lo": 0.6806,
+     "hi": 1.0
+    }
+   },
+   "p_above_chance_by_attacker": {
+    "centroid": 0.0001,
+    "trees": 0.0002,
+    "gauss": 0.0001
+   },
+   "drop_vs_nothing_by_attacker": {
+    "centroid": {
+     "value": 0.1111,
+     "lo": 0.0,
+     "hi": 0.3333
+    },
+    "trees": {
+     "value": 0.0,
+     "lo": -0.3333,
+     "hi": 0.3333
+    },
+    "gauss": {
+     "value": -0.2222,
+     "lo": -0.6667,
+     "hi": 0.2222
+    }
+   },
+   "utility_rank_agreement": {
+    "value": 0.4795,
+    "lo": 0.4182,
+    "hi": 0.552
+   },
+   "utility_flag_agreement": {
+    "value": 0.7587,
+    "lo": 0.6882,
+    "hi": 0.8181
+   },
+   "utility_flag_kappa": 0.1302,
+   "meets_utility_rule": false,
+   "meets_much_harder_rule": false,
+   "not_shown_above_chance": false
+  },
+  {
+   "id": "own_level+project_2",
+   "label": "Difference from your running average, then remove 2 between-person directions",
+   "frozen": false,
+   "noise_draws_averaged": 1,
+   "reidentification_worst_attacker": {
+    "value": 0.3333,
+    "lo": 0.1111,
+    "hi": 0.6667
+   },
+   "reidentification_by_attacker": {
+    "centroid": {
+     "value": 0.0,
+     "lo": 0.0,
+     "hi": 0.0
+    },
+    "trees": {
+     "value": 0.3333,
+     "lo": 0.0,
+     "hi": 0.6667
+    },
+    "gauss": {
+     "value": 0.3333,
+     "lo": 0.0,
+     "hi": 0.6667
+    }
+   },
+   "single_night_reidentification_by_attacker": {
+    "centroid": {
+     "value": 0.1481,
+     "lo": 0.0444,
+     "hi": 0.2667
+    },
+    "trees": {
+     "value": 0.2019,
+     "lo": 0.0815,
+     "hi": 0.3278
+    },
+    "gauss": {
+     "value": 0.1907,
+     "lo": 0.0444,
+     "hi": 0.3556
+    }
+   },
+   "identification_auc_by_attacker": {
+    "centroid": {
+     "value": 0.4722,
+     "lo": 0.3472,
+     "hi": 0.6111
+    },
+    "trees": {
+     "value": 0.7083,
+     "lo": 0.5278,
+     "hi": 0.8615
+    },
+    "gauss": {
+     "value": 0.5556,
+     "lo": 0.3611,
+     "hi": 0.7778
+    }
+   },
+   "p_above_chance_by_attacker": {
+    "centroid": 1.0,
+    "trees": 0.064,
+    "gauss": 0.0629
+   },
+   "drop_vs_nothing_by_attacker": {
+    "centroid": {
+     "value": 0.8889,
+     "lo": 0.6667,
+     "hi": 1.0
+    },
+    "trees": {
+     "value": 0.4444,
+     "lo": 0.1111,
+     "hi": 0.7778
+    },
+    "gauss": {
+     "value": 0.2222,
+     "lo": -0.2222,
+     "hi": 0.5556
+    }
+   },
+   "utility_rank_agreement": {
+    "value": 0.6517,
+    "lo": 0.5873,
+    "hi": 0.7149
+   },
+   "utility_flag_agreement": {
+    "value": 0.8015,
+    "lo": 0.7397,
+    "hi": 0.8541
+   },
+   "utility_flag_kappa": 0.2608,
+   "meets_utility_rule": false,
+   "meets_much_harder_rule": false,
+   "not_shown_above_chance": true
+  },
+  {
+   "id": "raw+noise_0.5",
+   "label": "Add random noise of half a night-to-night spread",
+   "frozen": false,
+   "noise_draws_averaged": 20,
+   "reidentification_worst_attacker": {
+    "value": 0.8111,
+    "lo": 0.5889,
+    "hi": 0.9611
+   },
+   "reidentification_by_attacker": {
+    "centroid": {
+     "value": 0.8111,
+     "lo": 0.5889,
+     "hi": 0.9557
+    },
+    "trees": {
+     "value": 0.6833,
+     "lo": 0.4444,
+     "hi": 0.8944
+    },
+    "gauss": {
+     "value": 0.6389,
+     "lo": 0.3556,
+     "hi": 0.8944
+    }
+   },
+   "single_night_reidentification_by_attacker": {
+    "centroid": {
+     "value": 0.5828,
+     "lo": 0.3912,
+     "hi": 0.7644
+    },
+    "trees": {
+     "value": 0.4834,
+     "lo": 0.3092,
+     "hi": 0.6353
+    },
+    "gauss": {
+     "value": 0.6226,
+     "lo": 0.4248,
+     "hi": 0.8011
+    }
+   },
+   "identification_auc_by_attacker": {
+    "centroid": {
+     "value": 0.9667,
+     "lo": 0.9194,
+     "hi": 0.9945
+    },
+    "trees": {
+     "value": 0.8472,
+     "lo": 0.6222,
+     "hi": 0.9799
+    },
+    "gauss": {
+     "value": 0.9215,
+     "lo": 0.8424,
+     "hi": 0.9834
+    }
+   },
+   "p_above_chance_by_attacker": {
+    "centroid": 0.0001,
+    "trees": 0.0002,
+    "gauss": 0.0002
+   },
+   "drop_vs_nothing_by_attacker": {
+    "centroid": {
+     "value": 0.0778,
+     "lo": 0.0111,
+     "hi": 0.1556
+    },
+    "trees": {
+     "value": 0.0944,
+     "lo": -0.0446,
+     "hi": 0.2444
+    },
+    "gauss": {
+     "value": -0.0833,
+     "lo": -0.2111,
+     "hi": 0.0056
+    }
+   },
+   "utility_rank_agreement": {
+    "value": 0.76,
+    "lo": 0.7116,
+    "hi": 0.8092
+   },
+   "utility_flag_agreement": {
+    "value": 0.853,
+    "lo": 0.8374,
+    "hi": 0.8706
+   },
+   "utility_flag_kappa": 0.5871,
+   "meets_utility_rule": false,
+   "meets_much_harder_rule": false,
+   "not_shown_above_chance": false
+  },
+  {
+   "id": "raw+noise_1",
+   "label": "Add random noise of one night-to-night spread",
+   "frozen": false,
+   "noise_draws_averaged": 20,
+   "reidentification_worst_attacker": {
+    "value": 0.7222,
+    "lo": 0.5389,
+    "hi": 0.8889
+   },
+   "reidentification_by_attacker": {
+    "centroid": {
+     "value": 0.7222,
+     "lo": 0.5333,
+     "hi": 0.8778
+    },
+    "trees": {
+     "value": 0.6167,
+     "lo": 0.4111,
+     "hi": 0.8
+    },
+    "gauss": {
+     "value": 0.6278,
+     "lo": 0.3722,
+     "hi": 0.8556
+    }
+   },
+   "single_night_reidentification_by_attacker": {
+    "centroid": {
+     "value": 0.5632,
+     "lo": 0.4094,
+     "hi": 0.7161
+    },
+    "trees": {
+     "value": 0.4193,
+     "lo": 0.2928,
+     "hi": 0.5463
+    },
+    "gauss": {
+     "value": 0.5984,
+     "lo": 0.4329,
+     "hi": 0.7551
+    }
+   },
+   "identification_auc_by_attacker": {
+    "centroid": {
+     "value": 0.9486,
+     "lo": 0.9056,
+     "hi": 0.9806
+    },
+    "trees": {
+     "value": 0.8438,
+     "lo": 0.652,
+     "hi": 0.9618
+    },
+    "gauss": {
+     "value": 0.9229,
+     "lo": 0.8583,
+     "hi": 0.9743
+    }
+   },
+   "p_above_chance_by_attacker": {
+    "centroid": 0.0001,
+    "trees": 0.0004,
+    "gauss": 0.0004
+   },
+   "drop_vs_nothing_by_attacker": {
+    "centroid": {
+     "value": 0.1667,
+     "lo": 0.0278,
+     "hi": 0.3167
+    },
+    "trees": {
+     "value": 0.1611,
+     "lo": -0.05,
+     "hi": 0.3779
+    },
+    "gauss": {
+     "value": -0.0722,
+     "lo": -0.2278,
+     "hi": 0.0722
+    }
+   },
+   "utility_rank_agreement": {
+    "value": 0.5581,
+    "lo": 0.5023,
+    "hi": 0.6161
+   },
+   "utility_flag_agreement": {
+    "value": 0.7237,
+    "lo": 0.703,
+    "hi": 0.7481
+   },
+   "utility_flag_kappa": 0.3037,
+   "meets_utility_rule": false,
+   "meets_much_harder_rule": false,
+   "not_shown_above_chance": false
+  },
+  {
+   "id": "raw+noise_2",
+   "label": "Add random noise of two night-to-night spreads",
+   "frozen": false,
+   "noise_draws_averaged": 20,
+   "reidentification_worst_attacker": {
+    "value": 0.5389,
+    "lo": 0.3778,
+    "hi": 0.7001
+   },
+   "reidentification_by_attacker": {
+    "centroid": {
+     "value": 0.5389,
+     "lo": 0.3667,
+     "hi": 0.7
+    },
+    "trees": {
+     "value": 0.4278,
+     "lo": 0.25,
+     "hi": 0.6056
+    },
+    "gauss": {
+     "value": 0.5167,
+     "lo": 0.3389,
+     "hi": 0.6889
+    }
+   },
+   "single_night_reidentification_by_attacker": {
+    "centroid": {
+     "value": 0.4067,
+     "lo": 0.2937,
+     "hi": 0.5063
+    },
+    "trees": {
+     "value": 0.3112,
+     "lo": 0.195,
+     "hi": 0.4216
+    },
+    "gauss": {
+     "value": 0.4394,
+     "lo": 0.3398,
+     "hi": 0.5445
+    }
+   },
+   "identification_auc_by_attacker": {
+    "centroid": {
+     "value": 0.8819,
+     "lo": 0.8104,
+     "hi": 0.9389
+    },
+    "trees": {
+     "value": 0.766,
+     "lo": 0.5798,
+     "hi": 0.9007
+    },
+    "gauss": {
+     "value": 0.8819,
+     "lo": 0.8187,
+     "hi": 0.9368
+    }
+   },
+   "p_above_chance_by_attacker": {
+    "centroid": 0.0018,
+    "trees": 0.0078,
+    "gauss": 0.0021
+   },
+   "drop_vs_nothing_by_attacker": {
+    "centroid": {
+     "value": 0.35,
+     "lo": 0.1999,
+     "hi": 0.5111
+    },
+    "trees": {
+     "value": 0.35,
+     "lo": 0.1167,
+     "hi": 0.5889
+    },
+    "gauss": {
+     "value": 0.0389,
+     "lo": -0.1944,
+     "hi": 0.3111
+    }
+   },
+   "utility_rank_agreement": {
+    "value": 0.3438,
+    "lo": 0.3013,
+    "hi": 0.3911
+   },
+   "utility_flag_agreement": {
+    "value": 0.6143,
+    "lo": 0.587,
+    "hi": 0.6386
+   },
+   "utility_flag_kappa": 0.1149,
+   "meets_utility_rule": false,
+   "meets_much_harder_rule": false,
+   "not_shown_above_chance": false
+  },
+  {
+   "id": "own_level+noise_0.5",
+   "label": "Difference from your running average, plus noise of half a spread",
+   "frozen": false,
+   "noise_draws_averaged": 20,
+   "reidentification_worst_attacker": {
+    "value": 0.2333,
+    "lo": 0.0722,
+    "hi": 0.4278
+   },
+   "reidentification_by_attacker": {
+    "centroid": {
+     "value": 0.2333,
+     "lo": 0.0611,
+     "hi": 0.4278
+    },
+    "trees": {
+     "value": 0.1556,
+     "lo": 0.0333,
+     "hi": 0.3111
+    },
+    "gauss": {
+     "value": 0.15,
+     "lo": 0.0056,
+     "hi": 0.3056
+    }
+   },
+   "single_night_reidentification_by_attacker": {
+    "centroid": {
+     "value": 0.0956,
+     "lo": 0.0281,
+     "hi": 0.1687
+    },
+    "trees": {
+     "value": 0.1261,
+     "lo": 0.0435,
+     "hi": 0.2178
+    },
+    "gauss": {
+     "value": 0.1086,
+     "lo": 0.0515,
+     "hi": 0.1678
+    }
+   },
+   "identification_auc_by_attacker": {
+    "centroid": {
+     "value": 0.5396,
+     "lo": 0.3076,
+     "hi": 0.7736
+    },
+    "trees": {
+     "value": 0.5507,
+     "lo": 0.3708,
+     "hi": 0.7236
+    },
+    "gauss": {
+     "value": 0.5125,
+     "lo": 0.3083,
+     "hi": 0.7035
+    }
+   },
+   "p_above_chance_by_attacker": {
+    "centroid": 0.2618,
+    "trees": 0.6552,
+    "gauss": 0.6535
+   },
+   "drop_vs_nothing_by_attacker": {
+    "centroid": {
+     "value": 0.6556,
+     "lo": 0.4221,
+     "hi": 0.8889
+    },
+    "trees": {
+     "value": 0.6222,
+     "lo": 0.3499,
+     "hi": 0.8667
+    },
+    "gauss": {
+     "value": 0.4056,
+     "lo": 0.1278,
+     "hi": 0.6944
+    }
+   },
+   "utility_rank_agreement": {
+    "value": 0.7796,
+    "lo": 0.7363,
+    "hi": 0.8239
+   },
+   "utility_flag_agreement": {
+    "value": 0.8551,
+    "lo": 0.8284,
+    "hi": 0.8815
+   },
+   "utility_flag_kappa": 0.5873,
+   "meets_utility_rule": false,
+   "meets_much_harder_rule": true,
+   "not_shown_above_chance": true
+  },
+  {
+   "id": "own_level+noise_1",
+   "label": "Difference from your running average, plus noise of one spread",
+   "frozen": false,
+   "noise_draws_averaged": 20,
+   "reidentification_worst_attacker": {
+    "value": 0.1889,
+    "lo": 0.0667,
+    "hi": 0.3333
+   },
+   "reidentification_by_attacker": {
+    "centroid": {
+     "value": 0.1889,
+     "lo": 0.0556,
+     "hi": 0.3278
+    },
+    "trees": {
+     "value": 0.1778,
+     "lo": 0.0611,
+     "hi": 0.3056
+    },
+    "gauss": {
+     "value": 0.1389,
+     "lo": 0.0389,
+     "hi": 0.25
+    }
+   },
+   "single_night_reidentification_by_attacker": {
+    "centroid": {
+     "value": 0.0881,
+     "lo": 0.0322,
+     "hi": 0.1474
+    },
+    "trees": {
+     "value": 0.137,
+     "lo": 0.0693,
+     "hi": 0.2059
+    },
+    "gauss": {
+     "value": 0.1031,
+     "lo": 0.0445,
+     "hi": 0.1632
+    }
+   },
+   "identification_auc_by_attacker": {
+    "centroid": {
+     "value": 0.5243,
+     "lo": 0.3222,
+     "hi": 0.7236
+    },
+    "trees": {
+     "value": 0.5618,
+     "lo": 0.3791,
+     "hi": 0.734
+    },
+    "gauss": {
+     "value": 0.4958,
+     "lo": 0.311,
+     "hi": 0.6799
+    }
+   },
+   "p_above_chance_by_attacker": {
+    "centroid": 0.2634,
+    "trees": 0.4621,
+    "gauss": 0.6641
+   },
+   "drop_vs_nothing_by_attacker": {
+    "centroid": {
+     "value": 0.7,
+     "lo": 0.4833,
+     "hi": 0.8946
+    },
+    "trees": {
+     "value": 0.6,
+     "lo": 0.35,
+     "hi": 0.8222
+    },
+    "gauss": {
+     "value": 0.4167,
+     "lo": 0.1111,
+     "hi": 0.7056
+    }
+   },
+   "utility_rank_agreement": {
+    "value": 0.5866,
+    "lo": 0.534,
+    "hi": 0.6421
+   },
+   "utility_flag_agreement": {
+    "value": 0.7424,
+    "lo": 0.7204,
+    "hi": 0.7677
+   },
+   "utility_flag_kappa": 0.3405,
+   "meets_utility_rule": false,
+   "meets_much_harder_rule": true,
+   "not_shown_above_chance": true
+  }
+ ],
+ "missingness_only_attacker": {
+  "profile_top1": {
+   "value": 0.1111,
+   "lo": 0.0,
+   "hi": 0.3333
+  },
+  "p_above_chance": 0.75
+ },
+ "statement": {
+  "verdict": "On the open half it helps and keeps what the app needs, with wide intervals. It is not confirmed.",
+  "shown": [
+   "With nothing changed, the strongest of three attackers picked the right person from later nights at a rate of 0.89 [0.67, 1.00] among 9 people (chance 0.11).",
+   "Sharing each night only as its difference from the person's own running average brought the strongest attacker to 0.22 [0.00, 0.44]. The drop was above zero for every attacker (nearest average 0.78 [0.56, 1.00], trees 0.56 [0.22, 0.89], level-and-spread 0.44 [0.11, 0.78]), and no attacker was distinguishable from chance afterwards (permutation p 0.26 to 0.67).",
+   "It keeps what the app shows: the night-to-night change from a person's own usual is unchanged (rank agreement 1.00, by construction and checked), and the app's off-usual flags for resting heart rate and HRV agree in 0.94 [0.88, 0.98] of 154 person-night checks (kappa 0.82) when the receiver must estimate the usual spread from the shared differences.",
+   "Dividing by the person's own usual spread on the device as well gave the same worst-attacker rate (0.22 [0.00, 0.44]) with flags agreeing 1.00; the pre-registered tie-break chose the simpler one.",
+   "A one-time calibration is not enough: subtracting the average of the first 3 nights left the rate at 0.56 [0.22, 0.89].",
+   "Projecting out the top between-person directions estimated on other people did not help (the rate stayed at 0.78 to 0.89) and lost the night-to-night signal (rank agreement 0.48 to 0.67). Noise on the raw values at twice the night-to-night spread still left 0.54 [0.38, 0.70] with rank agreement 0.34."
+  ],
+  "not_shown": [
+   "Nothing here is confirmed: the reserved half has not been run. One run of the frozen script by a different agent is pending.",
+   "9 people. The rate after the change could plausibly be as high as 0.44, four times chance. 'Not distinguishable from chance' is absence of evidence at this size, not anonymity.",
+   "Thirteen candidates were compared on the same people, so the chosen one may look better than it is.",
+   "Only three attackers, in a closed group. Not tried: attackers that use the order of nights or slow drift, larger models, or an attacker who already holds the same nights in raw form from another source (who could match them exactly).",
+   "Only the 22 heart, breathing and skin-temperature features. Bedtime, sleep stages, steps and scores were not included, so nothing is shown about them.",
+   "The sleep-score flag was not checked; only the resting heart rate and HRV flags.",
+   "No formal guarantee (not k-anonymity, not differential privacy). About 2.5 weeks of data from one cohort."
+  ],
+  "safe_wording": "In our open-half test with 9 people, sharing each night only as its change from your own running average cut how often an attacker picked the right person from 0.89 to 0.22 (chance 0.11), while the app's off-usual flags agreed 94% of the time. Not yet confirmed on the reserved half.",
+  "do_not_claim": [
+   "that the data are anonymous or cannot be re-identified",
+   "that re-identification falls to chance",
+   "any HIPAA or legal de-identification status",
+   "that this is confirmed",
+   "that projection or added noise protects privacy (they did not here)"
+  ]
+ },
+ "provenance": {
+  "protocol": "E:\\sensorbio\\research\\work\\privacy-study\\PROTOCOL.md",
+  "frozen_script": "E:\\sensorbio\\research\\work\\privacy-study\\confirm_once.py",
+  "frozen_script_sha256": "392d6763b6b13ed93d89396e9b9e70232ea64bd6dd6994c3b5f109722c9002df",
+  "development_script": "develop_open.py",
+  "tests": "test_privacy.py (13 tests)",
+  "seed": 20261206,
+  "night_features": "fingerprint.py of the fingerprint study, unchanged"
+ }
+}

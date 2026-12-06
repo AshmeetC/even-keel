@@ -1,0 +1,384 @@
+{
+ "title": "A shorter flash",
+ "status": "PROTOTYPE. Simulation by truncation on one wearer's own readings; never run on a band.",
+ "source": {
+  "wearer": "one wearer, their own raw interval export (raw_bbi_temperature)",
+  "intervals": "as the firmware reported them; no re-detection from the optical signal",
+  "prep": "webapp/build_state.py: sbfeatures.cut_bursts, onset = first beat time minus its interval, intervals 300-2000 ms, at least 20 beats in the full 45 s window",
+  "first_day": "2026-11-19",
+  "last_day": "2026-12-03",
+  "days": 14.0,
+  "readings": 2680,
+  "worn": 2675,
+  "asleep": 1934
+ },
+ "method": {
+  "cuts_s": [
+   10,
+   15,
+   20,
+   25,
+   30,
+   35,
+   40,
+   45
+  ],
+  "full_s": 45,
+  "hr": "60000 / median interval; needs >= 5 beats",
+  "hr_tol_bpm": 1.0,
+  "breath": "sbfeatures.breath_rate on the truncated intervals (worn readings)",
+  "breath_tol_per_min": 1.0,
+  "rhythm": "sbfeatures.rhythm_learned.rhythm_score_learned, flagged above state.thresholds.rhythm_learned",
+  "rhythm_tau": 1.276114,
+  "agreement": "share of readings with a full-45 s value whose truncated value agrees (no value at the shorter length counts as disagreeing)",
+  "rule": "score at 10, 15, 20 ... 40 s; stop at the first length >= 20 s where each of the last two 5 s extensions changed heart rate by less than the tolerance; otherwise run the full 45 s"
+ },
+ "denominators": {
+  "hr": 2680,
+  "breath": 2516,
+  "rhythm": 2675,
+  "rhythm_flags_full": 2
+ },
+ "fixed": [
+  {
+   "seconds": 10,
+   "hr_agree": 0.4034,
+   "breath_agree": 0.0,
+   "rhythm_flag_agree": 0.9671,
+   "rhythm_flags": 0,
+   "hr_err": {
+    "median": 1.28,
+    "p90": 4.99,
+    "computable": 0.9668
+   },
+   "breath_err": null,
+   "median_beats": 8,
+   "led_saved_share": 0.7778
+  },
+  {
+   "seconds": 15,
+   "hr_agree": 0.4929,
+   "breath_agree": 0.0,
+   "rhythm_flag_agree": 0.9877,
+   "rhythm_flags": 0,
+   "hr_err": {
+    "median": 1.0,
+    "p90": 3.94,
+    "computable": 0.9884
+   },
+   "breath_err": null,
+   "median_beats": 13,
+   "led_saved_share": 0.6667
+  },
+  {
+   "seconds": 20,
+   "hr_agree": 0.5668,
+   "breath_agree": 0.0,
+   "rhythm_flag_agree": 0.9963,
+   "rhythm_flags": 0,
+   "hr_err": {
+    "median": 0.81,
+    "p90": 3.11,
+    "computable": 0.997
+   },
+   "breath_err": null,
+   "median_beats": 17,
+   "led_saved_share": 0.5556
+  },
+  {
+   "seconds": 25,
+   "hr_agree": 0.6646,
+   "breath_agree": 0.649,
+   "rhythm_flag_agree": 0.9985,
+   "rhythm_flags": 0,
+   "hr_err": {
+    "median": 0.6,
+    "p90": 2.46,
+    "computable": 0.9993
+   },
+   "breath_err": {
+    "median": 0.41,
+    "p90": 1.51,
+    "computable": 0.7993
+   },
+   "median_beats": 21,
+   "led_saved_share": 0.4444
+  },
+  {
+   "seconds": 30,
+   "hr_agree": 0.753,
+   "breath_agree": 0.7599,
+   "rhythm_flag_agree": 0.9993,
+   "rhythm_flags": 0,
+   "hr_err": {
+    "median": 0.41,
+    "p90": 1.87,
+    "computable": 1.0
+   },
+   "breath_err": {
+    "median": 0.32,
+    "p90": 1.34,
+    "computable": 0.8998
+   },
+   "median_beats": 25,
+   "led_saved_share": 0.3333
+  },
+  {
+   "seconds": 35,
+   "hr_agree": 0.8571,
+   "breath_agree": 0.8581,
+   "rhythm_flag_agree": 0.9993,
+   "rhythm_flags": 0,
+   "hr_err": {
+    "median": 0.26,
+    "p90": 1.28,
+    "computable": 1.0
+   },
+   "breath_err": {
+    "median": 0.22,
+    "p90": 1.03,
+    "computable": 0.9595
+   },
+   "median_beats": 30,
+   "led_saved_share": 0.2222
+  },
+  {
+   "seconds": 40,
+   "hr_agree": 0.9422,
+   "breath_agree": 0.9396,
+   "rhythm_flag_agree": 0.9996,
+   "rhythm_flags": 3,
+   "hr_err": {
+    "median": 0.06,
+    "p90": 0.71,
+    "computable": 1.0
+   },
+   "breath_err": {
+    "median": 0.09,
+    "p90": 0.59,
+    "computable": 0.9897
+   },
+   "median_beats": 34,
+   "led_saved_share": 0.1111
+  },
+  {
+   "seconds": 45,
+   "hr_agree": 1.0,
+   "breath_agree": 1.0,
+   "rhythm_flag_agree": 1.0,
+   "rhythm_flags": 2,
+   "hr_err": {
+    "median": 0.0,
+    "p90": 0.0,
+    "computable": 1.0
+   },
+   "breath_err": {
+    "median": 0.0,
+    "p90": 0.0,
+    "computable": 1.0
+   },
+   "median_beats": 38,
+   "led_saved_share": 0.0
+  }
+ ],
+ "rules": [
+  {
+   "tol_bpm": 0.25,
+   "mean_led_s": 35.37,
+   "led_saved_share": 0.2139,
+   "hr_agree": 0.8892,
+   "breath_agree": 0.7858,
+   "rhythm_flag_agree": 0.9996,
+   "rhythm_flags": 1,
+   "stop_hist": {
+    "20": 389,
+    "25": 301,
+    "30": 370,
+    "35": 299,
+    "40": 303,
+    "45": 1018
+   },
+   "chosen": false
+  },
+  {
+   "tol_bpm": 0.5,
+   "mean_led_s": 30.89,
+   "led_saved_share": 0.3135,
+   "hr_agree": 0.828,
+   "breath_agree": 0.6351,
+   "rhythm_flag_agree": 0.9993,
+   "rhythm_flags": 0,
+   "stop_hist": {
+    "20": 722,
+    "25": 447,
+    "30": 427,
+    "35": 299,
+    "40": 285,
+    "45": 500
+   },
+   "chosen": false
+  },
+  {
+   "tol_bpm": 0.75,
+   "mean_led_s": 28.03,
+   "led_saved_share": 0.3772,
+   "hr_agree": 0.7701,
+   "breath_agree": 0.5012,
+   "rhythm_flag_agree": 0.9993,
+   "rhythm_flags": 0,
+   "stop_hist": {
+    "20": 1023,
+    "25": 485,
+    "30": 429,
+    "35": 281,
+    "40": 193,
+    "45": 269
+   },
+   "chosen": false
+  },
+  {
+   "tol_bpm": 1.0,
+   "mean_led_s": 26.07,
+   "led_saved_share": 0.4207,
+   "hr_agree": 0.7295,
+   "breath_agree": 0.382,
+   "rhythm_flag_agree": 0.9993,
+   "rhythm_flags": 0,
+   "stop_hist": {
+    "20": 1314,
+    "25": 461,
+    "30": 387,
+    "35": 219,
+    "40": 134,
+    "45": 165
+   },
+   "chosen": true
+  },
+  {
+   "tol_bpm": 1.5,
+   "mean_led_s": 23.56,
+   "led_saved_share": 0.4764,
+   "hr_agree": 0.6701,
+   "breath_agree": 0.2218,
+   "rhythm_flag_agree": 0.9993,
+   "rhythm_flags": 0,
+   "stop_hist": {
+    "20": 1763,
+    "25": 371,
+    "30": 301,
+    "35": 113,
+    "40": 62,
+    "45": 70
+   },
+   "chosen": false
+  },
+  {
+   "tol_bpm": 2.0,
+   "mean_led_s": 22.3,
+   "led_saved_share": 0.5045,
+   "hr_agree": 0.6336,
+   "breath_agree": 0.1256,
+   "rhythm_flag_agree": 0.9993,
+   "rhythm_flags": 0,
+   "stop_hist": {
+    "20": 2053,
+    "25": 284,
+    "30": 194,
+    "35": 76,
+    "40": 33,
+    "45": 40
+   },
+   "chosen": false
+  },
+  {
+   "tol_bpm": 3.0,
+   "mean_led_s": 21.27,
+   "led_saved_share": 0.5274,
+   "hr_agree": 0.6026,
+   "breath_agree": 0.0568,
+   "rhythm_flag_agree": 0.9993,
+   "rhythm_flags": 0,
+   "stop_hist": {
+    "20": 2323,
+    "25": 170,
+    "30": 111,
+    "35": 35,
+    "40": 22,
+    "45": 19
+   },
+   "chosen": false
+  }
+ ],
+ "rules_breath": [
+  {
+   "br_tol": 0.25,
+   "mean_led_s": 37.0,
+   "led_saved_share": 0.1778,
+   "hr_agree": 0.9287,
+   "breath_agree": 0.961,
+   "rhythm_flag_agree": 1.0
+  },
+  {
+   "br_tol": 0.5,
+   "mean_led_s": 35.42,
+   "led_saved_share": 0.2129,
+   "hr_agree": 0.9034,
+   "breath_agree": 0.9475,
+   "rhythm_flag_agree": 1.0
+  },
+  {
+   "br_tol": 1.0,
+   "mean_led_s": 34.45,
+   "led_saved_share": 0.2345,
+   "hr_agree": 0.8888,
+   "breath_agree": 0.9308,
+   "rhythm_flag_agree": 1.0
+  },
+  {
+   "br_tol": 2.0,
+   "mean_led_s": 34.08,
+   "led_saved_share": 0.2427,
+   "hr_agree": 0.8828,
+   "breath_agree": 0.9201,
+   "rhythm_flag_agree": 1.0
+  }
+ ],
+ "chosen": {
+  "tol_bpm": 1.0,
+  "mean_led_s": 26.07,
+  "led_saved_share": 0.4207,
+  "hr_agree": 0.7295,
+  "breath_agree": 0.382,
+  "rhythm_flag_agree": 0.9993,
+  "rhythm_flags": 0,
+  "stop_hist": {
+   "20": 1314,
+   "25": 461,
+   "30": 387,
+   "35": 219,
+   "40": 134,
+   "45": 165
+  },
+  "chosen": true
+ },
+ "split": {
+  "asleep": {
+   "readings": 1934,
+   "mean_led_s": 25.29,
+   "hr_agree": 0.7394,
+   "breath_agree": 0.3809
+  },
+  "awake": {
+   "readings": 746,
+   "mean_led_s": 28.1,
+   "hr_agree": 0.7038,
+   "breath_agree": 0.3855
+  }
+ },
+ "led": {
+  "readings_per_day": 191.2,
+  "full_min_per_day": 143.4,
+  "rule_min_per_day": 83.1
+ },
+ "seconds": 110.9
+}

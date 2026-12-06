@@ -1,9 +1,9 @@
-# XcodeGen spec for Sensr Calm. On the Mac:
+# XcodeGen spec for the Even Keel phone app (target and folder keep the name
+# SensrCalm; SPEC/SPEC.md section 2). On the Mac:
 #   brew install xcodegen
 #   cd app/ios && xcodegen generate && open SensrCalm.xcodeproj
-# Modeled on the SensorBioSDK v7.0.0 ExampleApp/project.yml; the only structural
-# difference is that the SDK comes from the GitHub URL at an exact version
-# instead of the example's local `path: ..`.
+# Modeled on the SensorBioSDK v7.0.0 ExampleApp/project.yml; the SDK comes from the
+# GitHub URL at an exact version, and the feature kit is a local Swift package.
 name: SensrCalm
 options:
   bundleIdPrefix: io.hackathon.team18
@@ -15,6 +15,14 @@ packages:
   SensorBioSDK:
     url: https://github.com/GetSensr-io/mobile_sensorbio_sdk_ios_binary.git
     exactVersion: 7.0.0
+  # Local package: app/ios/EvenKeelKit (features port + pure engines, no SDK).
+  # If it will not resolve within 10 minutes: delete this entry and the
+  # `- package: EvenKeelKit` dependency below, and add
+  #   - path: EvenKeelKit/Sources/EvenKeelKit
+  # under the target's `sources` (WORK_PACKAGES P0). App files import the kit under
+  # `#if canImport(EvenKeelKit)`, so they compile either way.
+  EvenKeelKit:
+    path: EvenKeelKit
 
 settings:
   base:
@@ -34,9 +42,16 @@ targets:
       - path: SensrCalm
         excludes:
           - Info.plist
+          # Old screens, kept on disk as reference only (SPEC section 2).
+          - CalmView.swift
+          - PaceView.swift
+          # Stretch packages: compiled in one at a time after cut line 3
+          # (WORK_PACKAGES "Stretch"): remove this line and set the condition below.
+          - "Stretch/**"
     dependencies:
       - package: SensorBioSDK
         product: SensorBioSDK
+      - package: EvenKeelKit
     settings:
       base:
         PRODUCT_NAME: SensrCalm
@@ -51,3 +66,10 @@ targets:
         # in Xcode > target > Signing & Capabilities after each generate.
         # DEVELOPMENT_TEAM: ABCDE12345
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+      # Stretch only: uncomment the six lines below. Debug must keep DEBUG in the list
+      # (simulated beats are compiled only under DEBUG).
+      # configs:
+      #   Debug:
+      #     SWIFT_ACTIVE_COMPILATION_CONDITIONS: "DEBUG EK_STRETCH"
+      #   Release:
+      #     SWIFT_ACTIVE_COMPILATION_CONDITIONS: "EK_STRETCH"

@@ -110,3 +110,74 @@ html[data-motion="reduce"] .reveal { opacity: 1; transform: none; transition: no
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }
+
+/* =====================================================================================
+   WAVE 2 (additive): the bar and the navigation at every width and for six destinations, the sync control in the bar,
+   and the poster screen head. Nothing above was renamed.
+   ===================================================================================== */
+.bar { gap: var(--s3); }
+.brand__name { font-size: 1.375rem; }
+.syncbox { gap: var(--s2); }
+.syncbox__when b { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.15; }
+.syncbox__when b span:first-child { font-weight: 600; color: var(--ink-2); }
+.syncbox__btn { flex: none; }
+.syncbox[data-phase="busy"] .syncbox__when b span:last-child, .syncbox[data-phase="ok"] .syncbox__when b span:last-child { font-variant-numeric: tabular-nums; }
+.syncbox[data-phase="fail"] .syncbox__when b span:first-child { color: var(--stamp-stopped); font-weight: 800; }
+.nav__item { min-width: 0; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
+.nav__item span { white-space: nowrap; }
+
+/* phone: brand, two short lines, a square sync button. Six tabs fit at 390 (65 px each). */
+@media (max-width: 719px) {
+  .brand__name { font-size: 1.25rem; }
+  .syncbox__label { display: none; }
+  .syncbox__btn { width: 44px; padding: 0; }
+  .syncbox__btn svg { flex: none; width: 24px; height: 24px; min-width: 24px; }
+  .nav:has(> :nth-child(5)) .nav__item { font-size: 0.75rem; letter-spacing: 0.04em; }
+  .nav:has(> :nth-child(6)) .nav__item { font-size: 0.6875rem; letter-spacing: 0.03em; }
+  .nav:has(> :nth-child(6)) .nav__item svg { width: 20px; height: 20px; }
+}
+/* tablet, 720 to 1023: still thumb navigation at the foot, but set as one line of poster type per tab with its icon beside it */
+@media (min-width: 720px) and (max-width: 1023px) {
+  :root { --gutter: 32px; --tab-h: 64px; --bar-h: 60px; }
+  .brand__line { display: block; }
+  .syncbox__more { display: block; }
+  .syncbox__when b { flex-direction: row; gap: 6px; justify-content: flex-end; }
+  .nav__item { flex-direction: row; gap: 10px; font-size: 1.0625rem; letter-spacing: 0.06em; border-left: 2px solid rgba(251, 245, 230, 0.22); }
+  .nav__item:first-child { border-left: 0; }
+  .nav:has(> :nth-child(6)) .nav__item { font-size: 0.9375rem; gap: 8px; }
+}
+/* laptop: the bar is the navigation. With five or six destinations the strapline and the long sync line give way first. */
+@media (min-width: 1024px) {
+  .syncbox__when b { flex-direction: row; gap: 6px; justify-content: flex-end; }
+  .nav__item { padding: 0 18px; }
+  .bar:has(.nav > :nth-child(5)) .brand__line { display: none; }
+  .bar:has(.nav > :nth-child(6)) .nav__item { padding: 0 14px; }
+}
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .brand__line { display: none; }
+  .syncbox__more { display: none; }
+  .nav__item { padding: 0 14px; }
+}
+
+/* ---------- POSTER SCREEN HEAD: header.screen__head.screen__head--poster (js/ui/screenhead.js builds it) ----------
+   One enormous title, the lede set beside its last line, and optionally the screen's one number in a block of heat color. */
+.screen__head--poster { position: relative; grid-template-columns: minmax(0, 1fr); gap: var(--s5); padding-top: var(--s5); padding-bottom: var(--s6); overflow: hidden; }
+.screen__head--poster h1 { font-size: clamp(4.25rem, 1.2rem + 15.5vw, 15rem); font-stretch: 62%; line-height: 0.78; letter-spacing: -0.035em; max-width: none; margin-left: -0.03em; text-wrap: nowrap; }
+.screen__head--poster h1.is-long { font-size: clamp(3.25rem, 1rem + 10.5vw, 10.5rem); text-wrap: balance; }
+.screen__head--poster .screen__lede { font-size: 1.1875rem; max-width: 46ch; }
+.screen__head--poster .screen__kicker { font: 800 var(--fs-5)/1 var(--font-mono); letter-spacing: 0.12em; text-transform: uppercase; }
+.screen__stat { --tone: var(--heat-yellow); --tone-ink: var(--ink); display: grid; gap: 6px; align-content: end; justify-self: start; min-width: min(100%, 240px); padding: var(--s4) var(--s5) var(--s4); margin-right: 7px; background: var(--tone); color: var(--tone-ink); box-shadow: inset 0 0 0 3px var(--ink), 7px 7px 0 var(--ink); }
+.screen__stat[data-tone="blue"] { --tone: var(--heat-blue); --tone-ink: var(--on-ink); }
+.screen__stat[data-tone="pink"] { --tone: var(--heat-pink); }
+.screen__stat[data-tone="red"] { --tone: var(--heat-red); }
+.screen__stat[data-tone="orange"] { --tone: var(--heat-orange); }
+.screen__stat[data-tone="ink"] { --tone: var(--ink); --tone-ink: var(--on-ink); box-shadow: 7px 7px 0 var(--heat-yellow); }
+.screen__stat .num { font-size: clamp(5rem, 3rem + 8vw, 10rem); line-height: 0.78; margin-left: -0.03em; }
+.screen__stat p { font: 800 var(--fs-5)/1.25 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; max-width: 26ch; }
+@media (min-width: 1024px) {
+  .screen__head--poster { grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--s7); align-items: end; padding-top: var(--s5); }
+  .screen__head--poster h1 { grid-column: 1; grid-row: 1 / span 2; align-self: end; }
+  .screen__head--poster .screen__kicker { grid-column: 2; grid-row: 1; align-self: start; justify-self: end; }
+  .screen__head--poster .screen__side { grid-column: 2; grid-row: 2; display: grid; gap: var(--s4); max-width: 420px; }
+}
+.screen__side { display: grid; gap: var(--s4); }

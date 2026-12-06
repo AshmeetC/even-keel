@@ -1,0 +1,373 @@
+<!doctype html>
+<!--
+  EVEN KEEL MOTION KIT — 05 / STAMP VERDICT (ONE CONFIDENT MOVE)
+  ==============================================================================
+  Function to lift : landVerdict(stageEl, options) -> { finished, cancel(), finish() }
+  Verdicts         : "FOLLOWING" | "NOT FOLLOWING" | "NOTHING THAT NEEDS A SECOND LOOK"
+  Properties       : transform, opacity ONLY (100% composite-only WAAPI)
+  Interruptible    : Yes — switching verdicts mid-strike cancels cleanly and lands the new verdict.
+  Reduced motion   : Respects prefers-reduced-motion, html[data-motion="reduce"], ?motion=reduce.
+
+  TIMING & EASING SPEC
+  ------------------------------------------------------------------------------
+  1. Verdict type strike : 0ms   -> 380ms | 380ms | weighted 2-phase press drop (gravity-in -> dead platen lock)
+     - 0% -> 54% (drop)  : cubic-bezier(0.55, 0.04, 0.85, 0.28) | translate3d(0, -108% -> 3%) scale(1.05, 1.12 -> 1.01, 0.975)
+     - 54% -> 100% (lock): cubic-bezier(0.22, 1, 0.36, 1)       | translate3d(0, 3% -> 0%) scale(1.01, 0.975 -> 1, 1)
+  2. Slab platen recoil  : 190ms -> 355ms | 165ms | cubic-bezier(0.23, 1, 0.32, 1) | translate3d(0 -> 4px, 4px -> 0) into offset shadow
+  Total settled          : 380ms (one single decisive mechanical press-lock, zero stagger clutter)
+  ==============================================================================
+-->
+<html lang="en" data-motion="full">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Stamp Verdict — Even Keel Motion Kit</title>
+<style>
+@font-face { font-family: "Archivo"; src: url("../../fonts/archivo-var-latin.woff2") format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
+@font-face { font-family: "Inconsolata"; src: url("../../fonts/inconsolata-var-latin.woff2") format("woff2"); font-weight: 200 900; font-stretch: 50% 200%; font-display: swap; }
+@font-face { font-family: "Atkinson Hyperlegible"; src: url("../../fonts/atkinson-hyperlegible-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Atkinson Hyperlegible"; src: url("../../fonts/atkinson-hyperlegible-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+
+:root {
+  --paper: #F2E8D3;
+  --paper-hi: #FBF5E6;
+  --paper-lo: #E6D9BE;
+  --receipt: #FFFCF2;
+  --ink: #0C0A08;
+  --ink-2: #3B3328;
+  --ink-3: #5F5444;
+  --on-ink: #FBF5E6;
+  --on-ink-2: #CFC3AA;
+  --heat-blue: #1F3FE0;
+  --heat-red: #FF3D2E;
+  --heat-orange: #FF8A1F;
+  --heat-yellow: #FFD21F;
+  --stamp-held: #0B6B41;
+  --font-display: "Archivo", "Bahnschrift", "Arial Narrow", system-ui, sans-serif;
+  --font-text: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "Inconsolata", "Consolas", ui-monospace, monospace;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --gutter: clamp(18px, 3vw, 40px);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--paper); overflow-x: clip; }
+body {
+  margin: 0; min-height: 100svh; background: var(--paper); color: var(--ink);
+  font: 400 1.0625rem/1.48 var(--font-text); -webkit-font-smoothing: antialiased;
+  display: flex; flex-direction: column;
+}
+body::after {
+  content: ""; position: fixed; inset: 0; z-index: 200; pointer-events: none; opacity: 0.5; mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.27 0 0 0 0 0.16 0 0 0 0.55 -0.12'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+h1, h2, p { margin: 0; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; box-shadow: 0 0 0 6px var(--heat-yellow); }
+
+/* ---------- Shell Bar ---------- */
+.bar {
+  position: sticky; top: 0; z-index: 50; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px;
+  min-height: 60px; padding: 8px var(--gutter); background: var(--paper); border-bottom: 3px solid var(--ink);
+}
+.bar__back {
+  display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink);
+  font: 900 1.125rem/1 var(--font-display); font-stretch: 68%; text-transform: uppercase; letter-spacing: 0.03em;
+}
+.bar__mark { width: 28px; height: 28px; flex: none; }
+.bar__title {
+  font: 800 0.875rem/1 var(--font-mono); text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink-2);
+  padding-left: 16px; border-left: 2px solid var(--ink);
+}
+.bar__controls { margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 38px; padding: 0 14px;
+  font: 800 0.9rem/1 var(--font-display); font-stretch: 75%; text-transform: uppercase; letter-spacing: 0.05em;
+  background: var(--ink); color: var(--on-ink);
+  transition: transform 120ms var(--ease-out);
+}
+.btn:active { transform: translate(2px, 2px); }
+.btn--quiet { background: var(--paper-hi); color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); }
+.btn--quiet.is-active { background: var(--ink); color: var(--on-ink); }
+.btn--quiet[aria-pressed="true"] { background: var(--ink); color: var(--heat-yellow); }
+
+/* ---------- Verdict Stage ---------- */
+.stage {
+  flex: 1 1 auto; display: grid; place-items: center; padding: 36px var(--gutter);
+}
+
+/* === COPYABLE CSS: VERDICT LANDING === */
+.verdict-frame {
+  position: relative; width: min(100%, 1180px);
+}
+/* Static solid ink shadow plinth stays anchored so the slab physically recoils into it */
+.verdict-frame::before {
+  content: ""; position: absolute; inset: 0; transform: translate(10px, 10px);
+  background: var(--ink); pointer-events: none;
+}
+.verdict-slab {
+  position: relative; padding: clamp(24px, 4vw, 52px);
+  box-shadow: inset 0 0 0 3px var(--ink);
+  display: grid; gap: 22px;
+  will-change: transform;
+}
+.verdict-slab[data-tone="blue"]   { background: var(--heat-blue); color: var(--on-ink); }
+.verdict-slab[data-tone="ink"]    { background: var(--ink); color: var(--on-ink); box-shadow: inset 0 0 0 3px var(--ink), inset 0 -8px 0 var(--heat-orange); }
+.verdict-slab[data-tone="yellow"] { background: var(--heat-yellow); color: var(--ink); }
+
+.verdict-slab__top {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 18px;
+  padding-bottom: 14px; border-bottom: 3px solid currentColor;
+  font: 800 0.85rem/1.2 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase;
+}
+.chip {
+  display: inline-flex; align-items: center; min-height: 26px; padding: 0 9px;
+  font: 800 0.78rem/1 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink);
+}
+.chip--sim {
+  background: repeating-linear-gradient(135deg, transparent 0 5px, rgba(12, 10, 8, 0.16) 5px 6.5px), var(--heat-yellow);
+}
+
+.verdict-aperture {
+  overflow: hidden; padding: 8px 0 6px;
+}
+.verdict-type {
+  display: block;
+  font: 900 clamp(3.1rem, 11.2vw, 11.2rem)/0.84 var(--font-display); font-stretch: 62%;
+  text-transform: uppercase; letter-spacing: -0.025em;
+  transform-origin: 50% 100%;
+  will-change: transform, opacity;
+}
+.verdict-type--long {
+  font-size: clamp(2.35rem, 7.6vw, 7.4rem); line-height: 0.86;
+}
+.verdict-slab__foot {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 12px 28px;
+  padding-top: 16px; border-top: 3px solid currentColor;
+}
+.verdict-slab__detail { font-size: 1.125rem; max-width: 60ch; }
+.verdict-slab[data-tone="blue"] .verdict-slab__detail,
+.verdict-slab[data-tone="ink"] .verdict-slab__detail { color: var(--on-ink-2); }
+.verdict-slab[data-tone="yellow"] .verdict-slab__detail { color: var(--ink-2); }
+.verdict-slab__meta { font: 700 0.82rem/1.35 var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; }
+/* === END COPYABLE CSS === */
+
+.spec-bar {
+  display: flex; flex-wrap: wrap; gap: 10px 26px; padding: 14px var(--gutter);
+  border-top: 3px solid var(--ink); background: var(--paper-hi);
+  font: 600 0.8125rem/1.35 var(--font-mono); color: var(--ink-2);
+}
+.spec-bar b { color: var(--ink); font-weight: 800; }
+</style>
+</head>
+<body>
+<header class="bar">
+  <a class="bar__back" href="index.html">
+    <svg class="bar__mark" viewBox="0 0 32 32" aria-hidden="true">
+      <rect width="32" height="32" fill="currentColor"/>
+      <path d="M6 13h20" stroke="#F2E8D3" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M9 18c2 5 12 5 14 0" fill="none" stroke="#FF3D2E" stroke-width="2.5" stroke-linecap="round"/>
+    </svg>
+    <span>Motion Kit</span>
+  </a>
+  <span class="bar__title">05 / Stamp Verdict</span>
+  <div class="bar__controls">
+    <button class="btn btn--quiet is-active" type="button" data-verdict="following">Following</button>
+    <button class="btn btn--quiet" type="button" data-verdict="not-following">Not following</button>
+    <button class="btn btn--quiet" type="button" data-verdict="nothing">Second look</button>
+    <button class="btn" type="button" id="replayBtn">Strike</button>
+    <button class="btn btn--quiet" type="button" id="reduceBtn" aria-pressed="false">Reduced motion</button>
+  </div>
+</header>
+
+<main class="stage">
+  <div class="verdict-frame" id="verdictFrame">
+    <article class="verdict-slab" id="verdictSlab" data-tone="blue" aria-live="polite">
+      <div class="verdict-slab__top">
+        <span id="vKicker">PACER CHECK · SIX 30 S WINDOWS · THRESHOLD 0.187</span>
+        <span id="vBadge"></span>
+      </div>
+      <div class="verdict-aperture">
+        <h1 class="verdict-type" id="vType">FOLLOWING</h1>
+      </div>
+      <div class="verdict-slab__foot">
+        <p class="verdict-slab__detail" id="vDetail"></p>
+        <span class="verdict-slab__meta" id="vMeta"></span>
+      </div>
+    </article>
+  </div>
+</main>
+
+<footer class="spec-bar">
+  <span><b>Function:</b> landVerdict(slabEl, opts)</span>
+  <span><b>Duration:</b> 380 ms (single press-lock)</span>
+  <span><b>Easing:</b> drop (.55,.04,.85,.28) -> lock (.22,1,.36,1)</span>
+  <span><b>Properties:</b> transform, opacity only</span>
+</footer>
+
+<script>
+/* Real product verdicts grounded in webapp/data/evidence.json, state.json, breathe.js, rhythm.js */
+const VERDICTS = {
+  following: {
+    tone: "blue",
+    long: false,
+    text: "FOLLOWING",
+    kicker: "PACER CHECK · SIX 30 S WINDOWS · THRESHOLD 0.187",
+    simulated: true,
+    detail: "At least 4 of 6 thirty-second windows passed the 0.187 threshold. On held-out public ECG data, sensitivity was 0.863 [0.728, 0.987] across 64 unseen people; nobody has yet recorded paced breathing on the band itself.",
+    meta: "METHOD PACECHECK-R1-SINUSOID · HELD UP",
+  },
+  "not-following": {
+    tone: "ink",
+    long: false,
+    text: "NOT FOLLOWING",
+    kicker: "BREATHE REPLAY · 6 REAL BAND RECORDINGS",
+    simulated: false,
+    detail: "Fewer than 3 of 6 thirty-second windows passed the 0.187 pacer threshold. None of the 6 loaded band recordings was a paced session, so replaying them comes out as not following.",
+    meta: "WRONG-RATE FLAG 0.027 [0.010, 0.066] FINAL",
+  },
+  nothing: {
+    tone: "yellow",
+    long: true,
+    text: "NOTHING THAT NEEDS A SECOND LOOK",
+    kicker: "IRREGULAR RHYTHM SCREEN · 1-IN-2000 BAND BUDGET",
+    simulated: false,
+    detail: "2 readings of 2,680 crossed a line set on unseen wearers so 1 reading in 2,000 would cross it. One isolated reading is never shown as an alert. Wellness screen, not a diagnosis.",
+    meta: "RHYTHM-R1-LEARNED · PERSISTENCE REQUIRED",
+  },
+};
+
+/* ============================================================================
+   === COPYABLE FUNCTION: landVerdict ===
+   Lands a huge verdict headline in ONE confident letterpress press-lock move
+   with a synchronized plinth recoil. Strictly composite-only WAAPI (transform, opacity).
+   Fully interruptible; reduced-motion settles instantaneously.
+   ============================================================================ */
+const _verdictActive = new WeakMap();
+
+function isMotionReduced(explicit) {
+  if (typeof explicit === "boolean") return explicit;
+  return document.documentElement.dataset.motion === "reduce"
+    || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+function landVerdict(slabEl, options = {}) {
+  const prev = _verdictActive.get(slabEl);
+  if (prev) prev.cancel();
+
+  const {
+    typeSelector = ".verdict-type",
+    duration = 380,
+    recoilPx = 5,
+    reduced = isMotionReduced(options.reduced),
+  } = options;
+
+  const typeEl = slabEl.querySelector(typeSelector);
+  if (!typeEl || reduced || !typeEl.animate) {
+    const noop = { finished: Promise.resolve(), cancel() {}, finish() {} };
+    _verdictActive.set(slabEl, noop);
+    return noop;
+  }
+
+  // One decisive press stroke: heavy condensed type accelerates into the platen,
+  // compresses 2.5% on impact, and locks dead on the baseline with zero wobble.
+  const strikeAnim = typeEl.animate([
+    { transform: "translate3d(0, -108%, 0) scale(1.05, 1.12)", opacity: 0.92, offset: 0, easing: "cubic-bezier(0.55, 0.04, 0.85, 0.28)" },
+    { transform: "translate3d(0, 3%, 0) scale(1.01, 0.975)", opacity: 1, offset: 0.54, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
+    { transform: "translate3d(0, 0%, 0) scale(1, 1)", opacity: 1, offset: 1 },
+  ], {
+    duration,
+    fill: "both",
+  });
+
+  // Synchronized slab recoil into the fixed ink shadow plinth at platen strike
+  const recoilAnim = slabEl.animate([
+    { transform: "translate3d(0, 0, 0)", offset: 0 },
+    { transform: `translate3d(${recoilPx}px, ${recoilPx}px, 0)`, offset: 0.34 },
+    { transform: "translate3d(0, 0, 0)", offset: 1 },
+  ], {
+    delay: Math.round(duration * 0.50),
+    duration: 165,
+    easing: "cubic-bezier(0.23, 1, 0.32, 1)",
+    fill: "none",
+  });
+
+  let cancelled = false;
+  const stop = () => {
+    try { strikeAnim.cancel(); } catch {}
+    try { recoilAnim.cancel(); } catch {}
+  };
+
+  const finished = Promise.all([
+    strikeAnim.finished.catch(() => {}),
+    recoilAnim.finished.catch(() => {}),
+  ]).then(() => {
+    if (!cancelled) stop();
+  });
+
+  const controller = {
+    finished,
+    cancel() { cancelled = true; stop(); },
+    finish() { cancelled = true; stop(); },
+  };
+  _verdictActive.set(slabEl, controller);
+  return controller;
+}
+/* === END COPYABLE FUNCTION === */
+
+/* ---------- Demo Harness ---------- */
+const slab = document.getElementById("verdictSlab");
+const vKicker = document.getElementById("vKicker");
+const vBadge = document.getElementById("vBadge");
+const vType = document.getElementById("vType");
+const vDetail = document.getElementById("vDetail");
+const vMeta = document.getElementById("vMeta");
+const btns = [...document.querySelectorAll("[data-verdict]")];
+const replayBtn = document.getElementById("replayBtn");
+const reduceBtn = document.getElementById("reduceBtn");
+
+const qs = new URLSearchParams(location.search);
+let currentKey = VERDICTS[qs.get("v")] ? qs.get("v") : "nothing";
+let reducedOverride = qs.get("motion") === "reduce";
+
+function syncReduceUI() {
+  document.documentElement.dataset.motion = reducedOverride ? "reduce" : "full";
+  reduceBtn.setAttribute("aria-pressed", String(reducedOverride));
+}
+
+function renderVerdict(key) {
+  currentKey = key;
+  const v = VERDICTS[key];
+  btns.forEach(b => b.classList.toggle("is-active", b.dataset.verdict === key));
+  slab.dataset.tone = v.tone;
+  vKicker.textContent = v.kicker;
+  vBadge.innerHTML = v.simulated ? '<span class="chip chip--sim">Simulated session</span>' : "";
+  vType.textContent = v.text;
+  vType.classList.toggle("verdict-type--long", v.long);
+  vDetail.textContent = v.detail;
+  vMeta.textContent = v.meta;
+}
+
+function playVerdict(key) {
+  renderVerdict(key);
+  landVerdict(slab, { reduced: reducedOverride || undefined });
+}
+
+btns.forEach(b => b.addEventListener("click", () => playVerdict(b.dataset.verdict)));
+replayBtn.addEventListener("click", () => playVerdict(currentKey));
+reduceBtn.addEventListener("click", () => {
+  reducedOverride = !reducedOverride;
+  syncReduceUI();
+  playVerdict(currentKey);
+});
+
+syncReduceUI();
+renderVerdict(currentKey);
+const startDelay = Number(qs.get("delay") ?? 420);
+Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 200))]).then(() => {
+  setTimeout(() => playVerdict(currentKey), startDelay);
+});
+</script>
+</body>
+</html>

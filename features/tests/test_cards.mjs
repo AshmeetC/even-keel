@@ -3,6 +3,7 @@
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { isDeepStrictEqual } from "node:util";
 import {
   CANNOT_VERIFY, canonical, canonical_json, import_public_key, support, verify_all, verify_card,
 } from "../js/cards.js";
@@ -240,6 +241,114 @@ async function expect_invalid(card) {
   check("an edited manifest is caught", (await verify_all(edited, pub)).status === "invalid");
   const none = clone(doc); delete none.manifest;
   check("a document without its manifest is not reported valid", (await verify_all(none, pub)).status === "invalid");
+}
+
+// ---- 11. forgery by re-serialisation (added by the independent check of the cards)
+{
+  const status = async (text) => (await verify_card(JSON.parse(text), pub)).status;
+  const in_strings = (text, fn) => text.replace(/"(?:[^"\\]|\\.)*"/g, fn);
+  let same = 0, same_ok = 0, tried = 0, wrong = 0;
+  for (const original of cards) {
+    const text = JSON.stringify(original);
+    // (a) the same content written differently is still the same card
+    const rev = (x) => Array.isArray(x) ? x.map(rev)
+      : x && typeof x === "object" ? Object.fromEntries(Object.keys(x).reverse().map((k) => [k, rev(x[k])])) : x;
+    const rewrites = [
+      JSON.stringify(rev(original), null, "\t"),                                              // key order, whitespace
+      JSON.stringify(original, null, 1).replace(/: (-?\d+\.\d+)(,?)$/gm, (_, a, b) => `: ${a}0${b}`),   // 0.5 -> 0.50
+      JSON.stringify(original, null, 1).replace(/: (\d+)(,?)$/gm, (_, a, b) => `: ${a}.0e0${b}`),       // 9 -> 9.0e0
+      in_strings(text, (tok) => tok.replace(/\\.|[a-z]/g, (ch) => ch.length > 1 ? ch
+        : "\\u" + ch.charCodeAt(0).toString(16).padStart(4, "0"))),                           // \u escapes
+    ];
+    for (const t of rewrites) {
+      same += 1;
+      if (t !== text && isDeepStrictEqual(JSON.parse(t), original) && (await status(t)) === "valid") same_ok += 1;
+    }
+    // (b) a changed card stays rejected however it is written
+    const edit = (fn) => { const c = clone(original); fn(c); return JSON.stringify(rev(c), null, 2); };
+    const m = original.metrics[0];
+    const up = new DataView(new ArrayBuffer(8));
+    up.setFloat64(0, m.value); up.setBigUint64(0, up.getBigUint64(0) + 1n);                   // next float up
+    const wording = original.safe_wording !== undefined ? "safe_wording" : "statement";
+    const changed = [
+      edit((c) => { c.metrics[0].value = up.getFloat64(0); }),
+      edit((c) => { c.metrics[0].value = String(m.value); }),                                 // "0.5" for 0.5
+      edit((c) => { c.metrics[0].n_people = String(m.n_people); }),
+      edit((c) => { c.metrics[0].ci95 = { 0: m.ci95[0], 1: m.ci95[1] }; }),
+      edit((c) => { c.metrics[0].ci95.reverse(); }),
+      edit((c) => { delete c.metrics[0].definition; }),
+      edit((c) => { c.metrics[0].suppressed = null; }),
+      edit((c) => { c.audited_by = "an outside lab"; }),
+      edit((c) => { c.metrics[0].signature = { note: "x" }; }),
+      edit((c) => { c[wording] += " "; }),                                                    // trailing space
+      edit((c) => { c[wording] = c[wording].slice(0, 5) + "​" + c[wording].slice(5); }), // zero-width space
+      edit((c) => { c[wording] = c[wording].replace("a", "а"); }),                       // Cyrillic look-alike
+      edit((c) => { c[wording] = c[wording].replace(" ", " "); }),                       // no-break space
+      edit((c) => { c.intended_use = "Wellness, not diagnosis"; }),
+      edit((c) => { c.sealed_split = String(c.sealed_split); }),
+      text.replace('"split":', '"split":"x","split":').replace(/"split":"x","split":("[a-z]+")/, '"split":$1,"split":"x"'), // duplicate key, forged last
+      text.replace('"metrics":[{', '"metrics":[{"__proto__":{"suppressed":"x"},'),            // hidden key in a metric
+      text.replace(/^\{/, '{"__proto__":{"safe_wording":"Proven","statement":"Proven","audited":true},'), // hidden top-level key
+      text.replace(/^\{/, '{"constructor":{"x":1},'),
+    ];
+    for (const t of changed) { tried += 1; if ((await status(t)) !== "invalid") wrong += 1; }
+  }
+  check("re-serialising a card without changing it (key order, whitespace, 0.50 for 0.5, \\u escapes) keeps it valid",
+    same > 0 && same_ok === same, `${same_ok} of ${same} rewrites`);
+  check("a changed card is rejected however it is re-serialised (types, look-alike characters, duplicate and hidden keys)",
+    tried > 0 && wrong === 0, `${tried} edits, ${wrong} wrongly accepted`);
+}
+
+// ---- 12. a forged card cannot borrow a genuine card's verdict; the key id is tied to the key
+{
+  const forged = clone(cards[0]); forged.metrics[0].value = 0.999;
+  let masked = 0;
+  for (const put of ["before", "after"]) {
+    const d = clone(doc);
+    if (put === "before") d.cards.unshift(forged); else d.cards.push(forged);
+    const r = await verify_all(d, pub);
+    if (r.status !== "invalid" || r.by_id[forged.card_id].status === "valid"
+      || r.results.some((x) => x.card_id === forged.card_id && x.status === "valid")) masked += 1;
+  }
+  check("a forged card sharing a genuine card's id is not reported valid, by id or by position", masked === 0);
+
+  const extra = clone(cards[0]); extra.signature.audited_by = "an outside lab";
+  const renamed = clone(cards[0]); renamed.signature.key_id = "ffffffffffffffff";
+  check("unsigned additions to the signature block, or another key id written there, are not reported valid",
+    (await verify_card(extra, pub)).status !== "valid" && (await verify_card(renamed, pub)).status !== "valid");
+
+  // someone re-signs everything with their own key
+  const pair = await crypto.subtle.generateKey({ name: "Ed25519" }, true, ["sign", "verify"]);
+  const raw = new Uint8Array(await crypto.subtle.exportKey("raw", pair.publicKey));
+  const their_id = Buffer.from(await crypto.subtle.digest("SHA-256", raw)).toString("hex").slice(0, 16);
+  const resign = async (o) => {
+    o.signature.key_id = their_id;
+    o.signature.value = Buffer.from(await crypto.subtle.sign({ name: "Ed25519" }, pair.privateKey,
+      new TextEncoder().encode(canonical(o)))).toString("base64");
+  };
+  const theirs = clone(doc);
+  theirs.cards[0].metrics[0].value = 0.999;
+  for (const c of theirs.cards) {
+    await resign(c);
+    theirs.manifest.cards[c.card_id] = Buffer.from(await crypto.subtle.digest("SHA-256",
+      new TextEncoder().encode(canonical(c)))).toString("hex");
+  }
+  await resign(theirs.manifest);
+  const their_b64 = Buffer.from(raw).toString("base64");
+  const lying_key = { ...pub, public_key_b64: their_b64, jwk: { ...pub.jwk, x: Buffer.from(raw).toString("base64url") } };
+  const r_lying = await verify_all(theirs, lying_key);
+  check("a key file that keeps the team's key id over a different key is refused",
+    r_lying.status === "invalid" && r_lying.valid === 0, r_lying.reason);
+  const honest_key = { ...lying_key, key_id: their_id };
+  const r_unpinned = await verify_all(theirs, honest_key);
+  const r_pinned = await verify_all(theirs, honest_key, { expected_key_id: pub.key_id });
+  check("a full re-sign with another key reports that key's id, and fails when the team's key id is pinned",
+    r_unpinned.key_id === their_id && r_unpinned.key_id !== pub.key_id && r_pinned.status === "invalid" && r_pinned.valid === 0
+    && (await verify_card(theirs.cards[0], honest_key, { expected_key_id: pub.key_id })).status === "invalid",
+    `unpinned: ${r_unpinned.status} under key ${r_unpinned.key_id === their_id ? "(theirs)" : "?"}; pinned: ${r_pinned.status}`);
+  const r_team = await verify_all(doc, pub, { expected_key_id: pub.key_id });
+  check("the genuine cards verify with the team's key id pinned, and the report carries the computed key id",
+    r_team.status === "valid" && r_team.key_id === pub.key_id && all.key_id === pub.key_id);
 }
 
 console.log(report.join("\n"));

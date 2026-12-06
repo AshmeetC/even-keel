@@ -1,0 +1,693 @@
+<!doctype html>
+<!--
+  EVEN KEEL EXPLAINER: BREATHING FROM HEARTBEATS (RSA)
+  ==============================================================================
+  Function to lift : mountRsaExplainer(container, options)
+                     -> { play(), pause(), seek(ms), setReduced(bool), destroy() }
+  Properties       : transform, opacity, clip-path ONLY (100% composite-only)
+  Reduced motion   : Respects prefers-reduced-motion, html[data-motion="reduce"], ?motion=reduce
+                     and renders a fully annotated static diagram.
+  URL controls     : ?t=<ms> holds exact timestamp in 9600ms loop; ?motion=reduce shows still.
+  Numbers source   : features/RESULTS.md (breath_rate: breath-r1-ar-counting-7b825e28).
+  ==============================================================================
+-->
+<html lang="en" data-motion="full">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Breathing from heartbeats — Even Keel</title>
+<style>
+@font-face { font-family: "Archivo"; src: url("../../fonts/archivo-var-latin.woff2") format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
+@font-face { font-family: "Inconsolata"; src: url("../../fonts/inconsolata-var-latin.woff2") format("woff2"); font-weight: 200 900; font-stretch: 50% 200%; font-display: swap; }
+@font-face { font-family: "Atkinson Hyperlegible"; src: url("../../fonts/atkinson-hyperlegible-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Atkinson Hyperlegible"; src: url("../../fonts/atkinson-hyperlegible-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+
+:root {
+  --paper: #F2E8D3;
+  --paper-hi: #FBF5E6;
+  --paper-lo: #E6D9BE;
+  --receipt: #FFFCF2;
+  --ink: #0C0A08;
+  --ink-2: #3B3328;
+  --ink-3: #5F5444;
+  --on-ink: #FBF5E6;
+  --on-ink-2: #CFC3AA;
+  --heat-deep: #101C7A;
+  --heat-blue: #1F3FE0;
+  --heat-pink: #E0218A;
+  --heat-red: #FF3D2E;
+  --heat-orange: #FF8A1F;
+  --heat-yellow: #FFD21F;
+  --stamp-held: #0B6B41;
+  --stamp-weak: #8F5200;
+  --stamp-stopped: #C8170F;
+  --font-display: "Archivo", "Bahnschrift", "Arial Narrow", system-ui, sans-serif;
+  --font-text: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "Inconsolata", "Consolas", ui-monospace, monospace;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --gutter: clamp(16px, 2.8vw, 40px);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--paper); overflow-x: clip; }
+body {
+  margin: 0; min-height: 100svh; background: var(--paper); color: var(--ink);
+  font: 400 1.0625rem/1.45 var(--font-text); -webkit-font-smoothing: antialiased;
+  display: grid; grid-template-rows: auto auto 1fr auto;
+}
+body::after {
+  content: ""; position: fixed; inset: 0; z-index: 200; pointer-events: none; opacity: 0.5; mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.27 0 0 0 0 0.16 0 0 0 0.55 -0.12'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+h1, h2, h3, p { margin: 0; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; box-shadow: 0 0 0 6px var(--heat-yellow); }
+
+/* ---------- Top Navigation Bar ---------- */
+.bar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px;
+  min-height: 52px; padding: 6px var(--gutter); background: var(--paper); border-bottom: 3px solid var(--ink);
+}
+.brand {
+  display: inline-flex; align-items: center; gap: 9px; text-decoration: none; color: var(--ink);
+  font: 900 1.25rem/1 var(--font-display); font-stretch: 66%; text-transform: uppercase; letter-spacing: 0.01em;
+}
+.brand__mark { width: 26px; height: 26px; flex: none; }
+.nav { display: flex; flex-wrap: wrap; gap: 4px; }
+.nav a {
+  display: inline-flex; align-items: center; min-height: 34px; padding: 0 11px; text-decoration: none; color: var(--ink);
+  font: 800 0.875rem/1 var(--font-display); font-stretch: 72%; text-transform: uppercase; letter-spacing: 0.04em;
+}
+.nav a[aria-current="page"] { background: var(--ink); color: var(--on-ink); }
+.bar__controls { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+@media (max-width: 719px) {
+  .brand { order: 1; }
+  .bar__controls { order: 2; }
+  .nav { order: 3; width: 100%; border-top: 2px solid var(--ink); padding-top: 6px; gap: 2px; flex-wrap: nowrap; justify-content: space-between; }
+  .nav a { padding: 0 5px; font-size: 0.72rem; letter-spacing: 0.02em; min-height: 30px; white-space: nowrap; }
+}
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 36px; padding: 0 12px;
+  font: 800 0.875rem/1 var(--font-display); font-stretch: 75%; text-transform: uppercase; letter-spacing: 0.05em;
+  background: var(--paper-hi); color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink);
+  transition: transform 120ms var(--ease-out), background-color 140ms ease;
+}
+.btn:active { transform: translate(2px, 2px); }
+.btn[aria-pressed="true"] { background: var(--ink); color: var(--heat-yellow); }
+@media (hover: hover) and (pointer: fine) {
+  .nav a:not([aria-current="page"]):hover { background: var(--heat-yellow); }
+  .btn:hover { background: var(--heat-yellow); box-shadow: inset 0 0 0 2px var(--ink), 3px 3px 0 var(--ink); }
+  .btn[aria-pressed="true"]:hover { background: var(--ink); color: var(--heat-yellow); }
+}
+
+/* ---------- Poster Masthead ---------- */
+.head {
+  padding: 16px var(--gutter) 16px; border-bottom: 3px solid var(--ink);
+  display: grid; gap: 12px 32px; align-items: end;
+}
+.head__title {
+  font: 900 clamp(2.4rem, 5.2vw, 4.75rem)/0.84 var(--font-display); font-stretch: 62%;
+  text-transform: uppercase; letter-spacing: -0.025em;
+}
+.head__lede { font-size: clamp(1rem, 1.25vw, 1.2rem); color: var(--ink-2); max-width: 50ch; margin-top: 8px; }
+.head__stat {
+  background: var(--heat-blue); color: var(--on-ink); padding: 12px 18px 13px;
+  box-shadow: inset 0 0 0 3px var(--ink), 6px 6px 0 var(--ink);
+  display: flex; align-items: baseline; gap: 14px; justify-self: start;
+}
+.head__num {
+  font: 900 clamp(2.8rem, 4.2vw, 4.2rem)/0.8 var(--font-display); font-stretch: 62%;
+  font-variant-numeric: tabular-nums; letter-spacing: -0.03em;
+}
+.head__stat-copy { font: 700 0.84rem/1.3 var(--font-mono); text-transform: uppercase; letter-spacing: 0.06em; max-width: 24ch; }
+@media (min-width: 1024px) {
+  .head { grid-template-columns: minmax(0, 1fr) auto; }
+  .head__stat { justify-self: end; }
+}
+
+/* ---------- Main Explainer Stage ---------- */
+.stage-wrap {
+  padding: 16px var(--gutter) 18px; display: flex; flex-direction: column; justify-content: center;
+}
+
+/* === LIFT: RSA EXPLAINER CSS === */
+.ek-rsa {
+  position: relative; background: var(--paper-hi); box-shadow: inset 0 0 0 3px var(--ink), 7px 7px 0 var(--ink);
+  padding: 14px 16px 14px; display: grid; gap: 12px;
+}
+.ek-rsa__top {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px;
+}
+.ek-rsa__chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.ek-chip {
+  display: inline-flex; align-items: center; min-height: 26px; padding: 0 9px;
+  font: 800 0.78rem/1 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase;
+  background: var(--paper); color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink);
+}
+.ek-chip--sim {
+  background: repeating-linear-gradient(135deg, transparent 0 5px, rgba(12, 10, 8, 0.14) 5px 6.5px), var(--heat-yellow);
+}
+.ek-chip--still { background: var(--ink); color: var(--heat-yellow); display: none; }
+.ek-rsa[data-still="1"] .ek-chip--still { display: inline-flex; }
+
+.ek-rsa__phase {
+  position: relative; min-width: 250px; min-height: 30px; display: flex; align-items: center; justify-content: flex-end;
+}
+.ek-rsa__phase-tag {
+  position: absolute; right: 0; top: 50%; transform: translateY(-50%);
+  padding: 5px 11px; font: 900 0.85rem/1 var(--font-mono); letter-spacing: 0.07em; text-transform: uppercase;
+  white-space: nowrap; box-shadow: inset 0 0 0 2px var(--ink); opacity: 0; will-change: opacity, transform;
+}
+.ek-rsa__phase-tag--in { background: var(--heat-yellow); color: var(--ink); }
+.ek-rsa__phase-tag--out { background: var(--heat-blue); color: var(--on-ink); }
+.ek-rsa__phase-tag--done { background: var(--ink); color: var(--heat-yellow); }
+
+.ek-rsa__body {
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-items: stretch;
+}
+@media (min-width: 960px) {
+  .ek-rsa__body { grid-template-columns: minmax(0, 1fr) 156px; }
+}
+
+.ek-rsa__canvas {
+  position: relative; width: 100%; aspect-ratio: 1120 / 430; background: var(--paper);
+  box-shadow: inset 0 0 0 2.5px var(--ink); overflow: hidden;
+}
+.ek-rsa__layer {
+  position: absolute; inset: 0; width: 100%; height: 100%; display: block;
+}
+.ek-rsa__layer--reveal { will-change: clip-path; }
+.ek-rsa__playhead {
+  position: absolute; top: 0; bottom: 0; left: 0; width: 100%; pointer-events: none; will-change: transform;
+}
+.ek-rsa__playhead::before {
+  content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 3px; background: var(--heat-red);
+}
+
+/* Lung/Breath vertical gauge beside the plot */
+.ek-rsa__gauge {
+  background: var(--heat-blue); color: var(--on-ink); box-shadow: inset 0 0 0 3px var(--ink);
+  padding: 12px 12px 10px; display: grid; grid-template-rows: auto 1fr auto; gap: 10px;
+}
+.ek-rsa__gauge-k {
+  font: 800 0.78rem/1.15 var(--font-mono); letter-spacing: 0.09em; text-transform: uppercase;
+}
+.ek-rsa__lung-well {
+  position: relative; min-height: 110px; background: var(--ink); box-shadow: inset 0 0 0 2.5px var(--on-ink);
+  overflow: hidden;
+}
+.ek-rsa__lung-fill {
+  position: absolute; inset: 0; background: var(--heat-yellow);
+  transform-origin: bottom center; will-change: transform;
+}
+.ek-rsa__lung-mid {
+  position: absolute; left: 0; right: 0; top: 50%; height: 2px; background: rgba(251, 245, 230, 0.35);
+}
+.ek-rsa__gauge-read {
+  position: relative; min-height: 44px;
+}
+.ek-rsa__gword {
+  position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center;
+  opacity: 0; will-change: opacity;
+}
+.ek-rsa__gword b {
+  font: 900 1.45rem/0.92 var(--font-display); font-stretch: 66%; text-transform: uppercase; letter-spacing: -0.01em;
+}
+.ek-rsa__gword span { font: 700 0.78rem/1.2 var(--font-mono); color: var(--on-ink-2); }
+
+@media (max-width: 959px) {
+  .ek-rsa__gauge { grid-template-columns: auto 1fr auto; grid-template-rows: 1fr; align-items: center; padding: 10px 12px; }
+  .ek-rsa__lung-well { min-height: 28px; height: 28px; }
+  .ek-rsa__lung-fill { transform-origin: left center; }
+  .ek-rsa__gauge-read { min-width: 118px; min-height: 36px; }
+}
+
+.ek-rsa__prog {
+  height: 6px; background: var(--paper-lo); box-shadow: inset 0 0 0 1.5px var(--ink); overflow: hidden;
+}
+.ek-rsa__prog-bar {
+  height: 100%; background: var(--ink); transform-origin: left center; will-change: transform;
+}
+
+.ek-rsa__beat-dot { transform-box: fill-box; transform-origin: center; will-change: transform, opacity; }
+.ek-rsa__callout { will-change: opacity, transform; }
+.ek-rsa__svg-head { font-family: var(--font-display); font-stretch: 66%; font-weight: 900; text-transform: uppercase; }
+.ek-rsa__svg-mono { font-family: var(--font-mono); font-weight: 800; }
+/* === END LIFT: RSA EXPLAINER CSS === */
+
+/* ---------- Evidence Footer Strip ---------- */
+.foot {
+  padding: 11px var(--gutter) 12px; border-top: 3px solid var(--ink); background: var(--ink); color: var(--on-ink);
+  display: grid; gap: 6px 24px; align-items: center;
+}
+.foot__facts { display: flex; flex-wrap: wrap; gap: 6px 20px; font: 700 0.82rem/1.35 var(--font-mono); }
+.foot__facts b { color: var(--heat-yellow); }
+.foot__limit { font: 500 0.81rem/1.35 var(--font-mono); color: var(--on-ink-2); }
+@media (min-width: 1024px) {
+  .foot { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
+  .foot__limit { text-align: right; }
+}
+@media (max-width: 719px) {
+  .ek-rsa__phase { min-width: 0; width: 100%; justify-content: flex-start; }
+  .ek-rsa__phase-tag { right: auto; left: 0; }
+}
+</style>
+</head>
+<body>
+<header class="bar">
+  <a class="brand" href="index.html">
+    <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true">
+      <rect width="32" height="32" fill="currentColor"/>
+      <path d="M6 13h20" stroke="#F2E8D3" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M9 18c2 5 12 5 14 0" fill="none" stroke="#FF3D2E" stroke-width="2.5" stroke-linecap="round"/>
+    </svg>
+    <span>Even Keel</span>
+  </a>
+  <nav class="nav" aria-label="Explainers">
+    <a href="rsa.html" aria-current="page">Breathing</a>
+    <a href="pacer-check.html">Pacer check</a>
+    <a href="one-in-2000.html">1 in 2,000</a>
+    <a href="sealed-test.html">Sealed test</a>
+    <a href="short-night.html">Short night</a>
+  </nav>
+  <div class="bar__controls">
+    <button class="btn" id="btn-play" type="button" aria-pressed="false">Pause</button>
+    <button class="btn" id="btn-still" type="button" aria-pressed="false">Still</button>
+  </div>
+</header>
+
+<section class="head">
+  <div>
+    <h1 class="head__title">Breathing from heartbeats</h1>
+    <p class="head__lede">Your heartbeat speeds up as you breathe in and slows as you breathe out. Measuring how those gaps stretch and shrink recovers breathing rate without a chest strap.</p>
+  </div>
+  <div class="head__stat">
+    <span class="head__num">0.9</span>
+    <p class="head__stat-copy">breaths/min error at slow rates (final test, 95% interval 0.5 to 1.4)</p>
+  </div>
+</section>
+
+<main class="stage-wrap">
+  <div id="mount"></div>
+</main>
+
+<footer class="foot">
+  <div class="foot__facts">
+    <span><b>45 s</b> heartbeat burst</span>
+    <span><b>64</b> unseen final people (23 slow breathers)</span>
+    <span><b>3.2</b> breaths/min error across all rates (2.5 to 3.9)</span>
+  </div>
+  <p class="foot__limit">Public recordings only. Never checked against a reference on the band. Not accurate at normal or fast rates.</p>
+</footer>
+
+<script>
+/* === LIFT: mountRsaExplainer === */
+function mountRsaExplainer(container, options = {}) {
+  const DURATION = options.durationMs || 9600;
+  const PLAY_END = DURATION * 0.76;   // 7.3s active sweep, 2.3s settled reading hold
+  const NS = "http://www.w3.org/2000/svg";
+  const W = 1120, H = 430;
+  const PAD_L = 148, PAD_R = 24, PLOT_W = W - PAD_L - PAD_R; // x: 148..1096
+
+  // Two complete breath cycles along normalized u in [0, 1]
+  // breath(u) = 0.5 * (1 - cos(4*pi*u)): rises 0..0.25 (inhale 1), falls 0.25..0.5 (exhale 1),
+  // rises 0.5..0.75 (inhale 2), falls 0.75..1.0 (exhale 2).
+  const breath = u => 0.5 * (1 - Math.cos(4 * Math.PI * u));
+  // Instantaneous heart rate peaks near mid-to-late inhale, slows during exhale (illustrative RSA)
+  const hrNorm = u => 0.5 + 0.5 * Math.sin(4 * Math.PI * u - 0.55);
+
+  // Place illustrative heartbeats by integrating phase so gaps visibly bunch on inhale & stretch on exhale
+  const beats = [];
+  {
+    let u = 0.018;
+    while (u < 0.99) {
+      beats.push(u);
+      // Small gap (0.032) when hrNorm=1 (inhale), wide gap (0.072) when hrNorm=0 (exhale)
+      const gap = 0.074 - 0.042 * hrNorm(u);
+      u += gap;
+    }
+  }
+  const ux = u => PAD_L + u * PLOT_W;
+
+  // Lane Y geometry inside 1120x430 (generous vertical clearance inside Band 2 for spikes, gap bars, and callouts)
+  const B1_T = 18,  B1_B = 136;  // Breath wave lane
+  const B2_T = 148, B2_B = 304;  // Heartbeat spikes + gap bars + callout pills lane
+  const B3_T = 316, B3_B = 414;  // Recovered gap-rate wave lane
+
+  const breathY = u => B1_B - 16 - breath(u) * (B1_B - B1_T - 40);
+  const gapRateY = u => B3_B - 14 - hrNorm(u) * (B3_B - B3_T - 28);
+
+  const svgEl = (tag, attrs = {}, text) => {
+    const el = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, String(v));
+    if (text !== undefined) el.textContent = text;
+    return el;
+  };
+
+  function samplePath(fn, steps = 220) {
+    let d = "";
+    for (let i = 0; i <= steps; i++) {
+      const u = i / steps;
+      d += (i === 0 ? "M" : "L") + ux(u).toFixed(1) + " " + fn(u).toFixed(1) + " ";
+    }
+    return d.trim();
+  }
+
+  // Build static background SVG (bands, lane labels, axes)
+  const bgSvg = svgEl("svg", { class: "ek-rsa__layer", viewBox: `0 0 ${W} ${H}`, "aria-hidden": "true" });
+
+  // Solid heat-yellow vertical columns for the two INHALE stretches (0..0.25 and 0.5..0.75)
+  for (const [u0, u1, lbl] of [[0, 0.25, "BREATHE IN"], [0.5, 0.75, "BREATHE IN"]]) {
+    bgSvg.append(
+      svgEl("rect", { x: ux(u0), y: B1_T, width: ux(u1) - ux(u0), height: B3_B - B1_T, fill: "#FFD21F" }),
+      svgEl("text", {
+        class: "ek-rsa__svg-mono", x: ux((u0 + u1) / 2), y: B1_T + 16, "text-anchor": "middle",
+        fill: "#0C0A08", "font-size": "13.5", "letter-spacing": "1.1"
+      }, lbl)
+    );
+  }
+  for (const [u0, u1, lbl] of [[0.25, 0.5, "BREATHE OUT"], [0.75, 1.0, "BREATHE OUT"]]) {
+    bgSvg.append(
+      svgEl("text", {
+        class: "ek-rsa__svg-mono", x: ux((u0 + u1) / 2), y: B1_T + 16, "text-anchor": "middle",
+        fill: "#1F3FE0", "font-size": "13.5", "letter-spacing": "1.1"
+      }, lbl)
+    );
+  }
+
+  // Lane dividers & condensed poster left-margin titles (clean clearance from vertical axis at x=148)
+  const lanes = [
+    { top: B1_T, bot: B1_B, k1: "BREATH",     k2: "IN & OUT" },
+    { top: B2_T, bot: B2_B, k1: "HEARTBEATS", k2: "GAP TIMING" },
+    { top: B3_T, bot: B3_B, k1: "RATE WAVE",  k2: "FROM GAPS" }
+  ];
+  for (const ln of lanes) {
+    bgSvg.append(
+      svgEl("line", { x1: PAD_L, x2: W - PAD_R, y1: ln.bot, y2: ln.bot, stroke: "#0C0A08", "stroke-width": 2.5 }),
+      svgEl("text", {
+        class: "ek-rsa__svg-head", x: 16, y: (ln.top + ln.bot) / 2 - 2, fill: "#0C0A08",
+        "font-size": "24", "letter-spacing": "-0.2"
+      }, ln.k1),
+      svgEl("text", {
+        class: "ek-rsa__svg-mono", x: 16, y: (ln.top + ln.bot) / 2 + 16, fill: "#5F5444",
+        "font-size": "12.5", "letter-spacing": "0.8"
+      }, ln.k2)
+    );
+  }
+  bgSvg.append(svgEl("line", { x1: PAD_L, x2: PAD_L, y1: B1_T, y2: B3_B, stroke: "#0C0A08", "stroke-width": 2.5 }));
+  // Baseline inside beat lane (shifted cleanly up so gap bars & callout pills never touch)
+  const beatBaseY = B2_T + 66;
+  const gapBarY   = beatBaseY + 25;
+  bgSvg.append(svgEl("line", { x1: PAD_L, x2: W - PAD_R, y1: beatBaseY, y2: beatBaseY, stroke: "#0C0A08", "stroke-width": 1.5, "stroke-dasharray": "3 5" }));
+
+  // Build revealed curves SVG (uncovered by composite-only clip-path: inset)
+  const waveSvg = svgEl("svg", { class: "ek-rsa__layer ek-rsa__layer--reveal", viewBox: `0 0 ${W} ${H}`, "aria-hidden": "true" });
+  waveSvg.append(
+    svgEl("path", { d: samplePath(breathY), fill: "none", stroke: "#0C0A08", "stroke-width": 5, "stroke-linecap": "round", "stroke-linejoin": "round" }),
+    svgEl("path", { d: samplePath(gapRateY), fill: "none", stroke: "#1F3FE0", "stroke-width": 5, "stroke-linecap": "round", "stroke-linejoin": "round" })
+  );
+
+  // Build interactive/animated beat marks + bracket callouts SVG (composite-only opacity + transform)
+  const marksSvg = svgEl("svg", { class: "ek-rsa__layer", viewBox: `0 0 ${W} ${H}`, "aria-hidden": "true" });
+  const beatNodes = [];
+  for (let i = 0; i < beats.length; i++) {
+    const u = beats[i], x = ux(u);
+    const fast = hrNorm(u) >= 0.5;
+    const col = fast ? "#FF3D2E" : "#1F3FE0";
+    const g = svgEl("g", { class: "ek-rsa__beat-dot" });
+    // Sharp QRS-like beat spike
+    g.append(
+      svgEl("path", {
+        d: `M${(x - 5).toFixed(1)} ${beatBaseY} L${(x - 2).toFixed(1)} ${beatBaseY + 6} L${x.toFixed(1)} ${beatBaseY - 44} L${(x + 2.5).toFixed(1)} ${beatBaseY + 9} L${(x + 5.5).toFixed(1)} ${beatBaseY}`,
+        fill: "none", stroke: "#0C0A08", "stroke-width": 2.6, "stroke-linejoin": "round", "stroke-linecap": "round"
+      }),
+      svgEl("circle", { cx: x.toFixed(1), cy: (beatBaseY - 46).toFixed(1), r: 5.5, fill: col, stroke: "#0C0A08", "stroke-width": 2 }),
+      // Corresponding point on recovered curve in Band 3
+      svgEl("circle", { cx: x.toFixed(1), cy: gapRateY(u).toFixed(1), r: 4.5, fill: col, stroke: "#FBF5E6", "stroke-width": 1.8 })
+    );
+    // Crisp gap bracket bar connecting this beat to the previous beat (clear of callout pills below)
+    if (i > 0) {
+      const xPrev = ux(beats[i - 1]);
+      const gapW = x - xPrev;
+      const isShort = gapW < 49;
+      const stroke = isShort ? "#FF3D2E" : "#1F3FE0";
+      g.append(
+        svgEl("line", { x1: (xPrev + 3).toFixed(1), x2: (x - 3).toFixed(1), y1: gapBarY, y2: gapBarY, stroke, "stroke-width": 4.5 }),
+        svgEl("line", { x1: (xPrev + 3).toFixed(1), x2: (xPrev + 3).toFixed(1), y1: gapBarY - 5, y2: gapBarY + 5, stroke, "stroke-width": 2 }),
+        svgEl("line", { x1: (x - 3).toFixed(1), x2: (x - 3).toFixed(1), y1: gapBarY - 5, y2: gapBarY + 5, stroke, "stroke-width": 2 })
+      );
+    }
+    marksSvg.append(g);
+    beatNodes.push({ u, g });
+  }
+
+  // Landmark callout boxes (cleanly placed below gapBarY with 12px clearance, and over open exhale trough in Band 3)
+  function makeCallout(cx, y, w, bg, fg, line1) {
+    const g = svgEl("g", { class: "ek-rsa__callout" });
+    g.append(
+      svgEl("rect", { x: (cx - w / 2).toFixed(1), y: y.toFixed(1), width: w, height: 26, fill: bg, stroke: "#0C0A08", "stroke-width": 2 }),
+      svgEl("text", {
+        class: "ek-rsa__svg-mono", x: cx.toFixed(1), y: (y + 17.5).toFixed(1), "text-anchor": "middle",
+        fill: fg, "font-size": "13.5", "letter-spacing": "0.6"
+      }, line1)
+    );
+    marksSvg.append(g);
+    return g;
+  }
+
+  const callY = B2_B - 33; // 271 (gapBarY is 239 -> 27px clean gap!)
+  const callFast1 = makeCallout(ux(0.125), callY, 178, "#FF3D2E", "#0C0A08", "SHORT GAPS · FASTER");
+  const callSlow1 = makeCallout(ux(0.375), callY, 174, "#1F3FE0", "#FBF5E6", "WIDE GAPS · SLOWER");
+  const callFast2 = makeCallout(ux(0.625), callY, 178, "#FF3D2E", "#0C0A08", "SHORT GAPS · FASTER");
+  const callSlow2 = makeCallout(ux(0.875), callY, 174, "#1F3FE0", "#FBF5E6", "WIDE GAPS · SLOWER");
+  // Placed cleanly in the wide open space above the 2nd exhale valley (u=0.892, zero overlap with blue curve)
+  const callCount = makeCallout(ux(0.892), B3_T + 4, 206, "#0C0A08", "#FFD21F", "PEAKS = BREATH RATE");
+
+  // Assemble component DOM
+  const root = document.createElement("section");
+  root.className = "ek-rsa";
+  root.setAttribute("role", "img");
+  root.setAttribute("aria-label", "Illustration of respiratory sinus arrhythmia. As the breath wave rises during inhale, heartbeats bunch closer together with short gaps. As the breath wave falls during exhale, heartbeats spread apart with wide gaps. Plotting heartbeat speed from those gaps recovers the breathing wave.");
+
+  root.innerHTML = `
+    <div class="ek-rsa__top">
+      <div class="ek-rsa__chips">
+        <span class="ek-chip ek-chip--sim">Illustration</span>
+        <span class="ek-chip">2 breath cycles</span>
+        <span class="ek-chip ek-chip--still">Reduced motion still</span>
+      </div>
+      <div class="ek-rsa__phase" aria-hidden="true">
+        <span class="ek-rsa__phase-tag ek-rsa__phase-tag--in">Inhale · Gaps shrink</span>
+        <span class="ek-rsa__phase-tag ek-rsa__phase-tag--out">Exhale · Gaps stretch</span>
+        <span class="ek-rsa__phase-tag ek-rsa__phase-tag--done">Gap wave = Breath wave</span>
+      </div>
+    </div>
+    <div class="ek-rsa__body">
+      <div class="ek-rsa__canvas"></div>
+      <aside class="ek-rsa__gauge" aria-hidden="true">
+        <span class="ek-rsa__gauge-k">Breath phase</span>
+        <div class="ek-rsa__lung-well">
+          <div class="ek-rsa__lung-fill"></div>
+          <div class="ek-rsa__lung-mid"></div>
+        </div>
+        <div class="ek-rsa__gauge-read">
+          <div class="ek-rsa__gword ek-rsa__gword--in"><b>Inhale</b><span>Beats speed up</span></div>
+          <div class="ek-rsa__gword ek-rsa__gword--out"><b>Exhale</b><span>Beats slow down</span></div>
+          <div class="ek-rsa__gword ek-rsa__gword--both"><b>2 peaks</b><span>= 2 breaths</span></div>
+        </div>
+      </aside>
+    </div>
+    <div class="ek-rsa__prog" aria-hidden="true"><div class="ek-rsa__prog-bar"></div></div>
+  `;
+
+  const canvasBox = root.querySelector(".ek-rsa__canvas");
+  const playhead = document.createElement("div");
+  playhead.className = "ek-rsa__playhead";
+  canvasBox.append(bgSvg, waveSvg, marksSvg, playhead);
+  container.replaceChildren(root);
+
+  const tagIn   = root.querySelector(".ek-rsa__phase-tag--in");
+  const tagOut  = root.querySelector(".ek-rsa__phase-tag--out");
+  const tagDone = root.querySelector(".ek-rsa__phase-tag--done");
+  const lungFill = root.querySelector(".ek-rsa__lung-fill");
+  const gwIn    = root.querySelector(".ek-rsa__gword--in");
+  const gwOut   = root.querySelector(".ek-rsa__gword--out");
+  const gwBoth  = root.querySelector(".ek-rsa__gword--both");
+  const progBar = root.querySelector(".ek-rsa__prog-bar");
+  const narrowMQ = window.matchMedia("(max-width: 959px)");
+
+  const clamp01 = v => (v < 0 ? 0 : v > 1 ? 1 : v);
+
+  function showCallout(el, p) {
+    const k = clamp01(p);
+    el.style.opacity = k.toFixed(3);
+    el.style.transform = `translateY(${((1 - k) * 6).toFixed(1)}px)`;
+  }
+
+  function renderStill() {
+    root.dataset.still = "1";
+    waveSvg.style.clipPath = "inset(0 0% 0 0)";
+    playhead.style.opacity = "0";
+    for (const b of beatNodes) {
+      b.g.style.opacity = "1";
+      b.g.style.transform = "scale(1)";
+    }
+    showCallout(callFast1, 1);
+    showCallout(callSlow1, 1);
+    showCallout(callFast2, 1);
+    showCallout(callSlow2, 1);
+    showCallout(callCount, 1);
+    tagIn.style.opacity = "0";
+    tagOut.style.opacity = "0";
+    tagDone.style.opacity = "1";
+    lungFill.style.transform = narrowMQ.matches ? "scaleX(0.5)" : "scaleY(0.5)";
+    gwIn.style.opacity = "0";
+    gwOut.style.opacity = "0";
+    gwBoth.style.opacity = "1";
+    progBar.style.transform = "scaleX(1)";
+  }
+
+  function renderAt(ms) {
+    root.dataset.still = "0";
+    const t = ((ms % DURATION) + DURATION) % DURATION;
+    const u = clamp01(t / PLAY_END);
+    const inHold = t >= PLAY_END;
+
+    // Composite-only clip-path reveals both breath wave and recovered wave left-to-right
+    const rightPct = (1 - (PAD_L + u * PLOT_W) / W) * 100;
+    waveSvg.style.clipPath = `inset(0 ${Math.max(0, rightPct).toFixed(2)}% 0 0)`;
+
+    // Composite-only playhead translation in % of canvas width
+    const headPct = ((PAD_L + u * PLOT_W) / W) * 100;
+    playhead.style.transform = `translateX(${headPct.toFixed(2)}%)`;
+    playhead.style.opacity = inHold ? "0" : "1";
+
+    // Beat pop-in as playhead crosses each beat
+    for (const b of beatNodes) {
+      const dt = u - b.u;
+      if (dt < 0) {
+        b.g.style.opacity = "0";
+        b.g.style.transform = "scale(0.5)";
+      } else if (dt < 0.045) {
+        const k = dt / 0.045;
+        const sc = 0.72 + 0.36 * Math.sin(k * Math.PI * 0.72);
+        b.g.style.opacity = Math.min(1, k * 2.2).toFixed(3);
+        b.g.style.transform = `scale(${sc.toFixed(3)})`;
+      } else {
+        b.g.style.opacity = "1";
+        b.g.style.transform = "scale(1)";
+      }
+    }
+
+    // Callouts appear right after each quarter completes
+    showCallout(callFast1, (u - 0.14) / 0.08);
+    showCallout(callSlow1, (u - 0.38) / 0.08);
+    showCallout(callFast2, (u - 0.64) / 0.08);
+    showCallout(callSlow2, (u - 0.88) / 0.08);
+    showCallout(callCount, (u - 0.90) / 0.08);
+
+    // Lung gauge & phase badge
+    const phaseIn = (u < 0.25) || (u >= 0.5 && u < 0.75);
+    const lvl = inHold ? 0.5 : 0.12 + 0.84 * breath(u);
+    lungFill.style.transform = narrowMQ.matches ? `scaleX(${lvl.toFixed(3)})` : `scaleY(${lvl.toFixed(3)})`;
+    gwIn.style.opacity   = (!inHold && phaseIn) ? "1" : "0";
+    gwOut.style.opacity  = (!inHold && !phaseIn) ? "1" : "0";
+    gwBoth.style.opacity = inHold ? "1" : "0";
+
+    tagIn.style.opacity   = (!inHold && phaseIn) ? "1" : "0";
+    tagOut.style.opacity  = (!inHold && !phaseIn) ? "1" : "0";
+    tagDone.style.opacity = inHold ? "1" : "0";
+
+    progBar.style.transform = `scaleX(${(t / DURATION).toFixed(4)})`;
+  }
+
+  let reduced = !!options.reduced;
+  let playing = !reduced && options.holdAtMs === undefined;
+  let curMs = options.holdAtMs !== undefined ? options.holdAtMs : 0;
+  let rafId = 0, lastTs = 0, frameCount = 0, seenFrames = 0, checks = 0;
+
+  function tick(ts) {
+    if (!playing || reduced) return;
+    frameCount++;
+    if (lastTs) curMs = (curMs + Math.min(64, ts - lastTs)) % DURATION;
+    lastTs = ts;
+    renderAt(curMs);
+    rafId = requestAnimationFrame(tick);
+  }
+
+  // Fallback for virtual-clock / non-animating capture: settle cleanly if frames stall
+  const settleTimer = setInterval(() => {
+    const alive = frameCount - seenFrames >= 3;
+    seenFrames = frameCount;
+    if (!playing || reduced || ++checks > 6) { clearInterval(settleTimer); return; }
+    if (!alive) { clearInterval(settleTimer); playing = false; cancelAnimationFrame(rafId); renderStill(); }
+  }, 500);
+
+  if (reduced) renderStill();
+  else if (options.holdAtMs !== undefined) renderAt(curMs);
+  else { renderAt(0); rafId = requestAnimationFrame(tick); }
+
+  const onResize = () => { if (reduced) renderStill(); else renderAt(curMs); };
+  narrowMQ.addEventListener("change", onResize);
+
+  return {
+    play() {
+      if (reduced) return;
+      if (!playing) { playing = true; lastTs = 0; rafId = requestAnimationFrame(tick); }
+    },
+    pause() { playing = false; cancelAnimationFrame(rafId); },
+    seek(ms) { curMs = ms; if (!reduced) renderAt(curMs); },
+    setReduced(flag) {
+      reduced = !!flag;
+      cancelAnimationFrame(rafId);
+      if (reduced) { playing = false; renderStill(); }
+      else { playing = true; lastTs = 0; renderAt(curMs); rafId = requestAnimationFrame(tick); }
+    },
+    destroy() {
+      playing = false;
+      cancelAnimationFrame(rafId);
+      clearInterval(settleTimer);
+      narrowMQ.removeEventListener("change", onResize);
+    }
+  };
+}
+/* === END LIFT: mountRsaExplainer === */
+
+(function boot() {
+  const q = new URLSearchParams(location.search);
+  const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const initReduced = q.get("motion") === "reduce" || (q.get("motion") !== "full" && mq.matches);
+  const holdParam = q.get("t");
+  const holdAtMs = holdParam !== null && holdParam !== "" && !Number.isNaN(Number(holdParam)) ? Number(holdParam) : undefined;
+  if (initReduced) document.documentElement.dataset.motion = "reduce";
+
+  const ctrl = mountRsaExplainer(document.getElementById("mount"), { reduced: initReduced, holdAtMs });
+  const btnPlay = document.getElementById("btn-play");
+  const btnStill = document.getElementById("btn-still");
+  let paused = holdAtMs !== undefined || initReduced;
+  let still = initReduced;
+
+  function syncButtons() {
+    btnPlay.textContent = paused ? "Play" : "Pause";
+    btnPlay.setAttribute("aria-pressed", String(paused));
+    btnPlay.disabled = still;
+    btnStill.setAttribute("aria-pressed", String(still));
+  }
+  btnPlay.addEventListener("click", () => {
+    paused = !paused;
+    if (paused) ctrl.pause(); else ctrl.play();
+    syncButtons();
+  });
+  btnStill.addEventListener("click", () => {
+    still = !still;
+    document.documentElement.dataset.motion = still ? "reduce" : "full";
+    paused = still;
+    ctrl.setReduced(still);
+    syncButtons();
+  });
+  syncButtons();
+  window.mountRsaExplainer = mountRsaExplainer;
+})();
+</script>
+</body>
+</html>

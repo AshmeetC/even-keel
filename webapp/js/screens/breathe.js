@@ -1,22 +1,547 @@
-// BREATHE (placeholder). The builder of this screen replaces the file; keep the default export shape.
+// BREATHE: a paced-breathing coach that checks, from heartbeat timing alone, whether you are following.
+// One engine (js/screens/breathe/engine.js), four sources: the band live through the phone, a band recording replayed,
+// a SIMULATED heart rhythm, and (experimental) a Bluetooth chest strap. Every score is the tested pacer_score from js/sb.
+//
+// URL: #/breathe?source=live|replay|sim|ble &rate=5|6|10 &speed=1|10 &rec=<index in state.recordings>
+//      &state=idle|running|locked|broken|done   running: jump in and keep going; locked, broken: held at that moment; done: the verdict
+//      &at=<seconds> (where to jump)  &hold=1 (stay put)  &follow=0|1 and &seed=<n> (simulated only)  &receipt=pacer|breath
 import { h, s } from "../ui/dom.js";
 import { fmt } from "../ui/format.js";
-import { receiptTab } from "../ui/receipt.js";
+import { heatFromRR } from "../ui/heat.js";
+import { linePath, quantile, median } from "../ui/chart.js";
+import { reveal } from "../ui/reveal.js";
+import { receiptTab, findReceipt } from "../ui/receipt.js";
+import { stamp } from "../ui/grades.js";
+import { createSession, createReplay, createSim, RR_MIN, RR_MAX, BREATH_S, BREATH_MIN_N } from "./breathe/engine.js";
+import { createLive, createStrap } from "./breathe/live.js";
+import { loadLog, saveSession, clearLog, streak, counts } from "./breathe/log.js";
+
+const RATES = [5, 6, 10], SPEEDS = [1, 10];
+const WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
+const word = n => WORDS[n] ?? fmt.int(n);
+const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
+const mmss = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
+const has = v => v !== null && v !== undefined && !Number.isNaN(v);
+const frac = v => ((v % 1) + 1) % 1;
+const SOURCE_NAME = { live: "Band, live", replay: "Band recording", sim: "Simulated", ble: "Chest strap" };
 
 export default {
   title: "Breathe",
-  // css: "css/screens/breathe.css",   // optional: loaded once, before render
+  css: "css/screens/breathe.css",
   render(root, ctx) {
-    const n = (ctx.state.recordings || []).length, t = ctx.state.thresholds;
-    root.append(
-      h("header", { class: "screen__head" },
-        h("h1", { tabindex: "-1" }, "A breathing pacer that checks you are following"),
-        h("p", {}, `It listens to heartbeat timing alone. A session is ${t.pacer_windows} windows of ${t.pacer_window_s} seconds, and at least ${t.pacer_min_pass} have to pass.`)),
-      h("div", { class: "empty" },
-        s("svg", { viewBox: "0 0 24 24", "aria-hidden": "true" }),
-        h("h2", {}, "This screen is being built"),
-        h("p", {}, `${fmt.plural(n, "band recording")} loaded and ready to replay. None was a paced session, so each should come out as not following.`),
-        h("div", { class: "claim" }, receiptTab("pacer"))));
-    root.querySelector("svg").innerHTML = '<circle cx="12" cy="12" r="2.5"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="9.5"/>';
+    const off = [];
+    const { state, query } = ctx, TH = state.thresholds;
+    const W = TH.pacer_window_s, N = TH.pacer_windows, CUT = TH.pacer_window_score, MIN = TH.pacer_min_pass, TOTAL = W * N;
+    const recs = state.recordings || [];
+    // Reduced motion is the visitor's setting or ?motion=reduce. (motion.reduced also latches when a tab loads in the background,
+    // which must not stop a breathing pacer, so this screen reads the setting itself and lets its own frame loop prove frames exist.)
+    const calm = query.motion === "reduce" || (query.motion !== "full" && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    const pop = (el, frames, opts) => (calm || !el.animate ? null : el.animate(frames, { duration: 280, easing: "cubic-bezier(0.34, 1.56, 0.64, 1)", ...opts }));
+    root.classList.add("br");
+    root.dataset.calm = calm ? "1" : "0";
+    root.style.setProperty("--n", N);
+
+    /* ---------- settings, from the URL ---------- */
+    const paced = recs.map((r, i) => i).filter(i => has(recs[i].paced_bpm));
+    const fullest = recs.map((r, i) => [i, r.beat_s.filter(t => t < TOTAL).length]).sort((a, b) => b[1] - a[1])[0];
+    const recOrder = [...paced, ...recs.map((r, i) => i).filter(i => !paced.includes(i))];      // real paced sessions are featured first
+    const strapOK = typeof navigator !== "undefined" && !!navigator.bluetooth;
+    const S = {
+      source: ["live", "replay", "sim", "ble"].includes(query.source) && (query.source !== "ble" || strapOK) && (query.source !== "replay" || recs.length) ? query.source : paced.length ? "replay" : "sim",
+      rec: recs[Number(query.rec)] && query.rec !== undefined && query.rec !== "" ? Number(query.rec) : paced.length ? paced[0] : fullest ? fullest[0] : 0,
+      rate: 6, speed: SPEEDS.includes(Number(query.speed)) ? Number(query.speed) : 1,
+      follow: query.follow !== "0", seed: Number(query.seed) || 18, script: null,
+    };
+    const pacedRate = () => (S.source === "replay" && recs[S.rec] && has(recs[S.rec].paced_bpm) ? recs[S.rec].paced_bpm : null);
+    S.rate = RATES.includes(Number(query.rate)) ? Number(query.rate) : pacedRate() || 6;
+    let userChose = !!query.source;
+    const push = () => S.source === "live" || S.source === "ble";
+
+    /* ---------- the session ---------- */
+    let session = null, feed = null, clock = 0, running = false, finished = false, held = false, watched = false;
+    let perf0 = 0, clock0 = 0, anchor = null, autoRun = false, shownRev = -1, tr = null, logNote = "";
+    const clockNow = () => (running ? Math.min(session.total + session.grace, clock0 + ((performance.now() - perf0) / 1000) * S.speed) : clock);
+
+    function fresh() {
+      session = createSession({ rate: S.rate, windowS: W, nWindows: N, threshold: CUT, minPass: MIN, grace: push() ? 2.5 : 0 });
+      feed = S.source === "replay" && recs[S.rec] ? createReplay(recs[S.rec]) : S.source === "sim" ? createSim({ rate: S.rate, seed: S.seed, follow: S.follow, script: S.script }) : null;
+      clock = 0; running = false; finished = false; held = false; watched = false; anchor = null; shownRev = -1;
+    }
+    function seek(t) {
+      if (!feed) return;
+      t = Math.max(0, Math.min(TOTAL, t));
+      for (const b of feed.pull(t)) session.add(b.t, b.rr);
+      session.advance(t); clock = t;
+      if (t >= TOTAL) finished = true; else held = t > 0;
+    }
+    /** Where a held picture of "locked" or "broken" sits for this source and rate: found by running the same beats through a scratch session. */
+    function momentFor(kind) {
+      if (!feed) return 0;
+      const scratch = createSession({ rate: S.rate, windowS: W, nWindows: N, threshold: CUT, minPass: MIN });
+      const f = S.source === "replay" ? createReplay(recs[S.rec]) : createSim({ rate: S.rate, seed: S.seed, follow: S.follow, script: S.script });
+      for (const b of f.pull(TOTAL)) scratch.add(b.t, b.rr);
+      scratch.advance(TOTAL);
+      const ws = scratch.windows.map(w => w.passed);
+      let k = -1;
+      if (kind === "locked") { const hits = ws.map((p, i) => (p ? i : -1)).filter(i => i >= 0 && i < N - 1); k = hits.length ? hits[Math.min(hits.length, Math.ceil(N / 2)) - 1] : -1; }
+      else { k = ws.findIndex((p, i) => !p && ws.slice(0, i).some(Boolean)); if (k >= 0 && k + 1 < N - 1 && !ws[k + 1]) k++; }
+      return k < 0 ? W * 1.45 : Math.min(TOTAL - 1, (k + 1) * W + W * 0.45);
+    }
+
+    /* =====================================================================================
+       THE WATER: the pacer. One blue field, ripples cut square by its edge.
+       ===================================================================================== */
+    const disc = h("div", { class: "br-disc" }, h("i", {}));
+    const ripples = [0, 1, 2].map(() => h("i", { class: "br-ripple" }));
+    const cueWord = h("span", { class: "br-cue__word" }, "In"), cueCount = h("span", { class: "br-cue__count num" }, "");
+    const clockEl = h("b", { class: "br-time__now num" }, "0:00");
+    const tag = h("span", { class: "chip" }, "");
+    const go = h("button", { class: "br-go", type: "button" }, "Start");
+    const water = h("div", { class: "br-water", dataset: { lock: "0" } },
+      h("div", { class: "br-water__rings", "aria-hidden": "true" }, [1.3, 1.72, 2.2, 2.75].map(k => h("i", { class: "br-still", style: { "--k": k } })), ripples, disc),
+      h("div", { class: "br-water__top" }, tag, h("p", { class: "br-time" }, clockEl, h("span", {}, ` of ${mmss(TOTAL)}`))),
+      h("p", { class: "br-cue", "aria-hidden": "true" }, cueWord, cueCount),
+      go);
+    let shownCue = "", shownCount = "", shownSec = -1;
+    function paintPacer(t) {
+      const T = 60 / S.rate, ph = frac(t / T), fast = running && S.speed > 1;
+      if (!calm && !fast) {
+        disc.style.transform = `scale(${(0.42 + 0.58 * (1 - Math.cos(2 * Math.PI * ph)) / 2).toFixed(4)})`;
+        ripples.forEach((el, k) => {        // one ring leaves the disc at the top of each breath in, and takes three breaths to cross the field
+          const p = frac((t - T / 2) / (3 * T) + k / 3);
+          el.style.transform = `scale(${(0.36 + 0.64 * p).toFixed(4)})`;
+          el.style.opacity = t < T / 2 && k === 0 ? "0" : (Math.pow(1 - p, 1.4)).toFixed(3);
+        });
+      }
+      water.dataset.pose = calm ? "still" : fast ? "fast" : "breathing";
+      const cue = fast ? `${S.speed}×` : ph < 0.5 ? "In" : "Out", left = (ph < 0.5 ? 0.5 - ph : 1 - ph) * T;
+      const count = fast ? "" : String(Math.max(1, Math.ceil(left - 1e-6)));
+      if (cue !== shownCue) { shownCue = cue; cueWord.textContent = cue; }
+      if (count !== shownCount) { shownCount = count; cueCount.textContent = count; }
+    }
+    function paintClock() {
+      const sec = Math.floor(Math.min(clock, TOTAL));
+      if (sec !== shownSec) { shownSec = sec; clockEl.textContent = mmss(sec); }
+    }
+
+    /* =====================================================================================
+       THE TAPE: beat-to-beat intervals as they arrive, the pacer's rhythm behind them, one column per window
+       ===================================================================================== */
+    const traceSvg = h("div", { class: "br-trace__svg" }), cursor = h("i", { class: "br-cursor", "aria-hidden": "true" });
+    const trace = h("div", { class: "br-trace chart", role: "img", "aria-label": "Beat-to-beat intervals across the session." }, traceSvg, cursor);
+    const wins = Array.from({ length: N }, (_, k) => {
+      const fill = h("em", { class: "br-win__fill", "aria-hidden": "true" }), wordEl = h("span", { class: "br-win__word" }, ""), score = h("i", { class: "br-win__score" }, "");
+      return { fill, wordEl, score, el: h("li", { class: "br-win", dataset: { s: "open" } }, fill, h("b", { class: "num" }, String(k + 1)), wordEl, score) };
+    });
+    const winTable = h("tbody", {});
+    const tapeNote = h("figcaption", { class: "micro br-tape__note" }, "");
+
+    function buildTrace(width) {
+      const H = Math.round(traceSvg.clientHeight) || 200, narrow = width < 520, m = { l: narrow ? 6 : 50, r: 3, t: 5, b: 24 }, plotH = H - m.t - m.b;
+      const x = t => m.l + (t / TOTAL) * (width - m.l - m.r);
+      const svg = s("svg", { width, height: H, viewBox: `0 0 ${width} ${H}`, "aria-hidden": "true" });
+      const T = 60 / S.rate, mid = m.t + plotH / 2, amp = plotH * 0.3, th = Math.max(10, plotH * 0.09);
+      const wave = t => mid + amp * Math.cos((2 * Math.PI * t) / T);       // up is breathing in
+      const cols = [], ribs = [];
+      for (let k = 0; k < N; k++) {
+        const col = s("rect", { class: "br-col", x: x(k * W), y: m.t, width: x((k + 1) * W) - x(k * W), height: plotH });
+        const up = [], dn = [];
+        for (let t = k * W; t <= (k + 1) * W + 1e-9; t += 0.25) { up.push([x(t), wave(t) - th / 2]); dn.push([x(t), wave(t) + th / 2]); }
+        const rib = s("path", { class: "br-rib", d: linePath(up) + dn.reverse().map(([px, py]) => `L${px.toFixed(2)} ${py.toFixed(2)}`).join("") + "Z" });
+        cols.push(col); ribs.push(rib);
+      }
+      svg.append(...cols, ...ribs);
+      for (let k = 1; k < N; k++) svg.append(s("line", { class: "br-rule", x1: x(k * W), x2: x(k * W), y1: m.t, y2: m.t + plotH }));
+      svg.append(s("rect", { class: "br-frame", x: m.l, y: m.t, width: width - m.l - m.r, height: plotH }));
+      for (let k = 0; k <= N; k++) svg.append(s("text", { class: "chart__tick", x: x(k * W), y: H - 6, "text-anchor": k === 0 ? "start" : k === N ? "end" : "middle" }, mmss(k * W)));
+      const top = s("text", { class: "chart__tick", x: m.l - 8, y: m.t + 12, "text-anchor": "end" }, ""), bot = s("text", { class: "chart__tick", x: m.l - 8, y: m.t + plotH - 3, "text-anchor": "end" }, "");
+      if (!narrow) svg.append(top, bot, s("text", { class: "chart__label", x: m.l - 8, y: m.t + 28, "text-anchor": "end" }, "faster"), s("text", { class: "chart__label", x: m.l - 8, y: m.t + plotH - 19, "text-anchor": "end" }, "slower"));
+      const line = s("path", { class: "br-line" }), head = s("circle", { class: "br-head", r: narrow ? 5.5 : 7.5, visibility: "hidden" });
+      svg.append(line, head);
+      return { svg, x, m, plotH, cols, ribs, line, head, top, bot, width, height: H };
+    }
+    function paintTrace() {
+      if (!tr) return;
+      const bs = session.beats, vals = bs.filter(b => b.rr >= RR_MIN && b.rr <= RR_MAX).map(b => b.rr);
+      const med = vals.length ? median(vals) : 950, span = vals.length ? Math.max(110, 1.35 * Math.max(quantile(vals, 0.97) - med, med - quantile(vals, 0.03))) : 150;
+      const y = rr => tr.m.t + Math.min(1, Math.max(0, (rr - (med - span)) / (2 * span))) * tr.plotH;     // short intervals (a faster heart) at the top
+      const pts = []; let prev = null, last = null;
+      for (const b of bs) {
+        if (b.rr < RR_MIN || b.rr > RR_MAX) { prev = null; pts.push([0, null]); continue; }
+        if (prev && b.t - prev.t > Math.max(2.5, (2.2 * b.rr) / 1000)) pts.push([0, null]);           // a gap in the beats stays a gap on the paper
+        pts.push([tr.x(b.t), y(b.rr)]); prev = b; last = b;
+      }
+      tr.line.setAttribute("d", linePath(pts));
+      if (last) { tr.head.setAttribute("cx", tr.x(last.t)); tr.head.setAttribute("cy", y(last.rr)); tr.head.style.fill = heatFromRR(last.rr); tr.head.setAttribute("visibility", "visible"); }
+      else tr.head.setAttribute("visibility", "hidden");
+      tr.top.textContent = vals.length ? `${fmt.num(med - span)} ms` : ""; tr.bot.textContent = vals.length ? `${fmt.num(med + span)} ms` : "";
+      session.windows.forEach((w, k) => { const st = w ? (w.passed ? "pass" : "miss") : "open"; tr.cols[k].dataset.s = st; tr.ribs[k].dataset.s = st; });
+    }
+    function paintCursor() {
+      if (!tr) return;
+      const started = clock > 0 && !finished, t = Math.min(clock, TOTAL);
+      cursor.style.transform = `translateX(${tr.x(t).toFixed(1)}px)`;
+      cursor.style.opacity = started ? "1" : "0";
+      const k = Math.min(N - 1, Math.floor(t / W));
+      wins.forEach((w, i) => { if (i === k && started && !session.windows[i]) w.fill.style.transform = `scaleX(${((t - k * W) / W).toFixed(4)})`; });
+    }
+    function paintWins(sealed = []) {
+      const started = clock > 0 && !finished, open = Math.min(N - 1, Math.floor(Math.min(clock, TOTAL) / W));
+      wins.forEach((w, k) => {
+        const r = session.windows[k], st = r ? (r.passed ? "pass" : "miss") : started && k === open ? "live" : "open";
+        w.el.dataset.s = st;
+        w.wordEl.textContent = st === "pass" ? "Followed" : st === "miss" ? "Missed" : st === "live" ? "Open" : "";
+        w.score.textContent = r ? (r.n < 6 ? "few beats" : fmt.num(r.score, 2)) : "";
+        w.el.setAttribute("aria-label", `Window ${k + 1}: ${r ? (r.passed ? "followed" : "missed") + (r.n < 6 ? ", too few beats to score" : `, score ${fmt.num(r.score, 2)}`) : st === "live" ? "open now" : "not reached"}.`);
+        if (st !== "live") w.fill.style.transform = "";
+        if (sealed.includes(k)) pop(w.el, [{ transform: "scale(1.14)" }, { transform: "none" }], { duration: 260 });
+      });
+      winTable.replaceChildren(...session.windows.map((r, k) => h("tr", {}, h("th", {}, `Window ${k + 1}`), h("td", {}, r ? (r.passed ? "followed" : "missed") : "not finished"), h("td", {}, r && r.n >= 6 ? fmt.num(r.score, 2) : "no score"))));
+      const sm = session.summary(), roll = session.rolling;
+      trace.setAttribute("aria-label", `Beat-to-beat intervals across a session of ${N} windows of ${W} seconds, with the pacer's rhythm behind. ${fmt.plural(session.beats.length, "beat")} so far. ${sm.nPass} of ${sm.nDone} finished windows followed the pacer.`);
+      tapeNote.textContent = `A window passes when its score is above ${fmt.num(CUT, 2)}.` + (roll && !finished && clock > 0 ? ` Last ${W} seconds: ${fmt.num(roll.score, 2)}.` : " The band behind the line is the pacer: up is breathing in.");
+    }
+
+    /* =====================================================================================
+       THE VERDICT
+       ===================================================================================== */
+    const vNum = h("span", { class: "num br-verdict__num" }, "0"), vOf = h("p", { class: "br-verdict__of" }, "");
+    const vWord = h("p", { class: "br-verdict__word" }, ""), vLine = h("p", { class: "br-verdict__line" }, ""), vTag = h("span", { class: "chip chip--sim" }, "");
+    const calmLine = h("p", { class: "br-verdict__calm" }, "Not yet tried on a paced session recorded with this band.");
+    const verdict = h("div", { class: "br-verdict", role: "status", dataset: { tone: "idle" } },
+      h("div", { class: "br-verdict__count" }, vNum, vOf),
+      h("div", { class: "br-verdict__say" }, vWord),
+      h("div", { class: "br-verdict__words" }, vTag, vLine, h("div", { class: "claim" }, calmLine, receiptTab("pacer"))));
+    let shownWord = "";
+    function sourceLabel() {
+      if (S.source === "sim") return "Simulated";
+      if (S.source === "replay") return has(recs[S.rec]?.paced_bpm) ? "Replay, paced recording" : "Replay, unpaced recording";
+      return S.source === "live" ? "Band, live" : "Chest strap";
+    }
+    function paintVerdict(landing = false) {
+      const sm = session.summary(), started = clock > 0 || running, rec = recs[S.rec];
+      let text, tone = "idle", line;
+      if (!started) {
+        text = `${cap(word(N))} windows. ${cap(word(MIN))} must follow.`;
+        line = S.source === "sim" ? "A simulated heart rhythm, not a person. Start it, then switch between following and off-pace and watch the check answer."
+          : S.source === "replay" ? (has(rec?.paced_bpm) ? `A real session from the band, paced at ${fmt.num(rec.paced_bpm)} breaths a minute.` : "A real recording from the band. Nobody was following a pacer when it was made, so the honest answer is not following.")
+          : S.source === "live" ? "The band's own beats, sent through the phone. Start when they are arriving, then breathe with the water."
+          : "A chest strap's beats over Bluetooth. Connect it, start, then breathe with the water.";
+      } else if (sm.complete || finished) {
+        tone = sm.following ? "yes" : "no"; text = sm.following ? "Following." : "Not following.";
+        line = `In ${sm.nPass} of ${N} windows the heartbeat rose and fell at the pacer's rate. ` + (sm.following ? `The check asks for ${MIN}.` : `The check asks for ${MIN}, and it cannot tell half-hearted following from none.`)
+          + (S.source === "replay" && !has(rec?.paced_bpm) ? " This recording was not a paced session, so that is the expected answer." : "");
+      } else {
+        const openNo = Math.min(N, sm.nDone + 1);
+        if (sm.phase === "listening") { text = "Listening."; line = `Window 1 of ${N} is open. It closes at ${mmss(W)}.`; }
+        else if (sm.phase === "locked") {
+          tone = sm.out ? "no" : "yes"; text = sm.nPass === sm.nDone ? "In step so far." : "In step again.";
+          line = `Window ${sm.nDone} followed the pacer. ${sm.nPass} of ${sm.nDone} so far; ${sm.following ? "that is already enough." : sm.out ? `${MIN} can no longer be reached.` : `${MIN} are needed.`}`;
+        }
+        else if (sm.phase === "broken") { tone = "no"; text = "Lost the rhythm."; line = `Window ${sm.nDone} did not follow the pacer. ${sm.nPass} of ${sm.nDone} so far; ${sm.following ? "the earlier ones are already enough." : sm.out ? `${MIN} can no longer be reached.` : `${MIN} are needed.`}`; }
+        else { tone = "no"; text = "Not following yet."; line = `No window has followed the pacer so far. Window ${openNo} of ${N} is open.`; }
+        if (held) line += " Held here for a look: press resume.";
+      }
+      vNum.textContent = fmt.int(sm.nPass);
+      vOf.textContent = `of ${N} windows followed`;
+      vLine.textContent = line;
+      vTag.textContent = sourceLabel(); vTag.hidden = !(S.source === "sim" || S.source === "replay");
+      verdict.dataset.tone = tone;
+      if (text !== shownWord) {
+        shownWord = text; vWord.replaceChildren(...text.split(/(?<=\.)\s+/).map(part => h("span", {}, part)));
+        if (landing) pop(vWord, [{ transform: "scale(1.45) rotate(-2deg)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 300 });
+      }
+      const lock = started && (finished ? sm.following : session.rolling ? session.rolling.passed : !!(sm.last && sm.last.passed));
+      water.dataset.lock = lock ? "1" : "0";
+    }
+
+    /* =====================================================================================
+       CONTROLS and the four sources
+       ===================================================================================== */
+    function seg(name, label, options, value, onPick) {
+      const inputs = [];
+      const el = h("fieldset", { class: "br-seg", dataset: { seg: name } }, h("legend", {}, label),
+        h("div", { class: "br-seg__row" }, options.map(o => {
+          const input = h("input", { type: "radio", name: `br-${name}`, value: String(o.value), checked: String(o.value) === String(value), onchange: () => onPick(o.value) });
+          inputs.push(input);
+          return h("label", { class: "br-seg__opt" }, input, h("span", {}, o.label));
+        })));
+      return { el, set(v) { for (const i of inputs) i.checked = i.value === String(v); }, disable(v, yes) { for (const i of inputs) if (v === null || i.value === String(v)) i.disabled = yes; } };
+    }
+    const sourceSeg = seg("source", "Heart rhythm from", [["live", "Band live"], ["replay", "Recording"], ["sim", "Simulated"], ...(strapOK ? [["ble", "Strap"]] : [])]
+      .filter(([v]) => v !== "replay" || recs.length).map(([value, label]) => ({ value, label })), S.source, v => { userChose = true; setSource(v); });
+    const rateSeg = seg("rate", "Breaths a minute", RATES.map(r => ({ value: r, label: fmt.num(r) })), S.rate, v => { S.rate = Number(v); ctx.setQuery({ rate: String(S.rate), state: null, at: null }); restart(); });
+    const speedSeg = seg("speed", "Speed", SPEEDS.map(v => ({ value: v, label: `${v}×` })), S.speed, v => {
+      const t = clockNow(); S.speed = Number(v); if (running) { clock0 = t; perf0 = performance.now(); }
+      ctx.setQuery({ speed: S.speed === 1 ? null : String(S.speed) }); paintPacer(clock);
+    });
+    const followSeg = seg("follow", "Simulated breathing", [{ value: 1, label: "Follows the pacer" }, { value: 0, label: "Off-pace" }], S.follow ? 1 : 0, v => {
+      S.follow = Number(v) === 1; S.script = null; if (feed && feed.kind === "sim") feed.setFollow(S.follow);
+      ctx.setQuery({ follow: S.follow ? null : "0" });
+    });
+    const recLabel = i => { const r = recs[i]; return `${fmt.stamp(r.t_ms)}, ${fmt.num(Math.min(r.dur_s, TOTAL))} s, ${has(r.paced_bpm) ? `paced at ${fmt.num(r.paced_bpm)}` : "unpaced"}`; };
+    const recPick = h("select", { class: "br-select", id: "br-rec", onchange: e => { S.rec = Number(e.target.value); const p = pacedRate(); if (p) { S.rate = p; rateSeg.set(p); } ctx.setQuery({ rec: String(S.rec), rate: String(S.rate), state: null, at: null }); restart(); } },
+      recOrder.map(i => h("option", { value: String(i), selected: i === S.rec }, recLabel(i))));
+    const srcStatus = h("p", { class: "br-src__status", role: "status" }, ""), srcExtra = h("div", { class: "br-src__extra" });
+    const strapBtn = h("button", { class: "btn btn--quiet", type: "button", onclick: () => strap && strap.connect() }, "Connect a strap");
+
+    const live = createLive({ onBeats: beats => onPush("live", beats), onChange: onLiveChange });
+    const strap = strapOK ? createStrap({ onBeats: beats => onPush("ble", beats), onChange: () => { paintSource(); paintGo(); } }) : null;
+    off.push(() => live.stop(), () => strap && strap.stop());
+    const flowing = () => (S.source === "live" ? live.state.available === true && live.state.lastBeatAt > 0 && performance.now() - live.state.lastBeatAt < 4000
+      : S.source === "ble" ? !!strap && strap.state.status === "live" && strap.state.lastBeatAt > 0 && performance.now() - strap.state.lastBeatAt < 4000 : true);
+    function onPush(kind, beats) {
+      if (S.source !== kind || !running || !beats.length) return;
+      if (anchor === null) anchor = beats[beats.length - 1].t_ms - clockNow() * 1000;      // the newest beat of the first batch is "now"; the sender's clock is never compared with this one
+      for (const b of beats) session.add((b.t_ms - anchor) / 1000, b.rr_ms);
+    }
+    function onLiveChange(st) {
+      // when the band's beats are really arriving and nobody has chosen otherwise, the band is the source
+      if (!userChose && S.source !== "live" && !running && clock === 0 && st.available && (st.connected || (st.lastBeatAt > 0 && performance.now() - st.lastBeatAt < 4000))) return setSource("live");
+      if (S.source === "live") { paintSource(); paintGo(); }
+    }
+    function paintSource() {
+      const kids = [];
+      let text = "";
+      if (S.source === "live") {
+        const st = live.state, quiet = st.lastBeatAt ? Math.round((performance.now() - st.lastBeatAt) / 1000) : null;
+        text = st.available === null ? "Looking for the live relay on this server."
+          : st.available === false ? "The live relay is not running on this server, so the band cannot be heard here yet. A recording or the simulated rhythm still works."
+          : quiet !== null && quiet < 4 ? `Live. Beats are arriving from the band${has(st.hr) ? `, near ${fmt.num(st.hr)} beats a minute` : ""}.${st.worn === false ? " The band reports it is not on the wrist." : ""}`
+          : quiet !== null ? `Stalled for ${fmt.plural(quiet, "second")}. No beats since then; the line leaves a gap.`
+          : st.connected ? "The phone is connected. Waiting for its first beats." : "Waiting for the phone. Open the Sensor Bio phone app next to the band and start its live stream.";
+        if (st.available && has(st.pacerBpm) && Number(st.pacerBpm) !== S.rate) text += ` The phone's own pacer is set to ${fmt.num(st.pacerBpm)} a minute; this screen is checking against ${fmt.num(S.rate)}.`;
+      } else if (S.source === "replay") {
+        const r = recs[S.rec];
+        kids.push(h("label", { class: "br-src__label", for: "br-rec" }, "Recording"), recPick);
+        text = r ? (has(r.paced_bpm) ? `A real paced session from the band: ${fmt.plural(r.rr_ms.length, "beat")}.` : `An unpaced recording from the band: ${fmt.plural(r.rr_ms.length, "beat")} over ${fmt.num(r.dur_s)} seconds. Nobody was following a pacer.`) : "No recordings in this snapshot.";
+      } else if (S.source === "sim") {
+        kids.push(followSeg.el);
+        text = "SIMULATED. These intervals are generated in the browser; the scoring is the real check.";
+      } else if (strap) {
+        const st = strap.state, quiet = st.lastBeatAt ? Math.round((performance.now() - st.lastBeatAt) / 1000) : null;
+        strapBtn.textContent = st.status === "live" ? "Connect another" : "Connect a strap";
+        kids.push(strapBtn);
+        text = st.status === "asking" ? "Choose the strap in the browser's list."
+          : st.status === "connecting" ? `Connecting to ${st.name}.`
+          : st.status === "live" ? (st.hasRR === false ? `${st.name} is sending heart rate but no beat intervals, so there is nothing to check.` : quiet !== null && quiet < 4 ? `Live from ${st.name}${has(st.hr) ? `, near ${fmt.num(st.hr)} beats a minute` : ""}.` : quiet !== null ? `Stalled for ${fmt.plural(quiet, "second")}.` : `${st.name} is connected. Waiting for its first beats.`)
+          : st.status === "lost" ? "The strap disconnected." : st.status === "failed" ? `The strap did not connect. ${st.error || ""}` : "Experimental. Any strap with the standard Heart Rate service that sends beat intervals.";
+      }
+      if (srcStatus.textContent !== text) srcStatus.textContent = text;
+      if (srcExtra.dataset.for !== S.source) { srcExtra.dataset.for = S.source; srcExtra.replaceChildren(...kids); }
+      speedSeg.disable(null, push());
+      if (S.source === "sim" && feed && feed.kind === "sim") followSeg.set(feed.follow ? 1 : 0);
+    }
+    function paintGo() {
+      let label = "Start", disabled = false;
+      if (running) label = "Stop";
+      else if (finished) label = "Again";
+      else if (held) label = "Resume";
+      else if (push() && !flowing()) { label = S.source === "live" ? "Waiting for beats" : "Connect first"; disabled = true; }
+      else if (S.source === "replay" && !recs[S.rec]) { label = "No recording"; disabled = true; }
+      go.textContent = label; go.disabled = disabled; go.dataset.act = running ? "stop" : "start";
+      tag.textContent = S.source === "sim" ? "Simulated" : S.source === "replay" ? "Replay" : S.source === "live" ? "Band, live" : "Chest strap";
+      tag.className = "chip" + (S.source === "sim" || S.source === "replay" ? " chip--sim" : "");
+    }
+    function paintAll(sealed = []) { shownRev = session.rev; paintTrace(); paintWins(sealed); paintVerdict(); paintCursor(); paintClock(); paintGo(); paintSource(); paintBreath(); }
+
+    function setSource(v) {
+      S.source = v; S.script = null; sourceSeg.set(v);
+      if (push() && S.speed !== 1) { S.speed = 1; speedSeg.set(1); }
+      const p = pacedRate(); if (p) { S.rate = p; rateSeg.set(p); }
+      ctx.setQuery({ source: v, state: null, at: null, speed: S.speed === 1 ? null : String(S.speed), rate: String(S.rate) });
+      restart();
+    }
+    function restart() { fresh(); tr = null; drawTrace(); paintAll(); paintPacer(0); }
+    function start() {
+      if (running) return;
+      if (finished) { fresh(); watched = true; }
+      else if (!held) watched = true;
+      held = false; running = true; clock0 = clock; perf0 = performance.now(); idle0 = null;
+      ctx.setQuery({ state: null, at: null, hold: null });
+      paintAll();
+    }
+    function stop() { ctx.setQuery({ state: null, at: null, hold: null }); restart(); }
+    function finish() {
+      running = false; finished = true; clock = TOTAL;
+      const sm = session.summary();
+      if (watched) {
+        const saved = saveSession({ when: Date.now(), source: S.source, simulated: S.source === "sim", rate: S.rate, passed: sm.nPass, windows: N, min_pass: MIN, following: sm.following, speed: S.speed, rec_t_ms: S.source === "replay" && recs[S.rec] ? recs[S.rec].t_ms : null });
+        logNote = saved ? "" : "This browser would not store the session, so it is not in the log.";
+        paintLog();
+      }
+      paintAll();
+      pop(water, [{ transform: "translate(3px, 3px)" }, { transform: "none" }], { duration: 220 });
+    }
+    go.addEventListener("click", () => (running ? stop() : start()));
+
+    /* ---------- the one frame loop. It only starts moving things once frames are really being drawn. ---------- */
+    let raf = 0, alive = false, quick = 0, lastFrame = 0, idle0 = null;
+    function frame(now) {
+      raf = requestAnimationFrame(frame);
+      if (!alive) { quick = now - lastFrame < 120 ? quick + 1 : 0; lastFrame = now; if (quick < 10) return; alive = true; if (autoRun) { autoRun = false; start(); } }
+      if (running) {
+        clock = clockNow();
+        if (feed) for (const b of feed.pull(clock)) session.add(b.t, b.rr);
+        const sealed = session.advance(clock);
+        if (session.rev !== shownRev) { shownRev = session.rev; paintTrace(); paintWins(sealed); paintVerdict(sealed.length > 0); paintBreath(); if (S.source === "sim") followSeg.set(feed.follow ? 1 : 0); }
+        paintPacer(clock); paintCursor(); paintClock();
+        if (clock >= session.total + session.grace) finish();
+      } else {
+        if (idle0 === null) idle0 = now;
+        paintPacer((now - idle0) / 1000);        // at rest the water keeps breathing, so anyone can settle into the rhythm before starting
+      }
+    }
+    const beat = setInterval(() => { if (push()) { paintSource(); paintGo(); } }, 1000);       // "stalled for n seconds" has to count
+    off.push(() => { cancelAnimationFrame(raf); clearInterval(beat); });
+
+    /* =====================================================================================
+       PROOF: the pacer check's receipt, in numbers from evidence.json
+       ===================================================================================== */
+    function proof() {
+      const rec = findReceipt("pacer"), e = rec ? rec.entry : null, nums = e ? e.numbers || [] : [];
+      const pick = re => nums.find(n => re.test(n.metric)) || null, fin = n => (n && n.final && typeof n.final === "object" ? n.final : null);
+      const sens = pick(/^sensitivity_w30/), wrong = pick(/^wrong_rate_flag_fraction_w30/), slow = pick(/^slow_rhythm_flag_fraction_w30/);
+      const fs = fin(sens), fw = fin(wrong), fl = fin(slow), pct = v => fmt.num(v * 100);
+      const held = stamp("pacer"); held.classList.add("br-slip__stamp");
+      const row = (k, v) => h("span", { class: "br-slip__row" }, h("span", {}, k), h("span", {}, v));
+      const block = h("div", { class: "br-proof__block reveal" },
+        h("span", { class: "num br-proof__num" }, fs ? pct(fs.value) : "n/a", fs && h("span", { class: "unit" }, "%")),
+        h("p", {}, fs ? `of ${W}-second paced windows were recognized on the one-time final test (95% interval ${pct(fs.ci95[0])} to ${pct(fs.ci95[1])}%).` : "No sealed result is loaded for this check."),
+        sens && h("p", { class: "br-proof__who" }, sens.people));
+      off.push(reveal(block, { threshold: 0.3 }));
+      const slip = h("div", { class: "br-slip", role: "group", "aria-label": "Pacer check, short receipt" },
+        h("div", { class: "br-slip__paper" },
+          h("span", { class: "br-slip__row br-slip__row--head" }, h("b", {}, "Even Keel"), h("span", {}, "pacer check")),
+          sens && row("tested on", sens.people),
+          fs && row("paced, recognized", fmt.interval(fs.value, fs.ci95[0], fs.ci95[1])),
+          fw && row("off-pace, passed anyway", fmt.interval(fw.value, fw.ci95[0], fw.ci95[1])),
+          fl && row("natural slow rhythm, passed", fmt.interval(fl.value, fl.ci95[0], fl.ci95[1])),
+          row("window, pass line", `${W} s, ${fmt.num(CUT, 3)}`),
+          row("on this band, paced", "not yet tried"),
+          h("span", { class: "br-slip__foot" }, held, h("span", {}, "One-time final test. Value [95% interval over people]."))));
+      return h("section", { class: "section br-proof" },
+        h("div", { class: "br-head" },
+          h("h2", {}, "The check, on people it had never seen"),
+          h("p", { class: "section__lede" }, e && e.slide && e.slide !== "-" ? e.slide.replace(/recognis/g, "recogniz") : "The check was frozen before it met the sealed data.")),
+        h("div", { class: "br-proof__grid" },
+          block, slip,
+          h("div", { class: "br-proof__words" },
+            h("h3", {}, "Not yet tried on a paced session recorded with this band."),
+            h("p", {}, fl ? `Every paced example so far comes from one public study. It also passes about ${pct(fl.value)}% of people whose heart rhythm naturally rises and falls near six times a minute, and it cannot grade half-hearted following.` : (e ? e.caveat : "")),
+            h("div", { class: "claim" }, h("p", { class: "small" }, "The full receipt has every number and what the check never claims."), receiptTab("pacer")))));
+    }
+
+    /* =====================================================================================
+       BREATHING RATE, from heartbeat alone: a quiet second reading, one per 45 seconds
+       ===================================================================================== */
+    const bRec = findReceipt("breath"), bNums = bRec ? bRec.entry.numbers || [] : [];
+    const bSlow = bNums.find(n => /^mae_slow \(/.test(n.metric)) || null, bAll = bNums.find(n => /^mae_all/.test(n.metric)) || null;
+    const bNum = h("span", { class: "num br-breath__num" }, "--"), bSay = h("p", { class: "br-breath__say" }, "");
+    const stretches = Array.from({ length: Math.floor(TOTAL / BREATH_S) }, (_, i) => {
+      const val = h("b", { class: "num" }, "--"), note = h("i", {}, "");
+      return { val, note, el: h("li", { class: "br-stretch", dataset: { s: "open" } }, h("span", { class: "br-stretch__when" }, `${mmss(i * BREATH_S)} to ${mmss((i + 1) * BREATH_S)}`), val, note) };
+    });
+    const bStrip = h("ol", { class: "br-stretches", style: { "--stretches": stretches.length }, "aria-label": `Breathing rate for each ${BREATH_S}-second stretch of the session` }, stretches.map(c => c.el));
+    function paintBreath() {
+      let last = null, done = 0;
+      session.breaths.forEach((b, i) => {
+        const c = stretches[i]; if (!c) return;
+        const st = !b ? "open" : has(b.value) ? "read" : "none";
+        if (b) done++; if (b && has(b.value)) last = { ...b, i };
+        c.el.dataset.s = st;
+        c.val.textContent = st === "read" ? fmt.num(b.value, 1) : "--";
+        c.note.textContent = st === "read" ? "breaths a minute" : st === "none" ? `no reading: ${fmt.plural(b.n, "clean beat")}, ${BREATH_MIN_N} needed` : "not reached";
+      });
+      bNum.textContent = last ? fmt.num(last.value, 1) : "--";
+      bSay.textContent = last ? `breaths a minute, read from heartbeat timing in the latest finished stretch. The pacer is at ${fmt.num(S.rate)}.`
+        : done ? `No reading from ${fmt.plural(done, "finished stretch", "finished stretches")}: too few clean beats in each.`
+        : `No reading yet. One arrives every ${BREATH_S} seconds of a session.`;
+    }
+    const fin = n => (n && n.final && typeof n.final === "object" ? n.final : null), bs = fin(bSlow), ba = fin(bAll);
+    const breathSec = h("section", { class: "section br-breath" },
+      h("div", { class: "br-head" },
+        h("h2", {}, "Breathing rate, from heartbeat alone"),
+        h("p", { class: "section__lede" }, `No microphone, no chest band. Every ${BREATH_S} seconds of beats gives one reading, and it should sit near the pacer when you are following.`)),
+      h("div", { class: "br-breath__row" }, h("div", { class: "br-breath__read" }, bNum, bSay), bStrip),
+      h("div", { class: "claim br-breath__claim" },
+        h("p", { class: "small" }, bs && ba
+          ? `On public recordings from people it had never seen, it was off by ${fmt.num(bs.value, 1)} breaths a minute at slow rates (95% interval ${fmt.num(bs.ci95[0], 1)} to ${fmt.num(bs.ci95[1], 1)}) and ${fmt.num(ba.value, 1)} across all rates (${fmt.num(ba.ci95[0], 1)} to ${fmt.num(ba.ci95[1], 1)}). It has never been checked against a reference on the band.`
+          : "Tested on public recordings, not on the band."),
+        receiptTab("breath")));
+
+    /* =====================================================================================
+       SESSION LOG: kept in this browser, printed as a till roll
+       ===================================================================================== */
+    const lNum = h("span", { class: "num br-log__num" }, "0"), lSay = h("p", {}, ""), lRoll = h("ol", { class: "br-log__rows" }), lNote = h("p", { class: "micro br-log__note", role: "status" }, "");
+    const lClear = h("button", { class: "btn btn--quiet br-log__clear", type: "button" }, "Clear the log");
+    let armed = 0;
+    lClear.addEventListener("click", () => {
+      if (!armed) { lClear.textContent = "Tap again to erase it"; armed = setTimeout(() => { armed = 0; lClear.textContent = "Clear the log"; }, 4000); return; }
+      clearTimeout(armed); armed = 0; lClear.textContent = "Clear the log";
+      logNote = clearLog() ? "" : "This browser would not clear its storage."; paintLog();
+    });
+    off.push(() => clearTimeout(armed));
+    function paintLog() {
+      const log = loadLog(), n = streak(log), liveN = log.filter(counts).length, SHOW = 10;
+      lNum.textContent = fmt.int(n);
+      lSay.textContent = `${n === 1 ? "live session" : "live sessions"} in a row that the check confirmed`;
+      lRoll.replaceChildren(...(log.length ? log.slice(-SHOW).reverse().map(e => h("li", { class: "br-log__row", dataset: { yes: e.following ? "1" : "0" } },
+        h("span", { class: "br-log__when" }, fmt.stamp(e.when)),
+        h("span", { class: "br-log__what" }, e.simulated ? h("span", { class: "chip chip--sim" }, "Simulated") : e.source === "replay" ? h("span", { class: "chip chip--sim" }, "Replay") : h("span", { class: "chip" }, SOURCE_NAME[e.source] || "Live"),
+          ` ${fmt.num(e.rate)} a minute, ${fmt.int(e.passed)} of ${fmt.int(e.windows)} windows`),
+        h("b", { class: "br-log__verdict" }, e.following ? "Following" : "Not following")))
+        : [h("li", { class: "br-log__empty" }, "Nothing printed yet. Finish a session and it lands here.")]));
+      lNote.textContent = logNote || (log.length ? `${fmt.plural(log.length, "session")} in the log, ${fmt.int(liveN)} of them live.${log.length > SHOW ? ` Showing the newest ${SHOW}.` : ""} Replays and simulated sessions are printed but never counted.` : "Only sessions breathed live count toward the run. Replays and simulated sessions are printed but never counted.");
+      lClear.hidden = !log.length;
+    }
+    const lBlock = h("div", { class: "br-log__block reveal" }, lNum, lSay);
+    off.push(reveal(lBlock, { threshold: 0.3 }));
+    const logSec = h("section", { class: "section br-log" },
+      h("div", { class: "br-head" },
+        h("h2", {}, "Session log"),
+        h("p", { class: "section__lede" }, "Kept in this browser and nowhere else: when, from what, how fast, how many windows followed, and the verdict.")),
+      h("div", { class: "br-log__grid" }, lBlock,
+        h("div", { class: "br-log__roll" }, h("div", { class: "br-log__sheet" }, h("div", { class: "br-log__paper" }, h("p", { class: "br-log__title" }, h("b", {}, "Even Keel"), h("span", {}, "sessions")), lRoll)), lNote, lClear)));
+
+    /* =====================================================================================
+       COMPOSE
+       ===================================================================================== */
+    const controls = h("div", { class: "br-controls" }, sourceSeg.el, rateSeg.el, speedSeg.el);
+    const hero = h("section", { class: "br-hero" },
+      water,
+      h("div", { class: "br-side" },
+        h("h1", { tabindex: "-1" }, "Breathe with the water."),
+        h("p", { class: "br-lede" }, `In as it swells, out as it sinks. Your heart speeds up and slows down with each breath, and the check looks for that swing at the pacer's rate, one ${W}-second window at a time.`),
+        controls,
+        h("div", { class: "br-src" }, srcExtra, srcStatus),
+        h("figure", { class: "br-tape" }, trace, h("ol", { class: "br-wins", "aria-label": `The ${N} windows of this session` }, wins.map(w => w.el)), tapeNote,
+          h("table", { class: "sr-only" }, h("caption", {}, "Windows of this session"), h("thead", {}, h("tr", {}, h("th", {}, "Window"), h("th", {}, "Result"), h("th", {}, "Score"))), winTable))),
+      verdict);
+    root.append(hero, proof(), breathSec, logSec,
+      h("footer", { class: "br-foot" }, h("p", {}, "The band is a wellness device. Nothing on this screen is a diagnosis or medical advice, and a session that does not follow says nothing about your health.")));
+
+    function drawTrace() { tr = buildTrace(Math.round(traceSvg.clientWidth) || 600); traceSvg.replaceChildren(tr.svg); root.style.setProperty("--tl", `${tr.m.l}px`); }
+    const ro = new ResizeObserver(() => {
+      const w = Math.round(traceSvg.clientWidth), hh = Math.round(traceSvg.clientHeight);
+      if (!w || (tr && tr.width === w && tr.height === hh)) return;
+      drawTrace(); paintTrace(); paintCursor();
+    });
+    ro.observe(traceSvg); off.push(() => ro.disconnect());
+
+    /* ---------- first state, from the URL ---------- */
+    const want = ["running", "locked", "broken", "done"].includes(query.state) ? query.state : "idle";
+    if (S.source === "sim" && want === "broken" && query.follow === undefined) S.script = t => t < Math.floor(N / 2) * W;      // follows for the first half, then drifts off
+    fresh();
+    if (feed && want !== "idle") {
+      const at = has(Number(query.at)) && query.at !== undefined && query.at !== "" ? Number(query.at) : want === "done" ? TOTAL : want === "running" ? TOTAL * 0.42 : momentFor(want);
+      seek(at);
+      if (want === "running" && query.hold !== "1" && !finished) { autoRun = true; if (clock === 0) held = false; }
+    }
+    paintAll(); paintLog();
+    paintPacer(held ? clock : (60 / S.rate) * 0.36);        // a settled pose until frames flow
+    live.start();
+    raf = requestAnimationFrame(frame);
+    return () => off.forEach(fn => fn());
   },
 };

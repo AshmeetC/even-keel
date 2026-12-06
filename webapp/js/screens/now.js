@@ -1,6 +1,10 @@
-// NOW: the fortnight as a thermal relief map, you against your usual, the Tonight what-if, night breathing.
+// NOW: the fortnight as a thermal relief map, the band sync, this morning against your usual with one thing worth doing,
+// your usual ranges, the Tonight what-if, night breathing.
 // Every number comes from state.json / evidence.json or is computed here with the sb modules.
 // Demo states: #/?cell=2026-11-25T14  #/?hours=7.5  #/?receipt=baseline  #/?motion=reduce
+//   #/?asof=night            This morning as it read on the morning after the newest night on file (labelled REPLAYED)
+//   #/?sync=preview-busy | preview-ok | preview-new | preview-fail   the sync states with a stand-in answer (labelled SIMULATED)
+//   #/?slip=footer           where the slip goes once a sync has filled the map's open paper
 import { h, s } from "../ui/dom.js";
 import { fmt } from "../ui/format.js";
 import { HEAT_DOMAIN } from "../ui/heat.js";
@@ -12,6 +16,7 @@ import { receiptTab, findReceipt } from "../ui/receipt.js";
 import { stamp } from "../ui/grades.js";
 import { rangeBar } from "../ui/rangebar.js";
 import { tip } from "../ui/tooltip.js";
+import { syncPanel } from "../ui/syncpanel.js";
 import { personal_baseline } from "../sb/index.js";
 
 const has = v => v !== null && v !== undefined && !Number.isNaN(v);
@@ -19,9 +24,11 @@ const has = v => v !== null && v !== undefined && !Number.isNaN(v);
 export default {
   title: "Now",
   render(root, ctx) {
-    const off = [];
+    const off = [], bus = { setTonight: null }, slipHome = h("div", { class: "now-sources__slip" });
+    const panel = syncPanel(ctx);
+    off.push(panel.destroy);
     root.classList.add("now");
-    root.append(hero(ctx, off), usual(ctx, off), ...tonight(ctx, off), breathing(ctx, off), sources(ctx));
+    root.append(hero(ctx, off, slipHome), panel.el, morning(ctx, off, bus), usual(ctx, off), ...tonight(ctx, off, bus), breathing(ctx, off), sources(ctx, slipHome));
     return () => { off.forEach(fn => fn()); tip.hide(); };
   },
 };
@@ -29,12 +36,13 @@ export default {
 /* =====================================================================================
    HERO: heart rate by day and hour as a thermal relief map, with the latest reading set huge beside it
    ===================================================================================== */
-function hero(ctx, off) {
+const WINDOW_DAYS = 16;      // the map always shows the newest 16 calendar days, so its shape holds as the data grows
+function hero(ctx, off, slipHome) {
   const { state, fresh } = ctx, g = state.hr_grid, latest = state.latest || {}, c = state.meta.counts;
   const asleep = median(state.days.map(d => d.hr_asleep_median)), awake = median(state.days.map(d => d.hr_awake_median));
   const first = g.days[0], last = g.days[g.days.length - 1];
   const byDay = new Map(g.days.map((d, i) => [d, g.bpm[i]]));
-  const days = g.days.length ? fmt.daysBetween(first, last) : [];
+  const days = g.days.length ? fmt.daysBetween(first, last).slice(-WINDOW_DAYS) : [];
   const rows = days.map(d => byDay.get(d) || new Array(24).fill(null));
   const ok = has(latest.bpm) && latest.bpm > 0, STEP = 5;
 
@@ -48,7 +56,7 @@ function hero(ctx, off) {
 
   const words = h("div", { class: "now-hero__words" },
     latestBox,
-    h("h1", { tabindex: "-1" }, first && last ? `Your heart rate from ${fmt.dayShort(first)} to ${fmt.dayShort(last)}, drawn as land.` : "Your heart rate, drawn as land."),
+    h("h1", { tabindex: "-1" }, days.length ? `Your heart rate from ${fmt.dayShort(days[0])} to ${fmt.dayShort(last)}, drawn as land.` : "Your heart rate, drawn as land."),
     h("p", { class: "now-hero__lede" },
       has(asleep) && has(awake)
         ? `Low ground is sleep, near ${fmt.num(asleep)} beats a minute. High ground is the waking day, near ${fmt.num(awake)}. Each line is a step of ${STEP}.`
@@ -84,16 +92,20 @@ function hero(ctx, off) {
 
   // on a laptop the slip lies on the map's open paper when there is room for it (no readings there, so it covers nothing)
   const wide = window.matchMedia("(min-width: 1024px)");
-  const hole = rows.length ? largestEmptyRect(rows) : null;
+  const hole = rows.length && ctx.query.slip !== "footer" ? largestEmptyRect(rows) : null;
+  // the widest run of days with nothing at all is lettered on the map like a sea, with its dates
+  let sea = null; for (let r = 0, run = 0; r <= rows.length; r++) { if (r < rows.length && rows[r].every(v => !has(v))) run++; else { if (run && (!sea || run > sea.n)) sea = { at: r - run, n: run }; run = 0; } }
+  const seaNote = sea ? (sea.n > 1 ? `${fmt.dayShort(days[sea.at])} to ${fmt.dayShort(days[sea.at + sea.n - 1])}` : fmt.dayShort(days[sea.at])) : null;
   const build = () => {
     if (map) map.destroy();
     const onMap = wide.matches && !tall.matches && hole && hole.cols >= 9 && hole.rows >= 5;
     slip.classList.toggle("is-on-map", !!onMap);
-    if (!onMap) heroEl.append(slip);
+    // once a sync fills the open paper there is no room on the map: on a laptop the slip moves to the colophon, where the sources are
+    if (!onMap) (wide.matches ? slipHome : heroEl).append(slip);
     if (rows.length < 2) { mapBox.replaceChildren(h("p", { class: "now-hero__none" }, "Not enough readings yet to draw the land. Sync the band to fill it in.")); return; }
     const every = tall.matches ? 5 : 3;
     map = thermalMap({
-      grid: rows, transpose: tall.matches, step: STEP, mark, select: sel, intro: !played, gapLabel: "no readings", gapAt: onMap ? 0.74 : 0.5,
+      grid: rows, transpose: tall.matches, step: STEP, mark, select: sel, intro: !played, gapLabel: "no readings", gapNote: seaNote, gapAt: onMap ? 0.72 : 0.5,
       inset: onMap ? { node: slip, r: hole.r + 0.75, c: hole.c + 1.2 } : null,
       rowLabel: r => fmt.dayShort(days[r]), colLabel: cc => fmt.hourOfDay(cc),
       rowTicks: days.map((_, i) => i).filter(i => i % every === 0), colTicks: [0, 3, 6, 9, 12, 15, 18, 21],
@@ -126,6 +138,99 @@ function hero(ctx, off) {
 }
 
 /* =====================================================================================
+   THIS MORNING: the newest night against your own usual, and one thing worth doing, chosen by a rule printed in the block
+   ===================================================================================== */
+const DAY_MS = 86400000;
+const FLAG = { above: "M4 30 20 6l16 24z", below: "M4 10h32L20 34z", inside: "M6 13h28v5H6zM6 23h28v5H6z" };
+const RULES = [
+  "Newest night on file is from before yesterday: sync first. Nothing here is about today.",
+  "Sleep score below your usual range after a short night: aim for the fewest hours that put the expected score back inside it.",
+  "Nothing outside your usual range: say so, and change nothing.",
+  "Anything else outside it: no suggestion. Testing found nothing that forecasts heart measures.",
+];
+
+function morning(ctx, off, bus) {
+  const { state } = ctx, nights = state.nights || [], u = state.usual_range || {}, cap = state.sleep_hours_cap;
+  const night = nights[nights.length - 1];
+  if (!night) return h("section", { class: "section now-morning" }, h("div", { class: "now-head" }, h("h2", {}, "This morning"),
+    h("p", { class: "section__lede" }, "No nights on file yet. After the first synced night, this block says what sits outside your usual and one thing worth doing about it.")));
+
+  // a night dated the 29th ends on the morning of the 30th
+  const mornYmd = new Date(fmt.ymd(night.date).getTime() + DAY_MS).toISOString().slice(0, 10), now = new Date();
+  const replay = ctx.query.asof === "night";
+  const age = replay ? 0 : Math.round((Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - fmt.ymd(mornYmd).getTime()) / DAY_MS);
+  const stale = age >= 2, isNew = (ctx.sync.newNights || []).includes(night.date);
+
+  const M = [["resting_hr", "Resting heart rate", "bpm", 1], ["resting_hrv", "Heart rate variability", "ms", 0], ["sleep_score", "Sleep score", "", 0]]
+    .filter(([k]) => u[k] && has(night[k])).map(([k, label, unit, d]) => {
+      const v = night[k], r = u[k];
+      return { k, label, unit, d, v, r, where: v > r.hi80 ? "above" : v < r.lo80 ? "below" : "inside", e: night.expected ? night.expected[k] : null };
+    });
+  const offList = M.filter(m => m.where !== "inside"), score = M.find(m => m.k === "sleep_score");
+
+  // rule 2 needs: the fewest hours (in quarter hours) at which tonight's expected sleep score is back inside the usual range
+  let need = null, pred = null;
+  if (score) for (let hh = 3; hh <= cap + 1e-9; hh += 0.25) { const q = personal_baseline(nights, hh).sleep_score; if (q.value >= score.r.lo80) { need = hh; pred = q; break; } }
+  const rule = stale ? 0 : score && score.where === "below" && need !== null && has(night.hours_asleep) && night.hours_asleep < need ? 1 : offList.length === 0 ? 2 : 3;
+
+  let title, text, action = null;
+  if (rule === 0) {
+    title = "Sync the band";
+    text = `The newest night on file is ${fmt.day(night.date)}. Until a newer one arrives, the lines beside this are that night, not last night.`;
+    // the sync service is detected after the first paint, so the button follows "sync:change" rather than being decided once
+    action = h("button", { class: "btn now-morning__btn", type: "button", onclick: () => ctx.sync.run() }, "Sync band");
+    const follow = () => { action.hidden = !(ctx.sync.available || ctx.sync.simulated); action.disabled = ctx.sync.busy; action.textContent = ctx.sync.busy ? "Syncing" : "Sync band"; };
+    document.addEventListener("sync:change", follow); off.push(() => document.removeEventListener("sync:change", follow)); follow();
+  } else if (rule === 1) {
+    title = `Sleep ${fmt.hours(need)} or more tonight`;
+    text = `Last night was ${fmt.hours(night.hours_asleep)}. At ${fmt.hours(need)} the expected sleep score is ${fmt.num(Math.min(100, pred.value))}, back inside your usual ${fmt.range(score.r.lo80, score.r.hi80)}. That is what has gone together on your nights so far, not a cause.`;
+    action = h("button", { class: "btn now-morning__btn", type: "button", onclick: () => bus.setTonight && bus.setTonight(need) }, `Set Tonight to ${fmt.hours(need)}`);
+  } else if (rule === 2) {
+    title = "Nothing to change";
+    text = "Every value from last night sits inside your own usual range.";
+  } else {
+    title = "No suggestion";
+    text = `${offList.map(m => m.label).join(" and ")} ${offList.length > 1 ? "sit" : "sits"} outside your usual range. We tested forecasts for heart measures and none beat a person's own average, so the app does not guess at a fix.`;
+    action = receiptTab("neg-heart-whatif");
+  }
+
+  const row = (m, i) => h("li", { class: "now-morning__row", dataset: { where: m.where }, style: { "--i": i } },
+    h("span", { class: "now-morning__flag", "aria-hidden": "true" }, s("svg", { viewBox: "0 0 40 40" }, s("path", { d: FLAG[m.where] }))),
+    h("span", { class: "num now-morning__val" }, fmt.num(m.v, m.d), m.unit && h("span", { class: "unit" }, m.unit)),
+    h("div", { class: "now-morning__words" },
+      h("h3", {}, m.label),
+      h("p", {}, h("b", {}, m.where === "inside" ? "Inside" : m.where === "above" ? "Above" : "Below"), ` your usual ${fmt.range(m.r.lo80, m.r.hi80, m.d)}.`,
+        m.e ? ` ${m.k === "sleep_score" && has(night.hours_asleep) ? `For a night of ${fmt.hours(night.hours_asleep)}, earlier` : "Earlier"} nights pointed to ${fmt.num(m.e.value, m.d)} (${fmt.range(m.e.lo80, m.e.hi80, m.d)}).` : "")));
+  const list = h("ul", { class: "now-morning__rows reveal" }, M.map(row));
+  off.push(reveal(list, { threshold: 0.2 }));
+
+  const doBlock = h("div", { class: "now-morning__do reveal" },
+    h("p", { class: "now-morning__k" }, "One thing worth doing"),
+    h("h3", { class: "now-morning__act" }, title),
+    h("p", { class: "now-morning__why" }, text),
+    action,
+    h("p", { class: "now-morning__k now-morning__k--rule" }, "How this was chosen. The first line that fits wins."),
+    h("ol", { class: "now-morning__rule" }, RULES.map((r, i) => h("li", { class: i === rule ? "is-hit" : null, "aria-current": i === rule ? "true" : null }, r))),
+    h("p", { class: "now-morning__fine" }, "From your own numbers. Not medical advice."));
+  off.push(reveal(doBlock, { threshold: 0.2 }));
+
+  const mornDay = fmt.day(mornYmd);
+  return h("section", { class: "section now-morning", dataset: { stale: String(stale) } },
+    h("div", { class: "now-head" },
+      h("h2", {}, stale ? `The morning of ${mornDay}` : age === 1 ? "Yesterday morning" : "This morning",
+        isNew && h("span", { class: "chip now-morning__new" }, "New"),
+        replay && h("span", { class: "chip chip--sim now-morning__new" }, `Replayed: ${mornDay}`)),
+      h("p", { class: "section__lede" },
+        stale ? `The newest night on file ended ${fmt.plural(age, "day")} ago, so this is not about today. Sync the band and this block rewrites itself. `
+          : replay ? "Shown as it read on that morning. " : "",
+        h("b", {}, `${offList.length} of ${M.length} outside your usual.`), has(night.hours_asleep) ? ` Asleep ${fmt.hours(night.hours_asleep)}.` : "", " Red marks different, not better or worse.")),
+    h("div", { class: "now-morning__grid" }, list, doBlock),
+    h("div", { class: "claim now-morning__claim" },
+      h("p", { class: "small" }, "Your usual range is where 8 in 10 of your own nights are expected to land, from your running average. It does not compare you with anyone else."),
+      receiptTab("baseline")));
+}
+
+/* =====================================================================================
    YOU, AGAINST YOUR USUAL
    ===================================================================================== */
 function evidenceNumber(key, test) {
@@ -134,14 +239,14 @@ function evidenceNumber(key, test) {
 }
 
 function usual(ctx, off) {
-  const { state } = ctx, u = state.usual_range, nights = state.nights;
+  const { state } = ctx, u = state.usual_range, nights = state.nights, fresh = new Set(ctx.sync.newNights || []);
   const inside = evidenceNumber("baseline", m => /inside the 80% range/i.test(m));
   const bars = [
     ["Resting heart rate", "bpm", 1, "resting_hr", "blue"],
     ["Heart rate variability", "ms", 0, "resting_hrv", "pink"],
     ["Sleep score", "", 0, "sleep_score", "yellow"],
   ].filter(([, , , k]) => u[k]).map(([label, unit, decimals, k, tone], i) => {
-    const b = rangeBar({ label, unit, decimals, tone, usual: u[k], points: nights.map(n => ({ value: n[k], date: n.date, expected: n.expected ? n.expected[k] : null })) });
+    const b = rangeBar({ label, unit, decimals, tone, usual: u[k], points: nights.map(n => ({ value: n[k], date: n.date, expected: n.expected ? n.expected[k] : null, isNew: fresh.has(n.date) })) });
     b.style.setProperty("--i", i);
     return b;
   });
@@ -151,7 +256,7 @@ function usual(ctx, off) {
   return h("section", { class: "section now-usual" },
     h("div", { class: "now-head" },
       h("h2", {}, "You, against your usual"),
-      h("p", { class: "section__lede" }, `Your own ${fmt.plural(nights.length, "night")} set these ranges. The colored band is where 8 nights in 10 are expected to land; each dot is a night.`)),
+      h("p", { class: "section__lede" }, `Your own ${fmt.plural(nights.length, "night")} set these ranges. Each block of color is where 8 nights in 10 are expected to land. Each dot is a night; the flag is the newest${fresh.size ? ", and red dots arrived with the last sync" : ""}.`)),
     h("div", { class: "now-usual__bars" }, bars),
     h("div", { class: "claim now-usual__claim" },
       h("p", { class: "small" }, v
@@ -163,7 +268,7 @@ function usual(ctx, off) {
 /* =====================================================================================
    TONIGHT: hours asleep -> expected sleep score, computed in the browser
    ===================================================================================== */
-function tonight(ctx, off) {
+function tonight(ctx, off, bus) {
   const { state } = ctx, nights = state.nights, slope = state.sleep_score_points_per_hour, cap = state.sleep_hours_cap;
   const MIN = 3, MAX = 10, STEP = 0.25, TOP = 100;
   const lastNight = [...nights].reverse().find(n => has(n.hours_asleep));
@@ -252,7 +357,7 @@ function tonight(ctx, off) {
       receiptTab("neg-heart-whatif")));
   off.push(reveal(refusal, { threshold: 0.5 }));
 
-  return [h("section", { class: "section now-tonight" },
+  const section = h("section", { class: "section now-tonight", id: "tonight" },
     h("div", { class: "now-head" },
       h("h2", {}, "Tonight"),
       h("p", { class: "section__lede" }, `Slide to a night's length. On your nights so far, each extra hour asleep has gone with about ${fmt.num(slope, 1)} more points of sleep score, up to ${fmt.num(cap)} hours and flat beyond.`)),
@@ -262,7 +367,14 @@ function tonight(ctx, off) {
         h("p", { class: "micro" }, lastNight ? `Dots are your nights. The slider starts at your latest, ${fmt.hours(lastNight.hours_asleep)} on ${fmt.day(lastNight.date)}.` : "Dots are your nights."))),
     h("div", { class: "claim now-tonight__claim" },
       h("p", { class: "small" }, "The score is mostly the band's own formula applied to hours asleep. This shows what goes together, not what causes what."),
-      receiptTab("baseline"))), refusal];
+      receiptTab("baseline")));
+  // "This morning" can set the slider: bus.setTonight(5.25)
+  bus.setTonight = hrs => {
+    hours = clampH(hrs); slider.value = String(hours); update(); ctx.setQuery({ hours: String(hours) });
+    section.scrollIntoView({ behavior: motion.reduced ? "auto" : "smooth", block: "start" });
+    slider.focus({ preventScroll: true });
+  };
+  return [section, refusal];
 }
 
 /* =====================================================================================
@@ -278,40 +390,39 @@ function breathing(ctx, off) {
   const fin = n => (n && typeof n.final === "object" ? n.final : null);
 
   const read = h("p", { class: "now-breath__read small", "aria-live": "polite" });
-  const perNight = h("div", { class: "chart now-breath__nights", tabindex: "0", role: "group",
+  const perNight = h("div", { class: "chart now-breath__nights reveal", tabindex: "0", role: "group",
     "aria-label": `Median breathing rate asleep for ${nights.length} nights. Left and right arrows step through the nights.` });
   const hist = h("div", { class: "chart now-breath__hist reveal", role: "img",
     "aria-label": has(med) ? `Spread of ${fmt.int(asleep.length)} asleep readings: half fall between ${fmt.num(q1, 1)} and ${fmt.num(q3, 1)} breaths a minute.` : "No asleep readings yet." });
-  let active = nights.length - 1, marks = [], xs = [];
+  let active = nights.length - 1, marks = [], labels = [], xs = [];
   const describe = i => {
     const n = nights[i]; read.replaceChildren();
     if (!n) return void (read.textContent = "No nights with breathing yet.");
     read.append(h("b", {}, `${fmt.day(n.date)}: ${fmt.num(n.ours, 1)}`), " breaths a minute from heartbeat timing.",
       has(n.band) ? ` The band's own figure for that night: ${fmt.num(n.band, 1)}.` : "");
   };
-  const setActive = i => { active = Math.max(0, Math.min(nights.length - 1, i)); marks.forEach((mk, k) => mk.classList.toggle("is-active", k === active)); describe(active); };
+  const setActive = i => { active = Math.max(0, Math.min(nights.length - 1, i)); marks.forEach((mk, k) => mk.classList.toggle("is-active", k === active)); labels.forEach((lb, k) => lb.classList.toggle("is-active", k === active)); describe(active); };
 
+  // night by night: one blue column per night, from zero. They stand almost level, and that steadiness is the finding.
   if (nights.length) off.push(autosize(perNight, W => {
-    const H = 260, m = { l: 36, r: 16, t: 18, b: 32 };
-    const [a, b] = extent(nights.flatMap(n => [n.ours, n.band]));
-    const y = scaleLinear([Math.floor(a - 2), Math.ceil(b + 2)], [H - m.b, m.t]);
-    const x = scaleLinear([0, Math.max(1, nights.length - 1)], [m.l + 16, W - m.r - 16]);
+    const H = W >= 700 ? 300 : 240, m = { l: 2, r: 2, t: 16, b: 30 };
+    const top = Math.ceil(Math.max(...nights.flatMap(n => [n.ours, has(n.band) ? n.band : 0])) + 1);
+    const y = scaleLinear([0, top], [H - m.b, m.t]);
+    const step = (W - m.l - m.r) / nights.length, bw = Math.max(5, Math.min(step - (step > 30 ? 12 : 3), 132)), cx = i => m.l + step * (i + 0.5);
     const svg = s("svg", { width: W, height: H, viewBox: `0 0 ${W} ${H}`, "aria-hidden": "true" });
-    for (const tk of niceTicks(y.domain[0], y.domain[1], 4)) svg.append(
-      s("line", { class: "chart__grid", x1: m.l, x2: W - m.r, y1: y(tk), y2: y(tk) }),
-      s("text", { class: "chart__tick", x: m.l - 9, y: y(tk) + 4, "text-anchor": "end" }, tk));
-    svg.append(s("line", { class: "chart__axis", x1: m.l, x2: W - m.r, y1: H - m.b, y2: H - m.b }));
-    const every = Math.ceil(nights.length / Math.max(2, Math.floor(W / 86)));
-    nights.forEach((n, i) => { if (i % every === 0 || i === nights.length - 1 && i % every > every / 2) svg.append(s("text", { class: "chart__tick", x: x(i), y: H - 8, "text-anchor": "middle" }, fmt.dayShort(n.date))); });
-    nights.forEach((n, i) => { if (has(n.band)) svg.append(s("line", { class: "now-breath__gap", x1: x(i), x2: x(i), y1: y(n.ours), y2: y(n.band) })); });
-    svg.append(s("path", { class: "chart__line now-breath__line", d: linePath(nights.map((n, i) => [x(i), y(n.ours)])) }));
-    nights.forEach((n, i) => { if (has(n.band)) { const cx = x(i), cy = y(n.band); svg.append(s("path", { class: "now-breath__band", d: `M${cx} ${cy - 8}L${cx + 8} ${cy}L${cx} ${cy + 8}L${cx - 8} ${cy}Z` })); } });
-    xs = nights.map((n, i) => x(i));
-    marks = nights.map((n, i) => s("circle", { class: "chart__dot now-breath__dot", cx: x(i), cy: y(n.ours), r: 8 }));
+    marks = nights.map((n, i) => s("rect", { class: "now-breath__bar now-breath__col", style: { "--i": Math.min(i, 14) }, x: cx(i) - bw / 2, width: bw, y: y(n.ours), height: H - m.b - y(n.ours) }));
     svg.append(...marks);
+    labels = bw >= 44 ? nights.map((n, i) => s("text", { class: "now-breath__colval", x: cx(i), y: H - m.b - 12, "text-anchor": "middle" }, fmt.num(n.ours, 1))) : [];
+    svg.append(...labels);
+    nights.forEach((n, i) => { if (has(n.band)) { const x1 = cx(i) - bw / 2 - 5, x2 = cx(i) + bw / 2 + 5, yy = y(n.band); svg.append(s("line", { class: "now-breath__tickcase", x1, x2, y1: yy, y2: yy }), s("line", { class: "now-breath__tick", x1: x1 + 2, x2: x2 - 2, y1: yy, y2: yy })); } });
+    svg.append(s("line", { class: "chart__axis", x1: 0, x2: W, y1: H - m.b, y2: H - m.b }));
+    const every = Math.ceil(nights.length / Math.max(2, Math.floor(W / 92)));
+    nights.forEach((n, i) => { if ((nights.length - 1 - i) % every === 0) svg.append(s("text", { class: "chart__tick", x: cx(i), y: H - 8, "text-anchor": "middle" }, fmt.dayShort(n.date))); });
+    xs = nights.map((n, i) => cx(i));
     queueMicrotask(() => setActive(active));
     return svg;
   }));
+  off.push(reveal(perNight, { threshold: 0.3 }));
   const nearest = cx => { const px = cx - perNight.getBoundingClientRect().left; let bi = 0, bd = Infinity; xs.forEach((v, i) => { const d = Math.abs(v - px); if (d < bd) { bd = d; bi = i; } }); return bi; };
   perNight.addEventListener("pointermove", e => setActive(nearest(e.clientX)));
   perNight.addEventListener("pointerdown", e => setActive(nearest(e.clientX)));
@@ -320,20 +431,21 @@ function breathing(ctx, off) {
   describe(active);
 
   if (asleep.length) off.push(autosize(hist, W => {
-    const H = 260, m = { l: 14, r: 14, t: 26, b: 32 }, LO = Math.floor(Math.min(...asleep)), HI = Math.ceil(Math.max(...asleep));
+    const H = W >= 560 ? 330 : 250, m = { l: 4, r: 4, t: 30, b: 32 }, LO = Math.floor(Math.min(...asleep)), HI = Math.ceil(Math.max(...asleep));
     const bins = histogram(asleep, LO, HI, Math.max(1, HI - LO)), top = Math.max(...bins.map(bn => bn.n));
-    const x = scaleLinear([LO, HI], [m.l, W - m.r]), y = scaleLinear([0, top], [H - m.b, m.t + 8]);
+    const x = scaleLinear([LO, HI], [m.l, W - m.r]), y = scaleLinear([0, top], [H - m.b, m.t + 10]);
     const svg = s("svg", { width: W, height: H, viewBox: `0 0 ${W} ${H}`, "aria-hidden": "true" });
     svg.append(s("rect", { class: "chart__band", x: x(q1), width: x(q3) - x(q1), y: m.t, height: H - m.b - m.t }),
-      s("text", { class: "chart__label", x: (x(q1) + x(q3)) / 2, y: m.t - 8, "text-anchor": "middle" }, "half of readings"));
-    bins.forEach((bn, i) => { if (bn.n) svg.append(s("rect", { class: "now-breath__bar", style: { "--i": i }, x: x(bn.x0) + 1.5, width: Math.max(1, x(bn.x1) - x(bn.x0) - 3), y: y(bn.n), height: H - m.b - y(bn.n) }, s("title", {}, `${bn.x0} to ${bn.x1} breaths a minute: ${fmt.int(bn.n)} readings`))); });
-    svg.append(s("line", { class: "chart__axis", x1: m.l, x2: W - m.r, y1: H - m.b, y2: H - m.b }));
-    for (const tk of niceTicks(LO, HI, Math.max(3, Math.floor(W / 70)))) svg.append(s("text", { class: "chart__tick", x: x(tk), y: H - 8, "text-anchor": "middle" }, tk));
+      s("text", { class: "chart__label", x: (x(q1) + x(q3)) / 2, y: m.t - 9, "text-anchor": "middle" }, "half of readings"));
+    bins.forEach((bn, i) => { if (bn.n) svg.append(s("rect", { class: "now-breath__bar", style: { "--i": i }, x: x(bn.x0) + 2, width: Math.max(1, x(bn.x1) - x(bn.x0) - 4), y: y(bn.n), height: H - m.b - y(bn.n) }, s("title", {}, `${bn.x0} to ${bn.x1} breaths a minute: ${fmt.int(bn.n)} readings`))); });
+    svg.append(s("line", { class: "chart__axis", x1: 0, x2: W, y1: H - m.b, y2: H - m.b }));
+    const stepT = (HI - LO) * 34 > W ? 5 : 1;
+    for (let tk = Math.ceil(LO / stepT) * stepT; tk <= HI; tk += stepT) svg.append(s("text", { class: "chart__tick", x: x(tk), y: H - 8, "text-anchor": tk === LO ? "start" : tk === HI ? "end" : "middle" }, tk));
     return svg;
   }));
   off.push(reveal(hist, { threshold: 0.4 }));
 
-  const fs = fin(slow), fa = fin(all);
+  const fs = fin(slow), fa = fin(all), [lo, hi] = nights.length ? extent(nights.map(n => n.ours)) : [null, null];
   const big = has(med) && h("div", { class: "now-breath__block reveal" },
     h("span", { class: "num now-breath__num" }, fmt.num(med, 1)),
     h("p", {}, `breaths a minute asleep, the middle of ${fmt.int(asleep.length)} readings`));
@@ -345,12 +457,12 @@ function breathing(ctx, off) {
     h("div", { class: "now-breath__grid" },
       big,
       h("figure", { class: "now-breath__fig" },
-        h("figcaption", {}, h("h3", {}, "Night by night"),
-          h("p", { class: "micro now-breath__key" }, h("i", { class: "key-dot" }), "from heartbeat timing", h("i", { class: "key-dia" }), "the band's own figure, for comparison only")),
-        perNight, read),
-      h("figure", { class: "now-breath__fig" },
         h("figcaption", {}, h("h3", {}, "Every asleep reading"), h("p", { class: "micro" }, has(med) ? `Half fall between ${fmt.num(q1, 1)} and ${fmt.num(q3, 1)}.` : "")),
-        hist)),
+        hist),
+      h("figure", { class: "now-breath__fig now-breath__fig--nights" },
+        h("figcaption", {}, h("h3", {}, has(lo) && has(hi) ? `Night by night it stays between ${fmt.num(lo, 1)} and ${fmt.num(hi, 1)}` : "Night by night"),
+          h("p", { class: "micro now-breath__key" }, h("i", { class: "key-dot" }), "from heartbeat timing, from zero", h("i", { class: "key-tick" }), "the band's own figure, for comparison only")),
+        perNight, read)),
     h("div", { class: "claim now-breath__claim" },
       h("p", { class: "small" }, fs && fa
         ? `On public recordings from people it had never seen, it was off by ${fmt.num(fs.value, 1)} breaths a minute at slow rates (95% interval ${fmt.num(fs.ci95[0], 1)} to ${fmt.num(fs.ci95[1], 1)}) and ${fmt.num(fa.value, 1)} across all rates (${fmt.num(fa.ci95[0], 1)} to ${fmt.num(fa.ci95[1], 1)}). It has never been checked against a reference on the band.`
@@ -359,10 +471,10 @@ function breathing(ctx, off) {
 }
 
 /* ===================================================================================== */
-function sources(ctx) {
+function sources(ctx, slipHome) {
   const m = ctx.state.meta, src = m.sources || {};
   return h("footer", { class: "now-sources" },
-    h("h2", {}, "Where this comes from"),
+    h("div", { class: "now-sources__lead" }, h("h2", {}, "Where this comes from"), slipHome),
     h("ul", {},
       src.raw_intervals && h("li", {}, src.raw_intervals, has(src.raw_exports) ? `, ${fmt.plural(src.raw_exports, "export")}` : ""),
       src.computed && h("li", {}, src.computed, has(src.rest_readings) ? `, ${fmt.plural(src.rest_readings, "reading")}` : ""),

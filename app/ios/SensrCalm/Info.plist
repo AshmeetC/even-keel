@@ -5,7 +5,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>Sensr Calm</string>
+	<string>Even Keel</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -23,9 +23,18 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSBluetoothAlwaysUsageDescription</key>
-	<string>Sensr Calm uses Bluetooth to connect to your Sensor Bio band, read your heart rate and breathing, and send it vibration cues.</string>
+	<string>Even Keel uses Bluetooth to connect to your Sensor Bio band and read your live heartbeat timing.</string>
 	<key>NSBluetoothPeripheralUsageDescription</key>
-	<string>Sensr Calm uses Bluetooth to connect to your Sensor Bio band.</string>
+	<string>Even Keel uses Bluetooth to connect to your Sensor Bio band.</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Even Keel sends your live heartbeat timing to the Even Keel page on your own laptop.</string>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsArbitraryLoads</key>
+		<true/>
+	</dict>
+	<key>NSCameraUsageDescription</key>
+	<string>Even Keel reads your pulse from a fingertip on the camera to compare it with the band.</string>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>bluetooth-central</string>

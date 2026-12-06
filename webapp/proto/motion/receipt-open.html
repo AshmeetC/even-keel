@@ -1,0 +1,697 @@
+<!doctype html>
+<!--
+  EVEN KEEL MOTION KIT — 02 / RECEIPT OPEN (SHARED-ELEMENT SHEET TRANSITION)
+  ==============================================================================
+  Function to lift : createReceiptOpener({ sheet, paper, body, scrim, ... }) -> { open(triggerEl, contentFn), close(), isOpen() }
+  Properties       : transform, clip-path, opacity ONLY (100% composite-only WAAPI FLIP)
+  Interruptible    : Yes — closing mid-open (or opening another claim mid-flight) captures live pose & retargets smoothly.
+  Reduced motion   : Respects prefers-reduced-motion, html[data-motion="reduce"], ?motion=reduce.
+
+  TIMING & EASING SPEC
+  ------------------------------------------------------------------------------
+  1. Sheet rise (open)  : 0ms   -> 460ms | 460ms | cubic-bezier(0.22, 1, 0.36, 1) | FLIP transform + clip-path unfurl from stub
+  2. Scrim fade (open)  : 0ms   -> 320ms | 320ms | cubic-bezier(0.32, 0.72, 0, 1) | opacity: 0 -> 1
+  3. Receipt copy reveal: 130ms -> 370ms | 240ms | cubic-bezier(0.23, 1, 0.32, 1) | opacity: 0 -> 1 + translateY(10px -> 0)
+  4. Sheet fold (close) : 0ms   -> 340ms | 340ms | cubic-bezier(0.32, 0, 0.2, 1)  | Reverse FLIP back to live trigger rect
+  5. Scrim fade (close) : 0ms   -> 260ms | 260ms | cubic-bezier(0.32, 0, 0.2, 1)  | opacity: live -> 0
+  ==============================================================================
+-->
+<html lang="en" data-motion="full">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Receipt Open — Even Keel Motion Kit</title>
+<style>
+@font-face { font-family: "Archivo"; src: url("../../fonts/archivo-var-latin.woff2") format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
+@font-face { font-family: "Inconsolata"; src: url("../../fonts/inconsolata-var-latin.woff2") format("woff2"); font-weight: 200 900; font-stretch: 50% 200%; font-display: swap; }
+@font-face { font-family: "Atkinson Hyperlegible"; src: url("../../fonts/atkinson-hyperlegible-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Atkinson Hyperlegible"; src: url("../../fonts/atkinson-hyperlegible-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+
+:root {
+  --paper: #F2E8D3;
+  --paper-hi: #FBF5E6;
+  --paper-lo: #E6D9BE;
+  --receipt: #FFFCF2;
+  --ink: #0C0A08;
+  --ink-2: #3B3328;
+  --ink-3: #5F5444;
+  --on-ink: #FBF5E6;
+  --on-ink-2: #CFC3AA;
+  --heat-blue: #1F3FE0;
+  --heat-pink: #E0218A;
+  --heat-red: #FF3D2E;
+  --heat-orange: #FF8A1F;
+  --heat-yellow: #FFD21F;
+  --stamp-held: #0B6B41;
+  --stamp-weak: #8F5200;
+  --stamp-stopped: #C8170F;
+  --font-display: "Archivo", "Bahnschrift", "Arial Narrow", system-ui, sans-serif;
+  --font-text: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "Inconsolata", "Consolas", ui-monospace, monospace;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --gutter: clamp(18px, 3vw, 40px);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--paper); overflow-x: clip; }
+body {
+  margin: 0; min-height: 100svh; background: var(--paper); color: var(--ink);
+  font: 400 1.0625rem/1.48 var(--font-text); -webkit-font-smoothing: antialiased;
+  display: flex; flex-direction: column;
+}
+body::after {
+  content: ""; position: fixed; inset: 0; z-index: 200; pointer-events: none; opacity: 0.5; mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.27 0 0 0 0 0.16 0 0 0 0.55 -0.12'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+h1, h2, h3, p, dl, dd { margin: 0; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; box-shadow: 0 0 0 6px var(--heat-yellow); }
+
+/* ---------- Shell Bar ---------- */
+.bar {
+  position: sticky; top: 0; z-index: 50; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px;
+  min-height: 60px; padding: 8px var(--gutter); background: var(--paper); border-bottom: 3px solid var(--ink);
+}
+.bar__back {
+  display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink);
+  font: 900 1.125rem/1 var(--font-display); font-stretch: 68%; text-transform: uppercase; letter-spacing: 0.03em;
+}
+.bar__mark { width: 28px; height: 28px; flex: none; }
+.bar__title {
+  font: 800 0.875rem/1 var(--font-mono); text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink-2);
+  padding-left: 16px; border-left: 2px solid var(--ink);
+}
+.bar__controls { margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 38px; padding: 0 14px;
+  font: 800 0.9375rem/1 var(--font-display); font-stretch: 75%; text-transform: uppercase; letter-spacing: 0.05em;
+  background: var(--ink); color: var(--on-ink);
+  transition: transform 120ms var(--ease-out), background-color 160ms ease;
+}
+.btn:active { transform: translate(2px, 2px); }
+.btn--quiet { background: var(--paper-hi); color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); }
+.btn--quiet[aria-pressed="true"] { background: var(--ink); color: var(--heat-yellow); }
+
+/* ---------- Poster Layout ---------- */
+.poster-head {
+  padding: 28px var(--gutter) 22px; display: grid; gap: 12px 32px; border-bottom: 3px solid var(--ink);
+}
+@media (min-width: 960px) {
+  .poster-head { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); align-items: end; }
+}
+.poster-head h1 {
+  font: 900 clamp(2.6rem, 4.8vw, 5rem)/0.86 var(--font-display); font-stretch: 66%;
+  text-transform: uppercase; letter-spacing: -0.02em;
+}
+.poster-head p { color: var(--ink-2); max-width: 50ch; }
+
+.claims {
+  flex: 1 1 auto; display: grid; grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 960px) {
+  .claims { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.claim-band {
+  display: flex; flex-direction: column; gap: 18px; padding: 28px var(--gutter) 32px;
+  border-bottom: 3px solid var(--ink);
+}
+@media (min-width: 960px) {
+  .claim-band { border-bottom: 0; border-right: 3px solid var(--ink); }
+  .claim-band:last-child { border-right: 0; }
+}
+.claim-band--dark { background: var(--ink); color: var(--on-ink); }
+.claim-band--dark .claim-band__copy { color: var(--on-ink-2); }
+
+.heat-slab {
+  padding: 18px 20px 16px; box-shadow: inset 0 0 0 3px var(--ink), 6px 6px 0 var(--ink);
+  display: grid; gap: 4px;
+}
+.heat-slab--blue { background: var(--heat-blue); color: var(--on-ink); }
+.heat-slab--orange { background: var(--heat-orange); color: var(--ink); }
+.heat-slab--stopped { background: #181410; color: #FF5A4C; box-shadow: inset 0 0 0 3px #FF5A4C, 6px 6px 0 #FF5A4C; }
+.heat-slab__k { font: 800 0.78rem/1 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.9; }
+.heat-slab__num {
+  font: 900 clamp(4.2rem, 6.2vw, 6.6rem)/0.82 var(--font-display); font-stretch: 62%;
+  letter-spacing: -0.03em; font-variant-numeric: tabular-nums;
+}
+.heat-slab__unit { font: 800 0.28em/1 var(--font-display); font-stretch: 75%; text-transform: uppercase; margin-left: 0.18em; }
+.claim-band h2 {
+  font: 900 clamp(1.5rem, 2.2vw, 2.1rem)/0.94 var(--font-display); font-stretch: 68%; text-transform: uppercase;
+}
+.claim-band__copy { font-size: 0.98rem; color: var(--ink-2); flex: 1 1 auto; }
+.claim-band__foot { padding-top: 8px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+
+/* Receipt Tab (shared element origin) */
+.receipt-tab {
+  --zz: 4px;
+  position: relative; display: inline-flex; align-items: center; gap: 9px; height: 40px; padding: 0 14px 5px;
+  font: 800 0.875rem/1 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink);
+  filter: drop-shadow(0 1px 0 rgba(12, 10, 8, 0.5)) drop-shadow(3px 4px 0 rgba(12, 10, 8, 0.9));
+  transform: rotate(-1.5deg);
+  transition: transform 180ms var(--ease-out), opacity 100ms ease;
+}
+.claim-band--dark .receipt-tab { filter: drop-shadow(3px 4px 0 #FF5A4C); }
+.receipt-tab::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; background: var(--receipt);
+  -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / calc(2 * var(--zz)) 100%;
+          mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / calc(2 * var(--zz)) 100%;
+}
+.receipt-tab__grade { padding: 3px 6px 2px; color: var(--receipt); background: var(--ink); }
+.receipt-tab__grade[data-grade="held"] { background: var(--stamp-held); }
+.receipt-tab__grade[data-grade="weak"] { background: var(--stamp-weak); }
+.receipt-tab__grade[data-grade="stopped"] { background: var(--stamp-stopped); }
+.receipt-tab.is-lifted { opacity: 0; pointer-events: none; }
+@media (hover: hover) and (pointer: fine) {
+  .receipt-tab:hover { transform: rotate(0.4deg) translate(-1px, -3px); }
+}
+
+.spec-bar {
+  display: flex; flex-wrap: wrap; gap: 10px 28px; padding: 14px var(--gutter);
+  border-top: 3px solid var(--ink); background: var(--paper-hi);
+  font: 600 0.8125rem/1.35 var(--font-mono); color: var(--ink-2);
+}
+.spec-bar b { color: var(--ink); font-weight: 800; }
+
+/* === COPYABLE CSS: SHARED-ELEMENT RECEIPT SHEET === */
+.r-sheet {
+  position: fixed; inset: 0; z-index: 120; display: grid; place-items: center; padding: 20px 14px;
+  pointer-events: none; visibility: hidden;
+}
+.r-sheet.is-mounted { visibility: visible; pointer-events: auto; }
+.r-sheet__scrim {
+  position: absolute; inset: 0; background: rgba(12, 10, 8, 0.72); opacity: 0;
+  will-change: opacity;
+}
+.r-sheet__paper {
+  --zz: 7px;
+  position: relative; z-index: 2; width: min(100%, 456px); max-height: min(92dvh, 800px);
+  display: flex; flex-direction: column;
+  background: var(--receipt) linear-gradient(90deg, rgba(120, 90, 30, 0.07), transparent 12% 88%, rgba(120, 90, 30, 0.07));
+  color: var(--ink); font: 500 0.855rem/1.34 var(--font-mono); font-variant-numeric: tabular-nums;
+  transform: rotate(-1.2deg); transform-origin: 50% 0%;
+  filter: drop-shadow(0 2px 3px rgba(12, 10, 8, 0.35)) drop-shadow(0 24px 48px rgba(12, 10, 8, 0.45));
+  -webkit-mask:
+    conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / calc(2 * var(--zz)) 51% repeat-x,
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / calc(2 * var(--zz)) 51% repeat-x;
+          mask:
+    conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / calc(2 * var(--zz)) 51% repeat-x,
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / calc(2 * var(--zz)) 51% repeat-x;
+  will-change: transform, clip-path, opacity;
+}
+.r-sheet__top {
+  flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 18px 20px 8px; border-bottom: 2px dashed var(--ink);
+}
+.r-sheet__brand { font: 900 1.3rem/1 var(--font-display); font-stretch: 66%; text-transform: uppercase; letter-spacing: 0.02em; }
+.r-sheet__close {
+  min-height: 32px; padding: 0 12px; font: 800 0.8rem/1 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase;
+  background: var(--ink); color: var(--receipt);
+}
+.r-sheet__close:hover { background: var(--stamp-stopped); }
+.r-sheet__body {
+  flex: 1 1 auto; overflow-y: auto; padding: 10px 20px 20px;
+  will-change: transform, opacity;
+}
+.r-sheet__head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; align-items: start; }
+.r-sheet__head h2 { font: 800 1.18rem/1.1 var(--font-mono); text-transform: uppercase; }
+.r-sheet__meta { grid-column: 1 / -1; font-size: 0.76rem; color: var(--ink-3); }
+.r-sheet__cut { border: 0; border-top: 2px dashed var(--ink); margin: 9px 0 8px; opacity: 0.55; }
+.r-sheet__body h3 { font: 800 0.75rem/1.2 var(--font-mono); letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 3px; }
+.r-sheet__item { padding: 4px 0; border-bottom: 1px dotted var(--ink-3); }
+.r-sheet__item:last-child { border-bottom: 0; }
+.r-sheet__item dt { font-weight: 800; }
+.r-sheet__item .who { font-size: 0.75rem; color: var(--ink-3); }
+.r-sheet__row { display: flex; align-items: baseline; gap: 6px; }
+.r-sheet__row::before { content: ""; order: 1; flex: 1 1 auto; min-width: 10px; border-bottom: 2px dotted var(--ink-3); transform: translateY(-3px); opacity: 0.65; }
+.r-sheet__row > span:first-child { order: 0; color: var(--ink-2); }
+.r-sheet__row > span:last-child { order: 2; font-weight: 800; }
+.r-sheet__quote { padding: 8px 10px; background: var(--heat-yellow); margin-top: 8px; font-weight: 700; font-size: 0.82rem; }
+.r-sheet__foot { text-align: center; font-size: 0.74rem; color: var(--ink-3); margin-top: 8px; }
+
+.stamp {
+  display: inline-block; padding: 5px 10px 4px; border: 3px solid currentColor; border-radius: 4px;
+  font: 900 1.15rem/1 var(--font-display); font-stretch: 74%; letter-spacing: 0.1em; text-transform: uppercase;
+  transform: rotate(-7deg); box-shadow: inset 0 0 0 2px var(--receipt), inset 0 0 0 3.5px currentColor;
+}
+.stamp[data-grade="held"] { color: var(--stamp-held); }
+.stamp[data-grade="weak"] { color: var(--stamp-weak); }
+.stamp[data-grade="stopped"] { color: var(--stamp-stopped); }
+/* === END COPYABLE CSS === */
+</style>
+</head>
+<body>
+<header class="bar">
+  <a class="bar__back" href="index.html">
+    <svg class="bar__mark" viewBox="0 0 32 32" aria-hidden="true">
+      <rect width="32" height="32" fill="currentColor"/>
+      <path d="M6 13h20" stroke="#F2E8D3" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M9 18c2 5 12 5 14 0" fill="none" stroke="#FF3D2E" stroke-width="2.5" stroke-linecap="round"/>
+    </svg>
+    <span>Motion Kit</span>
+  </a>
+  <span class="bar__title">02 / Receipt Open</span>
+  <div class="bar__controls">
+    <button class="btn" type="button" id="openDemoBtn">Open / Close</button>
+    <button class="btn btn--quiet" type="button" id="reduceBtn" aria-pressed="false">Reduced motion</button>
+  </div>
+</header>
+
+<section class="poster-head">
+  <h1>Every claim opens to its proof</h1>
+  <p>Tap any receipt tab on the poster. The till stub itself rises and unfurls as a full paper sheet using composite-only FLIP transforms and clip-path, then folds cleanly back into its tab.</p>
+</section>
+
+<main class="claims">
+  <article class="claim-band">
+    <div class="heat-slab heat-slab--blue">
+      <span class="heat-slab__k">Personal baseline · 80% range</span>
+      <div class="heat-slab__num">77.4<span class="heat-slab__unit">%</span></div>
+    </div>
+    <h2>Nights inside your usual range</h2>
+    <p class="claim-band__copy">Tested on 8 never-before-seen people over 68 nights: 77.4% of nights landed inside the personal 80% range (95% interval 75.1% to 79.7%). Final test pending.</p>
+    <div class="claim-band__foot">
+      <button class="receipt-tab" type="button" data-open="baseline">
+        <span>Receipt</span>
+        <span class="receipt-tab__grade" data-grade="held">Held up</span>
+      </button>
+      <span style="font:700 0.78rem/1 var(--font-mono);color:var(--ink-3)">8 PEOPLE · 68 NIGHTS</span>
+    </div>
+  </article>
+
+  <article class="claim-band">
+    <div class="heat-slab heat-slab--orange">
+      <span class="heat-slab__k">Arousal step score · dev threshold</span>
+      <div class="heat-slab__num">+15.3<span class="heat-slab__unit">bpm</span></div>
+    </div>
+    <h2>Candidate step-up while still</h2>
+    <p class="claim-band__copy">Heart-rate rise since the previous still reading. Final AUROC on 18 unseen subjects was 0.573 [0.482, 0.665]. Shown only as a candidate moment, never a stress measure.</p>
+    <div class="claim-band__foot">
+      <button class="receipt-tab" type="button" data-open="arousal">
+        <span>Receipt</span>
+        <span class="receipt-tab__grade" data-grade="weak">Weak</span>
+      </button>
+      <span style="font:700 0.78rem/1 var(--font-mono);color:var(--ink-3)">18 FINAL SUBJECTS</span>
+    </div>
+  </article>
+
+  <article class="claim-band claim-band--dark">
+    <div class="heat-slab heat-slab--stopped">
+      <span class="heat-slab__k">Refusal · nightly heart what-if</span>
+      <div class="heat-slab__num">0.000<span class="heat-slab__unit">skill</span></div>
+    </div>
+    <h2>No forecast for resting HR or HRV</h2>
+    <p class="claim-band__copy">Every promoted model scored 0.000 skill beyond a person's own average across 8 people and 68 nights on sealed validation. Stopped at this sample size.</p>
+    <div class="claim-band__foot">
+      <button class="receipt-tab" type="button" data-open="neg-heart">
+        <span>Receipt</span>
+        <span class="receipt-tab__grade" data-grade="stopped">Stopped</span>
+      </button>
+      <span style="font:700 0.78rem/1 var(--font-mono);color:var(--on-ink-2)">CEILING AUDIT STOP</span>
+    </div>
+  </article>
+</main>
+
+<footer class="spec-bar">
+  <span><b>Function:</b> createReceiptOpener()</span>
+  <span><b>Open:</b> 460 ms · cubic-bezier(0.22, 1, 0.36, 1)</span>
+  <span><b>Close:</b> 340 ms · cubic-bezier(0.32, 0, 0.2, 1)</span>
+  <span><b>Properties:</b> transform, clip-path, opacity</span>
+  <span id="stateReadout"><b>State:</b> closed</span>
+</footer>
+
+<div class="r-sheet" id="receiptSheet" role="dialog" aria-modal="true" aria-labelledby="sheetHeading">
+  <div class="r-sheet__scrim" id="sheetScrim"></div>
+  <article class="r-sheet__paper" id="sheetPaper">
+    <header class="r-sheet__top">
+      <span class="r-sheet__brand">Even Keel</span>
+      <button class="r-sheet__close" type="button" id="sheetClose">Close</button>
+    </header>
+    <div class="r-sheet__body" id="sheetBody"></div>
+  </article>
+</div>
+
+<script>
+const EVIDENCE_ENTRIES = {
+  baseline: {
+    grade: "held", gradeLabel: "Held up",
+    name: "Personal baseline",
+    candidate: "twin-r1-simplest-2b9e4c3b",
+    does: "Own running average with an 80% range for nightly resting HR, HRV and sleep score; sleep score adjusted by 15.3 points per hour asleep up to 7 h.",
+    rows: [
+      { metric: "share inside the 80% range", who: "8 people, 68 nights", val: "0.774 [0.751, 0.797]", final: "final pending" },
+      { metric: "skill_sleep_score", who: "8 people, 68 nights", val: "0.706 [0.564, 0.824]", final: "final pending" },
+      { metric: "skill_resting_hr", who: "8 people, 68 nights", val: "0.000 [0.000, 0.000]", final: "final pending" },
+    ],
+    caveat: "All the skill is sleep score, which is mostly the band's own formula applied to hours asleep; resting HR and HRV are no better than the plain own average. Association, not cause.",
+    doNot: "That it predicts tomorrow's heart measures; that sleeping longer causes a better score or a healthier heart.",
+    slide: "Your usual range for resting heart rate, HRV and sleep score, from your own recent nights.",
+  },
+  arousal: {
+    grade: "weak", gradeLabel: "Weak",
+    name: "Arousal step score",
+    candidate: "arousal-r1-temporal-4a4f2a70 / arousal-r1-freeform-d6b6cfa9",
+    does: "Heart-rate rise (bpm) since the previous still reading; flag when above the threshold that flagged 5% of quiet rest on dev (temporal 15.21, freeform 15.30 bpm).",
+    rows: [
+      { metric: "temporal AUROC stress vs rest", who: "23 val / 18 final subjects", val: "0.694 [0.587, 0.804]", final: "0.573 [0.482, 0.665]" },
+      { metric: "temporal stress flagged at 5% rest", who: "25 val / 20 final", val: "0.251 [0.113, 0.426]", final: "0.215 [0.085, 0.415]" },
+      { metric: "temporal AUROC, unseen dataset", who: "12 unseen WESAD subjects", val: "not in this split", final: "0.740 [0.578, 0.857]" },
+    ],
+    caveat: "Weak, stressor-dependent signal from a different wrist device: it mostly catches the start of a stressful stretch, also fires on standing up and on noisy readings.",
+    doNot: "That it detects or measures stress, anxiety or panic; a continuous arousal level; a calibrated 'one alert a day' rate; use of HRV.",
+    slide: "It can flag candidate moments when your heart rate stepped up while you were still.",
+  },
+  "neg-heart": {
+    grade: "stopped", gradeLabel: "Stopped",
+    name: "Nightly what-if for heart measures",
+    candidate: "negative-result/neg-heart-whatif",
+    does: "Completed negative result, written up whether it worked or not.",
+    rows: [
+      { metric: "resting HR & HRV skill vs own avg", who: "8 people, 68 nights (sealed val)", val: "0.000 [0.000, 0.000]", final: "stopped: ceiling audit" },
+    ],
+    caveat: "No skill beyond a person's own average: resting HR and HRV skill 0.000 on sealed val (8 people, 68 nights) for every promoted model; ceiling audit: stop at this sample size.",
+    doNot: "Any forecast for tomorrow's resting heart rate or HRV.",
+    slide: "Nothing beat your own average, so the app does not pretend otherwise.",
+  },
+};
+
+function renderEntry(bodyEl, entry) {
+  const rows = entry.rows.map(r => `
+    <div class="r-sheet__item">
+      <dt>${r.metric}</dt>
+      <dd class="who">${r.who}</dd>
+      <dd class="r-sheet__row"><span>validation</span><span>${r.val}</span></dd>
+      <dd class="r-sheet__row"><span>final test</span><span>${r.final}</span></dd>
+    </div>
+  `).join("");
+  bodyEl.innerHTML = `
+    <div class="r-sheet__head">
+      <h2 id="sheetHeading">${entry.name}</h2>
+      <span class="stamp" data-grade="${entry.grade}">${entry.gradeLabel}</span>
+      <p class="r-sheet__meta">Method ${entry.candidate}</p>
+    </div>
+    <hr class="r-sheet__cut">
+    <section><h3>What it does</h3><p>${entry.does}</p></section>
+    <hr class="r-sheet__cut">
+    <section><h3>Sealed numbers</h3><dl>${rows}</dl></section>
+    <hr class="r-sheet__cut">
+    <section><h3>What it cannot tell you</h3><p>${entry.caveat}</p></section>
+    <section style="margin-top:10px"><h3>We never claim</h3><p>${entry.doNot}</p></section>
+    <p class="r-sheet__quote">${entry.slide}</p>
+    <p class="r-sheet__foot">The band is a wellness device. These features flag candidates. They never diagnose.</p>
+  `;
+}
+
+/* ============================================================================
+   === COPYABLE FUNCTION: createReceiptOpener ===
+   Shared-element FLIP transition: a receipt tab on the poster rises and unfurls
+   into the full paper receipt sheet, and folds cleanly back into its tab.
+   Strictly composite-only WAAPI (transform, clip-path, opacity). Fully interruptible.
+   ============================================================================ */
+function isMotionReduced(explicit) {
+  if (typeof explicit === "boolean") return explicit;
+  return document.documentElement.dataset.motion === "reduce"
+    || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+function createReceiptOpener({
+  sheet,
+  paper,
+  body,
+  scrim,
+  openDuration = 460,
+  closeDuration = 340,
+  restAngleDeg = -1.2,
+  onState = null,
+}) {
+  let state = "closed"; // "closed" | "opening" | "open" | "closing"
+  let activeTrigger = null;
+  let anims = [];
+  let token = 0;
+
+  const stopAnims = (commit = false) => {
+    for (const a of anims) {
+      try {
+        if (commit && a.commitStyles) a.commitStyles();
+        a.cancel();
+      } catch {}
+    }
+    anims = [];
+  };
+
+  const clearInline = () => {
+    paper.style.transform = "";
+    paper.style.clipPath = "";
+    paper.style.opacity = "";
+    scrim.style.opacity = "";
+    if (body) { body.style.opacity = ""; body.style.transform = ""; }
+  };
+
+  const computeInvert = (triggerEl) => {
+    clearInline();
+    // Anchor FLIP at top-center (transform-origin: 50% 0%) so the clipped top stub starts
+    // pixel-aligned directly over the originating receipt-tab, then rises and unfurls down.
+    const from = triggerEl.getBoundingClientRect();
+    const to = paper.getBoundingClientRect();
+    const dx = (from.left + from.width / 2) - (to.left + to.width / 2);
+    const dy = from.top - to.top;
+    const sx = Math.max(0.32, Math.min(1, from.width / Math.max(1, to.width)));
+    const stubClipPct = Math.max(76, Math.min(93, Math.round((1 - from.height / Math.max(1, to.height)) * 100)));
+    return { dx, dy, sx, stubClipPct };
+  };
+
+  const setState = (next) => {
+    state = next;
+    if (onState) onState(next);
+  };
+
+  function open(triggerEl, populateFn, opts = {}) {
+    const myToken = ++token;
+    const reduced = isMotionReduced(opts.reduced);
+
+    if (activeTrigger && activeTrigger !== triggerEl) {
+      activeTrigger.classList.remove("is-lifted");
+    }
+    stopAnims(false);
+    clearInline();
+
+    activeTrigger = triggerEl;
+    if (populateFn) populateFn();
+    sheet.classList.add("is-mounted");
+    triggerEl.classList.add("is-lifted");
+
+    if (reduced || !paper.animate) {
+      scrim.style.opacity = "1";
+      paper.style.transform = `rotate(${restAngleDeg}deg)`;
+      setState("open");
+      return Promise.resolve();
+    }
+
+    const { dx, dy, sx, stubClipPct } = computeInvert(triggerEl);
+    setState("opening");
+
+    const scrimAnim = scrim.animate([
+      { opacity: 0 },
+      { opacity: 1 },
+    ], {
+      duration: Math.round(openDuration * 0.74),
+      easing: "cubic-bezier(0.32, 0.72, 0, 1)",
+      fill: "forwards",
+    });
+
+    const paperAnim = paper.animate([
+      {
+        transform: `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(${sx.toFixed(3)}, 0.82) rotate(-1.5deg)`,
+        clipPath: `inset(0 0 ${stubClipPct}% 0)`,
+        opacity: 0.96,
+        offset: 0,
+      },
+      {
+        transform: `translate3d(${(dx * 0.34).toFixed(1)}px, ${(dy * 0.30 - 18).toFixed(1)}px, 0) scale(${(0.74 + 0.26 * sx).toFixed(3)}, 0.96) rotate(-2.5deg)`,
+        clipPath: `inset(0 0 ${Math.round(stubClipPct * 0.34)}% 0)`,
+        opacity: 1,
+        offset: 0.44,
+      },
+      {
+        transform: `translate3d(0, 0, 0) scale(1, 1) rotate(${restAngleDeg}deg)`,
+        clipPath: "inset(0 0 0% 0)",
+        opacity: 1,
+        offset: 1,
+      },
+    ], {
+      duration: openDuration,
+      easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+      fill: "forwards",
+    });
+
+    anims = [scrimAnim, paperAnim];
+    if (body) {
+      anims.push(body.animate([
+        { opacity: 0, transform: "translate3d(0, 12px, 0)" },
+        { opacity: 1, transform: "translate3d(0, 0, 0)" },
+      ], {
+        delay: Math.round(openDuration * 0.28),
+        duration: Math.round(openDuration * 0.52),
+        easing: "cubic-bezier(0.23, 1, 0.32, 1)",
+        fill: "both",
+      }));
+    }
+
+    return Promise.all(anims.map(a => a.finished.catch(() => {}))).then(() => {
+      if (myToken !== token) return;
+      stopAnims(true);
+      clearInline();
+      scrim.style.opacity = "1";
+      setState("open");
+    });
+  }
+
+  function close(opts = {}) {
+    if (state === "closed" || state === "closing") return Promise.resolve();
+    const myToken = ++token;
+    const reduced = isMotionReduced(opts.reduced);
+    const triggerEl = activeTrigger;
+
+    const finishClose = () => {
+      stopAnims(false);
+      clearInline();
+      sheet.classList.remove("is-mounted");
+      if (triggerEl) {
+        triggerEl.classList.remove("is-lifted");
+        if (opts.restoreFocus) triggerEl.focus({ preventScroll: true });
+      }
+      activeTrigger = null;
+      setState("closed");
+    };
+
+    if (reduced || !triggerEl || !paper.animate) {
+      finishClose();
+      return Promise.resolve();
+    }
+
+    // Capture live mid-flight pose if interrupted while opening
+    const wasOpening = state === "opening";
+    const livePaperStyle = getComputedStyle(paper);
+    const liveTransform = wasOpening ? livePaperStyle.transform : `rotate(${restAngleDeg}deg)`;
+    const liveClip = wasOpening && livePaperStyle.clipPath && livePaperStyle.clipPath !== "none"
+      ? livePaperStyle.clipPath
+      : "inset(0 0 0% 0)";
+    const liveScrimOpacity = Number(getComputedStyle(scrim).opacity) || 1;
+
+    stopAnims(false);
+    const { dx, dy, sx, stubClipPct } = computeInvert(triggerEl);
+    setState("closing");
+
+    const scrimAnim = scrim.animate([
+      { opacity: liveScrimOpacity },
+      { opacity: 0 },
+    ], {
+      duration: Math.round(closeDuration * 0.78),
+      easing: "cubic-bezier(0.32, 0, 0.2, 1)",
+      fill: "forwards",
+    });
+
+    const paperAnim = paper.animate([
+      { transform: liveTransform, clipPath: liveClip, opacity: 1, offset: 0 },
+      {
+        transform: `translate3d(${(dx * 0.50).toFixed(1)}px, ${(dy * 0.46 - 10).toFixed(1)}px, 0) scale(${(0.56 + 0.44 * sx).toFixed(3)}, 0.92) rotate(-2deg)`,
+        clipPath: `inset(0 0 ${Math.round(stubClipPct * 0.48)}% 0)`,
+        opacity: 1,
+        offset: 0.46,
+      },
+      {
+        transform: `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(${sx.toFixed(3)}, 0.82) rotate(-1.5deg)`,
+        clipPath: `inset(0 0 ${stubClipPct}% 0)`,
+        opacity: 0.9,
+        offset: 1,
+      },
+    ], {
+      duration: closeDuration,
+      easing: "cubic-bezier(0.32, 0, 0.2, 1)",
+      fill: "forwards",
+    });
+
+    anims = [scrimAnim, paperAnim];
+    if (body) {
+      anims.push(body.animate([
+        { opacity: Number(getComputedStyle(body).opacity) || 1 },
+        { opacity: 0 },
+      ], {
+        duration: Math.round(closeDuration * 0.4),
+        easing: "ease-out",
+        fill: "forwards",
+      }));
+    }
+
+    return Promise.all(anims.map(a => a.finished.catch(() => {}))).then(() => {
+      if (myToken !== token) return;
+      finishClose();
+    });
+  }
+
+  return {
+    open,
+    close,
+    isOpen: () => state === "open" || state === "opening",
+    getState: () => state,
+  };
+}
+/* === END COPYABLE FUNCTION === */
+
+/* ---------- Demo Harness ---------- */
+const sheet = document.getElementById("receiptSheet");
+const paper = document.getElementById("sheetPaper");
+const body = document.getElementById("sheetBody");
+const scrim = document.getElementById("sheetScrim");
+const closeBtn = document.getElementById("sheetClose");
+const openDemoBtn = document.getElementById("openDemoBtn");
+const reduceBtn = document.getElementById("reduceBtn");
+const stateReadout = document.getElementById("stateReadout");
+const triggers = [...document.querySelectorAll("[data-open]")];
+
+const qs = new URLSearchParams(location.search);
+let reducedOverride = qs.get("motion") === "reduce";
+let lastTrigger = triggers[0];
+
+function syncReduceUI() {
+  document.documentElement.dataset.motion = reducedOverride ? "reduce" : "full";
+  reduceBtn.setAttribute("aria-pressed", String(reducedOverride));
+}
+
+const opener = createReceiptOpener({
+  sheet, paper, body, scrim,
+  onState(st) { stateReadout.innerHTML = `<b>State:</b> ${st}`; },
+});
+
+function openFor(btn) {
+  lastTrigger = btn;
+  const key = btn.dataset.open;
+  opener.open(btn, () => renderEntry(body, EVIDENCE_ENTRIES[key]), { reduced: reducedOverride || undefined });
+}
+
+triggers.forEach(btn => btn.addEventListener("click", () => openFor(btn)));
+closeBtn.addEventListener("click", () => opener.close({ reduced: reducedOverride || undefined, restoreFocus: true }));
+scrim.addEventListener("click", () => opener.close({ reduced: reducedOverride || undefined, restoreFocus: true }));
+window.addEventListener("keydown", e => {
+  if (e.key === "Escape" && opener.isOpen()) opener.close({ reduced: reducedOverride || undefined, restoreFocus: true });
+});
+openDemoBtn.addEventListener("click", () => {
+  if (opener.isOpen()) opener.close({ reduced: reducedOverride || undefined });
+  else openFor(lastTrigger);
+});
+reduceBtn.addEventListener("click", () => {
+  reducedOverride = !reducedOverride;
+  syncReduceUI();
+});
+
+syncReduceUI();
+const targetKey = qs.get("key") || "baseline";
+const autoTrigger = triggers.find(b => b.dataset.open === targetKey) || triggers[0];
+if (qs.get("auto") !== "0") {
+  const startDelay = Number(qs.get("delay") ?? 420);
+  Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 200))]).then(() => {
+    setTimeout(() => openFor(autoTrigger), startDelay);
+  });
+}
+</script>
+</body>
+</html>

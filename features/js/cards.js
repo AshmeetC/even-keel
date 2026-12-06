@@ -16,7 +16,18 @@
 // In both cases the functions return status "unsupported" ("cannot verify in this browser") rather than
 // throwing, and the app must then show the card as unverified, never as valid.
 //
-// A valid signature means: this card is byte-for-byte what the team's key signed. It is not a third-party audit.
+// A valid signature means: this card's content (every field except "signature") is what the team's key signed.
+// It is not a third-party audit, and it covers content, not file bytes (reformatting the file changes nothing).
+//
+// What is NOT signed, so never show it as verified: the top of cards.json outside the cards and the manifest
+// ("about", "signing", "checks_at_mint", "intended_use", "schema"), and everything in cards_public_key.json except
+// the key itself. Show only fields from inside a card or the manifest next to a "signature matches" badge.
+//
+// Key id: computed here from the key's bytes (first 16 hex of their SHA-256), never taken on trust from a file.
+// To make a swapped key file fail, pin the id the team published:
+//   verify_all(doc, key, { expected_key_id: "<the id printed on the slide>" })
+// Use report.results[i] (same order as the cards) or report.by_id[card_id]; if two cards carry the same id,
+// neither is reported valid.
 
 export const BROWSER_SUPPORT =
   "Chrome and Edge 137+, Firefox 129+, Safari 17+, Node 20+; needs a secure context (https or localhost).";
@@ -42,10 +53,11 @@ export function canonical_json(value) {
 }
 
 // The exact text that was signed for a card (or for the manifest): everything except its "signature" field.
+// The text is built straight from the card's own keys: copying them into a fresh object first would silently
+// drop a key named "__proto__" (assignment sets the prototype instead), letting an unsigned field ride along.
 export function canonical(card) {
-  const body = {};
-  for (const k of Object.keys(card)) if (k !== "signature") body[k] = card[k];
-  return canonical_json(body);
+  const keys = Object.keys(card).filter((k) => k !== "signature" && card[k] !== undefined).sort();
+  return "{" + keys.map((k) => JSON.stringify(k) + ":" + canonical_json(card[k])).join(",") + "}";
 }
 
 function b64_bytes(text) {
@@ -69,10 +81,20 @@ function is_crypto_key(k) {
   return k && typeof k === "object" && typeof k.type === "string" && k.algorithm && typeof k.algorithm === "object";
 }
 
+function pin_mismatch(key_id, options) {
+  const want = options && options.expected_key_id;
+  if (want == null || key_id === want) return null;
+  return { status: "invalid", reason: key_id
+    ? `the supplied key (${key_id}) is not the expected key (${want})`
+    : `cannot tell whether the supplied key is the expected key (${want})` };
+}
+
 // Turn the contents of cards_public_key.json (or a base64 string, or 32 raw bytes, or a CryptoKey) into a
-// verifying key. Returns {status:"ok", key, key_id} | {status:"unsupported", reason} | {status:"malformed", reason}.
+// verifying key. Returns {status:"ok", key, key_id} | {status:"unsupported", reason} | {status:"malformed", reason}
+// | {status:"invalid", reason} (only when options.expected_key_id is given and this is another key).
+// key_id is computed from the key's bytes; a key file whose "key_id" text disagrees with its key is malformed.
 export async function import_public_key(publicKey, options = {}) {
-  if (publicKey && publicKey.status === "ok" && publicKey.key) return publicKey;
+  if (publicKey && publicKey.status === "ok" && publicKey.key) return pin_mismatch(publicKey.key_id, options) || publicKey;
   const c = "crypto" in options ? options.crypto : globalThis.crypto;
   if (!c || !c.subtle) {
     const secure = typeof globalThis.isSecureContext === "boolean" ? globalThis.isSecureContext : null;
@@ -83,18 +105,20 @@ export async function import_public_key(publicKey, options = {}) {
         ". Supported: " + BROWSER_SUPPORT,
     };
   }
-  if (is_crypto_key(publicKey)) return { status: "ok", key: publicKey, key_id: null, subtle: c.subtle };
+  if (is_crypto_key(publicKey)) {
+    return pin_mismatch(null, options) || { status: "ok", key: publicKey, key_id: null, subtle: c.subtle };
+  }
   let raw;
-  let key_id = null;
+  let declared_id = null;
   try {
     if (publicKey instanceof Uint8Array) raw = publicKey;
     else if (typeof publicKey === "string") raw = b64_bytes(publicKey);
     else if (publicKey && typeof publicKey.public_key_b64 === "string") {
       raw = b64_bytes(publicKey.public_key_b64);
-      key_id = publicKey.key_id ?? null;
+      declared_id = publicKey.key_id ?? null;
     } else if (publicKey && publicKey.jwk && typeof publicKey.jwk.x === "string") {
       raw = b64_bytes(publicKey.jwk.x);
-      key_id = publicKey.key_id ?? null;
+      declared_id = publicKey.key_id ?? null;
     }
   } catch {
     raw = undefined;
@@ -104,7 +128,16 @@ export async function import_public_key(publicKey, options = {}) {
   }
   try {
     const key = await c.subtle.importKey("raw", raw, { name: "Ed25519" }, false, ["verify"]);
-    return { status: "ok", key, key_id, subtle: c.subtle };
+    let key_id;
+    try {
+      key_id = hex(await c.subtle.digest("SHA-256", raw)).slice(0, 16);
+    } catch (e) {
+      return { status: "unsupported", reason: CANNOT_VERIFY + ": SHA-256 is not available (" + ((e && e.name) || "error") + ")" };
+    }
+    if (declared_id !== null && declared_id !== key_id) {
+      return { status: "malformed", reason: "the key file's key_id does not belong to the key in it" };
+    }
+    return pin_mismatch(key_id, options) || { status: "ok", key, key_id, subtle: c.subtle };
   } catch (e) {
     const name = e && e.name;
     if (name === "DataError" || name === "InvalidAccessError") {
@@ -138,6 +171,10 @@ export async function verify_card(card, publicKey, options = {}) {
       return result("malformed", "the card has no signature", { card_id });
     }
     if (sig.alg !== "Ed25519") return result("malformed", "unknown signature algorithm", { card_id });
+    // the signature block is not itself signed, so it may hold nothing but the three known fields
+    if (Object.keys(sig).some((f) => f !== "alg" && f !== "key_id" && f !== "value")) {
+      return result("malformed", "the signature block has extra fields, which no signature covers", { card_id });
+    }
     const k = await import_public_key(publicKey, options);
     if (k.status !== "ok") return result(k.status, k.reason, { card_id });
     let sig_bytes;
@@ -161,7 +198,10 @@ export async function verify_card(card, publicKey, options = {}) {
         ? "signed by a different key than the one supplied"
         : "the card does not match its signature: it was changed after signing", { card_id });
     }
-    return result("valid", "matches the signature of key " + (k.key_id || sig.key_id || "supplied"), { card_id });
+    if (k.key_id && sig.key_id != null && sig.key_id !== k.key_id) {
+      return result("invalid", "the card names a different key than the one its signature matches", { card_id });
+    }
+    return result("valid", "matches the signature of key " + (k.key_id || "supplied"), { card_id });
   } catch (e) {
     return result("malformed", "unexpected error: " + (e && e.message), { card_id });
   }
@@ -169,20 +209,37 @@ export async function verify_card(card, publicKey, options = {}) {
 
 // Verify every card. `cards` is the whole cards.json document (then the signed manifest is checked too: no
 // card removed, added or swapped for another signed card) or a plain array of cards. Never throws.
-// Returns {status, ok, total, valid, invalid, unsupported, malformed, results, by_id, manifest, reason}.
+// Returns {status, ok, total, valid, invalid, unsupported, malformed, results, by_id, manifest, reason, key_id}.
+// results[i] belongs to the i-th card. key_id is computed from the key's bytes: print that one, and pass
+// options.expected_key_id to refuse any other key.
 export async function verify_all(cards, publicKey, options = {}) {
   const doc = Array.isArray(cards) ? null : cards;
   const list = Array.isArray(cards) ? cards : cards && Array.isArray(cards.cards) ? cards.cards : [];
   const out = { status: "invalid", ok: false, total: list.length, valid: 0, invalid: 0, unsupported: 0,
-    malformed: 0, results: [], by_id: {}, manifest: { status: "not checked" }, reason: "" };
+    malformed: 0, results: [], by_id: Object.create(null), manifest: { status: "not checked" }, reason: "",
+    key_id: null };
   try {
     const k = await import_public_key(publicKey, options);
     const key = k.status === "ok" ? k : publicKey;
+    if (k.status === "ok") out.key_id = k.key_id;
+    // An id that appears twice is never reported valid: otherwise a forged card could borrow the verdict of
+    // the genuine card that shares its id (by_id has one slot per id).
+    const slot = (id) => (id == null ? null : String(id));           // by_id keys are strings
+    const times = new Map();
     for (const card of list) {
-      const r = await verify_card(card, key, options);
+      const id = slot(card && typeof card === "object" ? card.card_id : null);
+      times.set(id, (times.get(id) || 0) + 1);
+    }
+    for (const card of list) {
+      let r = await verify_card(card, key, options);
+      if (r.status === "valid" && times.get(slot(r.card_id)) > 1) {
+        r = result("invalid", "more than one card carries this id, so none of them counts as verified", { card_id: r.card_id });
+      }
       out.results.push(r);
       out[r.status] += 1;
-      if (r.card_id != null) out.by_id[r.card_id] = r;
+      if (r.card_id != null && !(String(r.card_id) in out.by_id && out.by_id[r.card_id].status !== "valid")) {
+        out.by_id[r.card_id] = r;
+      }
     }
     if (k.status !== "ok") {
       out.status = k.status === "unsupported" ? "unsupported" : "invalid";

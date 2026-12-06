@@ -1,8 +1,9 @@
 """Honest night metrics (numpy only). Wellness features, not medical devices. Nothing here is fitted.
 
-Why this exists: the band's own nightly resting heart rate is higher on short nights because of how it is
-computed over the session, not because the body changed (features/RESULTS.md, "Life events"). The numbers here
-are measured over the SAME clock window on every night, so a short night and a long night are comparable.
+Why this exists: the band's own nightly resting heart rate reads higher on short nights. features/RESULTS.md
+("Life events") reads that as a by-product of how the figure is computed over the session; how the band computes
+it is not documented to us. The numbers here are measured over the SAME stretch after sleep onset on every night
+of 4 h or more, so those nights are read like with like. Nights under 4 h are not scored at all.
 
     from sbfeatures import nightly
     nightly.matched_window_night(beat_times_s, rr_ms, sleep_start_s, sleep_end_s)
@@ -140,14 +141,14 @@ def matched_window_from_readings(reading_t_s, hr_bpm, rmssd_ms, sleep_start_s, s
     """Median heart rate and median RMSSD of the readings that start between WINDOW_START_H and WINDOW_END_H
     hours after sleep onset. keep: optional boolean mask (e.g. band worn). See matched_window_night."""
     out = {"hr_bpm": None, "rmssd_ms": None, "n_readings": 0, "n_rmssd": 0,
-           "window_h": [WINDOW_START_H, WINDOW_END_H], "reason": None}
+           "window_h": [WINDOW_START_H, WINDOW_END_H], "reason": None, "rmssd_reason": None}
     a, e = _f(sleep_start_s), _f(sleep_end_s)
     if a is None or e is None or e <= a:
-        out["reason"] = "no sleep window for this night"
+        out["reason"] = out["rmssd_reason"] = "no sleep window for this night"
         return out
     if e - a < WINDOW_END_H * 3600.0:
-        out["reason"] = (f"night shorter than {WINDOW_END_H:g} h ({(e - a) / 3600.0:.1f} h), "
-                         "so the fixed window does not fit inside it")
+        out["reason"] = out["rmssd_reason"] = (f"night shorter than {WINDOW_END_H:g} h ({(e - a) / 3600.0:.1f} h), "
+                                               "so the fixed window does not fit inside it")
         return out
     t = np.asarray(reading_t_s, dtype=float)
     hr = np.asarray(hr_bpm, dtype=float)
@@ -160,8 +161,9 @@ def matched_window_from_readings(reading_t_s, hr_bpm, rmssd_ms, sleep_start_s, s
     n, n1, n2 = int(m.sum()), int((m & (t < half)).sum()), int((m & (t >= half)).sum())
     out["n_readings"] = n
     if n < MIN_READINGS or min(n1, n2) < MIN_PER_HALF:
-        out["reason"] = (f"too few readings in the window ({n} in all, {n1} and {n2} in its two halves; "
-                         f"needs {MIN_READINGS} and {MIN_PER_HALF} in each half)")
+        out["reason"] = out["rmssd_reason"] = (
+            f"too few readings in the window ({n} in all, {n1} and {n2} in its two halves; "
+            f"needs {MIN_READINGS} and {MIN_PER_HALF} in each half)")
         return out
     out["hr_bpm"] = round(float(np.median(hr[m])), 2)
     r = rm[m]
@@ -169,6 +171,9 @@ def matched_window_from_readings(reading_t_s, hr_bpm, rmssd_ms, sleep_start_s, s
     out["n_rmssd"] = int(len(r))
     if len(r) >= MIN_READINGS:
         out["rmssd_ms"] = round(float(np.median(r)), 2)
+    else:
+        out["rmssd_reason"] = (f"too few readings in the window with a usable beat-to-beat variation "
+                               f"({len(r)}; needs {MIN_READINGS})")
     return out
 
 
@@ -178,11 +183,13 @@ def matched_window_night(beat_times_s, rr_ms, sleep_start_s, sleep_end_s):
     beat_times_s, rr_ms: the raw beat stream (any span that covers the night; pass the whole stream if unsure,
     because a slice that starts mid-burst would invent a reading). sleep_start_s / sleep_end_s: sleep onset and
     wake, seconds. Returns
-      {'hr_bpm', 'rmssd_ms', 'n_readings', 'n_rmssd', 'window_h': [0.5, 4.0], 'reason'}
+      {'hr_bpm', 'rmssd_ms', 'n_readings', 'n_rmssd', 'window_h': [0.5, 4.0], 'reason', 'rmssd_reason'}
     hr_bpm = median over readings of (60000 / median interval); rmssd_ms = median over readings of the reading's
-    RMSSD. Both are None, with a reason, when the night is shorter than 4.0 h (the window would not fit, so the
-    night would not be comparable) or has too few readings in the window. rmssd_ms alone is None when fewer than
-    MIN_READINGS readings have a usable RMSSD."""
+    RMSSD (each reading is at most 45 s, so this is not the 5-minute or whole-night RMSSD of the literature and
+    is not on the same scale as the band's own resting HRV). Both are None, with 'reason', when the night is
+    shorter than 4.0 h (the window would not fit, so the night would not be comparable) or has too few readings
+    in the window. rmssd_ms alone is None, with 'rmssd_reason', when fewer than MIN_READINGS readings have a
+    usable RMSSD ('reason' stays None then, because the heart rate was scored)."""
     R = prepare_readings(beat_times_s, rr_ms)
     return matched_window_from_readings(R["t_s"], R["hr_bpm"], R["rmssd_ms"], sleep_start_s, sleep_end_s)
 
@@ -207,6 +214,8 @@ def _sessions(sessions):
             a, e, tz, h = s.get("start_s"), s.get("end_s"), s.get("tz_offset_min"), s.get("asleep_h")
         else:
             s = tuple(s)
+            if len(s) < 2:
+                continue
             a, e = s[0], s[1]
             tz = s[2] if len(s) > 2 else 0
             h = s[3] if len(s) > 3 else None
@@ -250,8 +259,14 @@ def sleep_regularity(sessions, observed_until_s=None):
                       wearer's real work schedule is not known.
       sleep_debt      over the 7 days ending with the latest night: max(0, sum of (7 h - hours asleep)) over the
                       recorded nights. Missing nights are not filled in. 7 h is a reference line, not a need.
+                      A session that overlaps a longer one is counted once. A day whose only recorded sleep is
+                      a nap still counts as a recorded night with that many hours (the band cannot tell a
+                      missed night from an unworn one), which can overstate the debt.
+    The index here uses "inside a recorded sleep session or not" as the state: minutes awake inside a session
+    count as asleep, unlike the published index (Phillips et al. 2017), which uses minute-by-minute sleep/wake.
     Each block is {'value' ..., 'reason'}; value is None with a reason when there are too few nights.
-    'nights' lists the main sleeps with their own mid-sleep and rolling debt (join on 'start_s')."""
+    'nights' lists the main sleeps with their own mid-sleep and rolling debt (join on 'start_s'); a night's
+    debt_7d_h is None with 'debt_reason' when its 7 days hold too few recorded nights."""
     S = _sessions(sessions)
     res = {
         "sri": {"value": None, "day_pairs": 0, "minutes_compared": 0, "reason": None},
@@ -304,11 +319,19 @@ def sleep_regularity(sessions, observed_until_s=None):
     by_day = {}
     for a, e, h, utc in S:
         by_day.setdefault(_block(a) - b0, []).append((a, e, h, utc))
-    hours = {d: float(sum(s[2] for s in ss)) for d, ss in by_day.items()}
+    # hours asleep per day: a session that overlaps a longer one is the same sleep reported twice (an updated
+    # copy under another date key), so it is counted once
+    counted = []
+    for s in sorted(S, key=lambda s: (s[0] - s[1], s[0])):            # longest first
+        if all(s[1] <= c[0] or s[0] >= c[1] for c in counted):
+            counted.append(s)
+    hours = {}
+    for a, e, h, utc in counted:
+        hours[_block(a) - b0] = hours.get(_block(a) - b0, 0.0) + float(h)
     nights = []
     for d in sorted(by_day):
         a, e, h, utc = max(by_day[d], key=lambda s: (s[1] - s[0], s[0]))
-        if (e - a) / 3600.0 < MIN_MAIN_H:
+        if (e - a) / 3600.0 < MIN_MAIN_H or d not in hours:   # not in hours: a second copy of a longer sleep
             continue
         mid = ((a + e) / 2.0 - (base + d * 86400.0 + 43200.0)) / 3600.0   # hours after the local midnight in that day
         weekday = (b0 + d + 3) % 7                                       # Monday = 0; of the evening date
@@ -326,7 +349,9 @@ def sleep_regularity(sessions, observed_until_s=None):
         v, k, _ = debt(n["d"])
         res["nights"].append({"start_s": n["start_s"], "wake_date": n["wake_date"], "mid_sleep_h": round(n["mid"], 2),
                               "mid_sleep_clock": _clock(n["mid"]), "weekend": bool(n["weekend"]),
-                              "asleep_h": round(n["asleep_h"], 2), "debt_7d_h": _r(v, 2), "debt_nights": k})
+                              "asleep_h": round(n["asleep_h"], 2), "debt_7d_h": _r(v, 2), "debt_nights": k,
+                              "debt_reason": None if v is not None else
+                              f"needs {MIN_DEBT_NIGHTS} recorded nights in the last {DEBT_WINDOW_DAYS} days; has {k}"})
     if nights:
         v, k, mean_h = debt(nights[-1]["d"])
         res["sleep_debt"].update(nights=k, value_h=_r(v, 2), mean_asleep_h=_r(mean_h, 2))

@@ -20,6 +20,13 @@ import { median } from "./_num.js";
 
 export const WIN_S = 45.0, MIN_N = 20, REC_MIN_S = 150.0, REC_KEEP_S = 300.0;   // as webapp/build_state.py
 export const RR_MIN_MS = 300, RR_MAX_MS = 2000;
+// Intervals inside a 45 s window add up to about 45 s. A window whose intervals add up to more than twice that cannot
+// come from correct time stamps (wrong unit, or stamps a spreadsheet rounded), so the burst is skipped and counted.
+// On the wearer's own exports the largest window total was 45.5 s (2,680 windows), so real data is untouched.
+export const WINDOW_MAX_TOTAL_MS = 2 * WIN_S * 1000;
+// Every beat has its own time stamp (0 of the wearer's 125,462 beats share one). If more than a fifth of the beats share
+// a stamp with a different interval, the stamps were rounded (a spreadsheet saves them as 1.79E+18) and cannot be used.
+export const SHARED_STAMP_MAX_FRACTION = 0.2, SHARED_STAMP_MIN_BEATS = 40;
 export const WORN_DEG_C = 28.0, TEMP_TOL_MS = 3 * 60_000, TEN_MIN_MS = 10 * 60_000;   // as engine.py
 export const DEFAULT_RATES = [6, 10, 15];
 // Learned rhythm threshold the app uses: the person-weighted 1-in-2000 level on band wearers the model never saw
@@ -99,6 +106,7 @@ export function create_parser() {
 
   function header(line) {                              // -> true if the line was a header
     const stripped = line.charCodeAt(0) === 0xfeff ? line.slice(1) : line;
+    if (stripped.startsWith("PK\u0003\u0004")) throw new Error("This is a zip file. Unzip the export first, then choose raw_bbi_temperature\\<user id>.csv from inside it.");
     let delim = ",", best = -1;
     for (const d of [",", ";", "\t"]) { const k = stripped.split(d).length; if (k > best) { best = k; delim = d; } }
     const names = stripped.split(delim).map(s => clean(s).toLowerCase());
@@ -391,13 +399,19 @@ export async function readings_from_beats(times_s, rr_ms, options = {}) {
   // bursts -> one 45 s reading each, and recordings of 2.5 minutes or more
   if (prog) prog("prepare", 0, 1);
   const { T, V, n_in } = sort_dedupe(times_s, rr_ms);
+  let shared = 0; for (let i = 1; i < T.length; i++) if (T[i] === T[i - 1]) shared++;
+  if (T.length >= SHARED_STAMP_MIN_BEATS && shared > SHARED_STAMP_MAX_FRACTION * T.length) {
+    throw new Error("The time stamps in this file repeat, so the heartbeats cannot be placed in time. A spreadsheet may have rounded them when it saved the file (for example to 1.79E+18). Use the CSV exactly as it came out of the export.");
+  }
   const bursts = cut_bursts(T, V), rows = [], recs = [], errors = {};
-  let a = 0, too_short = 0;
+  let a = 0, too_short = 0, impossible = 0;
   for (const b of bursts) {
     const e = a + b.rr_ms.length;
     if (T[a] !== b.t_start || T[e - 1] !== b.t_end) throw new Error("exportlab: burst boundaries do not line up with the beat stream");
     const onset = T[a] - V[a] / 1000.0, rr = window_rr(T, V, a, e, onset, WIN_S);
-    if (rr.length >= MIN_N) {
+    let total_ms = 0; for (let i = 0; i < rr.length; i++) total_ms += rr[i];
+    if (rr.length >= MIN_N && total_ms > WINDOW_MAX_TOTAL_MS) impossible++;   // more beats than fit in 45 s: the time stamps are wrong
+    else if (rr.length >= MIN_N) {
       const t_ms = Math.trunc(b.t_start * 1000);
       rows.push({ t_ms, rr });
       const dur = b.t_end - b.t_start;
@@ -502,6 +516,7 @@ export async function readings_from_beats(times_s, rr_ms, options = {}) {
   ];
   const n_err = Object.values(errors).reduce((s, v) => s + v, 0);
   if (n_err) assumptions.push(`${n_err} score${n_err === 1 ? "" : "s"} could not be computed (${Object.entries(errors).map(([k, v]) => `${k} ${v}`).join(", ")}) and ${n_err === 1 ? "is" : "are"} left empty.`);
+  if (impossible) assumptions.push(`${impossible} burst${impossible === 1 ? " was" : "s were"} skipped because ${impossible === 1 ? "its" : "their"} time stamps put more heartbeats into 45 seconds than can fit. The time stamps in this file are probably not Unix nanoseconds, or were rounded.`);
   const t2 = Date.now();
   const out = {
     meta: { generated_local: (() => { const d = new Date(t2); return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`; })(),
@@ -509,7 +524,7 @@ export async function readings_from_beats(times_s, rr_ms, options = {}) {
             sources: { raw_intervals: "Sensor Bio dashboard raw export (beat-to-beat intervals, skin temperature), read on this device", computed: null, raw_exports: 1, rest_readings: 0 },
             first_reading_ms: n ? R.t_ms[0] : null, last_reading_ms: n ? R.t_ms[n - 1] : null, last_rest_reading_ms: null,
             counts: { readings: n, asleep: counts.asleep, not_worn: counts.not_worn, days: days.length, nights: 0, recordings: recs.length, rhythm_flags: counts.rhythm_flags, arousal_flags: counts.arousal_flags },
-            input: { beat_rows: n_in, beats: T.length, duplicate_beats: n_in - T.length, bursts: bursts.length, bursts_too_short: too_short, temperature_samples: temp.t.length, score_errors: errors },
+            input: { beat_rows: n_in, beats: T.length, duplicate_beats: n_in - T.length, bursts: bursts.length, bursts_too_short: too_short, bursts_impossible: impossible, beats_sharing_a_time_stamp: shared, temperature_samples: temp.t.length, score_errors: errors },
             rhythm_learned: { available: !!learned.score, reason: learned.reason }, sleep_known: know_sleep, steps_known: know_steps, time_zone: tz_label, rates,
             ms: { prepare: t1 - t0, score: t2 - t1 } },
     thresholds: { arousal_step_bpm: th_ar, rhythm_learned: tau, rhythm_budget: "1 reading in 2000", pacer_window_s: 30, pacer_window_score: THRESHOLD_5PCT_DEV[30], pacer_windows: 6, pacer_min_pass: 4 },
@@ -554,6 +569,7 @@ export async function run_export(parsed, options = {}) {
                     rows_skipped: one.stats.bad_rows, rows_empty: one.stats.empty_rows, user_ids: one.stats.users, first_sample_ms: one.stats.first_ms, last_sample_ms: one.stats.last_ms, columns: one.columns };
   out.meta.ms.parse_merge = t1 - t0;
   out.warnings = one.warnings.slice();
+  if (out.meta.input.bursts_impossible) out.warnings.push(`${out.meta.input.bursts_impossible} burst${out.meta.input.bursts_impossible === 1 ? " was" : "s were"} skipped: the time stamps put more heartbeats into 45 seconds than can fit, so they are probably not Unix nanoseconds, or were rounded.`);
   if (out.meta.counts.readings === 0) out.warnings.push("No reading could be made: a reading needs at least 20 beat intervals of 300 to 2000 ms within 45 seconds.");
   return out;
 }

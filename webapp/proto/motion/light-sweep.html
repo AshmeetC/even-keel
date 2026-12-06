@@ -1,0 +1,353 @@
+<!doctype html>
+<!--
+  EVEN KEEL MOTION KIT — 06 / LIGHT SWEEP (SINGLE EMPHASIS PASS)
+  ==============================================================================
+  Function to lift : lightSweep(blockEl, options) -> { finished, cancel(), finish() }
+  Properties       : transform, opacity ONLY (100% composite-only WAAPI)
+  Runs             : Exactly ONCE per trigger (no loop) for editorial emphasis on a printed color block.
+  Interruptible    : Yes — calling lightSweep() mid-pass cancels cleanly and starts a fresh pass.
+  Reduced motion   : Respects prefers-reduced-motion, html[data-motion="reduce"], ?motion=reduce.
+
+  TIMING & EASING SPEC
+  ------------------------------------------------------------------------------
+  1. Single light sweep : 0ms -> 780ms | 780ms | cubic-bezier(0.36, 0, 0.18, 1)
+     - transform: translate3d(-140%, 0, 0) skewX(-22deg) -> translate3d(340%, 0, 0) skewX(-22deg)
+     - opacity  : 0 (0%) -> 1 (12%) -> 1 (84%) -> 0 (100%)
+  ==============================================================================
+-->
+<html lang="en" data-motion="full">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Light Sweep — Even Keel Motion Kit</title>
+<style>
+@font-face { font-family: "Archivo"; src: url("../../fonts/archivo-var-latin.woff2") format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
+@font-face { font-family: "Inconsolata"; src: url("../../fonts/inconsolata-var-latin.woff2") format("woff2"); font-weight: 200 900; font-stretch: 50% 200%; font-display: swap; }
+@font-face { font-family: "Atkinson Hyperlegible"; src: url("../../fonts/atkinson-hyperlegible-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Atkinson Hyperlegible"; src: url("../../fonts/atkinson-hyperlegible-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+
+:root {
+  --paper: #F2E8D3;
+  --paper-hi: #FBF5E6;
+  --paper-lo: #E6D9BE;
+  --ink: #0C0A08;
+  --ink-2: #3B3328;
+  --ink-3: #5F5444;
+  --on-ink: #FBF5E6;
+  --on-ink-2: #CFC3AA;
+  --heat-blue: #1F3FE0;
+  --heat-pink: #E0218A;
+  --heat-red: #FF3D2E;
+  --heat-orange: #FF8A1F;
+  --heat-yellow: #FFD21F;
+  --font-display: "Archivo", "Bahnschrift", "Arial Narrow", system-ui, sans-serif;
+  --font-text: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "Inconsolata", "Consolas", ui-monospace, monospace;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --gutter: clamp(18px, 3vw, 40px);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--paper); overflow-x: clip; }
+body {
+  margin: 0; min-height: 100svh; background: var(--paper); color: var(--ink);
+  font: 400 1.0625rem/1.48 var(--font-text); -webkit-font-smoothing: antialiased;
+  display: flex; flex-direction: column;
+}
+body::after {
+  content: ""; position: fixed; inset: 0; z-index: 200; pointer-events: none; opacity: 0.5; mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.27 0 0 0 0 0.16 0 0 0 0.55 -0.12'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+h1, h2, p { margin: 0; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; box-shadow: 0 0 0 6px var(--heat-yellow); }
+
+/* ---------- Shell Bar ---------- */
+.bar {
+  position: sticky; top: 0; z-index: 50; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px;
+  min-height: 60px; padding: 8px var(--gutter); background: var(--paper); border-bottom: 3px solid var(--ink);
+}
+.bar__back {
+  display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink);
+  font: 900 1.125rem/1 var(--font-display); font-stretch: 68%; text-transform: uppercase; letter-spacing: 0.03em;
+}
+.bar__mark { width: 28px; height: 28px; flex: none; }
+.bar__title {
+  font: 800 0.875rem/1 var(--font-mono); text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink-2);
+  padding-left: 16px; border-left: 2px solid var(--ink);
+}
+.bar__controls { margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 38px; padding: 0 14px;
+  font: 800 0.9375rem/1 var(--font-display); font-stretch: 75%; text-transform: uppercase; letter-spacing: 0.05em;
+  background: var(--ink); color: var(--on-ink);
+  transition: transform 120ms var(--ease-out);
+}
+.btn:active { transform: translate(2px, 2px); }
+.btn--quiet { background: var(--paper-hi); color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); }
+.btn--quiet[aria-pressed="true"] { background: var(--ink); color: var(--heat-yellow); }
+
+/* ---------- Poster Header ---------- */
+.head {
+  padding: 28px var(--gutter) 22px; display: grid; gap: 12px 32px; border-bottom: 3px solid var(--ink);
+}
+@media (min-width: 960px) {
+  .head { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); align-items: end; }
+}
+.head h1 {
+  font: 900 clamp(2.6rem, 4.8vw, 5rem)/0.86 var(--font-display); font-stretch: 66%;
+  text-transform: uppercase; letter-spacing: -0.02em;
+}
+.head p { color: var(--ink-2); max-width: 50ch; }
+
+/* ---------- Three Printed Colour Blocks ---------- */
+.blocks {
+  flex: 1 1 auto; display: grid; grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 960px) {
+  .blocks { grid-template-columns: 1.2fr 1fr 1fr; }
+}
+.col {
+  padding: 28px var(--gutter) 34px; display: flex; flex-direction: column; gap: 18px;
+  border-bottom: 3px solid var(--ink);
+}
+@media (min-width: 960px) {
+  .col { border-bottom: 0; border-right: 3px solid var(--ink); }
+  .col:last-child { border-right: 0; }
+}
+.color-block {
+  position: relative; flex: 1 1 auto; min-height: 310px; padding: 26px 26px 24px;
+  display: flex; flex-direction: column; justify-content: space-between; gap: 16px;
+  box-shadow: inset 0 0 0 3px var(--ink), 7px 7px 0 var(--ink);
+  text-align: left; cursor: pointer;
+}
+.color-block--orange { background: var(--heat-orange); color: var(--ink); }
+.color-block--blue   { background: var(--heat-blue); color: var(--on-ink); }
+.color-block--yellow { background: var(--heat-yellow); color: var(--ink); }
+
+.color-block__k {
+  font: 800 0.8125rem/1.2 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase;
+  position: relative; z-index: 2;
+}
+.color-block__num {
+  position: relative; z-index: 2;
+  font: 900 clamp(6rem, 10vw, 10.5rem)/0.78 var(--font-display); font-stretch: 62%;
+  letter-spacing: -0.035em; font-variant-numeric: tabular-nums;
+}
+.color-block--orange .color-block__num { font-size: clamp(5.5rem, 12.2vw, 13rem); }
+.color-block__unit {
+  font: 800 0.24em/1 var(--font-display); font-stretch: 75%; text-transform: uppercase; margin-left: 0.16em;
+}
+.color-block__sub {
+  position: relative; z-index: 2; font: 600 0.9375rem/1.4 var(--font-mono);
+}
+.col__cap { font: 600 0.875rem/1.4 var(--font-mono); color: var(--ink-2); }
+
+/* === COPYABLE CSS: LIGHT SWEEP === */
+/* Placed at z-index: 1 behind printed black typography (z-index: 2) so light sweeps
+   vividly across the color block without ever washing jet-black ink out to grey. */
+.ls-mask {
+  position: absolute; inset: 3px; overflow: hidden; pointer-events: none; z-index: 1;
+}
+.ls-beam {
+  position: absolute; top: -25%; bottom: -25%; left: 0; width: 46%;
+  opacity: 0; transform: translate3d(-140%, 0, 0) skewX(-22deg);
+  will-change: transform, opacity;
+}
+/* Warm silkscreen highlight tuned for light heat blocks (orange, yellow, pink) */
+.ls-beam--light {
+  background: linear-gradient(90deg,
+    rgba(255, 253, 245, 0) 0%,
+    rgba(255, 253, 245, 0.28) 24%,
+    rgba(255, 253, 245, 0.92) 48%,
+    rgba(255, 253, 245, 0.24) 60%,
+    rgba(255, 253, 245, 0) 68%,
+    rgba(255, 253, 245, 0.56) 76%,
+    rgba(255, 253, 245, 0) 88%);
+}
+/* Bright specular sheen tuned for dark heat blocks (cobalt blue, black ink) */
+.ls-beam--dark {
+  mix-blend-mode: screen;
+  background: linear-gradient(90deg,
+    rgba(255, 251, 236, 0) 0%,
+    rgba(255, 251, 236, 0.22) 22%,
+    rgba(255, 252, 242, 0.78) 48%,
+    rgba(255, 251, 236, 0.18) 62%,
+    rgba(255, 251, 236, 0) 70%,
+    rgba(255, 252, 242, 0.44) 78%,
+    rgba(255, 251, 236, 0) 90%);
+}
+/* === END COPYABLE CSS === */
+
+.spec-bar {
+  display: flex; flex-wrap: wrap; gap: 10px 26px; padding: 14px var(--gutter);
+  border-top: 3px solid var(--ink); background: var(--paper-hi);
+  font: 600 0.8125rem/1.35 var(--font-mono); color: var(--ink-2);
+}
+.spec-bar b { color: var(--ink); font-weight: 800; }
+</style>
+</head>
+<body>
+<header class="bar">
+  <a class="bar__back" href="index.html">
+    <svg class="bar__mark" viewBox="0 0 32 32" aria-hidden="true">
+      <rect width="32" height="32" fill="currentColor"/>
+      <path d="M6 13h20" stroke="#F2E8D3" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M9 18c2 5 12 5 14 0" fill="none" stroke="#FF3D2E" stroke-width="2.5" stroke-linecap="round"/>
+    </svg>
+    <span>Motion Kit</span>
+  </a>
+  <span class="bar__title">06 / Light Sweep</span>
+  <div class="bar__controls">
+    <button class="btn" type="button" id="sweepAllBtn">Sweep once</button>
+    <button class="btn btn--quiet" type="button" id="reduceBtn" aria-pressed="false">Reduced motion</button>
+  </div>
+</header>
+
+<section class="head">
+  <h1>Single light sweep</h1>
+  <p>One angled pass of warm daylight across a printed heat block, never looping, to draw the eye to a newly settled figure. Click any block to sweep it once.</p>
+</section>
+
+<main class="blocks">
+  <section class="col">
+    <button class="color-block color-block--orange" type="button" id="blockOrange" data-sweep-tone="light">
+      <span class="color-block__k">Tonight · expected sleep score</span>
+      <div class="color-block__num">74<span class="color-block__unit">score</span></div>
+      <span class="color-block__sub">8 nights in 10 between 67 and 82 · +15.3 pts/h up to 7&nbsp;h</span>
+    </button>
+    <p class="col__cap">Orange block (light tone sheen). Click block to trigger single 780 ms pass.</p>
+  </section>
+
+  <section class="col">
+    <button class="color-block color-block--blue" type="button" id="blockBlue" data-sweep-tone="dark">
+      <span class="color-block__k">Usual resting heart rate</span>
+      <div class="color-block__num">46.8<span class="color-block__unit">bpm</span></div>
+      <span class="color-block__sub">80% range 44.1 to 49.6 bpm · 10 nights</span>
+    </button>
+    <p class="col__cap">Cobalt blue block (screen-blended dark tone sheen).</p>
+  </section>
+
+  <section class="col">
+    <button class="color-block color-block--yellow" type="button" id="blockYellow" data-sweep-tone="light">
+      <span class="color-block__k">Fortnight snapshot</span>
+      <div class="color-block__num">2,680</div>
+      <span class="color-block__sub">13 days · 10 nights · 6 recordings · 1,934 asleep</span>
+    </button>
+    <p class="col__cap">Heat yellow block (high-key specular ribbon).</p>
+  </section>
+</main>
+
+<footer class="spec-bar">
+  <span><b>Function:</b> lightSweep(blockEl, opts)</span>
+  <span><b>Duration:</b> 780 ms (iterations: 1)</span>
+  <span><b>Easing:</b> cubic-bezier(0.36, 0, 0.18, 1)</span>
+  <span><b>Properties:</b> transform, opacity only</span>
+</footer>
+
+<script>
+/* ============================================================================
+   === COPYABLE FUNCTION: lightSweep ===
+   Runs ONE angled light sweep across any positioned color block for emphasis.
+   Strictly composite-only WAAPI (transform, opacity). Interruptible.
+   ============================================================================ */
+const _sweepActive = new WeakMap();
+
+function isMotionReduced(explicit) {
+  if (typeof explicit === "boolean") return explicit;
+  return document.documentElement.dataset.motion === "reduce"
+    || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+function lightSweep(blockEl, options = {}) {
+  const prev = _sweepActive.get(blockEl);
+  if (prev) prev.cancel();
+
+  const {
+    duration = 780,
+    delay = 0,
+    angleDeg = -22,
+    tone = blockEl.dataset.sweepTone || "light",
+    easing = "cubic-bezier(0.36, 0, 0.18, 1)",
+    reduced = isMotionReduced(options.reduced),
+  } = options;
+
+  if (reduced || !blockEl.animate) {
+    const noop = { finished: Promise.resolve(), cancel() {}, finish() {} };
+    _sweepActive.set(blockEl, noop);
+    return noop;
+  }
+
+  let mask = blockEl.querySelector(":scope > .ls-mask");
+  if (!mask) {
+    mask = document.createElement("span");
+    mask.className = "ls-mask";
+    mask.setAttribute("aria-hidden", "true");
+    const beam = document.createElement("span");
+    beam.className = `ls-beam ls-beam--${tone === "dark" ? "dark" : "light"}`;
+    mask.append(beam);
+    blockEl.append(mask);
+  }
+
+  const beam = mask.firstElementChild;
+  beam.className = `ls-beam ls-beam--${tone === "dark" ? "dark" : "light"}`;
+
+  const anim = beam.animate([
+    { transform: `translate3d(-140%, 0, 0) skewX(${angleDeg}deg)`, opacity: 0, offset: 0 },
+    { opacity: 1, offset: 0.12 },
+    { opacity: 1, offset: 0.84 },
+    { transform: `translate3d(340%, 0, 0) skewX(${angleDeg}deg)`, opacity: 0, offset: 1 },
+  ], {
+    delay,
+    duration,
+    easing,
+    iterations: 1,
+    fill: "none",
+  });
+
+  const stop = () => { try { anim.cancel(); } catch {} };
+  const finished = anim.finished.catch(() => {}).then(stop);
+
+  const controller = { finished, cancel: stop, finish: stop };
+  _sweepActive.set(blockEl, controller);
+  return controller;
+}
+/* === END COPYABLE FUNCTION === */
+
+/* ---------- Demo Harness ---------- */
+const blocks = [
+  document.getElementById("blockOrange"),
+  document.getElementById("blockBlue"),
+  document.getElementById("blockYellow"),
+];
+const sweepAllBtn = document.getElementById("sweepAllBtn");
+const reduceBtn = document.getElementById("reduceBtn");
+
+const qs = new URLSearchParams(location.search);
+let reducedOverride = qs.get("motion") === "reduce";
+
+function syncReduceUI() {
+  document.documentElement.dataset.motion = reducedOverride ? "reduce" : "full";
+  reduceBtn.setAttribute("aria-pressed", String(reducedOverride));
+}
+
+function sweepAll() {
+  const reduced = reducedOverride || undefined;
+  blocks.forEach((b, i) => lightSweep(b, { delay: i * 110, reduced }));
+}
+
+blocks.forEach(b => b.addEventListener("click", () => lightSweep(b, { reduced: reducedOverride || undefined })));
+sweepAllBtn.addEventListener("click", sweepAll);
+reduceBtn.addEventListener("click", () => {
+  reducedOverride = !reducedOverride;
+  syncReduceUI();
+});
+
+syncReduceUI();
+const startDelay = Number(qs.get("delay") ?? 380);
+Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 200))]).then(() => {
+  setTimeout(sweepAll, startDelay);
+});
+</script>
+</body>
+</html>

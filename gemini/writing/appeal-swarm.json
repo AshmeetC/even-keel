@@ -1,0 +1,168 @@
+{
+ "n_ideas": 50,
+ "n_alive": 42,
+ "top": [
+  {
+   "title": "Looked after, not looked through: the privacy result as the pitch's one-minute heart",
+   "lens": "someone-you-love",
+   "mean": 8.3,
+   "moment": "The presenter pauses on a single picture: a parent's night of heartbeat data is as personal as a fingerprint. Then comes the number that makes the room exhale: the same night shared as 'change from her own average' went from picked out 7 times in 8 to 1 in 8.",
+   "build_or_say": "A 40-second pitch beat with one slide. Left: 'Raw nights: the best attacker picked the right person 7 of 8 times.' Right: 'As change from her own average: 1 of 8. Chance is 1 of 8.' The presenter says: 'If your mother wears this, you shouldn't have to hand over her fingerprint to know she slept. We tested giving you less. The honest bit: with 8 people, it could still be as high as about one in two. Harder to pick out, not anonymous.' Optional last line, only if it is true for the speaker: one sentence about the speaker's own parent.",
+   "hours": 0.75
+  },
+  {
+   "title": "The Screen We Almost Shipped",
+   "lens": "false-reassurance",
+   "mean": 8.3,
+   "moment": "The team's own story: they started out wanting to build a night-time breathing-problem screen, because that is the one that sounds important, then tested it, and it failed. They chose to stop, which is the most human moment in the project and the thing a rival with a sympathy story cannot copy.",
+   "build_or_say": "On the 'what we left out' screen, give the night breathing-events screen its own full-width receipt with the real numbers and a big STOPPED stamp: 'Our rule: it had to reach 0.65 to continue. It reached 0.58 (range 0.35 to 0.81; 21 severe nights vs 9 clear). That range includes a coin flip. So we stopped.' Add a one-line 'who this would have worried' note: 'A screen like this at 0.58 would send some people to a sleep clinic for nothing, and tell others they are fine.' Pitch beat, 20 seconds: 'We started this weekend wanting to build a sleep apnea screen. It sounds like the one that matters. We tested it on people it had never met, and it was close to a coin flip. So we didn't ship it. That is the screen we are proudest of not building.' The presenter says it in the first person.",
+   "hours": 1
+  },
+  {
+   "title": "The app that refuses to reassure: 'Quiet is not an all-clear'",
+   "lens": "someone-you-love",
+   "mean": 8,
+   "moment": "It is 1 a.m. and the son keeps checking the screen. The app answers with care instead of a green tick: 'Nothing is off her usual. That does not mean she is fine. Call her Sunday anyway.'",
+   "build_or_say": "On the Family view, when no night is flagged, show the HELD UP stamp and, under it in plain type: 'Nothing off her usual range. A quiet night is not proof she is well. This is a reason to call, not a reason not to.' Add a small 'What we never say' link that opens the failed-ideas list (night breathing screen stopped by rule, stress detector weak, heart-measure forecasting no better than her own average). Presenter says: 'Every other health app would give him a green circle at 1 a.m. We give him a receipt that says it can't promise that, and tells him why.'",
+   "hours": 1
+  },
+  {
+   "title": "Thirty seconds of breathing on stage, stamped whichever way it falls",
+   "lens": "the-student",
+   "mean": 8,
+   "moment": "Mid-pitch, with the band on and the nerves real, the presenter says: \"I'm about to be judged by three of you and by this app. Watch it check whether I'm actually breathing with the pacer.\" The room watches one person try to calm down on the clock.",
+   "build_or_say": "Use the existing breathing coach and the pacer check on the live phone or band stream: a 6-per-minute pacer, six 30 s windows, a stamp at the end (HELD UP, WEAK or STOPPED), and the receipt printing on screen. Script the line before the result: \"If it stamps WEAK, it is right, and I'll show you the receipt.\" Pre-agree that the presenter reads the stamp as it comes up, whichever way it falls. A fallback replay of a recorded session is ready in case the Bluetooth stream drops.",
+   "hours": 1
+  },
+  {
+   "title": "The STOPPED stamp as the emotional turn: 'the feature we were proudest of is the one we killed'",
+   "lens": "pitch-doctor",
+   "mean": 8,
+   "moment": "At about 1:40 the presenter pauses on the STOPPED receipt for night breathing-event screening and says: 'This was the one we wanted most. A tired student can't tell if their night was bad. We built a screen for it, and it failed our own test. So it is not in your app. We would rather disappoint you here than mislead you at 3 a.m.' It is the moment the team sacrifices something it wanted, which people read as care.",
+   "build_or_say": "Pitch beat plus a small UI polish: on the 'ideas that failed' screen, make the STOPPED receipt for night breathing events the visually largest, with the line from RESULTS.md: 'Stopped by its pre-registered go/no-go rule: open-split night AUROC must reach 0.65; reference method 0.58 [0.35, 0.81] (21 severe vs 9 clear).' Add a single human sentence above the stamp in the poster type: 'We wanted this one to work.' Presenter clicks from the working breathing coach screen to this STOPPED receipt, then to the signed-receipt tamper demo. Keep the tone dry, not sad.",
+   "hours": 1
+  },
+  {
+   "title": "Dare the judge to lie: edit a number and watch the receipt void itself",
+   "lens": "judge-mind",
+   "mean": 8,
+   "moment": "A judge is invited to be the cheat. 'Pick any number on the card and change it. Make us look better.' They type 0.99 over 0.863, the rubber stamp slams VOIDED, and the room laughs. Being given permission to tamper, and seeing it fail visibly, is a rare moment of play in a serious day.",
+   "build_or_say": "On the signed card screen, make the metric value a contenteditable field on a throwaway copy of the card. On any edit, rerun verify_all and swap the stamp from HELD UP to VOIDED with the line 'This receipt no longer matches the team's signature.' Offer a Reset button. Presenter line: 'Everyone else is asking you to trust a slide. You can break ours.' Hand the phone or laptop to whichever judge looks least impressed.",
+   "hours": 1.5
+  },
+  {
+   "title": "The pitch opens on my own sleep-debt receipt",
+   "lens": "the-student",
+   "mean": 7.7,
+   "moment": "The presenter holds up a printed till receipt of their own last two weeks: short nights, exams, then the hackathon. Opening line: \"This is what building this cost me, and the app wrote it down without being asked to be kind.\"",
+   "build_or_say": "Use the existing night metrics and sleep-debt ledger screen with the wearer's real nights, no new analysis. Add a print-style receipt view (or print the screen as a long narrow receipt). The top line reads \"Short of your 7 h reference line: X h over the last 7 days, recorded nights only\", with nights counted beside it. Stamp it with the existing stamp style. The presenter says the line, taps the ledger once, and says: \"It doesn't say why, and it doesn't tell me to sleep more. It shows the number and which nights it came from.\" Fill X from state.json (nights[].nightly.debt_7d_h and debt_nights). Do not put tonight in it unless the band recorded it; say \"last recorded night\".",
+   "hours": 1.5
+  },
+  {
+   "title": "The Two Flags That Did Nothing",
+   "lens": "false-reassurance",
+   "mean": 7.3,
+   "moment": "A real student wore the band for 13 days. The app scored 2,680 readings. Two crossed the irregular-rhythm line, and the app did not buzz, scare, or send them anywhere. Instead it printed a receipt saying why it stayed quiet. The wearer is a real person in the room, and the judge sees what restraint looks like at the moment other apps would panic.",
+   "build_or_say": "Screen: the rhythm view (state.readings.rhythm_flag, currently 2 true). Tap a flagged reading and a till receipt prints: 'ONE READING CROSSED THE LINE. 2 of 2,680 this fortnight. We do not alert on one reading. A single reading is a candidate, not a finding. A low score is not an all-clear either.' Rubber stamp: HELD BACK. Add a line from thresholds.rhythm_budget: 'The line is set so only 1 reading in 2000 crosses it.' Presenter line: 'Two of Alex's heartbeats looked odd this fortnight. Most apps would have sent a phone notification. Ours printed a receipt and said, honestly, one reading is not a finding.' (Use the wearer's real first name only if they agree to it.) Copy is exactly the Safe wording: 'flags a candidate irregular-rhythm episode'.",
+   "hours": 1.5
+  },
+  {
+   "title": "The 30 seconds of silence: 'your heartbeat is following'",
+   "lens": "panic-and-breath",
+   "mean": 7.3,
+   "moment": "The wearer sits on stage, band on, phone held up to the camera. The pacer circle swells and shrinks. The presenter stops talking. Six 30-second windows tick on screen as small boxes filling one by one, and the room, without being asked, starts breathing with it. Then the sentence appears.",
+   "build_or_say": "Reuse the breathe screen and pacer check (6 windows, 'following' at 3 of 6; use 4 of 6 for the strict call via n_pass >= thresholds.pacer_min_pass). Build a stage mode with huge type: each passed window fills a heat-colour block, labelled with the window number and nothing else. When enough pass, one line in giant black type: 'YOUR HEARTBEAT FOLLOWED THE PACER.' Smaller under it: 'Measured from the gaps between beats. Not a feeling we guessed.' Then the HELD UP stamp lands on a till receipt that prints the session. Presenter, in silence for the first 20 seconds, then: 'People tell you to just breathe. Nobody ever tells you whether it worked. This does.' No claim about calm, anxiety or panic anywhere on screen.",
+   "hours": 2
+  },
+  {
+   "title": "My heartbeat is my fingerprint, so I show you my two weeks as changes only",
+   "lens": "the-student",
+   "mean": 7,
+   "moment": "The presenter puts their own private nights on a projector and says: \"This is the most personal thing I own, and I just found out it can identify me.\" Then they switch to the change-from-my-average view and the room sees what care looks like.",
+   "build_or_say": "A single toggle on the existing night view, \"Show raw / Show as change from my average\", plus the privacy study card. Pitch beat, in order: (1) show raw nights, (2) say \"our own test: from other nights, a heartbeat picks out the right person among 8 people 94% of the time\", (3) flip the toggle: the same two weeks as plus-and-minus-from-my-average, (4) \"sharing it this way cut the best attacker from 7 of 8 to 1 of 8 on a held-back group, and we are telling you the upper end could still be about one in two.\" The presenter then asks the judges: \"Would you rather I shared the first view or the second?\"",
+   "hours": 2.5
+  },
+  {
+   "title": "The 3-minute arc: open on one real morning, pay off with the stamp",
+   "lens": "pitch-doctor",
+   "mean": 7,
+   "moment": "0:00-0:15. Presenter says nothing about technology. Slide is one huge black line on bone paper: 'Last Tuesday my band said I slept 6 hours and my watch app said I was fine.' Beat. 'I wasn't. I was a student with an exam, and nothing in my pocket could tell the difference between a comforting number and a true one.' The wearer is a real university student who wore the band for two weeks, so this is first-person and true. Turn at about 0:45: 'So we built the first health app that shows its receipts.' Last sentence at 2:50: 'We would rather tell you three true things than ten comforting ones.'",
+   "build_or_say": "Script, not code. 0:00-0:15 cold open as above (the presenter must pick a real night from state.json nights[] and quote its real sleep_score and hours_asleep; do not use an invented anecdote). 0:15-0:45 live: open the Now screen and the phone app streaming real heartbeats while the presenter says 'this is my pulse, right now, in this room.' 0:45-1:30 the three receipts, each with its stamp: HELD UP (pacer check, 'about 9 in 10 on held-out public data'), WEAK (the stress step score, 'we stamped our own feature WEAK'), STOPPED (night breathing screen, 'we built it, tested it, it did not pass, we killed it'). 1:30-2:20 the 'what is off your usual this morning' screen. 2:20-2:50 signed receipt: edit one number, watch the receipt void itself. 2:50-3:00 closing line. Add a one-line stage-direction card to PLAN.md or a PITCH.md so the team rehearses exact timings.",
+   "hours": 1.5
+  },
+  {
+   "title": "The Tuesday card: one real day, told by the heartbeat, in the first 15 seconds",
+   "lens": "pitch-doctor",
+   "mean": 7,
+   "moment": "Instead of a slide, the first thing on the projector is a full-screen poster-style card for one real day of the wearer's two weeks: 'Tuesday 14th. Slept 5 h 40. Your heart was 6 bpm faster than your usual at 7 a.m. Off your usual range: 2 of 5 night measures moved.' Under it, in smaller type: 'That is all we are allowed to say. Here is why.' The presenter reads only the last line aloud, slowly. It makes the audience lean in because a number about a real person is on screen and the app visibly declines to dramatise it.",
+   "build_or_say": "A new tiny screen or a state-driven section on the existing landing page: pick the night in state.json nights[] with off_usual_flag true (or the largest gap), and render nights[].nightly.off_usual_text plus hours_asleep, resting_hr vs expected.resting_hr.value, and debt_7d_h in the poster style, with a rubber stamp reading 'NOT AN ALERT'. Add a one-line 'why we say so little' link that jumps to the receipts screen. Pitch use: this card is the first visual, shown for 15 seconds before any product words. Code: 40 to 60 lines in an existing screen, reading only fields already in SCHEMA.md; do not write new claims, use off_usual_text verbatim.",
+   "hours": 1.5
+  }
+ ],
+ "final": {
+  "one_paragraph_strategy": "Do not compete on sympathy. Compete on care you can watch happen. The rival asks the room to feel for a stranger. You show software behaving gently toward a real person at the moments apps usually fail: a bad night, a quiet night, a flag, a feature that did not work. Every beat has a real person (the wearer, on stage, with real nights from state.json) and a real number (0.58 against a 0.65 bar, 7 of 8 down to 1 of 8, 2 flags in 2,680 readings), so the feeling comes from truth and cannot be called manipulation. Your two strongest moments are ones the rival structurally cannot copy: burying your own favourite feature, and volunteering the privacy upper bound that hurts you. Never mention the rival. If asked, say care is not being wrong about someone's body. Keep every warm line on screen in the receipt voice so warmth and receipts are one idea, and keep the tone dry: warm by restraint, never sad.",
+  "build_now": [
+   {
+    "title": "The Feature We Killed (merged graveyard and STOPPED turn)",
+    "what_exactly": "Make the failed-ideas screen lead with a full-width STOPPED receipt for the night breathing-events screen, as the largest item. Poster-type line above the stamp: 'We wanted this one to work.' Receipt text: 'Stopped by its pre-registered go/no-go rule: it had to reach 0.65. Reference method reached 0.58 [0.35, 0.81] (21 severe vs 9 clear). The range includes a coin flip.' One line: 'A screen like this at 0.58 would send some people to a clinic for nothing and tell others they are fine.' Below it, smaller STOPPED/WEAK receipts for heart-measure forecasting (no better than your own average) and the stress step (weak, left out of headline features). Footer: 'Wellness, not diagnosis.' Say 'stopped by rule', never 'shown not to work'. Tone dry, not sad.",
+    "where_in_app": "Web app 'what we left out' / failed-ideas screen; pitch beat at about 1:40, reached from the breathing coach and followed by the tamper demo.",
+    "hours": 1.5,
+    "the_line_on_stage": "This was the one we wanted most. It sounds like the one that matters. We tested it on people it had never met, it missed our own bar, and we stopped. That is the screen we are proudest of not building."
+   },
+   {
+    "title": "Looked after, not looked through (privacy as the one-minute heart)",
+    "what_exactly": "One slide and a 40-second beat. Left: 'Raw nights: best attacker picked the right person 7 of 8 times.' Right: 'As change from her own average: 1 of 8. Chance is 1 of 8.' Say the caveat unprompted: with 8 people it could still be as high as about one in two; harder to pick out, not anonymous. Optional if cheap: a 'Show raw / Show as change from my average' toggle on the existing night view so the wearer flips it live on their own nights. Use the privacy.json status text verbatim. Add a first-person line about a parent only if the speaker means it.",
+    "where_in_app": "Existing privacy study card plus one slide; optional toggle on the night view.",
+    "hours": 1.25,
+    "the_line_on_stage": "If your mother wears this, you shouldn't have to hand over her fingerprint to know she slept. We tested giving you less: 7 in 8 became 1 in 8. And honestly, with 8 people it could still be as high as one in two. Harder to pick out, not anonymous."
+   },
+   {
+    "title": "Thirty seconds of breathing, stamped whichever way it falls",
+    "what_exactly": "Stage mode for the breathing coach: huge type, a heat-colour block fills for each passed 30 s window (six windows, number labels only), presenter silent for the first stretch, then either 'YOUR HEARTBEAT FOLLOWED THE PACER. Measured from the gaps between beats.' or the honest WEAK result, and the stamp lands on a printed receipt. Presenter commits beforehand to reading the stamp aloud either way. Keep a recorded-session replay ready in case Bluetooth drops. No words on screen about calm, anxiety or panic; add 'Not tested: whether this helps anxiety.' on the receipt.",
+    "where_in_app": "Phone app live stream plus web breathe screen in a full-screen stage mode; mid-pitch, about 0:45 to 1:30.",
+    "hours": 2,
+    "the_line_on_stage": "I'm about to be judged by three of you and by this app. If it stamps WEAK, it is right, and I'll show you the receipt. We can't tell you you're calm. We can tell you one true thing: whether your heartbeat followed the pacer."
+   },
+   {
+    "title": "A real morning, read back with care (Tuesday card, bad-night screen, sleep ledger)",
+    "what_exactly": "One state-driven poster card for a real night from state.json nights[] (pick one with off_usual_flag true, or an early 'Not enough earlier nights yet' night for contrast). Show hours_asleep, nights[].nightly.off_usual_text verbatim, and a debt line worded 'Short of your 7 h reference line: X h over the last 7 days, recorded nights only' with the night count beside it. Headline for a short or off-usual night: 'Short night. Here is what moved, and what we are not going to guess.' Rubber stamp NOT AN ALERT. Under it: 'We say what moved, not why. Only you know why.' Remove red; use bone for bad nights. For quiet nights show HELD UP with: 'Nothing off your usual range. A quiet night is not proof you are well.' Null debt shows 'not available' with debt_reason, never 0. Name the wearer only with consent.",
+    "where_in_app": "Landing or Now screen as the first visual (shown for the first 15 seconds of the pitch), plus the Night screen and sleep ledger.",
+    "hours": 2,
+    "the_line_on_stage": "That is all we are allowed to say. It doesn't know I had an exam and 2 a.m. pizza. Good. It doesn't pretend to. When your night is bad, most apps grade you. Ours tells you what moved and refuses to guess why."
+   },
+   {
+    "title": "The two flags that did nothing",
+    "what_exactly": "On the rhythm view, tapping a flagged reading prints a receipt with a HELD BACK stamp: 'ONE READING CROSSED THE LINE. 2 of 2,680 this fortnight. The line is set so only 1 reading in 2000 crosses it. We do not alert on one reading. A single reading is a candidate, not a finding. A low score is not an all-clear either.' Use the exact safe wording 'flags a candidate irregular-rhythm episode'. Do not say what the flags were or imply anything about the wearer's heart; read the real count from state.json at build time.",
+    "where_in_app": "Rhythm view in the web app; 20-second pitch beat after the breathing demo.",
+    "hours": 1.25,
+    "the_line_on_stage": "Two of my heartbeats looked odd this fortnight. Most apps would have buzzed my pocket. Ours printed a receipt and said, honestly, one reading is not a finding."
+   },
+   {
+    "title": "Dare the judge to lie",
+    "what_exactly": "On the signed-receipt screen, add a throwaway copy of a card with an editable metric value. On any edit, rerun verify_all and swap HELD UP for a VOIDED stamp with: 'This receipt no longer matches the team's signature.' Add a Reset button. On-screen honesty line: 'Signed with our own key: this shows no edits after signing, not that the result is right.' Hand the device to the judge who looks least convinced. The real card is never touched.",
+    "where_in_app": "Signed receipts screen; last demo before the close, about 2:20 to 2:50.",
+    "hours": 1.5,
+    "the_line_on_stage": "Everyone else is asking you to trust a slide. Pick any number on this card and make us look better. Go on, break ours."
+   }
+  ],
+  "pitch_opening": "Open on a full-screen poster card, no title slide, showing the wearer's real night: 'Tuesday. Slept 5 h 40. Off your usual range. That is all we are allowed to say.' Pause. 'I was a student with an exam, and nothing in my pocket could tell the difference between a comforting number and a true one. So we built the health app that shows its receipts.' (Use a real night from state.json and its real numbers.)",
+  "pitch_closing": "We would rather tell you three true things than ten comforting ones. Even Keel.",
+  "question_for_the_team": [
+   "Does anyone on the team have a real story behind this (a parent, a bad exam week, a night a device number scared you) and are you willing to say it on stage in one sentence? If not, say nothing; do not borrow one.",
+   "Are you comfortable saying 'we started out wanting to build a sleep apnea screen and we stopped' and 'we wanted this one to work'? Both must be literally true for your team.",
+   "Will the wearer agree to being named, and to having their real nights, sleep ledger and two rhythm flags shown on a projector in front of judges?",
+   "Will the presenter really read a WEAK stamp aloud, live, if the breathing check says so, and is there a rehearsed replay if the Bluetooth stream drops?"
+  ],
+  "avoid": [
+   "Any word like detect, diagnose, predict, prevent, or 'catch early' about a medical condition, and any link between the breathing demo and calm, anxiety or panic.",
+   "Invented patients, parents or quotes, including a labelled newborn persona or a family-view 'call her Sunday' scene. The wearer is the only person on stage.",
+   "A 3 a.m. 'something feels off' screen, 'worth a second look' pages, or anything that works as referral or triage.",
+   "History offered as reassurance ('you were fine by 3:30') or any green tick; a quiet night is never an all-clear.",
+   "Fear or guilt: no red, no grading, no 'you need 7 hours'. Say 'short of a 7 h reference line, recorded nights only'.",
+   "Leaving out the one-in-two upper bound on the privacy result, or calling the data anonymous. Say 'harder to pick out, not anonymous'.",
+   "Naming or mocking the rival team, or saying 'sympathy' on stage. If asked: care is not being wrong about someone's body.",
+   "Saying 'shown not to work' for the breathing screen; say 'stopped by its pre-registered rule'. Skip skin-tone or oximeter claims unless verified.",
+   "Building more than six things; spend the spare time rehearsing the timings."
+  ]
+ }
+}

@@ -1,232 +1,238 @@
 import SwiftUI
 import UIKit
-import Contacts
-import ContactsUI
-import MessageUI
 import SensorBioSDK
 
-// MARK: - Someone to text
-
-enum TrustedContact {
-    static let defaultMessage = "Hi, it's me. I'm having a rough moment. Could you call or text me when you get a chance?"
-}
-
-/// Presents UIKit view controllers (contact picker, message composer) from the
-/// top-most view controller. Done this way because wrapping either one in a
-/// SwiftUI sheet is unreliable.
-enum UIKitPresenter {
-    @MainActor
-    static func topViewController() -> UIViewController? {
-        let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
-        let window = scenes.flatMap { $0.windows }.first { $0.isKeyWindow } ?? scenes.first?.windows.first
-        var top = window?.rootViewController
-        while let presented = top?.presentedViewController { top = presented }
-        return top
-    }
-}
-
-/// System contact picker. It runs outside the app, so no Contacts permission is
-/// needed and the app only ever sees the one phone number the wearer taps.
-@MainActor
-final class ContactPickerCoordinator: NSObject, CNContactPickerDelegate {
-    static let shared = ContactPickerCoordinator()
-    private var onPick: ((String, String) -> Void)?
-
-    func present(onPick: @escaping (_ name: String, _ phone: String) -> Void) {
-        self.onPick = onPick
-        let picker = CNContactPickerViewController()
-        picker.delegate = self
-        picker.displayedPropertyKeys = [CNContactPhoneNumbersKey]
-        picker.predicateForEnablingContact = NSPredicate(format: "phoneNumbers.@count > 0")
-        picker.predicateForSelectionOfProperty = NSPredicate(format: "key == 'phoneNumbers'")
-        UIKitPresenter.topViewController()?.present(picker, animated: true)
-    }
-
-    func contactPicker(_ picker: CNContactPickerViewController, didSelect contactProperty: CNContactProperty) {
-        guard let number = contactProperty.value as? CNPhoneNumber else { return }
-        let name = CNContactFormatter.string(from: contactProperty.contact, style: .fullName) ?? ""
-        onPick?(name, number.stringValue)
-        onPick = nil
-    }
-
-    func contactPickerDidCancel(_ picker: CNContactPickerViewController) {
-        onPick = nil
-    }
-}
-
-/// Opens the system message composer with the recipient and text filled in.
-/// The wearer presses Send (or Cancel) themselves; the app never sends.
-@MainActor
-final class MessageComposer: NSObject, MFMessageComposeViewControllerDelegate {
-    static let shared = MessageComposer()
-
-    /// Returns an error message to show, or nil if the composer (or Messages) opened.
-    static func present(to phone: String, body: String) -> String? {
-        if MFMessageComposeViewController.canSendText() {
-            let composer = MFMessageComposeViewController()
-            composer.messageComposeDelegate = shared
-            composer.recipients = [phone]
-            composer.body = body
-            guard let top = UIKitPresenter.topViewController() else {
-                return "Couldn't open the message composer."
-            }
-            top.present(composer, animated: true)
-            return nil
-        }
-        // No Messages on this device (or Simulator): fall back to the sms: link,
-        // which also only opens a draft.
-        let digits = phone.filter { $0.isNumber || $0 == "+" }
-        let encodedBody = body.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? ""
-        guard let url = URL(string: "sms:\(digits)&body=\(encodedBody)") else {
-            return "This device can't send text messages."
-        }
-        UIApplication.shared.open(url)
-        return "If Messages didn't open, this device can't send text messages."
-    }
-
-    func messageComposeViewController(_ controller: MFMessageComposeViewController,
-                                      didFinishWith result: MessageComposeResult) {
-        controller.dismiss(animated: true)
-    }
-}
-
-// MARK: - Settings
-
+/// SPEC section 3 item 7. Laptop, stream source, Breathe light cue, experimental
+/// switches (only when compiled in), band (pair, unpair, test light, test buzz),
+/// account (user, server, SDK version, forget key, sign out), Signal, and in debug
+/// builds the simulated-beats picker.
 struct SettingsView: View {
     let session: SB_Session
 
     @State private var band = BandMonitor.shared
-    @AppStorage("contact.name") private var contactName: String = ""
-    @AppStorage("contact.phone") private var contactPhone: String = ""
-    @AppStorage("contact.message") private var contactMessage: String = TrustedContact.defaultMessage
-    @AppStorage("pacer.haptics") private var hapticsOn: Bool = true
-    @AppStorage("pacer.intensity") private var intensity: Double = 60
-    @AppStorage("pace.limit") private var paceLimit: Int = 150
+    @State private var recorder = RecordingController.shared
+    @State private var link = LinkStore.shared
+    #if DEBUG
+    @State private var sim = SimulatedBeats.shared
+    #endif
     @AppStorage("envIsDev") private var envIsDev: Bool = false
+    /// SPEC 6.3: band light as a breathing cue, off by default.
+    @AppStorage("breathe.led") private var breatheLED: Bool = false
+    #if EK_STRETCH
+    @AppStorage("stretch.twoSensor") private var twoSensorOn: Bool = false
+    @AppStorage("stretch.perfusion") private var perfusionOn: Bool = false
+    #endif
 
     @State private var presentingPair = false
     @State private var isSigningOut = false
     @State private var signOutError: String? = nil
-    @State private var testMessage: String? = nil
+    @State private var bandMessage: String? = nil
     @State private var keyForgotten = false
 
     var body: some View {
-        Form {
-            Section {
-                if contactPhone.isEmpty {
-                    Text("Nobody chosen yet.").foregroundStyle(.secondary)
-                } else {
-                    LabeledContent(contactName.isEmpty ? "Number" : contactName, value: contactPhone)
-                }
-                Button {
-                    ContactPickerCoordinator.shared.present { name, phone in
-                        contactName = name
-                        contactPhone = phone
-                    }
-                } label: {
-                    Label("Choose from Contacts", systemImage: "person.crop.circle.badge.plus")
-                }
-                TextField("Name", text: $contactName)
-                TextField("Phone number", text: $contactPhone)
-                    .keyboardType(.phonePad)
-                TextField("Message", text: $contactMessage, axis: .vertical)
-                    .lineLimit(2...4)
-                if !contactPhone.isEmpty {
-                    Button("Clear", role: .destructive) {
-                        contactName = ""
-                        contactPhone = ""
-                    }
-                }
-            } header: {
-                Text("Someone to text")
-            } footer: {
-                Text("If a Calm session doesn't settle, the result screen offers to open Messages with this text addressed to this person. You press send yourself; nothing is ever sent automatically. Stored only on this phone.")
-            }
-
-            Section {
-                Toggle("Vibrate the band as a pacer", isOn: $hapticsOn)
-                VStack(alignment: .leading) {
-                    Text("Vibration strength: \(Int(intensity))%")
-                    Slider(value: $intensity, in: 20...100, step: 10)
-                }
-                Button("Test: one steady buzz") {
-                    Task { @MainActor in
-                        let ok = await band.buzz(pulse: false, intensity: Int(intensity), seconds: 1)
-                        testMessage = ok ? "Sent. Did the band buzz?" : (band.lastHapticError ?? "Not sent.")
-                    }
-                }
-                Button("Test: two seconds of pulses") {
-                    Task { @MainActor in
-                        let ok = await band.buzz(pulse: true, intensity: Int(intensity), seconds: 2)
-                        testMessage = ok ? "Sent. Did the band pulse?" : (band.lastHapticError ?? "Not sent.")
-                    }
-                }
-                if let testMessage {
-                    Text(testMessage).font(.footnote).foregroundStyle(.secondary)
-                }
-            } header: {
-                Text("Pacer")
-            } footer: {
-                Text("Calm: one steady buzz starts each 4-second in-breath; pulses start each 6-second out-breath.")
-            }
-
-            Section("Pace") {
-                Stepper(value: $paceLimit, in: 80...210, step: 5) {
-                    LabeledContent("Heart-rate limit", value: "\(paceLimit) bpm")
-                }
-            }
-
-            Section("Band") {
-                if let device = band.pairedDevice, band.haveDevice {
-                    LabeledContent("Band", value: device.name)
-                    LabeledContent("Type", value: device.type.name)
-                    LabeledContent("Connected", value: band.connected ? "Yes" : "No")
-                    LabeledContent("Battery", value: band.battery.map { "\($0)%" } ?? "–")
-                    LabeledContent("On wrist", value: band.worn.map { $0 ? "Yes" : "No" } ?? "Unknown")
-                    Button("Unpair band", role: .destructive) {
-                        sensorBio.removeDeviceFromPairedDevices(device.macAddress)
-                    }
-                } else {
-                    Button {
-                        presentingPair = true
-                    } label: {
-                        Label("Pair band", systemImage: "antenna.radiowaves.left.and.right")
-                    }
-                }
-            }
-
-            Section("Account") {
-                LabeledContent("Signed in as", value: session.username)
-                LabeledContent("Server", value: envIsDev ? "Staging" : "Production")
-                LabeledContent("SDK", value: SB_SDK.version)
-                LabeledContent("Coherence enabled for org", value: band.coherenceAvailable ? "Yes" : "No")
-                if KeychainStore.hasSDKKey && !keyForgotten {
-                    Button("Forget the saved SDK key") {
-                        KeychainStore.deleteSDKKey()
-                        keyForgotten = true
-                    }
-                }
-                Button(role: .destructive) {
-                    Task { await signOut() }
-                } label: {
-                    if isSigningOut { ProgressView() } else { Text("Sign out (also unpairs the band)") }
-                }
-                .disabled(isSigningOut)
-                if let signOutError {
-                    Text(signOutError).font(.footnote).foregroundStyle(.orange)
-                }
+        PosterScreen("Settings") {
+            VStack(alignment: .leading, spacing: 26) {
+                laptopSection
+                streamSection
+                breatheSection
+                #if EK_STRETCH
+                experimentalSection
+                #endif
+                bandSection
+                signalSection
+                accountSection
+                #if DEBUG
+                simulatedSection
+                #endif
             }
         }
-        .navigationTitle("Settings")
         .sheet(isPresented: $presentingPair) { PairDeviceView() }
     }
 
-    /// From the example app's ProfileView: unpair, then signOut().
+    // MARK: Sections
+
+    private var laptopSection: some View {
+        SettingsGroup("Laptop") {
+            NavigationLink {
+                LinkView()
+            } label: {
+                SettingsRow("Laptop address", link.addressText.isEmpty ? "not set" : link.addressText)
+            }
+            .buttonStyle(.plain)
+        }
+    }
+
+    private var streamSection: some View {
+        SettingsGroup("Stream source") {
+            Picker("Stream source", selection: Binding(
+                get: { recorder.source },
+                set: { recorder.source = $0 }
+            )) {
+                ForEach(StreamSource.allCases, id: \.self) { source in
+                    Text(source.title).tag(source)
+                }
+            }
+            .pickerStyle(.segmented)
+            .disabled(recorder.isOn || recorder.state == .stopping)
+            Text(recorder.source.detail)
+                .font(Theme.body)
+                .fixedSize(horizontal: false, vertical: true)
+            Text(recorder.isOn ? "The stream is on. A new source takes effect after STOP and START." : "Takes effect at the next START.")
+                .font(Theme.mono(12))
+                .foregroundStyle(Theme.ink3)
+            if recorder.source == .coherence && !band.coherenceAvailable {
+                Text("Coherence is not switched on for this organization. The recording still runs; only the coherence upload is skipped.")
+                    .font(Theme.mono(12))
+                    .foregroundStyle(Theme.ink3)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
+    private var breatheSection: some View {
+        SettingsGroup("Breathe") {
+            Toggle(isOn: $breatheLED) {
+                Text("Band light as a cue").font(Theme.body)
+            }
+            .tint(Theme.heatBlue)
+            Text("Off by default. The band's blue light comes on at each in-breath. Never a vibration during a session.")
+                .font(Theme.mono(12))
+                .foregroundStyle(Theme.ink3)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    #if EK_STRETCH
+    private var experimentalSection: some View {
+        SettingsGroup("Experimental") {
+            Toggle(isOn: $twoSensorOn) { Text("Two-sensor check").font(Theme.body) }
+                .tint(Theme.heatBlue)
+            Toggle(isOn: $perfusionOn) { Text("Perfusion view").font(Theme.body) }
+                .tint(Theme.heatBlue)
+        }
+    }
+    #endif
+
+    private var bandSection: some View {
+        SettingsGroup("Band") {
+            if let device = band.pairedDevice, band.haveDevice {
+                SettingsRow("Band", device.name)
+                SettingsRow("Type", device.type.name)
+                SettingsRow("Connected", band.connected ? "Yes" : "No")
+                SettingsRow("Battery", band.battery.map { "\($0)%" } ?? "-")
+                SettingsRow("Charging", band.charging.map { $0 ? "Yes" : "No" } ?? "Unknown")
+                SettingsRow("On wrist", band.worn.map { $0 ? "Yes" : "No" } ?? "Unknown")
+                HStack(spacing: 12) {
+                    Button("TEST LIGHT") {
+                        Task { @MainActor in
+                            let ok = await band.led(red: false, green: false, blue: true, blink: false, seconds: 2)
+                            bandMessage = ok
+                                ? "Sent. Did the band light up blue?"
+                                : (band.lastLEDError ?? "Not sent: the previous light command has not returned yet.")
+                        }
+                    }
+                    .buttonStyle(PosterButtonStyle(quiet: true))
+                    Button("TEST BUZZ") {
+                        Task { @MainActor in
+                            let ok = await band.buzz(pulse: false, intensity: 60, seconds: 1)
+                            bandMessage = ok
+                                ? "Sent. Did the band buzz?"
+                                : (band.lastHapticError ?? "Not sent: the previous buzz has not returned yet.")
+                        }
+                    }
+                    .buttonStyle(PosterButtonStyle(quiet: true))
+                }
+                if let bandMessage {
+                    Text(bandMessage)
+                        .font(Theme.mono(12))
+                        .foregroundStyle(Theme.ink2)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Button("UNPAIR BAND") {
+                    sensorBio.removeDeviceFromPairedDevices(device.macAddress)
+                }
+                .buttonStyle(PosterButtonStyle(quiet: true))
+            } else {
+                Button("PAIR BAND") { presentingPair = true }
+                    .buttonStyle(PosterButtonStyle())
+            }
+        }
+    }
+
+    private var signalSection: some View {
+        SettingsGroup("Signal") {
+            NavigationLink {
+                SignalView()
+            } label: {
+                SettingsRow("Live streams readout", "OPEN")
+            }
+            .buttonStyle(.plain)
+        }
+    }
+
+    private var accountSection: some View {
+        SettingsGroup("Account") {
+            SettingsRow("Signed in as", session.username)
+            SettingsRow("Server", envIsDev ? "Staging" : "Production")
+            SettingsRow("SDK", SB_SDK.version)
+            SettingsRow("Coherence for org", band.coherenceAvailable ? "Yes" : "No")
+            if KeychainStore.hasSDKKey && !keyForgotten {
+                Button("FORGET THE SAVED SDK KEY") {
+                    KeychainStore.deleteSDKKey()
+                    keyForgotten = true
+                }
+                .buttonStyle(PosterButtonStyle(quiet: true))
+            }
+            Button {
+                Task { await signOut() }
+            } label: {
+                if isSigningOut {
+                    ProgressView()
+                } else {
+                    Text("SIGN OUT (ALSO UNPAIRS THE BAND)")
+                }
+            }
+            .buttonStyle(PosterButtonStyle())
+            .disabled(isSigningOut)
+            if let signOutError {
+                Text(signOutError)
+                    .font(Theme.mono(12))
+                    .foregroundStyle(Theme.ink)
+            }
+        }
+    }
+
+    #if DEBUG
+    private var simulatedSection: some View {
+        SettingsGroup("Simulated beats (testing)") {
+            Picker("Simulated beats (testing)", selection: Binding(
+                get: { sim.mode },
+                set: { sim.mode = $0 }
+            )) {
+                ForEach(SimMode.allCases, id: \.self) { mode in
+                    Text(mode.title).tag(mode)
+                }
+            }
+            .pickerStyle(.menu)
+            .tint(Theme.ink)
+            Text("Debug builds only. Off at every launch. Every screen shows SIMULATED while it is on. Beats sent: \(sim.beatsSent)")
+                .font(Theme.mono(12))
+                .foregroundStyle(Theme.ink3)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+    #endif
+
+    // MARK: Actions
+
+    /// From the example app's ProfileView: unpair, then signOut(). The stream is
+    /// stopped first without upload; signOut() would discard it anyway (SDK L940).
     @MainActor
     private func signOut() async {
         isSigningOut = true
         signOutError = nil
         defer { isSigningOut = false }
+        recorder.stop(upload: false)
         if let device = band.pairedDevice {
             sensorBio.removeDeviceFromPairedDevices(device.macAddress)
         }
@@ -235,5 +241,55 @@ struct SettingsView: View {
         } catch {
             signOutError = error.localizedDescription
         }
+    }
+}
+
+// MARK: - Small layout pieces for this screen
+
+/// A titled group: condensed caps heading over a 3 pt ink rule.
+private struct SettingsGroup<Content: View>: View {
+    let title: String
+    let content: Content
+
+    init(_ title: String, @ViewBuilder content: () -> Content) {
+        self.title = title
+        self.content = content()
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text(title)
+                .font(Theme.display(22))
+                .textCase(.uppercase)
+                .foregroundStyle(Theme.ink)
+            PosterRule()
+            content
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// Label on the left, value in mono on the right.
+private struct SettingsRow: View {
+    let label: String
+    let value: String
+
+    init(_ label: String, _ value: String) {
+        self.label = label
+        self.value = value
+    }
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline) {
+            Text(label)
+                .font(Theme.body)
+                .foregroundStyle(Theme.ink)
+            Spacer(minLength: 12)
+            Text(value)
+                .font(Theme.mono(14))
+                .foregroundStyle(Theme.ink2)
+                .multilineTextAlignment(.trailing)
+        }
+        .contentShape(Rectangle())
     }
 }

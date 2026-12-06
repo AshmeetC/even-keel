@@ -1,0 +1,671 @@
+<!doctype html>
+<!--
+  EVEN KEEL EXPLAINER: SEALED TEST & PRINTED RECEIPT
+  ==============================================================================
+  Function to lift : mountSealedTestExplainer(container, options)
+                     -> { play(), pause(), seek(ms), setReduced(bool), destroy() }
+  Properties       : transform, opacity, clip-path ONLY (100% composite-only)
+  Reduced motion   : Respects prefers-reduced-motion, html[data-motion="reduce"], ?motion=reduce
+                     and displays all four stages with the printed, stamped receipt.
+  URL controls     : ?t=<ms> holds exact timestamp in 10000ms loop; ?motion=reduce shows still.
+  Numbers source   : webapp/data/program.json & features/RESULTS.md (breath_rate + negative results).
+  ==============================================================================
+-->
+<html lang="en" data-motion="full">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sealed test — Even Keel</title>
+<style>
+@font-face { font-family: "Archivo"; src: url("../../fonts/archivo-var-latin.woff2") format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
+@font-face { font-family: "Inconsolata"; src: url("../../fonts/inconsolata-var-latin.woff2") format("woff2"); font-weight: 200 900; font-stretch: 50% 200%; font-display: swap; }
+@font-face { font-family: "Atkinson Hyperlegible"; src: url("../../fonts/atkinson-hyperlegible-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Atkinson Hyperlegible"; src: url("../../fonts/atkinson-hyperlegible-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+
+:root {
+  --paper: #F2E8D3;
+  --paper-hi: #FBF5E6;
+  --paper-lo: #E6D9BE;
+  --receipt: #FFFCF2;
+  --ink: #0C0A08;
+  --ink-2: #3B3328;
+  --ink-3: #5F5444;
+  --on-ink: #FBF5E6;
+  --on-ink-2: #CFC3AA;
+  --heat-blue: #1F3FE0;
+  --heat-pink: #E0218A;
+  --heat-red: #FF3D2E;
+  --heat-orange: #FF8A1F;
+  --heat-yellow: #FFD21F;
+  --stamp-held: #0B6B41;
+  --stamp-weak: #8F5200;
+  --stamp-stopped: #C8170F;
+  --font-display: "Archivo", "Bahnschrift", "Arial Narrow", system-ui, sans-serif;
+  --font-text: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "Inconsolata", "Consolas", ui-monospace, monospace;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --gutter: clamp(16px, 2.8vw, 40px);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--paper); overflow-x: clip; }
+body {
+  margin: 0; min-height: 100svh; background: var(--paper); color: var(--ink);
+  font: 400 1.0625rem/1.45 var(--font-text); -webkit-font-smoothing: antialiased;
+  display: grid; grid-template-rows: auto auto 1fr auto;
+}
+body::after {
+  content: ""; position: fixed; inset: 0; z-index: 200; pointer-events: none; opacity: 0.5; mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.27 0 0 0 0 0.16 0 0 0 0.55 -0.12'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+h1, h2, h3, p { margin: 0; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; box-shadow: 0 0 0 6px var(--heat-yellow); }
+
+.bar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px;
+  min-height: 52px; padding: 6px var(--gutter); background: var(--paper); border-bottom: 3px solid var(--ink);
+}
+.brand {
+  display: inline-flex; align-items: center; gap: 9px; text-decoration: none; color: var(--ink);
+  font: 900 1.25rem/1 var(--font-display); font-stretch: 66%; text-transform: uppercase; letter-spacing: 0.01em;
+}
+.brand__mark { width: 26px; height: 26px; flex: none; }
+.nav { display: flex; flex-wrap: wrap; gap: 4px; }
+.nav a {
+  display: inline-flex; align-items: center; min-height: 34px; padding: 0 11px; text-decoration: none; color: var(--ink);
+  font: 800 0.875rem/1 var(--font-display); font-stretch: 72%; text-transform: uppercase; letter-spacing: 0.04em;
+}
+.nav a[aria-current="page"] { background: var(--ink); color: var(--on-ink); }
+.bar__controls { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+@media (max-width: 719px) {
+  .brand { order: 1; }
+  .bar__controls { order: 2; }
+  .nav { order: 3; width: 100%; border-top: 2px solid var(--ink); padding-top: 6px; gap: 2px; flex-wrap: nowrap; justify-content: space-between; }
+  .nav a { padding: 0 5px; font-size: 0.72rem; letter-spacing: 0.02em; min-height: 30px; white-space: nowrap; }
+}
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 36px; padding: 0 12px;
+  font: 800 0.875rem/1 var(--font-display); font-stretch: 75%; text-transform: uppercase; letter-spacing: 0.05em;
+  background: var(--paper-hi); color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink);
+  transition: transform 120ms var(--ease-out), background-color 140ms ease;
+}
+.btn:active { transform: translate(2px, 2px); }
+.btn[aria-pressed="true"] { background: var(--ink); color: var(--heat-yellow); }
+@media (hover: hover) and (pointer: fine) {
+  .nav a:not([aria-current="page"]):hover { background: var(--heat-yellow); }
+  .btn:hover { background: var(--heat-yellow); box-shadow: inset 0 0 0 2px var(--ink), 3px 3px 0 var(--ink); }
+  .btn[aria-pressed="true"]:hover { background: var(--ink); color: var(--heat-yellow); }
+}
+
+.head {
+  padding: 16px var(--gutter) 16px; border-bottom: 3px solid var(--ink);
+  display: grid; gap: 12px 32px; align-items: end;
+}
+.head__title {
+  font: 900 clamp(2.4rem, 5.2vw, 4.75rem)/0.84 var(--font-display); font-stretch: 62%;
+  text-transform: uppercase; letter-spacing: -0.025em;
+}
+.head__lede { font-size: clamp(1rem, 1.25vw, 1.2rem); color: var(--ink-2); max-width: 54ch; margin-top: 8px; }
+.head__stat {
+  background: var(--ink); color: var(--on-ink); padding: 12px 18px 13px;
+  box-shadow: 6px 6px 0 var(--heat-yellow);
+  display: flex; align-items: baseline; gap: 14px; justify-self: start;
+}
+.head__num {
+  font: 900 clamp(2.6rem, 4vw, 4rem)/0.8 var(--font-display); font-stretch: 62%;
+  font-variant-numeric: tabular-nums; letter-spacing: -0.03em; color: var(--heat-yellow);
+}
+.head__stat-copy { font: 700 0.84rem/1.3 var(--font-mono); text-transform: uppercase; letter-spacing: 0.06em; max-width: 24ch; }
+@media (min-width: 1024px) {
+  .head { grid-template-columns: minmax(0, 1fr) auto; }
+  .head__stat { justify-self: end; }
+}
+
+.stage-wrap {
+  padding: 16px var(--gutter) 18px; display: flex; flex-direction: column; justify-content: center;
+}
+
+/* === LIFT: SEALED TEST EXPLAINER CSS === */
+.ek-seal {
+  position: relative; background: var(--paper-hi); box-shadow: inset 0 0 0 3px var(--ink), 7px 7px 0 var(--ink);
+  padding: 14px 16px 14px; display: grid; gap: 12px;
+}
+.ek-seal__top {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px;
+}
+.ek-seal__chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.ek-chip {
+  display: inline-flex; align-items: center; min-height: 26px; padding: 0 9px;
+  font: 800 0.78rem/1 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase;
+  background: var(--paper); color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink);
+}
+.ek-chip--sim {
+  background: repeating-linear-gradient(135deg, transparent 0 5px, rgba(12, 10, 8, 0.14) 5px 6.5px), var(--heat-yellow);
+}
+.ek-chip--still { background: var(--ink); color: var(--heat-yellow); display: none; }
+.ek-seal[data-still="1"] .ek-chip--still { display: inline-flex; }
+
+.ek-seal__grades {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+  font: 800 0.78rem/1 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase;
+}
+.ek-grade-pill { padding: 4px 8px; color: var(--receipt); }
+.ek-grade-pill--held { background: var(--stamp-held); }
+.ek-grade-pill--weak { background: var(--stamp-weak); }
+.ek-grade-pill--stop { background: var(--stamp-stopped); }
+
+/* 4-column poster pipeline */
+.ek-seal__pipe {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; align-items: stretch;
+}
+.ek-seal__step {
+  position: relative; display: grid; grid-template-rows: auto 1fr auto; gap: 10px;
+  padding: 14px 14px 12px; background: var(--paper); box-shadow: inset 0 0 0 3px var(--ink);
+  min-height: 368px; overflow: hidden; will-change: opacity, transform;
+}
+.ek-seal__step--open { background: var(--heat-orange); color: var(--ink); }
+.ek-seal__step--lock { background: var(--ink); color: var(--on-ink); }
+.ek-seal__step--test { background: var(--heat-blue); color: var(--on-ink); }
+.ek-seal__step--slip { background: var(--paper); color: var(--ink); }
+
+.ek-seal__sh { display: grid; gap: 4px; }
+.ek-seal__sh h2 {
+  font: 900 clamp(1.35rem, 1.9vw, 1.85rem)/0.88 var(--font-display); font-stretch: 66%;
+  text-transform: uppercase; letter-spacing: -0.015em;
+}
+.ek-seal__sh p { font: 700 0.8rem/1.28 var(--font-mono); }
+.ek-seal__step--lock .ek-seal__sh p,
+.ek-seal__step--test .ek-seal__sh p { color: var(--on-ink-2); }
+
+.ek-seal__vis {
+  position: relative; display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: 224px;
+}
+.ek-seal__foot {
+  padding-top: 8px; border-top: 2px dashed currentColor;
+  font: 800 0.8rem/1.25 var(--font-mono); text-transform: uppercase; letter-spacing: 0.05em;
+}
+
+/* Step 1: Open people grid + candidate block */
+.ek-seal__svg { width: 100%; height: 220px; display: block; overflow: visible; }
+.ek-seal__anim { transform-box: fill-box; transform-origin: center; will-change: transform, opacity; }
+
+/* Step 2: Lock clamp jaws + SEALED banner */
+.ek-seal__vault {
+  position: relative; width: 100%; height: 210px; display: grid; place-items: center;
+}
+.ek-seal__jaw {
+  position: absolute; left: 8px; right: 8px; height: 42px; background: var(--paper); color: var(--ink);
+  box-shadow: inset 0 0 0 3px var(--ink); display: flex; align-items: center; justify-content: center;
+  font: 900 0.85rem/1 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase;
+  will-change: transform;
+}
+.ek-seal__jaw--top { top: 18px; }
+.ek-seal__jaw--bot { bottom: 18px; }
+.ek-seal__core {
+  width: calc(100% - 28px); padding: 14px 10px; background: var(--heat-orange); color: var(--ink);
+  box-shadow: inset 0 0 0 3px var(--on-ink); text-align: center;
+  font: 900 1.25rem/0.95 var(--font-display); font-stretch: 68%; text-transform: uppercase;
+  will-change: transform, opacity;
+}
+.ek-seal__core-txt { display: inline-block; will-change: opacity; }
+.ek-seal__lock-badge {
+  position: absolute; z-index: 3; padding: 8px 16px; background: var(--heat-yellow); color: var(--ink);
+  box-shadow: inset 0 0 0 3px var(--ink), 5px 5px 0 var(--ink);
+  font: 900 1.55rem/0.9 var(--font-display); font-stretch: 66%; text-transform: uppercase; letter-spacing: 0.05em;
+  will-change: transform, opacity;
+}
+.ek-seal__svg-head { font-family: var(--font-display); font-stretch: 66%; font-weight: 900; text-transform: uppercase; }
+
+/* Step 3: One-time pass into unseen people */
+.ek-seal__once {
+  position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%);
+  padding: 6px 12px; background: var(--heat-yellow); color: var(--ink); box-shadow: inset 0 0 0 2.5px var(--ink);
+  font: 900 0.92rem/1 var(--font-mono); text-transform: uppercase; letter-spacing: 0.08em; white-space: nowrap;
+  will-change: transform, opacity;
+}
+
+/* Step 4: Thermal printer slot + jagged till receipt + HELD UP stamp */
+.ek-seal__printer {
+  position: relative; width: 100%; height: 256px; display: flex; flex-direction: column; align-items: center;
+}
+.ek-seal__slot {
+  position: relative; z-index: 3; width: 100%; height: 16px; background: var(--ink);
+  box-shadow: 0 3px 0 var(--ink-2);
+}
+.ek-seal__slot::after {
+  content: ""; position: absolute; left: 10px; right: 10px; bottom: 4px; height: 4px; background: var(--paper-lo);
+}
+.ek-seal__feed {
+  position: relative; width: calc(100% - 14px); flex: 1 1 auto; overflow: hidden; padding-top: 2px;
+}
+.ek-seal__slip {
+  position: relative; width: 100%; padding: 8px 11px 52px; background: var(--receipt); color: var(--ink);
+  font: 600 0.77rem/1.34 var(--font-mono); font-variant-numeric: tabular-nums;
+  box-shadow: inset 2px 0 0 var(--ink), inset -2px 0 0 var(--ink);
+  -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 10px 100% repeat-x;
+          mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 10px 100% repeat-x;
+  will-change: transform;
+}
+.ek-seal__slip-head {
+  display: flex; justify-content: space-between; font-weight: 800; text-transform: uppercase;
+  padding-bottom: 4px; margin-bottom: 4px; border-bottom: 2px dashed var(--ink);
+}
+.ek-seal__slip-row {
+  display: flex; justify-content: space-between; gap: 6px; padding: 1.5px 0;
+}
+.ek-seal__slip-row b { font-weight: 800; text-align: right; }
+.ek-seal__slip-note {
+  margin-top: 4px; padding-top: 4px; border-top: 1.5px dotted var(--ink-3);
+  font-size: 0.71rem; color: var(--ink-2);
+}
+.ek-seal__stamp {
+  position: absolute; right: 10px; bottom: 18px; z-index: 4;
+  display: inline-block; padding: 4px 8px 3px; border: 3px solid var(--stamp-held); border-radius: 3px;
+  color: var(--stamp-held); background: var(--receipt);
+  font: 900 1.2rem/1 var(--font-display); font-stretch: 72%; text-transform: uppercase; letter-spacing: 0.08em;
+  box-shadow: inset 0 0 0 2px var(--receipt), inset 0 0 0 3.5px var(--stamp-held);
+  will-change: transform, opacity;
+}
+
+.ek-seal__prog {
+  height: 6px; background: var(--paper-lo); box-shadow: inset 0 0 0 1.5px var(--ink); overflow: hidden;
+}
+.ek-seal__prog-bar { height: 100%; background: var(--ink); transform-origin: left center; will-change: transform; }
+
+@media (max-width: 1023px) {
+  .ek-seal__pipe { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 639px) {
+  .ek-seal__pipe { grid-template-columns: 1fr; }
+  .ek-seal__step { min-height: 290px; }
+}
+/* === END LIFT: SEALED TEST EXPLAINER CSS === */
+
+.foot {
+  padding: 12px var(--gutter) 14px; border-top: 3px solid var(--ink); background: var(--ink); color: var(--on-ink);
+  display: grid; gap: 8px 28px; align-items: center;
+}
+.foot__facts { display: flex; flex-wrap: wrap; gap: 10px 26px; font: 700 0.85rem/1.35 var(--font-mono); }
+.foot__facts b { color: var(--heat-yellow); }
+.foot__limit { font: 500 0.84rem/1.35 var(--font-mono); color: var(--on-ink-2); }
+@media (min-width: 1024px) {
+  .foot { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
+  .foot__limit { text-align: right; }
+}
+</style>
+</head>
+<body>
+<header class="bar">
+  <a class="brand" href="index.html">
+    <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true">
+      <rect width="32" height="32" fill="currentColor"/>
+      <path d="M6 13h20" stroke="#F2E8D3" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M9 18c2 5 12 5 14 0" fill="none" stroke="#FF3D2E" stroke-width="2.5" stroke-linecap="round"/>
+    </svg>
+    <span>Even Keel</span>
+  </a>
+  <nav class="nav" aria-label="Explainers">
+    <a href="rsa.html">Breathing</a>
+    <a href="pacer-check.html">Pacer check</a>
+    <a href="one-in-2000.html">1 in 2,000</a>
+    <a href="sealed-test.html" aria-current="page">Sealed test</a>
+    <a href="short-night.html">Short night</a>
+  </nav>
+  <div class="bar__controls">
+    <button class="btn" id="btn-play" type="button" aria-pressed="false">Pause</button>
+    <button class="btn" id="btn-still" type="button" aria-pressed="false">Still</button>
+  </div>
+</header>
+
+<section class="head">
+  <div>
+    <h1 class="head__title">Tested on strangers</h1>
+    <p class="head__lede">Build a method on one set of people, freeze it under a seal, then run it once on people it never saw. Every result prints on paper, pass or fail.</p>
+  </div>
+  <div class="head__stat">
+    <span class="head__num">13</span>
+    <p class="head__stat-copy">one-time final tests from 54 competing methods and 49 sealed validations</p>
+  </div>
+</section>
+
+<main class="stage-wrap">
+  <div id="mount"></div>
+</main>
+
+<footer class="foot">
+  <div class="foot__facts">
+    <span><b>54</b> methods built</span>
+    <span><b>49</b> sealed validation runs</span>
+    <span><b>13</b> one-time final tests</span>
+    <span><b>Stopped:</b> night breathing screen (0.58 &lt; 0.65 stop rule)</span>
+  </div>
+  <p class="foot__limit">Splits are by person so nobody appears in both groups. Every claim opens to its receipt with 95% intervals over people.</p>
+</footer>
+
+<script>
+/* === LIFT: mountSealedTestExplainer === */
+function mountSealedTestExplainer(container, options = {}) {
+  const DURATION = options.durationMs || 10000;
+  const NS = "http://www.w3.org/2000/svg";
+
+  const svgEl = (tag, attrs = {}, text) => {
+    const el = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, String(v));
+    if (text !== undefined) el.textContent = text;
+    return el;
+  };
+
+  function buildPersonCrowd(cols, rows, fill, stroke) {
+    const svg = svgEl("svg", { class: "ek-seal__svg", viewBox: "0 0 240 210", "aria-hidden": "true" });
+    const dots = [];
+    const padX = 24, padY = 22, dx = (240 - padX * 2) / (cols - 1), dy = 34;
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const cx = padX + c * dx;
+        const cy = padY + r * dy;
+        const g = svgEl("g", { class: "ek-seal__anim" });
+        // Simple geometric person silhouette (head + square shoulders — printed poster glyph)
+        g.append(
+          svgEl("circle", { cx: cx.toFixed(1), cy: (cy - 6).toFixed(1), r: 6.5, fill, stroke, "stroke-width": 2 }),
+          svgEl("rect", { x: (cx - 9).toFixed(1), y: (cy + 3).toFixed(1), width: 18, height: 11, fill, stroke, "stroke-width": 2 })
+        );
+        svg.append(g);
+        dots.push(g);
+      }
+    }
+    return { svg, dots };
+  }
+
+  const root = document.createElement("section");
+  root.className = "ek-seal";
+  root.setAttribute("role", "img");
+  root.setAttribute("aria-label", "Four-step explanation of sealed testing. Step 1: Build 54 methods on an open group of people. Step 2: Freeze and lock the method so no parameters change. Step 3: Run the locked method once on unseen people split by person. Step 4: Print the result as a receipt, such as breath rate achieving 0.87 breaths per minute error on 64 unseen final people and receiving a Held Up stamp.");
+
+  root.innerHTML = `
+    <div class="ek-seal__top">
+      <div class="ek-seal__chips">
+        <span class="ek-chip ek-chip--sim">Illustration · Person split</span>
+        <span class="ek-chip">Real counts from program.json &amp; RESULTS.md</span>
+        <span class="ek-chip ek-chip--still">Reduced motion still</span>
+      </div>
+      <div class="ek-seal__grades" aria-label="Three possible receipt grades">
+        <span>Grades:</span>
+        <span class="ek-grade-pill ek-grade-pill--held">Held up</span>
+        <span class="ek-grade-pill ek-grade-pill--weak">Weak</span>
+        <span class="ek-grade-pill ek-grade-pill--stop">Stopped</span>
+      </div>
+    </div>
+
+    <div class="ek-seal__pipe">
+      <article class="ek-seal__step ek-seal__step--open" data-step="1">
+        <div class="ek-seal__sh">
+          <h2>1. Build</h2>
+          <p>Develop on open people only</p>
+        </div>
+        <div class="ek-seal__vis" data-vis="open"></div>
+        <p class="ek-seal__foot">54 competing methods</p>
+      </article>
+
+      <article class="ek-seal__step ek-seal__step--lock" data-step="2">
+        <div class="ek-seal__sh">
+          <h2>2. Lock</h2>
+          <p>Freeze code before sealed data</p>
+        </div>
+        <div class="ek-seal__vis">
+          <div class="ek-seal__vault">
+            <div class="ek-seal__jaw ek-seal__jaw--top">No retuning</div>
+            <div class="ek-seal__core"><span class="ek-seal__core-txt">Frozen method</span></div>
+            <div class="ek-seal__jaw ek-seal__jaw--bot">Fixed threshold</div>
+            <span class="ek-seal__lock-badge">Sealed</span>
+          </div>
+        </div>
+        <p class="ek-seal__foot">Zero peeking allowed</p>
+      </article>
+
+      <article class="ek-seal__step ek-seal__step--test" data-step="3">
+        <div class="ek-seal__sh">
+          <h2>3. Test once</h2>
+          <p>People never seen before</p>
+        </div>
+        <div class="ek-seal__vis" data-vis="strangers">
+          <span class="ek-seal__once">1× final run</span>
+        </div>
+        <p class="ek-seal__foot">13 one-time final runs</p>
+      </article>
+
+      <article class="ek-seal__step ek-seal__step--slip" data-step="4">
+        <div class="ek-seal__sh">
+          <h2>4. Print proof</h2>
+          <p>Numbers, interval &amp; limits</p>
+        </div>
+        <div class="ek-seal__vis">
+          <div class="ek-seal__printer">
+            <div class="ek-seal__slot"></div>
+            <div class="ek-seal__feed">
+              <div class="ek-seal__slip">
+                <div class="ek-seal__slip-head"><span>Even Keel</span><span>Final</span></div>
+                <div class="ek-seal__slip-row"><span>Method</span><b>breath_rate</b></div>
+                <div class="ek-seal__slip-row"><span>Unseen final</span><b>64 people</b></div>
+                <div class="ek-seal__slip-row"><span>Slow MAE</span><b>0.87 /min</b></div>
+                <div class="ek-seal__slip-row"><span>95% interval</span><b>0.49–1.38</b></div>
+                <div class="ek-seal__slip-row"><span>All rates</span><b>3.18 /min</b></div>
+                <p class="ek-seal__slip-note">Public ECG only. Not checked on band.</p>
+              </div>
+              <span class="ek-seal__stamp">Held up</span>
+            </div>
+          </div>
+        </div>
+        <p class="ek-seal__foot">Failed ideas print too</p>
+      </article>
+    </div>
+
+    <div class="ek-seal__prog" aria-hidden="true"><div class="ek-seal__prog-bar"></div></div>
+  `;
+
+  // Populate Step 1 (open people crowd + converging method bar)
+  const openCrowd = buildPersonCrowd(5, 3, "#0C0A08", "#FBF5E6");
+  const openBox = svgEl("g", { class: "ek-seal__anim" });
+  openBox.append(
+    svgEl("rect", { x: 24, y: 152, width: 192, height: 42, fill: "#0C0A08", stroke: "#FBF5E6", "stroke-width": 2.5 }),
+    svgEl("text", {
+      class: "ek-seal__svg-head", x: 120, y: 179, "text-anchor": "middle", fill: "#FFD21F",
+      "font-size": "21", "letter-spacing": "0.6"
+    }, "CANDIDATE BUILT")
+  );
+  openCrowd.svg.append(openBox);
+  root.querySelector('[data-vis="open"]').append(openCrowd.svg);
+
+  // Populate Step 3 (unseen strangers crowd + single horizontal scan beam)
+  const strCrowd = buildPersonCrowd(5, 3, "#FBF5E6", "#0C0A08");
+  const scanBeam = svgEl("rect", {
+    class: "ek-seal__anim", x: 0, y: 4, width: 14, height: 148,
+    fill: "#FFD21F", stroke: "#0C0A08", "stroke-width": 2
+  });
+  strCrowd.svg.append(scanBeam);
+  root.querySelector('[data-vis="strangers"]').prepend(strCrowd.svg);
+
+  container.replaceChildren(root);
+
+  const step1 = root.querySelector('[data-step="1"]');
+  const step2 = root.querySelector('[data-step="2"]');
+  const step3 = root.querySelector('[data-step="3"]');
+  const step4 = root.querySelector('[data-step="4"]');
+  const jawTop = root.querySelector(".ek-seal__jaw--top");
+  const jawBot = root.querySelector(".ek-seal__jaw--bot");
+  const coreEl = root.querySelector(".ek-seal__core");
+  const coreTxt = root.querySelector(".ek-seal__core-txt");
+  const lockBadge = root.querySelector(".ek-seal__lock-badge");
+  const onceTag = root.querySelector(".ek-seal__once");
+  const slipEl = root.querySelector(".ek-seal__slip");
+  const stampEl = root.querySelector(".ek-seal__stamp");
+  const progBar = root.querySelector(".ek-seal__prog-bar");
+
+  const clamp01 = v => (v < 0 ? 0 : v > 1 ? 1 : v);
+
+  function renderStill() {
+    root.dataset.still = "1";
+    [step1, step2, step3, step4].forEach(el => { el.style.opacity = "1"; el.style.transform = "none"; });
+    openCrowd.dots.forEach(d => { d.style.opacity = "1"; d.style.transform = "scale(1)"; });
+    openBox.style.opacity = "1";
+    openBox.style.transform = "scale(1)";
+    jawTop.style.transform = "translateY(26px)";
+    jawBot.style.transform = "translateY(-26px)";
+    coreEl.style.opacity = "1";
+    coreEl.style.transform = "scale(1)";
+    coreTxt.style.opacity = "0";
+    lockBadge.style.opacity = "1";
+    lockBadge.style.transform = "rotate(-5deg) scale(1)";
+    strCrowd.dots.forEach(d => { d.style.opacity = "1"; d.style.transform = "scale(1)"; });
+    scanBeam.style.opacity = "0";
+    onceTag.style.opacity = "1";
+    onceTag.style.transform = "translateX(-50%) scale(1)";
+    slipEl.style.transform = "translateY(0%)";
+    stampEl.style.opacity = "1";
+    stampEl.style.transform = "rotate(-8deg) scale(1)";
+    progBar.style.transform = "scaleX(1)";
+  }
+
+  function renderAt(ms) {
+    root.dataset.still = "0";
+    const t = ((ms % DURATION) + DURATION) % DURATION;
+
+    // Keep all 4 poster columns 100% solid saturated heat color (never washed-out pastel); animate the machinery inside
+    step1.style.opacity = "1";
+    step2.style.opacity = "1";
+    step3.style.opacity = "1";
+    step4.style.opacity = "1";
+
+    // Step 1: 0..2000ms (open people populate, candidate emerges)
+    openCrowd.dots.forEach((d, idx) => {
+      const p = clamp01((t - idx * 65) / 240);
+      d.style.opacity = p.toFixed(3);
+      d.style.transform = `scale(${(0.55 + 0.45 * p).toFixed(3)})`;
+    });
+    const boxP = clamp01((t - 1050) / 360);
+    openBox.style.opacity = boxP.toFixed(3);
+    openBox.style.transform = `translateY(${((1 - boxP) * 14).toFixed(1)}px)`;
+
+    // Step 2: 2000..4000ms (frozen method arrives, jaws clamp shut, SEALED replaces text cleanly with zero peeking letters)
+    const coreP = clamp01((t - 2000) / 420);
+    coreEl.style.opacity = coreP.toFixed(3);
+    coreEl.style.transform = `translateX(${((1 - coreP) * -42).toFixed(1)}px)`;
+
+    const clampP = clamp01((t - 2450) / 480);
+    const easeClamp = 1 - Math.pow(1 - clampP, 3);
+    jawTop.style.transform = `translateY(${(easeClamp * 26).toFixed(1)}px)`;
+    jawBot.style.transform = `translateY(${(-easeClamp * 26).toFixed(1)}px)`;
+
+    const sealP = clamp01((t - 2950) / 340);
+    coreTxt.style.opacity = sealP > 0.15 ? "0" : "1";
+    const sealSc = sealP < 0.65 ? 1.8 - (sealP / 0.65) * 0.88 : 0.92 + ((sealP - 0.65) / 0.35) * 0.08;
+    lockBadge.style.opacity = sealP > 0 ? Math.min(1, sealP * 2.2).toFixed(3) : "0";
+    lockBadge.style.transform = `rotate(-5deg) scale(${(sealP > 0 ? sealSc : 1.8).toFixed(3)})`;
+
+    // Step 3: 4000..6000ms (single pass across unseen strangers)
+    const passP = clamp01((t - 4100) / 1450);
+    scanBeam.style.opacity = (t >= 4100 && t <= 5650) ? "1" : "0";
+    scanBeam.style.transform = `translateX(${(passP * 224).toFixed(1)}px)`;
+    strCrowd.dots.forEach((d, idx) => {
+      const col = idx % 5;
+      const hit = clamp01((passP - col * 0.17) / 0.22);
+      d.style.opacity = (0.42 + 0.58 * hit).toFixed(3);
+      const bump = hit > 0 && hit < 1 ? 1 + 0.16 * Math.sin(hit * Math.PI) : 1;
+      d.style.transform = `scale(${bump.toFixed(3)})`;
+    });
+    const onceP = clamp01((t - 5350) / 340);
+    onceTag.style.opacity = onceP.toFixed(3);
+    onceTag.style.transform = `translateX(-50%) scale(${(0.75 + 0.25 * onceP).toFixed(3)})`;
+
+    // Step 4: 6000..8000ms (thermal printer feeds receipt line by line in discrete steps, stamp slams at 7400ms)
+    const feedRaw = clamp01((t - 6050) / 1200);
+    const feedStepped = Math.floor(feedRaw * 12) / 12;
+    const feedFinal = feedRaw >= 1 ? 1 : feedStepped;
+    slipEl.style.transform = `translateY(${((-102 + feedFinal * 102)).toFixed(1)}%)`;
+
+    const stP = clamp01((t - 7350) / 360);
+    const stSc = stP < 0.62 ? 2.15 - (stP / 0.62) * 1.24 : 0.91 + ((stP - 0.62) / 0.38) * 0.09;
+    stampEl.style.opacity = stP > 0 ? Math.min(1, stP * 2.5).toFixed(3) : "0";
+    stampEl.style.transform = `rotate(-8deg) scale(${(stP > 0 ? stSc : 2.15).toFixed(3)})`;
+
+    progBar.style.transform = `scaleX(${(t / DURATION).toFixed(4)})`;
+  }
+
+  let reduced = !!options.reduced;
+  let playing = !reduced && options.holdAtMs === undefined;
+  let curMs = options.holdAtMs !== undefined ? options.holdAtMs : 0;
+  let rafId = 0, lastTs = 0, frameCount = 0, seenFrames = 0, checks = 0;
+
+  function tick(ts) {
+    if (!playing || reduced) return;
+    frameCount++;
+    if (lastTs) curMs = (curMs + Math.min(64, ts - lastTs)) % DURATION;
+    lastTs = ts;
+    renderAt(curMs);
+    rafId = requestAnimationFrame(tick);
+  }
+
+  const settleTimer = setInterval(() => {
+    const alive = frameCount - seenFrames >= 3;
+    seenFrames = frameCount;
+    if (!playing || reduced || ++checks > 6) { clearInterval(settleTimer); return; }
+    if (!alive) { clearInterval(settleTimer); playing = false; cancelAnimationFrame(rafId); renderStill(); }
+  }, 500);
+
+  if (reduced) renderStill();
+  else if (options.holdAtMs !== undefined) renderAt(curMs);
+  else { renderAt(0); rafId = requestAnimationFrame(tick); }
+
+  return {
+    play() { if (!reduced && !playing) { playing = true; lastTs = 0; rafId = requestAnimationFrame(tick); } },
+    pause() { playing = false; cancelAnimationFrame(rafId); },
+    seek(ms) { curMs = ms; if (!reduced) renderAt(curMs); },
+    setReduced(flag) {
+      reduced = !!flag;
+      cancelAnimationFrame(rafId);
+      if (reduced) { playing = false; renderStill(); }
+      else { playing = true; lastTs = 0; renderAt(curMs); rafId = requestAnimationFrame(tick); }
+    },
+    destroy() { playing = false; cancelAnimationFrame(rafId); clearInterval(settleTimer); }
+  };
+}
+/* === END LIFT: mountSealedTestExplainer === */
+
+(function boot() {
+  const q = new URLSearchParams(location.search);
+  const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const initReduced = q.get("motion") === "reduce" || (q.get("motion") !== "full" && mq.matches);
+  const holdParam = q.get("t");
+  const holdAtMs = holdParam !== null && holdParam !== "" && !Number.isNaN(Number(holdParam)) ? Number(holdParam) : undefined;
+  if (initReduced) document.documentElement.dataset.motion = "reduce";
+
+  const ctrl = mountSealedTestExplainer(document.getElementById("mount"), { reduced: initReduced, holdAtMs });
+  const btnPlay = document.getElementById("btn-play");
+  const btnStill = document.getElementById("btn-still");
+  let paused = holdAtMs !== undefined || initReduced;
+  let still = initReduced;
+
+  function syncButtons() {
+    btnPlay.textContent = paused ? "Play" : "Pause";
+    btnPlay.setAttribute("aria-pressed", String(paused));
+    btnPlay.disabled = still;
+    btnStill.setAttribute("aria-pressed", String(still));
+  }
+  btnPlay.addEventListener("click", () => {
+    paused = !paused;
+    if (paused) ctrl.pause(); else ctrl.play();
+    syncButtons();
+  });
+  btnStill.addEventListener("click", () => {
+    still = !still;
+    document.documentElement.dataset.motion = still ? "reduce" : "full";
+    paused = still;
+    ctrl.setReduced(still);
+    syncButtons();
+  });
+  syncButtons();
+  window.mountSealedTestExplainer = mountSealedTestExplainer;
+})();
+</script>
+</body>
+</html>

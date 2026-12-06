@@ -1,9 +1,15 @@
 // Small numeric helpers matching the numpy calls used by the Python modules. No dependencies.
+// Hardened against invalid input (gemini/tests/REPORT.md): on invalid input only, this browser code is stricter than
+// the research code in python/sbfeatures (which is not changed); on valid input every value is the same as before.
 
 export function median(a) {
   const s = Float64Array.from(a).sort();
   const n = s.length, h = n >> 1;
-  return n % 2 ? s[h] : (s[h - 1] + s[h]) / 2;
+  if (n % 2) return s[h];
+  const m = (s[h - 1] + s[h]) / 2;
+  // REPORT #15: two finite middle values near 1e308 overflow the sum to Infinity; halve first only in that case
+  if (!Number.isFinite(m) && Number.isFinite(s[h - 1]) && Number.isFinite(s[h])) return s[h - 1] / 2 + s[h] / 2;
+  return m;
 }
 
 export function mean(a) { let s = 0; for (const v of a) s += v; return s / a.length; }
@@ -57,9 +63,14 @@ export function lstsq(X, y) {
     s = 2 * s / vv; for (let i = k; i < n; i++) b[i] -= s * v[i];
   }
   const beta = new Float64Array(p);
+  // REPORT #4: a rank-deficient X (a collapsed time axis, pacer_bpm 0) leaves a diagonal entry that is rounding noise
+  // instead of exactly 0, and dividing by it blew up the fit. Treat entries at or below a cutoff like numpy's lstsq
+  // rcond (eps * max(n, p) * largest diagonal entry) as 0. Never reached on valid input.
+  let dmax = 0; for (let k = 0; k < p; k++) dmax = Math.max(dmax, Math.abs(A[k][k]));
+  const tol = Number.EPSILON * Math.max(n, p) * dmax;
   for (let k = p - 1; k >= 0; k--) {
     let s = b[k]; for (let j = k + 1; j < p; j++) s -= A[k][j] * beta[j];
-    beta[k] = A[k][k] === 0 ? 0 : s / A[k][k];
+    beta[k] = A[k][k] === 0 || Math.abs(A[k][k]) <= tol ? 0 : s / A[k][k];
   }
   return beta;
 }
@@ -129,8 +140,8 @@ function hqr(a, n, wr, wi) {
           else { wr[nn - 1] = wr[nn] = x + p; wi[nn] = z; wi[nn - 1] = -z; }
           nn -= 2;
         } else {
-          if (its === 60) throw new Error("hqr: too many iterations");
-          if (its === 10 || its === 20) {
+          if (its === 300) throw new Error("hqr: too many iterations");
+          if (its > 0 && its % 10 === 0) {
             t += x; for (i = 1; i <= nn; i++) a[i][i] -= x;
             s = Math.abs(a[nn][nn - 1]) + Math.abs(a[nn - 1][nn - 2]); y = x = 0.75 * s; w = -0.4375 * s * s;
           }

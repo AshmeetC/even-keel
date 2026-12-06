@@ -1,0 +1,486 @@
+<!doctype html>
+<!--
+  EVEN KEEL MOTION KIT — 04 / ROUTE MASK (GROWING INK SHAPE, < 400 MS)
+  ==============================================================================
+  Function to lift : createRouteMasker(stageEl, options) -> { transition(nextNode, { x, y, shape, reduced }), cancel() }
+  Properties       : clip-path, opacity ONLY (100% composite-only WAAPI)
+  Duration budget  : Strictly under 400ms (360ms total: 315ms ink lead + 320ms poster reveal at 40ms lag).
+  Interruptible    : Yes — interrupting mid-flight freezes the live mid-transition layers in place (zero flash)
+                     and expands the new ink shape directly over them; atomic cleanup on settle.
+  Reduced motion   : Respects prefers-reduced-motion, html[data-motion="reduce"], ?motion=reduce.
+
+  TIMING & EASING SPEC
+  ------------------------------------------------------------------------------
+  1. Ink leading flood  :  0ms -> 322ms | 322ms | cubic-bezier(0.32, 0, 0.18, 1) | clip-path: circle(0px) -> circle(Rpx), fill: both
+  2. Next poster reveal : 38ms -> 360ms | 322ms | cubic-bezier(0.32, 0, 0.18, 1) | clip-path: circle(0px) -> circle(Rpx), fill: both
+  3. Total duration     : 360ms (< 400ms hard cap)
+  ==============================================================================
+-->
+<html lang="en" data-motion="full">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Route Mask — Even Keel Motion Kit</title>
+<style>
+@font-face { font-family: "Archivo"; src: url("../../fonts/archivo-var-latin.woff2") format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
+@font-face { font-family: "Inconsolata"; src: url("../../fonts/inconsolata-var-latin.woff2") format("woff2"); font-weight: 200 900; font-stretch: 50% 200%; font-display: swap; }
+@font-face { font-family: "Atkinson Hyperlegible"; src: url("../../fonts/atkinson-hyperlegible-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Atkinson Hyperlegible"; src: url("../../fonts/atkinson-hyperlegible-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+
+:root {
+  --paper: #F2E8D3;
+  --paper-hi: #FBF5E6;
+  --paper-lo: #E6D9BE;
+  --receipt: #FFFCF2;
+  --ink: #0C0A08;
+  --ink-2: #3B3328;
+  --ink-3: #5F5444;
+  --on-ink: #FBF5E6;
+  --on-ink-2: #CFC3AA;
+  --heat-blue: #1F3FE0;
+  --heat-pink: #E0218A;
+  --heat-red: #FF3D2E;
+  --heat-orange: #FF8A1F;
+  --heat-yellow: #FFD21F;
+  --stamp-held: #0B6B41;
+  --stamp-stopped: #C8170F;
+  --font-display: "Archivo", "Bahnschrift", "Arial Narrow", system-ui, sans-serif;
+  --font-text: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "Inconsolata", "Consolas", ui-monospace, monospace;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --gutter: clamp(18px, 3vw, 40px);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--paper); overflow-x: clip; }
+body {
+  margin: 0; min-height: 100svh; background: var(--paper); color: var(--ink);
+  font: 400 1.0625rem/1.48 var(--font-text); -webkit-font-smoothing: antialiased;
+  display: flex; flex-direction: column;
+}
+body::after {
+  content: ""; position: fixed; inset: 0; z-index: 200; pointer-events: none; opacity: 0.5; mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.27 0 0 0 0 0.16 0 0 0 0.55 -0.12'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+h1, h2, h3, p { margin: 0; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; box-shadow: 0 0 0 6px var(--heat-yellow); }
+
+/* ---------- Shell Bar with Real Even Keel Route Tabs ---------- */
+.bar {
+  position: relative; z-index: 60; display: flex; flex-wrap: wrap; align-items: stretch; gap: 0 18px;
+  min-height: 62px; padding: 0 var(--gutter); background: var(--paper); border-bottom: 3px solid var(--ink);
+}
+.bar__back {
+  display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); padding: 10px 0;
+  font: 900 1.125rem/1 var(--font-display); font-stretch: 68%; text-transform: uppercase; letter-spacing: 0.03em;
+}
+.bar__mark { width: 28px; height: 28px; flex: none; }
+.nav { display: flex; align-items: stretch; }
+.nav__tab {
+  display: inline-flex; align-items: center; padding: 0 18px; min-height: 44px;
+  font: 800 1.0625rem/1 var(--font-display); font-stretch: 75%; text-transform: uppercase; letter-spacing: 0.05em;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+.nav__tab[aria-current="page"] { background: var(--ink); color: var(--on-ink); }
+@media (hover: hover) and (pointer: fine) {
+  .nav__tab:not([aria-current="page"]):hover { background: var(--heat-yellow); }
+}
+.bar__controls { margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 0; }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 36px; padding: 0 12px;
+  font: 800 0.875rem/1 var(--font-display); font-stretch: 75%; text-transform: uppercase; letter-spacing: 0.05em;
+  background: var(--ink); color: var(--on-ink);
+}
+.btn--quiet { background: var(--paper-hi); color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); }
+.btn--quiet[aria-pressed="true"] { background: var(--ink); color: var(--heat-yellow); }
+
+/* === COPYABLE CSS: ROUTE MASK STAGE === */
+.route-stage {
+  position: relative; flex: 1 1 auto; min-height: 540px; overflow: hidden;
+  isolation: isolate; background: var(--paper);
+}
+.route-layer {
+  position: absolute; inset: 0; display: flex; flex-direction: column; overflow-y: auto;
+  will-change: clip-path, opacity;
+}
+.route-ink-lead {
+  position: absolute; inset: 0; background: var(--ink); pointer-events: none;
+  will-change: clip-path;
+}
+/* === END COPYABLE CSS === */
+
+/* ---------- Four Poster Routes ---------- */
+.poster {
+  flex: 1 0 100%; display: grid; grid-template-rows: auto 1fr auto; padding: 34px var(--gutter) 36px; gap: 28px;
+}
+.poster--now    { background: var(--paper); color: var(--ink); }
+.poster--breathe{ background: var(--heat-blue); color: var(--on-ink); }
+.poster--rhythm { background: var(--heat-yellow); color: var(--ink); }
+.poster--lab    { background: var(--ink); color: var(--on-ink); }
+
+.poster__k {
+  font: 800 0.85rem/1 var(--font-mono); letter-spacing: 0.12em; text-transform: uppercase;
+  padding-bottom: 12px; border-bottom: 3px solid currentColor; display: flex; justify-content: space-between; gap: 12px;
+}
+.poster__foot {
+  font: 700 0.85rem/1.3 var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase;
+  padding-top: 14px; border-top: 3px solid currentColor; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 20px;
+}
+.poster__grid {
+  display: grid; gap: 24px 40px; align-content: center;
+}
+@media (min-width: 960px) {
+  .poster__grid { grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.95fr); align-items: end; }
+}
+.poster__mega {
+  font: 900 clamp(4.2rem, 12vw, 13.5rem)/0.8 var(--font-display); font-stretch: 62%;
+  letter-spacing: -0.04em; text-transform: uppercase; font-variant-numeric: tabular-nums;
+}
+.poster__h1 {
+  font: 900 clamp(2.3rem, 5.8vw, 6.2rem)/0.86 var(--font-display); font-stretch: 66%;
+  text-transform: uppercase; letter-spacing: -0.02em;
+}
+.poster__copy { font-size: 1.15rem; max-width: 48ch; }
+.poster--breathe .poster__copy, .poster--lab .poster__copy { color: var(--on-ink-2); }
+.poster--now .poster__copy, .poster--rhythm .poster__copy { color: var(--ink-2); }
+
+.poster__block {
+  padding: 22px 24px; box-shadow: inset 0 0 0 3px var(--ink), 7px 7px 0 var(--ink);
+  display: grid; gap: 8px; align-self: stretch; align-content: space-between;
+}
+.poster--now .poster__block    { background: var(--heat-orange); color: var(--ink); }
+.poster--breathe .poster__block{ background: var(--paper); color: var(--ink); box-shadow: inset 0 0 0 3px var(--ink), 7px 7px 0 var(--heat-yellow); }
+.poster--rhythm .poster__block { background: var(--ink); color: var(--on-ink); box-shadow: 7px 7px 0 var(--heat-red); }
+.poster--lab .poster__block    { background: var(--receipt); color: var(--ink); box-shadow: 7px 7px 0 var(--heat-orange); }
+.poster__stat {
+  font: 900 clamp(3rem, 5vw, 5.2rem)/0.85 var(--font-display); font-stretch: 64%; font-variant-numeric: tabular-nums;
+}
+.poster__mono { font: 700 0.875rem/1.4 var(--font-mono); }
+
+.spec-bar {
+  position: relative; z-index: 60; display: flex; flex-wrap: wrap; gap: 10px 26px; padding: 12px var(--gutter);
+  border-top: 3px solid var(--ink); background: var(--paper-hi);
+  font: 600 0.8125rem/1.35 var(--font-mono); color: var(--ink-2);
+}
+.spec-bar b { color: var(--ink); font-weight: 800; }
+</style>
+</head>
+<body>
+<header class="bar">
+  <a class="bar__back" href="index.html">
+    <svg class="bar__mark" viewBox="0 0 32 32" aria-hidden="true">
+      <rect width="32" height="32" fill="currentColor"/>
+      <path d="M6 13h20" stroke="#F2E8D3" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M9 18c2 5 12 5 14 0" fill="none" stroke="#FF3D2E" stroke-width="2.5" stroke-linecap="round"/>
+    </svg>
+    <span>Motion Kit</span>
+  </a>
+  <nav class="nav" aria-label="Poster routes">
+    <button class="nav__tab" type="button" data-route="now" aria-current="page">Now</button>
+    <button class="nav__tab" type="button" data-route="breathe">Breathe</button>
+    <button class="nav__tab" type="button" data-route="rhythm">Rhythm</button>
+    <button class="nav__tab" type="button" data-route="lab">Lab</button>
+  </nav>
+  <div class="bar__controls">
+    <button class="btn" type="button" id="interruptBtn">Interrupt demo</button>
+    <button class="btn btn--quiet" type="button" id="shapeBtn">Shape: Ink drop</button>
+    <button class="btn btn--quiet" type="button" id="reduceBtn" aria-pressed="false">Reduced motion</button>
+  </div>
+</header>
+
+<main class="route-stage" id="stage" aria-live="polite"></main>
+
+<footer class="spec-bar">
+  <span><b>Function:</b> createRouteMasker(stageEl)</span>
+  <span><b>Total duration:</b> 360 ms (&lt; 400 ms)</span>
+  <span><b>Ink lead:</b> 322 ms + 38 ms poster lag</span>
+  <span><b>Easing:</b> cubic-bezier(0.32, 0, 0.18, 1)</span>
+  <span id="statusReadout"><b>Route:</b> now</span>
+</footer>
+
+<script>
+const ROUTES = {
+  now: () => `
+    <div class="poster poster--now">
+      <div class="poster__k"><span>01 · NOW POSTER</span><span>SNAPSHOT 2026-12-06 04:54</span></div>
+      <div class="poster__grid">
+        <div>
+          <div class="poster__mega">78 <span style="font-size:0.28em;font-stretch:72%">BPM</span></div>
+          <h1 class="poster__h1" style="margin-top:16px">Your heart rate, drawn as land.</h1>
+          <p class="poster__copy" style="margin-top:14px">2,680 readings across 13 days and 10 nights. Low ground is sleep near 52 bpm; high ground is the waking day near 68 bpm.</p>
+        </div>
+        <div class="poster__block">
+          <span class="poster__mono">USUAL SLEEP SCORE · 80% RANGE</span>
+          <div class="poster__stat">74</div>
+          <p class="poster__mono">8 nights in 10 between 67 and 82. +15.3 points per hour asleep up to 7 h.</p>
+        </div>
+      </div>
+      <div class="poster__foot"><span>13 DAYS · 10 NIGHTS · 2,680 READINGS</span><span>PERSONAL BASELINE · HELD UP</span></div>
+    </div>`,
+  breathe: () => `
+    <div class="poster poster--breathe">
+      <div class="poster__k"><span>02 · BREATHE POSTER</span><span>PACER CHECK · HELD UP</span></div>
+      <div class="poster__grid">
+        <div>
+          <h1 class="poster__h1">A breathing pacer that checks you are following.</h1>
+          <p class="poster__copy" style="margin-top:18px">Listens to heartbeat timing alone. Six 30-second windows; at least 4 pass for a strict call. Window passes above 0.187 score.</p>
+        </div>
+        <div class="poster__block">
+          <span class="poster__mono">SENSITIVITY W30 · ONE-TIME FINAL TEST</span>
+          <div class="poster__stat">0.863</div>
+          <p class="poster__mono">95% interval [0.728, 0.987] · 64 unseen people · 6 band recordings loaded to replay.</p>
+        </div>
+      </div>
+      <div class="poster__foot"><span>PACECHECK-R1-SINUSOID · PUBLIC ECG STUDY</span><span>WRONG-RATE FLAG 0.027 [0.010, 0.066]</span></div>
+    </div>`,
+  rhythm: () => `
+    <div class="poster poster--rhythm">
+      <div class="poster__k"><span>03 · RHYTHM POSTER</span><span>WELLNESS SCREEN · NOT A DIAGNOSIS</span></div>
+      <div class="poster__grid">
+        <div>
+          <h1 class="poster__h1">Nothing that needs a second look.</h1>
+          <p class="poster__copy" style="margin-top:18px">2 readings of 2,680 crossed a line drawn so 1 reading in 2,000 from people the model never saw would cross it. One reading alone is never shown as an alert.</p>
+        </div>
+        <div class="poster__block">
+          <span class="poster__mono" style="color:var(--heat-yellow)">BAND BUDGET · UNSEEN WEARERS</span>
+          <div class="poster__stat">2 / 2,680</div>
+          <p class="poster__mono" style="color:var(--on-ink-2)">Candidate episodes only. Final public ECG test flagged 0.619 [0.319, 0.903]; never shown on real band AF.</p>
+        </div>
+      </div>
+      <div class="poster__foot"><span>RHYTHM-R1-LEARNED · PERSISTENCE REQUIRED</span><span>NORMAL-RHYTHM FLAGGED 0.005 [0.000, 0.021]</span></div>
+    </div>`,
+  lab: () => `
+    <div class="poster poster--lab">
+      <div class="poster__k"><span>04 · LAB POSTER</span><span>SEALED EVIDENCE LEDGER</span></div>
+      <div class="poster__grid">
+        <div>
+          <div class="poster__mega" style="color:var(--heat-yellow)">54</div>
+          <h1 class="poster__h1" style="margin-top:10px">Competing methods, every receipt kept.</h1>
+          <p class="poster__copy" style="margin-top:16px">49 sealed validation runs, 13 one-time final tests, 965 ledger entries. Ideas that failed pre-registered stop rules are listed beside what held up.</p>
+        </div>
+        <div class="poster__block">
+          <span class="poster__mono">STOPPED BY OWN RULE</span>
+          <div class="poster__stat" style="color:var(--stamp-stopped)">0.58</div>
+          <p class="poster__mono">Night breathing-events screen missed its pre-registered 0.65 AUROC bar (95% CI [0.35, 0.81]); no tournament.</p>
+        </div>
+      </div>
+      <div class="poster__foot"><span>35 RESEARCH TASKS · 965 LEDGER ENTRIES</span><span>EVERY RESULT RECEIPTED, INCLUDING FAILURES</span></div>
+    </div>`,
+};
+
+/* ============================================================================
+   === COPYABLE FUNCTION: createRouteMasker ===
+   Reveals the next poster through a growing solid-ink shape in <= 360ms using
+   strictly composite-only WAAPI (clip-path). Interrupting mid-flight freezes
+   active layers in place (zero flash) and layers the new growing ink shape on top.
+   ============================================================================ */
+function isMotionReduced(explicit) {
+  if (typeof explicit === "boolean") return explicit;
+  return document.documentElement.dataset.motion === "reduce"
+    || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+function createRouteMasker(stageEl, defaults = {}) {
+  const {
+    duration = 360,         // hard cap < 400ms
+    inkLeadMs = 38,         // solid ink rim leads the incoming poster by 38ms
+    easing = "cubic-bezier(0.32, 0, 0.18, 1)",
+  } = defaults;
+
+  let activeAnims = [];
+  let token = 0;
+
+  function buildClipFrames(shape, x, y, w, h) {
+    if (shape === "diagonal") {
+      const fromRight = x > w * 0.5;
+      return fromRight
+        ? [
+            { clipPath: "polygon(100% 0%, 100% 0%, 100% 0%, 100% 0%)" },
+            { clipPath: "polygon(100% 0%, 100% 100%, -45% 100%, 35% 0%)" },
+            { clipPath: "polygon(100% 0%, 100% 100%, 0% 100%, 0% 0%)" },
+          ]
+        : [
+            { clipPath: "polygon(0% 0%, 0% 0%, 0% 0%, 0% 0%)" },
+            { clipPath: "polygon(0% 0%, 145% 0%, 65% 100%, 0% 100%)" },
+            { clipPath: "polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)" },
+          ];
+    }
+    // Default: bold expanding ink drop originating from the click coordinates
+    const maxR = Math.hypot(Math.max(x, w - x), Math.max(y, h - y)) + 24;
+    return [
+      { clipPath: `circle(0px at ${x.toFixed(1)}px ${y.toFixed(1)}px)` },
+      { clipPath: `circle(${maxR.toFixed(1)}px at ${x.toFixed(1)}px ${y.toFixed(1)}px)` },
+    ];
+  }
+
+  function mountImmediate(node) {
+    activeAnims.forEach(a => { try { a.cancel(); } catch {} });
+    activeAnims = [];
+    const layer = document.createElement("div");
+    layer.className = "route-layer";
+    layer.append(node);
+    stageEl.replaceChildren(layer);
+    return layer;
+  }
+
+  function transition(nextNode, opts = {}) {
+    const myToken = ++token;
+    const reduced = isMotionReduced(opts.reduced);
+    const hasCurrent = stageEl.children.length > 0;
+
+    if (!hasCurrent || reduced || !stageEl.animate) {
+      mountImmediate(nextNode);
+      return { finished: Promise.resolve(), cancel() {} };
+    }
+
+    // Interruptibility: freeze in-flight layers at their exact live composite frame
+    // instead of cancelling/flashing them away; they get garbage-collected on settle.
+    activeAnims.forEach(a => { try { a.pause(); } catch {} });
+    activeAnims = [];
+
+    const rect = stageEl.getBoundingClientRect();
+    const x = opts.x !== undefined ? opts.x - rect.left : rect.width * 0.5;
+    const y = opts.y !== undefined ? opts.y - rect.top : 0;
+    const shape = opts.shape || "ink-drop";
+    const totalMs = Math.min(390, opts.duration ?? duration);
+    const leadMs = Math.max(24, Math.min(64, opts.inkLeadMs ?? inkLeadMs));
+    const frames = buildClipFrames(shape, x, y, rect.width, rect.height);
+
+    const inkLead = document.createElement("div");
+    inkLead.className = "route-ink-lead";
+    inkLead.setAttribute("aria-hidden", "true");
+
+    const nextLayer = document.createElement("div");
+    nextLayer.className = "route-layer";
+    nextLayer.append(nextNode);
+
+    stageEl.append(inkLead, nextLayer);
+
+    const leadAnim = inkLead.animate(frames, {
+      duration: totalMs - leadMs,
+      easing,
+      fill: "both",
+    });
+    const revealAnim = nextLayer.animate(frames, {
+      delay: leadMs,
+      duration: totalMs - leadMs,
+      easing,
+      fill: "both",
+    });
+
+    activeAnims = [leadAnim, revealAnim];
+
+    const finished = Promise.all([
+      leadAnim.finished.catch(() => {}),
+      revealAnim.finished.catch(() => {}),
+    ]).then(() => {
+      if (myToken !== token) return;
+      leadAnim.cancel();
+      revealAnim.cancel();
+      activeAnims = [];
+      // Atomically remove all previous and superseded layers once covered
+      stageEl.replaceChildren(nextLayer);
+    });
+
+    return {
+      finished,
+      cancel() {
+        if (myToken !== token) return;
+        token++;
+        leadAnim.cancel();
+        revealAnim.cancel();
+        activeAnims = [];
+        stageEl.replaceChildren(nextLayer);
+      },
+    };
+  }
+
+  return { transition, mountImmediate };
+}
+/* === END COPYABLE FUNCTION === */
+
+/* ---------- Demo Harness ---------- */
+const stage = document.getElementById("stage");
+const tabs = [...document.querySelectorAll("[data-route]")];
+const interruptBtn = document.getElementById("interruptBtn");
+const shapeBtn = document.getElementById("shapeBtn");
+const reduceBtn = document.getElementById("reduceBtn");
+const statusReadout = document.getElementById("statusReadout");
+
+const qs = new URLSearchParams(location.search);
+let reducedOverride = qs.get("motion") === "reduce";
+let currentRoute = "now";
+let currentShape = qs.get("shape") === "diagonal" ? "diagonal" : "ink-drop";
+
+const masker = createRouteMasker(stage, { duration: 360, inkLeadMs: 38 });
+
+function makeRouteEl(key) {
+  const tpl = document.createElement("template");
+  tpl.innerHTML = ROUTES[key]().trim();
+  return tpl.content.firstElementChild;
+}
+
+function syncUI() {
+  document.documentElement.dataset.motion = reducedOverride ? "reduce" : "full";
+  reduceBtn.setAttribute("aria-pressed", String(reducedOverride));
+  shapeBtn.textContent = currentShape === "ink-drop" ? "Shape: Ink drop" : "Shape: Diagonal blade";
+  tabs.forEach(t => t.dataset.route === currentRoute ? t.setAttribute("aria-current", "page") : t.removeAttribute("aria-current"));
+}
+
+function go(route, originEl, customOpts = {}) {
+  if (route === currentRoute && !customOpts.force) return;
+  currentRoute = route;
+  syncUI();
+  statusReadout.innerHTML = `<b>Route:</b> ${route} (masking…)`;
+  const r = originEl ? originEl.getBoundingClientRect() : null;
+  const x = r ? r.left + r.width / 2 : undefined;
+  const y = r ? r.bottom : undefined;
+  const ctrl = masker.transition(makeRouteEl(route), {
+    x, y, shape: currentShape,
+    reduced: reducedOverride || undefined,
+    ...customOpts,
+  });
+  ctrl.finished.then(() => {
+    if (currentRoute === route) statusReadout.innerHTML = `<b>Route:</b> ${route} (settled)`;
+  });
+}
+
+masker.mountImmediate(makeRouteEl("now"));
+syncUI();
+
+tabs.forEach(t => t.addEventListener("click", () => go(t.dataset.route, t)));
+shapeBtn.addEventListener("click", () => {
+  currentShape = currentShape === "ink-drop" ? "diagonal" : "ink-drop";
+  syncUI();
+  const next = currentRoute === "now" ? "breathe" : "now";
+  go(next, tabs.find(t => t.dataset.route === next));
+});
+reduceBtn.addEventListener("click", () => {
+  reducedOverride = !reducedOverride;
+  syncUI();
+});
+interruptBtn.addEventListener("click", () => {
+  const bTab = tabs.find(t => t.dataset.route === "breathe");
+  const rTab = tabs.find(t => t.dataset.route === "rhythm");
+  go("breathe", bTab, { force: true });
+  setTimeout(() => go("rhythm", rTab, { force: true }), 145);
+});
+
+// Auto-demonstrate one live transition on load so --live captures catch it mid-wipe & settled
+if (qs.get("auto") !== "0") {
+  const autoTo = ROUTES[qs.get("to")] ? qs.get("to") : "breathe";
+  const delay = Number(qs.get("delay") ?? 480);
+  const interruptTo = qs.get("interrupt") && ROUTES[qs.get("interrupt")] ? qs.get("interrupt") : null;
+  Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 200))]).then(() => {
+    setTimeout(() => {
+      go(autoTo, tabs.find(t => t.dataset.route === autoTo));
+      if (interruptTo) {
+        setTimeout(() => go(interruptTo, tabs.find(t => t.dataset.route === interruptTo)), 145);
+      }
+    }, delay);
+  });
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,282 @@
+{
+ "made_local": "2026-12-06 11:07Z",
+ "synthetic": {
+  "known": {
+   "readings": 10,
+   "asleep": null,
+   "not_worn": 1,
+   "days": 2,
+   "nights": 0,
+   "recordings": 1,
+   "rhythm_flags": 1,
+   "arousal_flags": 1
+  },
+  "sample": {
+   "bytes": 1934110,
+   "counts": {
+    "readings": 575,
+    "asleep": null,
+    "not_worn": 12,
+    "days": 3,
+    "nights": 0,
+    "recordings": 1,
+    "rhythm_flags": 0,
+    "arousal_flags": 2
+   },
+   "ms": 641,
+   "rhythm_learned_available": true
+  }
+ },
+ "parity": {
+  "files": 5,
+  "bytes": 15990317,
+  "readings": 2680,
+  "tolerance": 0.000001,
+  "columns": {
+   "hr": {
+    "compared": 2680,
+    "largest_difference": 0,
+    "outside_tolerance": 0,
+    "js_gave_no_value_where_python_has_one": 0,
+    "published_values_that_differ": 0
+   },
+   "breath": {
+    "compared": 2515,
+    "largest_difference": 9.414691248821327e-14,
+    "outside_tolerance": 0,
+    "js_gave_no_value_where_python_has_one": 1,
+    "published_values_that_differ": 1
+   },
+   "rhythm": {
+    "compared": 2675,
+    "largest_difference": 4.440892098500626e-16,
+    "outside_tolerance": 0,
+    "js_gave_no_value_where_python_has_one": 0,
+    "published_values_that_differ": 0
+   },
+   "rhythm_learned": {
+    "compared": 2675,
+    "largest_difference": 0,
+    "outside_tolerance": 0,
+    "js_gave_no_value_where_python_has_one": 0,
+    "published_values_that_differ": 0
+   }
+  },
+  "arousal": {
+   "compared": 2675,
+   "largest_difference": 0
+  },
+  "days": 13,
+  "recordings": 6,
+  "pacer_scores": {
+   "compared": 108,
+   "largest_difference": 3.3306690738754696e-15
+  },
+  "app_view": {
+   "equal": true,
+   "readings": 2680,
+   "asleep": 1934,
+   "days": 13,
+   "rhythm_flags_checked": true
+  }
+ },
+ "speed": {
+  "machine": "this laptop, Node v22.14.0",
+  "files": 5,
+  "megabytes": 15.99,
+  "readings": 2680,
+  "first_run_ms": {
+   "parse": 284,
+   "prepare_and_score": 2453
+  },
+  "best_of_3_ms": {
+   "parse": 251,
+   "prepare": 128,
+   "score": 2204,
+   "total": 2585
+  },
+  "parse_megabytes_per_second": 63.6,
+  "readings_per_second": 1216,
+  "largest_single_file": {
+   "megabytes": 5.95,
+   "readings": 2016,
+   "total_ms": 1829
+  },
+  "through_worker_ms": 2929,
+  "worker_readings": 2680,
+  "rhythm_learned_included": true,
+  "python_same_work_seconds": 18.3
+ },
+ "files": {
+  "module": "features/js/exportlab.js",
+  "worker": "features/js/exportlab_worker.js",
+  "needs": [
+   "bursts.js",
+   "breath.js",
+   "rhythm.js",
+   "arousal.js",
+   "pacer.js",
+   "_num.js",
+   "_sig.js",
+   "rhythm_learned.js (optional)",
+   "models/rhythm_model.js (with rhythm_learned.js)"
+  ],
+  "sample": "appdata/exportlab_sample.csv (synthetic; no person's data)"
+ },
+ "not_checked": [
+  "a person using the file picker or dragging a file in (this test runs the worker under Node worker_threads; browser_check, if present, is a one-off scripted run in a browser)",
+  "browsers other than the one named in browser_check",
+  "exports from other firmware or dashboard versions, or from any band but the team's",
+  "real exports larger than the wearer's own (independent_check, if present, ran a 30.9 MB synthetic file)",
+  "accuracy of any score on the band (see features/RESULTS.md)"
+ ],
+ "known_issues": [
+  "breath: on 1 of the 2516 readings where Python gives a value, the JavaScript estimator stopped with an error and the reading is left empty (js/_num.js roots(): \"hqr: too many iterations\")"
+ ],
+ "browser_check": {
+  "when_local": "2026-12-06",
+  "browser": "Chrome 158 (driven by script)",
+  "how": "the synthetic sample (appdata/exportlab_sample.csv, 1.93 MB) was wrapped in a File and posted to features/js/exportlab_worker.js started as a module worker",
+  "result": {
+   "readings": 575,
+   "not_worn": 12,
+   "days": 3,
+   "recordings": 1,
+   "arousal_flags": 2,
+   "rhythm_flags": 0,
+   "rhythm_learned_available": true,
+   "progress_messages": 14,
+   "stages": [
+    "read",
+    "prepare",
+    "score"
+   ],
+   "total_ms_first_run": 651,
+   "total_ms_second_run": 589
+  },
+  "network": "13 requests, all GET to the local test server (the page, the modules, the sample); nothing was posted anywhere",
+  "console": "0 errors, 0 warnings",
+  "same_counts_as_node": true
+ },
+ "independent_check": {
+  "when_local": "2026-12-06",
+  "by": "a second agent that did not build the module (one-off scripted runs, not part of the test file)",
+  "tests_rerun": "17 pass, 0 fail, 1 known issue (16 as delivered, plus one added for unusable time stamps and zip files)",
+  "parity_with_the_app_builder": {
+   "how": "the Python side was made again by calling webapp/build_state.py build() itself, with wrappers that keep the unrounded scores",
+   "readings": {
+    "javascript": 2680,
+    "python": 2680
+   },
+   "columns_compared": 12,
+   "columns_with_any_difference": 1,
+   "difference": "1 breathing rate left empty by JavaScript (the known issue); every other value in every column is equal",
+   "largest_unrounded_difference": 9.414691248821327e-14,
+   "largest_is_in": "breathing rate, 2515 compared",
+   "day_rows": 13,
+   "recordings": 6,
+   "pacer_scores": 108,
+   "exemplars": "equal",
+   "thresholds": "equal",
+   "with_the_proposed_num_js_fix_on_a_scratch_copy": "2516 of 2516 breathing rates present, largest difference unchanged, existing vectors still pass"
+  },
+  "arousal_flags_same_wearer_same_readings": {
+   "app_view_with_sleep_sessions_and_steps": 7,
+   "export_view_without_them": 26,
+   "note": "from the export alone, 19 more readings are flagged because sleep and movement are not known; do not describe export-view flags as moments while still"
+  },
+  "hostile_files_through_the_worker": {
+   "outcome": "no case threw out of the worker or hung; every case ended in a result or a plain error message",
+   "result_with_no_readings_and_a_warning": [
+    "empty file",
+    "blank lines only",
+    "header only",
+    "temperatures only",
+    "time stamps in milliseconds"
+   ],
+   "plain_error_message": [
+    "optical (PPG) file",
+    "unrelated CSV",
+    "JSON",
+    "HTML",
+    "random bytes",
+    "zip file",
+    "30 MB with no line break",
+    "UTF-16 text",
+    "time stamps rounded by a spreadsheet",
+    "all time stamps zero"
+   ],
+   "same_result_as_the_clean_file": [
+    "every row three times",
+    "rows shuffled",
+    "rows reversed",
+    "Windows line endings",
+    "byte-order mark with Windows line endings",
+    "last line cut at each of 52 places"
+   ],
+   "large_file": {
+    "megabytes": 30.95,
+    "synthetic": true,
+    "readings": 9200,
+    "expected_readings": 9200,
+    "node_worker_ms": 10666,
+    "progress_messages": 148,
+    "progress_never_went_backwards": true
+   }
+  },
+  "browser": {
+   "browser": "Chrome 158 (driven by script)",
+   "how": "a real file input and a drop zone on a scratch page, module worker",
+   "file_picker_sample": {
+    "megabytes": 1.93,
+    "readings": 575,
+    "ms": 579,
+    "progress_messages": 12
+   },
+   "file_picker_two_files": {
+    "megabytes": 32.88,
+    "readings": 9200,
+    "ms": 8527,
+    "progress_messages": 141,
+    "longest_pause_of_the_page_ms": 6
+   },
+   "dropped": [
+    "30.9 MB synthetic file: 9200 readings in 8787 ms",
+    "empty file: no readings, a warning",
+    "header only: no readings, a warning",
+    "optical file: a plain error",
+    "zip: a plain error"
+   ],
+   "page_errors": 0
+  },
+  "network_and_storage": {
+   "server_requests_over_7_runs": 13,
+   "methods": [
+    "GET"
+   ],
+   "largest_request_body_bytes": 0,
+   "after_the_runs": {
+    "localStorage": 0,
+    "sessionStorage": 0,
+    "cookies": 0,
+    "indexedDB": 0,
+    "caches": 0,
+    "service_workers": 0,
+    "origin_private_files": 0
+   },
+   "node_run_with_18_network_and_storage_entry_points_trapped": "0 touched",
+   "limit": "this covers the lab's own modules on a scratch page; the app page around it was not checked"
+  },
+  "fixed": [
+   "a file whose time stamps are not nanoseconds no longer gives a made-up reading (before: one reading of 37,016 intervals after 6.5 s; now no reading, a warning, 87 ms)",
+   "time stamps rounded by a spreadsheet, or all equal, now give a plain error instead of readings built from merged bursts",
+   "a dropped zip gets its own message"
+  ],
+  "not_checked": [
+   "Firefox and Safari",
+   "a person using it by hand",
+   "another person's export",
+   "phones"
+  ]
+ }
+}

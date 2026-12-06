@@ -1,4 +1,5 @@
-// RANGE BAR: a person's own 80% range as a solid block of color, with their nights placed on it as ink dots.
+// RANGE BAR: a person's own 80% range as one big block of color, with their nights set on it as ink dots.
+// The block is the range itself (not a box on an axis): nights inside it sit on the color, nights outside sit on bare paper.
 import { h, s } from "./dom.js";
 import { fmt } from "./format.js";
 import { scaleLinear, extent, pad, autosize } from "./chart.js";
@@ -7,7 +8,7 @@ import { scaleLinear, extent, pad, autosize } from "./chart.js";
  * rangeBar({
  *   label: "Resting heart rate", unit: "bpm", decimals: 1, tone: "blue" | "pink" | "yellow" | "orange",
  *   usual: {value, lo80, hi80},
- *   points: [{value, date: "2026-11-25", expected: {value, lo80, hi80} | null}],   // oldest first; null values are skipped
+ *   points: [{value, date: "2026-11-25", expected: {value, lo80, hi80} | null, isNew: false}],   // oldest first; null values are skipped; isNew marks a night the last sync added
  * }) -> <div class="rangebar reveal">  (add it to the page, then call reveal(el) from ui/reveal.js)
  */
 export function rangeBar({ label, unit = "", decimals = 0, usual, points, tone = "blue" }) {
@@ -23,7 +24,7 @@ export function rangeBar({ label, unit = "", decimals = 0, usual, points, tone =
     h("div", { class: "rangebar__label" },
       h("h3", {}, label),
       h("div", { class: "num rangebar__value" }, f(usual.value), h("span", { class: "unit" }, unit)),
-      h("p", { class: "micro" }, `Usual range ${fmt.range(usual.lo80, usual.hi80, decimals)}`)),
+      h("p", { class: "micro" }, `Your usual. 8 nights in 10 land from ${fmt.range(usual.lo80, usual.hi80, decimals)}.`)),
     plot, read,
     h("ul", { class: "sr-only" }, pts.map(p => h("li", {}, `${fmt.day(p.date)}: ${fu(p.value)}`))));
 
@@ -32,46 +33,68 @@ export function rangeBar({ label, unit = "", decimals = 0, usual, points, tone =
     const p = pts[i];
     if (!p) { read.textContent = "No nights yet."; return; }
     const where = p.value > usual.hi80 ? "above your usual range" : p.value < usual.lo80 ? "below your usual range" : "inside your usual range";
-    read.append(h("b", {}, `${fmt.day(p.date)}${i === pts.length - 1 ? " (latest)" : ""}: ${fu(p.value)}`), `, ${where}.`);
+    read.append(h("b", {}, `${fmt.day(p.date)}${i === pts.length - 1 ? " (latest)" : ""}${p.isNew ? ", new" : ""}: ${fu(p.value)}`), `, ${where}.`);
     if (p.expected) read.append(` Earlier nights pointed to ${f(p.expected.value)} (${fmt.range(p.expected.lo80, p.expected.hi80, decimals)}).`);
   }
 
-  let dots = [], halo = null, xs = [];
+  let dots = [], halo = null, xs = [], ys = [];
   function setActive(i) {
     active = Math.max(0, Math.min(pts.length - 1, i));
     dots.forEach((d, k) => d.classList.toggle("is-active", k === active));
-    if (halo && pts[active]) { halo.setAttribute("cx", xs[active]); halo.classList.add("is-active"); }
+    if (halo && pts[active]) { halo.setAttribute("cx", xs[active]); halo.setAttribute("cy", ys[active]); halo.classList.add("is-active"); }
     describe(active);
   }
 
   autosize(plot, W => {
-    const H = 96, m = 14, y = 40;
-    const dom = pad(extent([usual.lo80, usual.hi80, ...pts.map(p => p.value)]), 0.07);
-    const x = scaleLinear(dom, [m, W - m]);
+    const big = W >= 340, R = big ? 9 : 7.5, RL = big ? 13 : 11, top = 34, BH = big ? 150 : 112, foot = 34, H = top + BH + foot, m = RL + 4;
+    const dom = pad(extent([usual.lo80, usual.hi80, ...pts.map(p => p.value)]), 0.06);
+    const x = scaleLinear(dom, [m, W - m]), x0 = x(usual.lo80), x1 = Math.max(x0 + 4, x(usual.hi80)), mid = top + BH / 2;
     const svg = s("svg", { width: W, height: H, viewBox: `0 0 ${W} ${H}`, "aria-hidden": "true" });
     svg.append(
-      s("line", { class: "rangebar__axis", x1: m, x2: W - m, y1: y, y2: y }),
-      s("rect", { class: "rangebar__band", x: x(usual.lo80), y: y - 26, width: Math.max(2, x(usual.hi80) - x(usual.lo80)), height: 52 }),
-      s("line", { class: "rangebar__mid", x1: x(usual.value), x2: x(usual.value), y1: y - 25, y2: y + 25 }),
-      s("text", { class: "rangebar__tick rangebar__tick--edge", x: x(usual.lo80), y: H - 4, "text-anchor": "middle" }, f(usual.lo80)),
-      s("text", { class: "rangebar__tick rangebar__tick--edge", x: x(usual.hi80), y: H - 4, "text-anchor": "middle" }, f(usual.hi80)));
-    halo = s("circle", { class: "rangebar__halo", cy: y, r: 14 });
+      s("line", { class: "rangebar__axis", x1: 0, x2: W, y1: top + BH, y2: top + BH }),
+      s("rect", { class: "rangebar__print", x: x0 + 6, y: top + 6, width: x1 - x0, height: BH }),
+      s("rect", { class: "rangebar__band", x: x0, y: top, width: x1 - x0, height: BH }),
+      s("path", { class: "rangebar__mid", d: `M${x(usual.value) - 7} ${top}h14l-7 10z` }));
+    if (x1 - x0 > 150) svg.append(s("text", { class: "rangebar__in", x: x0 + 12, y: top + 22 }, "8 nights in 10"));
+    svg.append(
+      s("text", { class: "rangebar__tick rangebar__tick--edge", x: x0, y: H - 6, "text-anchor": x0 < 40 ? "start" : "middle" }, f(usual.lo80)),
+      s("text", { class: "rangebar__tick rangebar__tick--edge", x: x1, y: H - 6, "text-anchor": x1 > W - 40 ? "end" : "middle" }, f(usual.hi80)));
+    // nights: dodge up and down so no two dots overlap (a small beeswarm), newest drawn last and largest
+    xs = pts.map(p => x(p.value)); ys = new Array(pts.length).fill(mid);
+    const placed = [], order = pts.map((_, i) => i).sort((a, b) => (a === pts.length - 1) - (b === pts.length - 1) || xs[a] - xs[b]);
+    for (const i of order) {
+      const r = i === pts.length - 1 ? RL : R;
+      for (let k = 0; k < 9; k++) {
+        const y = mid + (k % 2 ? -1 : 1) * Math.ceil(k / 2) * (R * 2 + 3);
+        if (y - r < top + 6 || y + r > top + BH - 6) continue;
+        if (placed.every(q => Math.hypot(q.x - xs[i], q.y - y) >= q.r + r + 2)) { ys[i] = y; break; }
+      }
+      placed.push({ x: xs[i], y: ys[i], r });
+    }
+    const li = pts.length - 1;
+    if (li >= 0) {                                         // the latest night carries a flag with its value
+      const lx = xs[li], right = lx > W * 0.62, txt = `${fmt.dayShort(pts[li].date)}  ${f(pts[li].value)}`, tw = txt.length * 7.6 + 16;
+      const fx = Math.max(0, Math.min(W - tw, right ? lx - tw + 1.5 : lx - 1.5));
+      svg.append(s("line", { class: "rangebar__pole", x1: lx, x2: lx, y1: 22, y2: ys[li] }),
+        s("rect", { class: "rangebar__flag", x: fx, y: 0, width: tw, height: 22 }),
+        s("text", { class: "rangebar__flagtext", x: fx + 8, y: 15.5 }, txt));
+    }
+    halo = s("circle", { class: "rangebar__halo", cy: mid, r: RL + 6 });
     svg.append(halo);
-    xs = pts.map(p => x(p.value));
-    dots = pts.map((p, i) => s("circle", { class: "rangebar__dot" + (i === pts.length - 1 ? " is-latest" : ""), cx: xs[i], cy: y, r: i === pts.length - 1 ? 8.5 : 6, style: { "--i": i } }));
+    dots = pts.map((p, i) => s("circle", { class: "rangebar__dot" + (i === li ? " is-latest" : "") + (p.isNew ? " is-new" : ""), cx: xs[i], cy: ys[i], r: i === li ? RL : R, style: { "--i": i } }));
     svg.append(...dots);
     queueMicrotask(() => setActive(active));
     return svg;
   });
 
-  const nearest = clientX => {
-    const r = plot.getBoundingClientRect(), px = clientX - r.left;
+  const nearest = (clientX, clientY) => {
+    const r = plot.getBoundingClientRect(), px = clientX - r.left, py = clientY - r.top;
     let best = 0, bd = Infinity;
-    xs.forEach((v, i) => { const d = Math.abs(v - px); if (d < bd) { bd = d; best = i; } });
+    xs.forEach((v, i) => { const d = Math.hypot(v - px, (ys[i] - py) * 0.35); if (d < bd) { bd = d; best = i; } });
     return best;
   };
-  plot.addEventListener("pointermove", e => setActive(nearest(e.clientX)));
-  plot.addEventListener("pointerdown", e => setActive(nearest(e.clientX)));
+  plot.addEventListener("pointermove", e => setActive(nearest(e.clientX, e.clientY)));
+  plot.addEventListener("pointerdown", e => setActive(nearest(e.clientX, e.clientY)));
   plot.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") setActive(pts.length - 1); });
   plot.addEventListener("keydown", e => {
     const step = { ArrowLeft: -1, ArrowRight: 1, ArrowDown: -1, ArrowUp: 1 }[e.key];

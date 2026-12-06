@@ -23,6 +23,16 @@ webapp_b/
 gemini/out/
 .agy/
 
-appdata/*.csv
+# csv files under appdata hold people's readings and stay out, except the synthetic Export Lab sample
+# (no person's data), which ships in appdata and in its copy beside state.json
 appdata/**/*.csv
+!appdata/exportlab_sample.csv
+!webapp/data/exportlab_sample.csv
+
+
+# the wearer's own raw optical samples and scratch reports
+webapp/data/optical_recordings.json
+appdata/_feature_layer_report.json
+app/ios/SPEC/_build_report.json
+webapp/LEAD_NOTES.txt
 

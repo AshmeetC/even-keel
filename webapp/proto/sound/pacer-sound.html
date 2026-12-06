@@ -1,0 +1,1590 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Even Keel, Sound Lab</title>
+<style>
+/* Even Keel HEAT POSTER: local fonts only, zero downloads, zero CDN */
+@font-face { font-family: "Archivo"; src: url("../../fonts/archivo-var-latin.woff2") format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
+@font-face { font-family: "Inconsolata"; src: url("../../fonts/inconsolata-var-latin.woff2") format("woff2"); font-weight: 200 900; font-stretch: 50% 200%; font-display: swap; }
+@font-face { font-family: "Atkinson Hyperlegible"; src: url("../../fonts/atkinson-hyperlegible-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Atkinson Hyperlegible"; src: url("../../fonts/atkinson-hyperlegible-latin-400-italic.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: "Atkinson Hyperlegible"; src: url("../../fonts/atkinson-hyperlegible-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+
+:root {
+  --paper: #F2E8D3;
+  --paper-hi: #FBF5E6;
+  --paper-lo: #E6D9BE;
+  --receipt: #FFFCF2;
+  --ink: #0C0A08;
+  --ink-2: #3B3328;
+  --ink-3: #5F5444;
+  --on-ink: #FBF5E6;
+  --on-ink-2: #CFC3AA;
+
+  --heat-deep: #101C7A;
+  --heat-blue: #1F3FE0;
+  --heat-pink: #E0218A;
+  --heat-red: #FF3D2E;
+  --heat-orange: #FF8A1F;
+  --heat-yellow: #FFD21F;
+
+  --stamp-held: #0B6B41;
+  --stamp-weak: #8F5200;
+  --stamp-stopped: #C8170F;
+
+  --font-display: "Archivo", "Bahnschrift", "Arial Narrow", "Segoe UI", system-ui, sans-serif;
+  --font-text: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "Inconsolata", "Consolas", ui-monospace, monospace;
+
+  --gutter: 20px;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-overshoot: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@media (min-width: 1024px) {
+  :root { --gutter: 40px; }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--paper); color: var(--ink); overflow-x: clip; }
+body {
+  margin: 0;
+  min-height: 100svh;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 1.0625rem/1.45 var(--font-text);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+/* Paper grain multiplied across the sheet */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  pointer-events: none;
+  opacity: 0.48;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 0.35  0 0 0 0 0.27  0 0 0 0 0.16  0 0 0 0.55 -0.12'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+h1, h2, h3, p, ul, ol, figure, dl, dd { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+button, input { font: inherit; color: inherit; }
+button { background: none; border: 0; padding: 0; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+canvas, svg { display: block; max-width: 100%; }
+[hidden] { display: none !important; }
+:focus { outline: none; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; box-shadow: 0 0 0 6px var(--heat-yellow); }
+::selection { background: var(--heat-yellow); color: var(--ink); }
+
+.display, h1, h2, h3 {
+  font-family: var(--font-display);
+  font-stretch: 68%;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: -0.015em;
+  line-height: 0.88;
+}
+.num {
+  font-family: var(--font-display);
+  font-stretch: 62%;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums lining-nums;
+  letter-spacing: -0.03em;
+  line-height: 0.78;
+}
+.micro {
+  font: 700 0.8125rem/1.35 var(--font-mono);
+  letter-spacing: 0.04em;
+  color: var(--ink-3);
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 2px 8px;
+  font: 800 0.75rem/1 var(--font-mono);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  background: var(--paper-hi);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 2px var(--ink);
+  white-space: nowrap;
+}
+.chip--ship { background: var(--heat-yellow); color: var(--ink); }
+.chip--sim {
+  background: repeating-linear-gradient(135deg, transparent 0 5px, rgba(12, 10, 8, 0.16) 5px 6.5px), var(--heat-yellow);
+  color: var(--ink);
+}
+.chip--live { background: var(--heat-red); color: var(--ink); }
+
+/* ---------- Top bar (always one crisp row, 390 and 1440) ---------- */
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  height: 58px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 var(--gutter);
+  background: var(--paper);
+  border-bottom: 3px solid var(--ink);
+}
+.bar__left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.brand-mark { width: 28px; height: 28px; flex: none; }
+.bar__name {
+  font: 900 1.35rem/1 var(--font-display);
+  font-stretch: 66%;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+.bar__sub {
+  font: 700 0.8125rem/1 var(--font-mono);
+  color: var(--ink-3);
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  display: none;
+  padding-left: 10px;
+  border-left: 2px solid var(--ink);
+}
+@media (min-width: 680px) { .bar__sub { display: inline; } }
+.bar__right { display: flex; align-items: center; gap: 8px; flex: none; }
+.bar__mute {
+  min-height: 44px;
+  padding: 0 14px;
+  font: 800 0.875rem/1 var(--font-display);
+  font-stretch: 74%;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  background: var(--paper-hi);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 2px var(--ink);
+  transition: transform 110ms var(--ease-out), background-color 140ms ease;
+}
+.bar__mute[aria-pressed="true"] { background: var(--ink); color: var(--heat-yellow); }
+.bar__mute:active { transform: translate(2px, 2px); }
+@media (hover: hover) and (pointer: fine) {
+  .bar__mute:not([aria-pressed="true"]):hover { background: var(--heat-yellow); }
+}
+
+/* ---------- Hero: Blue breathing field + Controls deck ---------- */
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  padding: 20px var(--gutter) 32px;
+  align-items: start;
+}
+@media (min-width: 1024px) {
+  .hero {
+    grid-template-columns: minmax(480px, 1.04fr) minmax(0, 1fr);
+    gap: 36px;
+    padding: 24px var(--gutter) 36px;
+    align-items: stretch;
+  }
+}
+
+/* The Blue Breathing Field (matches Breathe screen's water block) */
+.field {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr auto auto auto;
+  gap: 14px;
+  padding: 18px 20px 20px;
+  background: var(--heat-blue);
+  color: var(--on-ink);
+  box-shadow: inset 0 0 0 3px var(--ink), 7px 7px 0 var(--ink);
+  overflow: hidden;
+}
+@media (min-width: 1024px) {
+  .field {
+    padding: 20px 22px 22px;
+    min-height: 720px;
+  }
+}
+.field__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  z-index: 2;
+}
+.field__tags { display: flex; align-items: center; gap: 6px; }
+.field__cycle {
+  font: 700 0.875rem/1.2 var(--font-mono);
+  letter-spacing: 0.04em;
+  color: var(--on-ink);
+}
+
+/* Concentric breath visual (dedicated area so text never collides with rings) */
+.field__stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 256px;
+  padding: 22px 0 16px;
+  z-index: 2;
+}
+@media (min-width: 1024px) {
+  .field__stage { min-height: 296px; padding: 18px 0 12px; }
+}
+.water-rings {
+  position: relative;
+  width: min(216px, 54vw);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+}
+@media (min-width: 1024px) {
+  .water-rings { width: 264px; }
+}
+.water-still {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 4px solid var(--heat-deep);
+  transform: scale(var(--k, 1));
+  pointer-events: none;
+}
+.water-ripple {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 6px solid var(--paper-hi);
+  opacity: 0;
+  transform: scale(0.36);
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+.water-disc {
+  position: relative;
+  width: 66%;
+  height: 66%;
+  border-radius: 50%;
+  background: var(--paper-hi);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 4px var(--ink), 8px 8px 0 var(--ink);
+  display: grid;
+  place-items: center;
+  transform: scale(0.68);
+  will-change: transform;
+  transition: background-color 220ms ease;
+}
+.field[data-live="1"] .water-disc {
+  background: var(--heat-yellow);
+}
+.water-disc__inner {
+  text-align: center;
+  pointer-events: none;
+}
+.water-disc__word {
+  display: block;
+  font: 900 clamp(2rem, 1.2rem + 2.6vw, 3.25rem)/0.84 var(--font-display);
+  font-stretch: 64%;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+.water-disc__sec {
+  display: inline-block;
+  margin-top: 6px;
+  padding: 3px 7px 2px;
+  background: var(--ink);
+  color: var(--on-ink);
+  font: 800 0.875rem/1 var(--font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* Clean dedicated readout row below rings (zero overlap at 390 or 1440) */
+.field__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px 16px;
+  z-index: 2;
+}
+.field__readout {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+.field__bpm {
+  font-size: clamp(4.25rem, 2.8rem + 4vw, 6.25rem);
+  color: var(--on-ink);
+  text-shadow: 4px 4px 0 var(--ink);
+}
+.field__bpm-unit {
+  font: 800 0.9375rem/1.15 var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--on-ink);
+}
+.field__hz {
+  font: 700 0.875rem/1.3 var(--font-mono);
+  color: var(--on-ink);
+  background: var(--heat-deep);
+  padding: 6px 10px;
+  border: 2.5px solid var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
+}
+
+/* Live oscilloscope + breath contour strip */
+.scope-wrap {
+  position: relative;
+  border: 3px solid var(--ink);
+  background: var(--heat-deep);
+  z-index: 2;
+}
+.scope-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  border-bottom: 2px solid rgba(251, 245, 230, 0.25);
+  font: 700 0.75rem/1 var(--font-mono);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--on-ink);
+}
+.scope-canvas {
+  width: 100%;
+  height: 92px;
+  display: block;
+}
+
+/* Primary action buttons inside the blue field */
+.field__actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px;
+  z-index: 2;
+}
+@media (max-width: 520px) {
+  .field__actions { grid-template-columns: minmax(0, 1fr); }
+}
+.btn-start {
+  min-height: 54px;
+  padding: 0 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font: 900 1.25rem/1 var(--font-display);
+  font-stretch: 70%;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  background: var(--heat-yellow);
+  color: var(--ink);
+  border: 3px solid var(--ink);
+  box-shadow: 5px 5px 0 var(--ink);
+  transition: transform 110ms var(--ease-out), box-shadow 140ms var(--ease-out), background-color 140ms ease;
+}
+.btn-start[data-live="1"] {
+  background: var(--heat-red);
+  color: var(--ink);
+}
+.btn-start:active { transform: translate(3px, 3px); box-shadow: 2px 2px 0 var(--ink); }
+
+.btn-demo {
+  min-height: 54px;
+  padding: 0 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font: 800 0.95rem/1 var(--font-display);
+  font-stretch: 72%;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  background: var(--paper-hi);
+  color: var(--ink);
+  border: 3px solid var(--ink);
+  box-shadow: 5px 5px 0 var(--ink);
+  transition: transform 110ms var(--ease-out), box-shadow 140ms var(--ease-out), background-color 140ms ease;
+}
+.btn-demo:active { transform: translate(3px, 3px); box-shadow: 2px 2px 0 var(--ink); }
+.btn-demo[data-running="1"] { background: var(--ink); color: var(--heat-yellow); }
+
+@media (hover: hover) and (pointer: fine) {
+  .btn-start:hover { box-shadow: 7px 7px 0 var(--ink); transform: translate(-1px, -1px); }
+  .btn-demo:not([data-running="1"]):hover { background: var(--heat-yellow); }
+}
+
+/* ---------- Right Column: Controls & Cue Audition Deck ---------- */
+.deck {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+}
+.deck__head {
+  padding-bottom: 14px;
+  border-bottom: 3px solid var(--ink);
+}
+.deck__head h1 {
+  font-size: clamp(2.65rem, 1.8rem + 3.4vw, 4.5rem);
+  font-stretch: 62%;
+  line-height: 0.84;
+  letter-spacing: -0.025em;
+}
+.deck__lede {
+  margin-top: 10px;
+  font-size: 1rem;
+  color: var(--ink-2);
+  max-width: 54ch;
+}
+
+.ctrl-group {
+  display: grid;
+  gap: 10px;
+  padding-bottom: 18px;
+  border-bottom: 3px solid var(--ink);
+}
+.ctrl-group:last-child { padding-bottom: 0; border-bottom: 0; }
+.ctrl-label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  font: 800 0.8125rem/1 var(--font-mono);
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+.ctrl-label span:last-child { color: var(--ink-3); font-weight: 700; }
+
+/* 3 Timbre Preset Radio Blocks (clean, no 01/02/03 decorative numbering) */
+.presets {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+.preset-opt {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px 14px;
+  padding: 12px 14px;
+  background: var(--paper-hi);
+  border: 2.5px solid var(--ink);
+  cursor: pointer;
+  transition: transform 110ms var(--ease-out), background-color 140ms ease, box-shadow 140ms ease;
+}
+.preset-opt input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.preset-opt__info { min-width: 0; }
+.preset-opt__name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font: 900 1.125rem/1.05 var(--font-display);
+  font-stretch: 70%;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+.preset-opt__desc {
+  margin-top: 4px;
+  font-size: 0.875rem;
+  line-height: 1.32;
+  color: var(--ink-2);
+}
+.preset-opt__hz {
+  font: 700 0.8125rem/1 var(--font-mono);
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+.preset-opt[data-selected="1"] {
+  background: var(--ink);
+  color: var(--on-ink);
+  box-shadow: 4px 4px 0 var(--heat-yellow);
+}
+.preset-opt[data-selected="1"] .preset-opt__desc,
+.preset-opt[data-selected="1"] .preset-opt__hz { color: var(--on-ink-2); }
+.preset-opt:has(input:focus-visible) { outline: 3px solid var(--ink); outline-offset: 3px; box-shadow: 0 0 0 6px var(--heat-yellow); }
+@media (hover: hover) and (pointer: fine) {
+  .preset-opt:not([data-selected="1"]):hover { background: var(--heat-yellow); }
+}
+
+/* Rate & Volume Split (tight button group, zero leftover white cell) */
+.rate-vol {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  padding-bottom: 18px;
+  border-bottom: 3px solid var(--ink);
+}
+@media (min-width: 600px) {
+  .rate-vol { grid-template-columns: auto minmax(0, 1fr); gap: 24px; align-items: end; }
+}
+.rate-col { display: grid; gap: 8px; justify-items: start; }
+.rate-col .ctrl-label { width: 100%; }
+.rate-row {
+  display: inline-flex;
+  align-items: stretch;
+  border: 2.5px solid var(--ink);
+  background: var(--paper-hi);
+}
+.rate-btn {
+  min-width: 48px;
+  min-height: 44px;
+  padding: 0 12px;
+  font: 900 1.125rem/1 var(--font-display);
+  font-stretch: 70%;
+  border-right: 2px solid var(--ink);
+  transition: background-color 140ms ease, color 140ms ease;
+}
+.rate-btn:last-child { border-right: 0; }
+.rate-btn[aria-pressed="true"] { background: var(--ink); color: var(--on-ink); }
+.rate-step {
+  min-width: 44px;
+  font: 800 1.125rem/1 var(--font-mono);
+  background: var(--paper-lo);
+}
+@media (hover: hover) and (pointer: fine) {
+  .rate-btn:not([aria-pressed="true"]):hover { background: var(--heat-yellow); }
+}
+
+/* Volume slider — HEAT POSTER exact contract */
+.vol-wrap { display: grid; gap: 6px; min-width: 0; }
+.slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.slider::-webkit-slider-runnable-track {
+  height: 14px;
+  background: linear-gradient(90deg, var(--ink) var(--fill, 45%), var(--paper-lo) var(--fill, 45%));
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+.slider::-moz-range-track {
+  height: 14px;
+  background: linear-gradient(90deg, var(--ink) var(--fill, 45%), var(--paper-lo) var(--fill, 45%));
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+.slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 30px;
+  height: 30px;
+  margin-top: -8px;
+  border-radius: 50%;
+  background: var(--heat-red);
+  border: 3px solid var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
+  transition: transform 120ms var(--ease-out);
+}
+.slider::-moz-range-thumb {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--heat-red);
+  border: 3px solid var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
+}
+.slider:active::-webkit-slider-thumb { transform: scale(1.1); }
+
+/* Event Cues (clean ink-ruled controls, zero decorative top stripes) */
+.marks {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+@media (max-width: 580px) {
+  .marks { grid-template-columns: minmax(0, 1fr); }
+}
+.mark-btn {
+  display: grid;
+  gap: 5px;
+  align-content: start;
+  text-align: left;
+  min-height: 44px;
+  padding: 12px 13px;
+  background: var(--paper-hi);
+  border: 2.5px solid var(--ink);
+  box-shadow: 4px 4px 0 var(--ink);
+  transition: transform 110ms var(--ease-out), box-shadow 140ms ease, background-color 140ms ease;
+}
+.mark-btn__title {
+  font: 900 1.125rem/1 var(--font-display);
+  font-stretch: 70%;
+  text-transform: uppercase;
+}
+.mark-btn__sub {
+  font-size: 0.84rem;
+  line-height: 1.32;
+  color: var(--ink-2);
+}
+.mark-btn__when {
+  font: 700 0.75rem/1.2 var(--font-mono);
+  color: var(--ink-3);
+  margin-top: 2px;
+}
+.mark-btn.is-fired {
+  background: var(--heat-yellow);
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 var(--ink);
+}
+.mark-btn[data-mark="not_following"].is-fired {
+  background: var(--paper-lo);
+}
+.mark-btn:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--ink); }
+@media (hover: hover) and (pointer: fine) {
+  .mark-btn:hover { background: var(--heat-yellow); }
+}
+
+.cue-log {
+  min-height: 2.5em;
+  padding: 9px 12px;
+  background: var(--paper-lo);
+  border: 2px solid var(--ink);
+  font: 600 0.84rem/1.38 var(--font-mono);
+  color: var(--ink-2);
+}
+.cue-log b { color: var(--ink); }
+
+/* ---------- Section 2: Frequency Placement & Ship Receipt ---------- */
+.section {
+  padding: 48px var(--gutter);
+  border-top: 3px solid var(--ink);
+}
+.sec-head {
+  display: grid;
+  gap: 14px;
+  margin-bottom: 32px;
+}
+@media (min-width: 1024px) {
+  .sec-head {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    gap: 40px;
+    align-items: end;
+  }
+}
+.sec-head h2 {
+  font-size: clamp(2.5rem, 1.6rem + 4.2vw, 4.75rem);
+  line-height: 0.86;
+}
+.sec-head p {
+  font-size: 1.0625rem;
+  color: var(--ink-2);
+  max-width: 52ch;
+}
+
+.spec-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 32px;
+  align-items: start;
+}
+@media (min-width: 1024px) {
+  .spec-grid {
+    grid-template-columns: minmax(0, 1.38fr) minmax(320px, 0.82fr);
+    gap: 44px;
+  }
+}
+
+.blueprint {
+  background: var(--paper-hi);
+  border: 3px solid var(--ink);
+  box-shadow: 6px 6px 0 var(--ink);
+  padding: 20px 20px 18px;
+}
+.blueprint__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 12px;
+}
+.blueprint__head h3 { font-size: 1.35rem; }
+.blueprint svg { width: 100%; height: auto; }
+.signal-chain {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 2.5px solid var(--ink);
+  display: grid;
+  gap: 8px;
+}
+.signal-chain__title {
+  font: 800 0.78rem/1 var(--font-mono);
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+.signal-chain__nodes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 6px;
+}
+.sig-node {
+  flex: 1 1 110px;
+  padding: 8px 10px;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  font: 700 0.78rem/1.3 var(--font-mono);
+}
+.sig-node b {
+  display: block;
+  font: 900 0.875rem/1.1 var(--font-display);
+  font-stretch: 72%;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  margin-bottom: 2px;
+}
+.sig-node--lim { background: var(--heat-yellow); }
+
+/* Literal Till Receipt (matches Even Keel receipt language) */
+.receipt-wrap {
+  filter: drop-shadow(0 1px 0 rgba(12, 10, 8, 0.5)) drop-shadow(5px 6px 0 rgba(12, 10, 8, 0.92));
+}
+.receipt {
+  --zz: 6px;
+  position: relative;
+  padding: 24px 20px 26px;
+  background: var(--receipt);
+  color: var(--ink);
+  font: 600 0.875rem/1.45 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  -webkit-mask:
+    conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / calc(2 * var(--zz)) 51% repeat-x,
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / calc(2 * var(--zz)) 51% repeat-x;
+          mask:
+    conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / calc(2 * var(--zz)) 51% repeat-x,
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / calc(2 * var(--zz)) 51% repeat-x;
+}
+.receipt__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 10px;
+  border-bottom: 2px dashed var(--ink);
+}
+.receipt__brand {
+  font: 900 1.4rem/1 var(--font-display);
+  font-stretch: 66%;
+  text-transform: uppercase;
+}
+.receipt__sub { font-size: 0.78rem; color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.08em; margin-top: 2px; }
+.stamp {
+  display: inline-block;
+  padding: 5px 10px 4px;
+  border: 3px solid var(--stamp-held);
+  color: var(--stamp-held);
+  font: 900 1.05rem/1 var(--font-display);
+  font-stretch: 72%;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  transform: rotate(-6deg);
+  white-space: nowrap;
+}
+.stamp--xl {
+  font-size: clamp(1.9rem, 1.2rem + 2.6vw, 3.2rem);
+  padding: 0.16em 0.3em 0.1em;
+  border-width: 5px;
+  color: var(--heat-yellow);
+  border-color: var(--heat-yellow);
+  transform: rotate(-4deg);
+}
+.receipt__rows { display: grid; gap: 7px; margin: 12px 0; }
+.receipt__row { display: flex; align-items: baseline; gap: 6px; }
+.receipt__row::before {
+  content: "";
+  order: 1;
+  flex: 1 1 auto;
+  min-width: 10px;
+  border-bottom: 2px dotted var(--ink-3);
+  transform: translateY(-3px);
+  opacity: 0.75;
+}
+.receipt__row span:first-child { order: 0; color: var(--ink-2); }
+.receipt__row span:last-child { order: 2; text-align: right; font-weight: 800; }
+.receipt__cut { border: 0; border-top: 2px dashed var(--ink); margin: 12px 0; opacity: 0.6; }
+.receipt__code {
+  padding: 9px 10px;
+  background: var(--paper-lo);
+  font-size: 0.78rem;
+  line-height: 1.45;
+  overflow-x: auto;
+}
+.receipt__foot {
+  margin-top: 10px;
+  font-size: 0.76rem;
+  color: var(--ink-3);
+  line-height: 1.4;
+}
+
+/* ---------- Section 3: Pitch Room Policy Block (Black Refusal/Rule Pattern) ---------- */
+.policy-wrap {
+  padding: 0 var(--gutter) 52px;
+}
+.policy {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px 36px;
+  align-items: center;
+  padding: 32px 28px;
+  background: var(--ink);
+  color: var(--on-ink);
+  box-shadow: 8px 8px 0 var(--heat-yellow);
+}
+@media (min-width: 900px) {
+  .policy {
+    grid-template-columns: auto minmax(0, 1fr);
+    padding: 36px 40px;
+  }
+}
+.policy__words { display: grid; gap: 10px; }
+.policy__words h2 {
+  font-size: clamp(1.9rem, 1.4rem + 2vw, 2.8rem);
+  line-height: 0.92;
+  color: var(--on-ink);
+}
+.policy__words p {
+  color: var(--on-ink-2);
+  max-width: 68ch;
+  font-size: 1rem;
+}
+.policy__facts {
+  margin-top: 4px;
+  padding-top: 10px;
+  border-top: 1px dashed rgba(251, 245, 230, 0.3);
+  font: 600 0.8125rem/1.45 var(--font-mono);
+  color: var(--on-ink-2);
+}
+
+html[data-motion="reduce"] *, html[data-motion="reduce"] *::before, html[data-motion="reduce"] *::after {
+  transition-duration: 0.01ms !important;
+  animation-duration: 0.01ms !important;
+}
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <div class="bar__left">
+    <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+      <rect x="1.5" y="1.5" width="29" height="29" fill="#1F3FE0" stroke="#0C0A08" stroke-width="3"/>
+      <path d="M5 19 C9 19, 10 9, 16 9 C22 9, 23 23, 27 23" fill="none" stroke="#FFD21F" stroke-width="3.2" stroke-linecap="square"/>
+    </svg>
+    <span class="bar__name">Even Keel</span>
+    <span class="bar__sub">Sound lab</span>
+  </div>
+  <div class="bar__right">
+    <span class="chip" id="statusChip" role="status">Silent</span>
+    <button type="button" class="bar__mute" id="muteBtn" aria-pressed="false">Mute</button>
+  </div>
+</header>
+
+<main>
+  <!-- HERO: Blue Breathing Field + Controls & Audition Deck -->
+  <section class="hero" aria-label="Breathing pacer audio synthesizer">
+    <div class="field" id="field" data-live="0">
+      <div class="field__top">
+        <div class="field__tags">
+          <span class="chip" id="fieldPresetName">Warm Tide</span>
+          <span class="chip chip--ship" id="fieldShipTag">Ship</span>
+        </div>
+        <span class="field__cycle" id="cycleReadout">10 s cycle, 5.0 s in / 5.0 s out</span>
+      </div>
+
+      <div class="field__stage">
+        <div class="water-rings" aria-hidden="true">
+          <i class="water-still" style="--k:1.24"></i>
+          <i class="water-still" style="--k:0.96"></i>
+          <i class="water-ripple" id="rip0"></i>
+          <i class="water-ripple" id="rip1"></i>
+          <div class="water-disc" id="disc">
+            <div class="water-disc__inner">
+              <span class="water-disc__word" id="cueWord">Ready</span>
+              <span class="water-disc__sec" id="cueSec">6 bpm</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="field__meta">
+        <div class="field__readout">
+          <span class="num field__bpm" id="bpmBig">6</span>
+          <span class="field__bpm-unit">breaths<br>a minute</span>
+        </div>
+        <div class="field__hz" id="liveHz">D4 294 to G4 392 Hz</div>
+      </div>
+
+      <div class="scope-wrap">
+        <div class="scope-head">
+          <span>Breath contour and live waveform</span>
+          <span id="scopeMode">Idle</span>
+        </div>
+        <canvas class="scope-canvas" id="scope" width="680" height="184" role="img" aria-label="Live oscilloscope and raised-cosine breath contour"></canvas>
+      </div>
+
+      <div class="field__actions">
+        <button type="button" class="btn-start" id="startBtn" data-live="0">Start sound</button>
+        <button type="button" class="btn-demo" id="demoBtn" data-running="0">
+          <span class="chip chip--sim">Simulated</span>
+          <span id="demoText">12 s arc</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="deck">
+      <div class="deck__head">
+        <h1>Breathing sound</h1>
+        <p class="deck__lede">Synthesised in the browser with the Web Audio API, with no audio files or downloads. Tuned for laptop speakers in a noisy room at low volume; starts only after you press a button.</p>
+      </div>
+
+      <div class="ctrl-group" role="radiogroup" aria-label="Timbre presets">
+        <div class="ctrl-label">
+          <span>Timbre presets</span>
+          <span>3 Web Audio voices</span>
+        </div>
+        <div class="presets" id="presetList">
+          <label class="preset-opt" data-preset="warm-tide" data-selected="1">
+            <input type="radio" name="preset" value="warm-tide" checked>
+            <span class="preset-opt__info">
+              <span class="preset-opt__name">Warm Tide <span class="chip chip--ship">Ship</span></span>
+              <span class="preset-opt__desc">Harmonic sine fourth (D4 to G4) with soft filtered air</span>
+            </span>
+            <span class="preset-opt__hz">294-920 Hz</span>
+          </label>
+          <label class="preset-opt" data-preset="surf-hush" data-selected="0">
+            <input type="radio" name="preset" value="surf-hush">
+            <span class="preset-opt__info">
+              <span class="preset-opt__name">Surf Hush</span>
+              <span class="preset-opt__desc">Dual-bandpass pink noise swell, no musical pitch</span>
+            </span>
+            <span class="preset-opt__hz">330-1820 Hz</span>
+          </label>
+          <label class="preset-opt" data-preset="wood-flute" data-selected="0">
+            <input type="radio" name="preset" value="wood-flute">
+            <span class="preset-opt__info">
+              <span class="preset-opt__name">Wood &amp; Glass</span>
+              <span class="preset-opt__desc">Filtered triangle third (D4 to F#4) with fifth bloom</span>
+            </span>
+            <span class="preset-opt__hz">294-1420 Hz</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="rate-vol">
+        <div class="rate-col">
+          <div class="ctrl-label">
+            <span>Rate</span>
+            <span id="rateHint">6 breaths/min</span>
+          </div>
+          <div class="rate-row" role="group" aria-label="Breathing rate in breaths per minute">
+            <button type="button" class="rate-btn rate-step" id="rateDown" aria-label="Decrease breathing rate">−</button>
+            <button type="button" class="rate-btn" data-rate="5" aria-pressed="false">5</button>
+            <button type="button" class="rate-btn" data-rate="6" aria-pressed="true">6</button>
+            <button type="button" class="rate-btn" data-rate="10" aria-pressed="false">10</button>
+            <button type="button" class="rate-btn rate-step" id="rateUp" aria-label="Increase breathing rate">+</button>
+          </div>
+        </div>
+
+        <div class="vol-wrap">
+          <div class="ctrl-label">
+            <label for="volSlider">Room volume</label>
+            <span id="volReadout">45% (-20 dB)</span>
+          </div>
+          <input class="slider" id="volSlider" type="range" min="0" max="100" step="1" value="45" style="--fill:45%">
+        </div>
+      </div>
+
+      <div class="ctrl-group">
+        <div class="ctrl-label">
+          <span>Event cues</span>
+          <span>mark(kind)</span>
+        </div>
+        <div class="marks">
+          <button type="button" class="mark-btn" data-mark="window">
+            <span class="mark-btn__title">Window tick</span>
+            <span class="mark-btn__sub">Woody 880 to 659 Hz tap, 95 ms decay.</span>
+            <span class="mark-btn__when">Every 30 s window</span>
+          </button>
+          <button type="button" class="mark-btn" data-mark="following">
+            <span class="mark-btn__title">Following</span>
+            <span class="mark-btn__sub">Rolled Dadd9 chord, 1.85 s bloom.</span>
+            <span class="mark-btn__when">Verdict passes</span>
+          </button>
+          <button type="button" class="mark-btn" data-mark="not_following">
+            <span class="mark-btn__title">Not following</span>
+            <span class="mark-btn__sub">Single D4 neutral tone, 680 ms.</span>
+            <span class="mark-btn__when">Verdict misses</span>
+          </button>
+        </div>
+        <p class="cue-log" id="cueLog" aria-live="polite"><b>Silent.</b> No audio runs until you press Start sound, a cue button, or the simulated 12 s arc.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 2: Synthesis Blueprint & Till Receipt -->
+  <section class="section" aria-label="Synthesis blueprint and shipping receipt">
+    <div class="sec-head">
+      <h2>What each sound is made of</h2>
+      <p>Laptop speakers roll off sharply below 220 Hz and sound harsh above 3.5 kHz. Every preset and cue sits inside the 260 to 1100 Hz mid-band so it stays clear over room chatter at low volume.</p>
+    </div>
+
+    <div class="spec-grid">
+      <div class="blueprint">
+        <div class="blueprint__head">
+          <h3>Frequency placement over one breath cycle</h3>
+          <span class="micro">Log frequency axis, 170 to 3600 Hz</span>
+        </div>
+        <!-- True log-frequency coordinates: y(f) = 252 - (ln(f/170) / ln(3600/170)) * 224 -->
+        <svg viewBox="0 0 760 296" role="img" aria-label="Log frequency diagram showing the 260 to 1100 Hz laptop speaker band, safety filters at 170 Hz and 3600 Hz, the three breathing presets, and the three event cues.">
+          <!-- Laptop speaker sweet spot: solid yellow block (260 Hz y=221 to 1100 Hz y=115) -->
+          <rect x="64" y="115" width="496" height="106" fill="#FFD21F" stroke="#0C0A08" stroke-width="2.5"/>
+          <text x="74" y="133" font-family="Inconsolata, monospace" font-size="11.5" font-weight="800" fill="#0C0A08" letter-spacing="0.06em">LAPTOP SPEAKER BAND, 260 TO 1100 HZ</text>
+
+          <!-- Master safety filter bounds (positioned in open corners so zero curve labels collide) -->
+          <line x1="64" y1="252" x2="736" y2="252" stroke="#C8170F" stroke-width="2" stroke-dasharray="6 4"/>
+          <text x="74" y="245" text-anchor="start" font-family="Inconsolata, monospace" font-size="11.5" font-weight="800" fill="#C8170F">HIGH-PASS 170 HZ</text>
+
+          <line x1="64" y1="28" x2="736" y2="28" stroke="#C8170F" stroke-width="2" stroke-dasharray="6 4"/>
+          <text x="550" y="43" text-anchor="end" font-family="Inconsolata, monospace" font-size="11.5" font-weight="800" fill="#C8170F">LOW-PASS 3600 HZ</text>
+
+          <!-- Divider between breath sweep and event marks -->
+          <line x1="560" y1="22" x2="560" y2="264" stroke="#0C0A08" stroke-width="2.5"/>
+          <text x="648" y="46" text-anchor="middle" font-family="Inconsolata, monospace" font-size="12" font-weight="800" fill="#0C0A08">EVENT CUES</text>
+
+          <!-- Vertical midpoint (Inhale -> Exhale turnaround) -->
+          <line x1="312" y1="28" x2="312" y2="264" stroke="#0C0A08" stroke-width="1.5" stroke-dasharray="3 5" opacity="0.5"/>
+          <text x="188" y="284" text-anchor="middle" font-family="Inconsolata, monospace" font-size="12" font-weight="800" fill="#0C0A08">INHALE (0 TO 0.5)</text>
+          <text x="436" y="284" text-anchor="middle" font-family="Inconsolata, monospace" font-size="12" font-weight="800" fill="#0C0A08">EXHALE (0.5 TO 1.0)</text>
+          <text x="648" y="284" text-anchor="middle" font-family="Inconsolata, monospace" font-size="12" font-weight="800" fill="#0C0A08">MARK(KIND)</text>
+
+          <!-- Y-axis ticks (exact log positions) -->
+          <g font-family="Inconsolata, monospace" font-size="12" font-weight="700" fill="#3B3328" text-anchor="end">
+            <text x="56" y="32">3.6k</text>
+            <text x="56" y="119">1.1k</text>
+            <text x="56" y="177">500</text>
+            <text x="56" y="225">260</text>
+            <text x="56" y="256">170</text>
+          </g>
+
+          <!-- Preset 2: Surf Hush body bandpass formant sweep (330 Hz y=203 -> 770 Hz y=141, dashed blue) -->
+          <path d="M 64 203 C 160 203, 224 141, 312 141 C 400 141, 464 203, 560 203" fill="none" stroke="#1F3FE0" stroke-width="3.2" stroke-dasharray="8 5"/>
+          <text x="548" y="133" text-anchor="end" font-family="Inconsolata, monospace" font-size="11.5" font-weight="800" fill="#101C7A">SURF HUSH (330-770 HZ)</text>
+
+          <!-- Preset 3: Wood & Glass D4 (294 Hz y=212) -> F#4 (370 Hz y=195) orange -->
+          <path d="M 64 214 C 160 214, 224 196, 312 196 C 400 196, 464 214, 560 214" fill="none" stroke="#FF8A1F" stroke-width="3.5"/>
+          <line x1="454" y1="208" x2="454" y2="228" stroke="#8F5200" stroke-width="1.5"/>
+          <text x="454" y="242" text-anchor="middle" font-family="Inconsolata, monospace" font-size="11.5" font-weight="800" fill="#8F5200">WOOD &amp; GLASS (D4-F#4)</text>
+
+          <!-- Preset 1 (SHIP): Warm Tide D4 (294 Hz y=212) -> G4 (392 Hz y=191) thick black ink -->
+          <path d="M 64 211 C 160 211, 224 190, 312 190 C 400 190, 464 211, 560 211" fill="none" stroke="#0C0A08" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="312" cy="190" r="6" fill="#0C0A08" stroke="#FBF5E6" stroke-width="2"/>
+          <rect x="234" y="160" width="156" height="21" fill="#0C0A08"/>
+          <text x="312" y="174" text-anchor="middle" font-family="Inconsolata, monospace" font-size="11.5" font-weight="800" fill="#FFD21F">WARM TIDE · D4 TO G4</text>
+
+          <!-- Event mark glyphs on right side (true log y) -->
+          <!-- Window tick: 880 Hz (y=131) -> 659 Hz (y=152) -->
+          <line x1="598" y1="131" x2="598" y2="152" stroke="#FF8A1F" stroke-width="6" stroke-linecap="round"/>
+          <circle cx="598" cy="131" r="5" fill="#0C0A08"/>
+          <text x="598" y="116" text-anchor="middle" font-family="Inconsolata, monospace" font-size="11.5" font-weight="800" fill="#0C0A08">TICK</text>
+          <text x="598" y="170" text-anchor="middle" font-family="Inconsolata, monospace" font-size="10.5" font-weight="700" fill="#3B3328">95 ms</text>
+
+          <!-- Following chord: D4 (212), A4 (182), E5 (152), F#5 (144) -->
+          <g fill="#0B6B41" stroke="#0C0A08" stroke-width="2">
+            <circle cx="648" cy="212" r="5.5"/>
+            <circle cx="655" cy="182" r="5.5"/>
+            <circle cx="662" cy="152" r="5.5"/>
+            <circle cx="669" cy="144" r="5.5"/>
+          </g>
+          <text x="658" y="128" text-anchor="middle" font-family="Inconsolata, monospace" font-size="11.5" font-weight="800" fill="#0B6B41">Dadd9</text>
+          <text x="658" y="232" text-anchor="middle" font-family="Inconsolata, monospace" font-size="10.5" font-weight="700" fill="#0B6B41">1.85 s</text>
+
+          <!-- Not following: single D4 (212) -->
+          <circle cx="712" cy="212" r="7" fill="#FBF5E6" stroke="#0C0A08" stroke-width="3"/>
+          <text x="712" y="196" text-anchor="middle" font-family="Inconsolata, monospace" font-size="11.5" font-weight="800" fill="#0C0A08">D4</text>
+          <text x="712" y="232" text-anchor="middle" font-family="Inconsolata, monospace" font-size="10.5" font-weight="700" fill="#3B3328">680 ms</text>
+
+          <!-- Main axes -->
+          <line x1="64" y1="22" x2="64" y2="264" stroke="#0C0A08" stroke-width="3"/>
+          <line x1="64" y1="264" x2="736" y2="264" stroke="#0C0A08" stroke-width="3"/>
+        </svg>
+
+        <div class="signal-chain" aria-label="Shared speaker-safe master audio bus">
+          <span class="signal-chain__title">Shared speaker-safe master bus</span>
+          <div class="signal-chain__nodes">
+            <div class="sig-node"><b>Breath + Cues</b>Duck -3.5 dB on verdict</div>
+            <div class="sig-node"><b>Volume</b>v^1.8 x 0.55, 35 ms tau</div>
+            <div class="sig-node"><b>Band filter</b>HPF 170 Hz, LPF 3.6 kHz</div>
+            <div class="sig-node sig-node--lim"><b>Soft limiter</b>-12 dB thresh, 6:1 ratio</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="receipt-wrap">
+        <article class="receipt" aria-label="Sound synthesis specification receipt">
+          <div class="receipt__top">
+            <div>
+              <div class="receipt__brand">Even Keel</div>
+              <div class="receipt__sub">Sound lab receipt</div>
+            </div>
+            <span class="stamp">Ship</span>
+          </div>
+
+          <div class="receipt__rows">
+            <div class="receipt__row"><span>ship preset</span><span>Warm Tide</span></div>
+            <div class="receipt__row"><span>breath pitch</span><span>D4 294 to G4 392 Hz</span></div>
+            <div class="receipt__row"><span>air bed</span><span>Pink BP 410-965 Hz</span></div>
+            <div class="receipt__row"><span>speaker bus</span><span>170-3600 Hz + lim</span></div>
+            <div class="receipt__row"><span>start / stop fade</span><span>380 ms / 280 ms</span></div>
+            <div class="receipt__row"><span>window tick</span><span>880-659 Hz, 95 ms</span></div>
+            <div class="receipt__row"><span>following chord</span><span>D4 A4 E5 F#5 rolled</span></div>
+            <div class="receipt__row"><span>not following</span><span>Single D4, 680 ms</span></div>
+            <div class="receipt__row"><span>audio files</span><span>0 files, 0 bytes</span></div>
+          </div>
+
+          <hr class="receipt__cut">
+
+          <div class="receipt__code">
+            import { createPacerSound } from "./pacer-sound.js";<br>
+            const s = createPacerSound(ctx);<br>
+            s.setRate(6); s.setVolume(0.45);<br>
+            s.start(); s.mark("window"); s.mark("following");
+          </div>
+
+          <p class="receipt__foot">
+            Built for Breathe's 6 x 30 s pacer check (4+ windows pass in app thresholds; sealed final test: 86.3% [72.8, 98.7%] on 8 paced people in one public ECG study; not yet tested paced on this band).
+          </p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 3: Mute-by-default pitch recommendation -->
+  <div class="policy-wrap">
+    <section class="policy" aria-label="Pitch room audio recommendation">
+      <div>
+        <span class="stamp stamp--xl">Muted by default</span>
+      </div>
+      <div class="policy__words">
+        <h2>Silent until a person asks for sound</h2>
+        <p>For tonight's 3-minute pitch on a Windows laptop projector, and for everyday wear, Breathe should start <b>muted by default</b>. Browsers block unprompted Web Audio anyway, a sudden tone never talks over the presenter in a noisy room, and one clear <b>Sound: Off</b> button beside the pacer lets you turn on <b>Warm Tide</b> deliberately when you want the room to hear it.</p>
+        <p class="policy__facts">Full synthesis equations, preset trade-offs, and Breathe wiring notes: <code>webapp/proto/sound/NOTES.md</code></p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script type="module">
+import { createPacerSound, breathSwell, perceptualGain, PRESETS } from "./pacer-sound.js";
+
+const params = new URLSearchParams(location.search);
+const reducedMotion = params.get("motion") === "reduce" || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+if (reducedMotion) document.documentElement.dataset.motion = "reduce";
+
+const PRESET_MAP = new Map(PRESETS.map(p => [p.id, p]));
+const INITIAL_PRESET = PRESET_MAP.has(params.get("preset")) ? params.get("preset") : "warm-tide";
+const INITIAL_RATE = (() => {
+  const r = Number(params.get("rate"));
+  return Number.isFinite(r) && r >= 4 && r <= 12 ? Math.round(r) : 6;
+})();
+
+const ui = {
+  statusChip: document.getElementById("statusChip"),
+  muteBtn: document.getElementById("muteBtn"),
+  field: document.getElementById("field"),
+  fieldPresetName: document.getElementById("fieldPresetName"),
+  fieldShipTag: document.getElementById("fieldShipTag"),
+  cycleReadout: document.getElementById("cycleReadout"),
+  disc: document.getElementById("disc"),
+  rip0: document.getElementById("rip0"),
+  rip1: document.getElementById("rip1"),
+  cueWord: document.getElementById("cueWord"),
+  cueSec: document.getElementById("cueSec"),
+  bpmBig: document.getElementById("bpmBig"),
+  liveHz: document.getElementById("liveHz"),
+  scope: document.getElementById("scope"),
+  scopeMode: document.getElementById("scopeMode"),
+  startBtn: document.getElementById("startBtn"),
+  demoBtn: document.getElementById("demoBtn"),
+  demoText: document.getElementById("demoText"),
+  presetOpts: [...document.querySelectorAll(".preset-opt")],
+  rateBtns: [...document.querySelectorAll(".rate-btn[data-rate]")],
+  rateHint: document.getElementById("rateHint"),
+  rateDown: document.getElementById("rateDown"),
+  rateUp: document.getElementById("rateUp"),
+  volSlider: document.getElementById("volSlider"),
+  volReadout: document.getElementById("volReadout"),
+  markBtns: [...document.querySelectorAll(".mark-btn")],
+  cueLog: document.getElementById("cueLog"),
+};
+
+// AudioContext is created lazily on the FIRST user gesture (never on page load)
+let audioCtx = null;
+let engine = null;
+
+const state = {
+  preset: INITIAL_PRESET,
+  rate: INITIAL_RATE,
+  volume: 0.45,
+  muted: false,
+  running: false,
+  demoTimers: [],
+  demoRunning: false,
+  lastMarkAt: 0,
+  lastMarkKind: "",
+};
+
+function ensureEngine() {
+  if (!audioCtx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    audioCtx = new AC();
+    engine = createPacerSound(audioCtx, {
+      rate: state.rate,
+      volume: state.muted ? 0 : state.volume,
+      preset: state.preset,
+    });
+  }
+  return engine;
+}
+
+function setCueLog(title, body) {
+  ui.cueLog.innerHTML = "";
+  const b = document.createElement("b");
+  b.textContent = title + " ";
+  ui.cueLog.append(b, document.createTextNode(body));
+}
+
+function updateReadouts() {
+  const p = PRESET_MAP.get(state.preset);
+  const T = 60 / state.rate;
+  const half = (T / 2).toFixed(1);
+
+  ui.bpmBig.textContent = String(state.rate);
+  ui.rateHint.textContent = `${state.rate} breaths/min`;
+  ui.cycleReadout.textContent = `${T.toFixed(1)} s cycle, ${half} s in / ${half} s out`;
+  ui.fieldPresetName.textContent = p.name;
+  ui.fieldShipTag.hidden = !p.ship;
+
+  if (!state.running) {
+    ui.cueSec.textContent = `${state.rate} bpm`;
+  }
+
+  ui.liveHz.textContent = state.preset === "warm-tide"
+    ? "D4 294 to G4 392 Hz"
+    : state.preset === "surf-hush"
+      ? "Pink BP 330 to 770 Hz"
+      : "D4 294 to F#4 370 Hz";
+
+  ui.rateBtns.forEach(btn => {
+    btn.setAttribute("aria-pressed", String(Number(btn.dataset.rate) === state.rate));
+  });
+
+  ui.presetOpts.forEach(opt => {
+    const active = opt.dataset.preset === state.preset;
+    opt.dataset.selected = active ? "1" : "0";
+    const radio = opt.querySelector("input");
+    if (radio) radio.checked = active;
+  });
+
+  const pct = Math.round(state.volume * 100);
+  ui.volSlider.value = String(pct);
+  ui.volSlider.style.setProperty("--fill", `${state.muted ? 0 : pct}%`);
+  const gainLin = state.muted ? 0 : perceptualGain(state.volume);
+  const db = gainLin > 0 ? `${Math.round(20 * Math.log10(gainLin))} dB` : "muted";
+  ui.volReadout.textContent = state.muted ? "0% (muted)" : `${pct}% (${db})`;
+  ui.muteBtn.setAttribute("aria-pressed", String(state.muted));
+  ui.muteBtn.textContent = state.muted ? "Unmute" : "Mute";
+
+  ui.field.dataset.live = state.running ? "1" : "0";
+  ui.startBtn.dataset.live = state.running ? "1" : "0";
+  ui.startBtn.textContent = state.running ? "Stop sound" : "Start sound";
+
+  if (state.muted && state.running) {
+    ui.statusChip.textContent = "Muted";
+    ui.statusChip.className = "chip";
+  } else if (state.running) {
+    ui.statusChip.textContent = `Live ${state.rate} bpm`;
+    ui.statusChip.className = "chip chip--live";
+  } else {
+    ui.statusChip.textContent = "Silent";
+    ui.statusChip.className = "chip";
+  }
+
+  ui.scopeMode.textContent = state.running ? (state.muted ? "Muted" : "Live audio") : "Idle";
+}
+
+function applyPreset(id) {
+  if (!PRESET_MAP.has(id)) return;
+  state.preset = id;
+  if (engine) engine.setPreset(id);
+  updateReadouts();
+  const p = PRESET_MAP.get(id);
+  setCueLog(`${p.name}.`, p.summary);
+}
+
+function applyRate(bpm) {
+  state.rate = Math.min(12, Math.max(4, Math.round(bpm)));
+  if (engine) engine.setRate(state.rate);
+  updateReadouts();
+}
+
+function applyVolume(vol01) {
+  state.volume = Math.min(1, Math.max(0, vol01));
+  if (state.volume > 0 && state.muted) state.muted = false;
+  if (engine) engine.setVolume(state.muted ? 0 : state.volume);
+  updateReadouts();
+}
+
+function toggleMute() {
+  state.muted = !state.muted;
+  if (engine) engine.setVolume(state.muted ? 0 : state.volume);
+  updateReadouts();
+  setCueLog(state.muted ? "Muted." : "Unmuted.", state.muted ? "Master gain ramped smoothly to zero." : `Master volume restored to ${Math.round(state.volume * 100)}%.`);
+}
+
+function cancelDemo() {
+  for (const id of state.demoTimers) clearTimeout(id);
+  state.demoTimers = [];
+  state.demoRunning = false;
+  ui.demoBtn.dataset.running = "0";
+  ui.demoText.textContent = "12 s arc";
+}
+
+function startSound() {
+  const eng = ensureEngine();
+  if (state.muted) {
+    state.muted = false;
+    eng.setVolume(state.volume);
+  }
+  eng.setRate(state.rate);
+  eng.setPreset(state.preset);
+  eng.start();
+  state.running = true;
+  updateReadouts();
+  const p = PRESET_MAP.get(state.preset);
+  setCueLog("Started.", `${p.name} at ${state.rate} breaths/min, 380 ms fade-in locked to AudioContext time.`);
+}
+
+function stopSound() {
+  cancelDemo();
+  if (engine) engine.stop();
+  state.running = false;
+  ui.cueWord.textContent = "Ready";
+  ui.cueSec.textContent = `${state.rate} bpm`;
+  updateReadouts();
+  setCueLog("Stopped.", "280 ms smooth fade-out completed; oscillators and noise sources released.");
+}
+
+function triggerMark(kind, btnEl) {
+  const eng = ensureEngine();
+  if (state.muted) {
+    state.muted = false;
+    eng.setVolume(state.volume);
+    updateReadouts();
+  }
+  eng.mark(kind);
+  state.lastMarkAt = performance.now();
+  state.lastMarkKind = kind;
+
+  const target = btnEl || ui.markBtns.find(b => b.dataset.mark === kind);
+  if (target) {
+    target.classList.add("is-fired");
+    setTimeout(() => target.classList.remove("is-fired"), 360);
+  }
+
+  if (kind === "window") {
+    setCueLog("Window tick.", "30 s window passed: 880 to 659 Hz damped sine plus 1850 Hz wood-click (95 ms).");
+  } else if (kind === "following") {
+    setCueLog("Following.", "Rolled Dadd9 chord (D4, A4, E5, F#5) through a warming lowpass tail (1.85 s).");
+  } else {
+    setCueLog("Not following.", "Single soft D4 neutral tone (680 ms). No buzzer, no descending failure cue.");
+  }
+}
+
+function runSimulatedDemo() {
+  if (state.demoRunning) {
+    stopSound();
+    return;
+  }
+  cancelDemo();
+  state.demoRunning = true;
+  ui.demoBtn.dataset.running = "1";
+  ui.demoText.textContent = "Stop arc";
+
+  // One full 10 s breath at 6 bpm, window tick at 5 s, Following chord at 10 s, clean release at 12.2 s
+  applyRate(6);
+  startSound();
+  setCueLog("Simulated 12 s arc.", "One full breath at 6 bpm, simulated 30 s window tick at 5 s, Following chord at 10 s.");
+
+  state.demoTimers.push(setTimeout(() => {
+    if (!state.demoRunning) return;
+    triggerMark("window");
+    setCueLog("Simulated 5 s.", "Quiet woody window tick fires over the top of the breath without breaking the swell.");
+  }, 5000));
+
+  state.demoTimers.push(setTimeout(() => {
+    if (!state.demoRunning) return;
+    if (engine) engine.stop();
+    state.running = false;
+    updateReadouts();
+    triggerMark("following");
+    setCueLog("Simulated 10 s.", "Breath fades out cleanly as the warm Dadd9 chord lands on D4.");
+  }, 10000));
+
+  state.demoTimers.push(setTimeout(() => {
+    if (!state.demoRunning) return;
+    cancelDemo();
+    ui.cueWord.textContent = "Done";
+    ui.cueSec.textContent = "Following";
+    setCueLog("Simulated arc done.", "All audio nodes released cleanly. Press Start sound or any cue button to audition again.");
+  }, 12200));
+}
+
+// Event bindings (every sound trigger is strictly inside a user gesture)
+ui.startBtn.addEventListener("click", () => (state.running ? stopSound() : startSound()));
+ui.demoBtn.addEventListener("click", runSimulatedDemo);
+ui.muteBtn.addEventListener("click", toggleMute);
+
+ui.presetOpts.forEach(opt => {
+  opt.addEventListener("click", () => applyPreset(opt.dataset.preset));
+  const input = opt.querySelector("input");
+  if (input) input.addEventListener("change", () => applyPreset(input.value));
+});
+
+ui.rateBtns.forEach(btn => btn.addEventListener("click", () => applyRate(Number(btn.dataset.rate))));
+ui.rateDown.addEventListener("click", () => applyRate(state.rate - 1));
+ui.rateUp.addEventListener("click", () => applyRate(state.rate + 1));
+
+ui.volSlider.addEventListener("input", () => applyVolume(Number(ui.volSlider.value) / 100));
+
+ui.markBtns.forEach(btn => {
+  btn.addEventListener("click", () => triggerMark(btn.dataset.mark, btn));
+});
+
+window.addEventListener("keydown", e => {
+  if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "BUTTON")) return;
+  if (e.code === "Space") { e.preventDefault(); state.running ? stopSound() : startSound(); }
+  if (e.key === "m" || e.key === "M") { toggleMute(); }
+});
+
+/* ---------- Synchronised Visual Pacer & Canvas Oscilloscope ---------- */
+const sCtx = ui.scope.getContext("2d");
+let timeBuf = null;
+
+function drawScope(ph, isRunning) {
+  const W = ui.scope.width;
+  const H = ui.scope.height;
+  sCtx.clearRect(0, 0, W, H);
+
+  sCtx.strokeStyle = "rgba(251, 245, 230, 0.16)";
+  sCtx.lineWidth = 1.5;
+  sCtx.beginPath();
+  sCtx.moveTo(0, H * 0.5);
+  sCtx.lineTo(W, H * 0.5);
+  sCtx.moveTo(W * 0.5, 0);
+  sCtx.lineTo(W * 0.5, H);
+  sCtx.stroke();
+
+  sCtx.beginPath();
+  for (let x = 0; x <= W; x += 4) {
+    const p = x / W;
+    const sw = breathSwell(p);
+    const y = H - 18 - sw * (H - 36);
+    if (x === 0) sCtx.moveTo(x, y);
+    else sCtx.lineTo(x, y);
+  }
+  sCtx.strokeStyle = "rgba(255, 210, 31, 0.62)";
+  sCtx.lineWidth = 3;
+  sCtx.stroke();
+
+  const recentMark = performance.now() - state.lastMarkAt < 2100;
+  if (engine && (isRunning || recentMark)) {
+    const analyser = engine.getAnalyser();
+    if (!timeBuf || timeBuf.length !== analyser.fftSize) {
+      timeBuf = new Float32Array(analyser.fftSize);
+    }
+    analyser.getFloatTimeDomainData(timeBuf);
+    sCtx.beginPath();
+    const step = W / timeBuf.length;
+    for (let i = 0; i < timeBuf.length; i++) {
+      const x = i * step;
+      const y = H * 0.5 - timeBuf[i] * (H * 1.45);
+      if (i === 0) sCtx.moveTo(x, y);
+      else sCtx.lineTo(x, y);
+    }
+    sCtx.strokeStyle = "#FBF5E6";
+    sCtx.lineWidth = 2.5;
+    sCtx.stroke();
+  }
+
+  const cx = ph * W;
+  const cy = H - 18 - breathSwell(ph) * (H - 36);
+  sCtx.fillStyle = isRunning ? "#FF3D2E" : "#FFD21F";
+  sCtx.strokeStyle = "#0C0A08";
+  sCtx.lineWidth = 3;
+  sCtx.beginPath();
+  sCtx.arc(cx, cy, 8, 0, Math.PI * 2);
+  sCtx.fill();
+  sCtx.stroke();
+}
+
+function paintVisual(ph, isRunning) {
+  const s = breathSwell(ph);
+  const T = 60 / state.rate;
+
+  if (!reducedMotion) {
+    const scale = 0.48 + 0.50 * s;
+    ui.disc.style.transform = `scale(${scale.toFixed(4)})`;
+    [ui.rip0, ui.rip1].forEach((el, k) => {
+      const p = ((ph + 0.5 + k * 0.5) % 1);
+      el.style.transform = `scale(${(0.42 + 0.76 * p).toFixed(4)})`;
+      el.style.opacity = isRunning ? Math.pow(1 - p, 1.45).toFixed(3) : (0.34 * Math.pow(1 - p, 1.4)).toFixed(3);
+    });
+  } else {
+    ui.disc.style.transform = "scale(0.76)";
+    ui.rip0.style.opacity = "0.28";
+    ui.rip0.style.transform = "scale(0.95)";
+    ui.rip1.style.opacity = "0";
+  }
+
+  if (isRunning) {
+    const inhale = ph < 0.5;
+    const rem = (inhale ? 0.5 - ph : 1 - ph) * T;
+    ui.cueWord.textContent = inhale ? "In" : "Out";
+    ui.cueSec.textContent = `${Math.max(1, Math.ceil(rem - 0.01))} s`;
+  }
+  drawScope(ph, isRunning);
+}
+
+// Initial settled paint (visible immediately on first frame / headless screenshots)
+updateReadouts();
+paintVisual(0.28, false);
+
+let idleT0 = performance.now();
+function tick(now) {
+  requestAnimationFrame(tick);
+  if (state.running && engine) {
+    const st = engine.getState();
+    paintVisual(st.phase, true);
+  } else if (!reducedMotion) {
+    const T = 60 / state.rate;
+    const ph = (((now - idleT0) / 1000) / T + 0.28) % 1;
+    paintVisual(ph, false);
+  }
+}
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+MODEL: gemini-4-neon-xhigh
+# Task: an outsider's review of the app as it stands
+
+Write ONLY `gemini/reviews/round-01.md`. You are a design director and a sceptical judge seeing this app cold. Open every route (`http://127.0.0.1:8770/#/`, `#/breathe`, `#/rhythm`, `#/lab`) at 1440x900, 820x1100 and 390x844 with the screenshot tool (full-page and first viewport; `--live` for motion), and read the code that produces what you see. Some screens are being built by other agents as you look: note what is plainly unfinished and review what is there.
+
+Report, most damaging first, at most 40 findings, each with the file and selector or function, why a judge would mark it down, and the exact change (CSS or code): what is merely tidy where it should be striking; what breaks the poster system; hierarchy in the first three seconds of each screen; anything clipped, overflowing, misaligned or low in contrast; charts a stranger could not read; wording that overclaims against `features/RESULTS.md`; anything that would fail in front of an audience (a button that does nothing, a loading state that never ends, an animation that janks). End with the five changes that would raise the score most, and the three things already excellent that must not be touched.

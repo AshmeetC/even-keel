@@ -177,3 +177,97 @@ html[data-motion="reduce"] .now-breath__bar { transform: none; transition: none;
   .now-sources { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); column-gap: var(--s7); }
   .now-sources__fine { grid-column: 2; }
 }
+
+/* =====================================================================================
+   WAVE 2
+   ===================================================================================== */
+/* ---------- THIS MORNING: a tape of last night's values, red where they sit outside your usual, and one red block to act on ---------- */
+.now-morning h2 .chip { margin-left: 14px; vertical-align: 0.5em; font-stretch: 100%; }
+.now-morning__new { background: var(--heat-red); letter-spacing: 0.1em; }
+.now-morning__new.chip--sim { background: repeating-linear-gradient(135deg, transparent 0 5px, rgba(12, 10, 8, 0.16) 5px 6.5px), var(--heat-yellow); }
+.now-morning__grid { display: grid; gap: var(--s6); margin-top: var(--s6); }
+.now-morning__rows { display: grid; border-top: 3px solid var(--ink); opacity: 1; transform: none; }
+.now-morning__row { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--s4); row-gap: 6px; align-items: center; padding: var(--s4) 0; border-bottom: 3px solid var(--ink); }
+.now-morning__flag { grid-row: 1; width: 64px; height: 64px; display: grid; place-items: center; background: var(--paper-hi); box-shadow: inset 0 0 0 3px var(--ink); transition: transform 420ms var(--ease-overshoot); transition-delay: calc(120ms + var(--i, 0) * 60ms); transform: scale(0.6); }
+.now-morning__flag svg { width: 40px; height: 40px; fill: var(--ink); }
+.now-morning__row:not([data-where="inside"]) .now-morning__flag { background: var(--heat-red); box-shadow: inset 0 0 0 3px var(--ink), 5px 5px 0 var(--ink); }
+.now-morning__rows.is-in .now-morning__flag { transform: none; }
+html[data-motion="reduce"] .now-morning__flag { transition: none; transform: none; }
+.now-morning__val { grid-row: 1; font-size: clamp(4.25rem, 2.6rem + 7vw, 7.5rem); line-height: 0.8; white-space: nowrap; }
+.now-morning__words { grid-column: 1 / -1; display: grid; gap: 4px; }
+.now-morning__words h3 { font-size: 1.375rem; }
+.now-morning__words p { font-size: 1.0625rem; color: var(--ink-2); max-width: 46ch; }
+.now-morning__words p b { color: var(--ink); text-transform: uppercase; font: 900 1.1875rem/1 var(--font-display); font-stretch: 75%; letter-spacing: 0.03em; }
+.now-morning__row:not([data-where="inside"]) .now-morning__words p b { background: var(--heat-red); padding: 3px 6px 2px; margin-right: 2px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+
+.now-morning__do { display: grid; gap: var(--s3); align-content: start; justify-items: start; padding: var(--s5); margin-right: 7px; background: var(--heat-red); color: var(--ink); box-shadow: inset 0 0 0 3px var(--ink), 7px 7px 0 var(--ink); }
+.now-morning__k { font: 800 var(--fs-5)/1.25 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; max-width: none; }
+.now-morning__act { font-size: clamp(2.75rem, 1.6rem + 4.6vw, 5.25rem); font-stretch: 64%; font-weight: 900; line-height: 0.84; letter-spacing: -0.02em; }
+.now-morning__why { font-size: 1.125rem; max-width: 44ch; }
+.now-morning__btn { min-height: 56px; padding: 0 22px; font-size: 1.1875rem; box-shadow: 5px 5px 0 var(--paper-hi); margin: 4px 0 8px; }
+.now-morning__btn:active { transform: translate(3px, 3px); box-shadow: 2px 2px 0 var(--paper-hi); }
+.now-morning__do .receipt-tab { margin: 6px 0 10px; }
+.now-morning__k--rule { margin-top: var(--s3); padding-top: var(--s3); border-top: 3px solid var(--ink); width: 100%; }
+.now-morning__rule { display: grid; gap: 6px; width: 100%; counter-reset: rule; font: 600 var(--fs-4)/1.35 var(--font-mono); }
+.now-morning__rule li { counter-increment: rule; position: relative; padding: 6px 8px 6px 34px; }
+.now-morning__rule li::before { content: counter(rule); position: absolute; left: 8px; top: 6px; font-weight: 800; }
+.now-morning__rule li.is-hit { background: var(--ink); color: var(--on-ink); font-weight: 700; }
+.now-morning__fine { font: 700 var(--fs-5)/1.3 var(--font-mono); }
+.now-morning__claim { margin-top: var(--s6); }
+@media (hover: hover) and (pointer: fine) { .now-morning__btn:hover { box-shadow: 8px 8px 0 var(--paper-hi); } }
+@media (min-width: 720px) {
+  .now-morning__row { grid-template-columns: auto minmax(8.5rem, auto) minmax(0, 1fr); column-gap: var(--s5); padding: var(--s5) 0; }
+  .now-morning__flag { width: 88px; height: 88px; }
+  .now-morning__flag svg { width: 56px; height: 56px; }
+  .now-morning__words { grid-column: auto; }
+}
+@media (min-width: 1024px) {
+  .now-morning__grid { grid-template-columns: minmax(0, 1.42fr) minmax(360px, 1fr); gap: var(--s7); margin-top: var(--s7); align-items: start; }
+  .now-morning__row { grid-template-columns: auto minmax(17rem, auto) minmax(0, 1fr); }
+  .now-morning__flag { width: 104px; height: 104px; }
+  .now-morning__flag svg { width: 64px; height: 64px; }
+  .now-morning__val { font-size: clamp(6rem, 2rem + 6.4vw, 8.5rem); }
+  .now-morning__do { padding: var(--s6); margin-right: 0; }
+}
+
+/* ---------- range bars at tablet width: three across from 720 ---------- */
+@media (min-width: 720px) and (max-width: 1023px) {
+  .now-usual__bars { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s5); }
+  .now-usual__bars .rangebar__value { font-size: 4.5rem; }
+  .now-tonight__panel { grid-template-columns: minmax(250px, 0.8fr) minmax(0, 1.4fr); align-items: stretch; }
+  .now-tonight__score { font-size: 9.5rem; }
+  .now-refusal { grid-template-columns: auto minmax(0, 1fr); gap: var(--s6); align-items: center; }
+  .now-hero__lede, .now-hero__status { max-width: 60ch; }
+}
+
+/* ---------- NIGHT BREATHING, redrawn: the number and the spread side by side, then every night as a column from zero ---------- */
+.now-breath__nights.reveal { opacity: 1; transform: none; }
+.now-breath__nights.is-in .now-breath__bar { transform: none; }
+.now-breath__nights { cursor: crosshair; outline-offset: 6px; }
+.now-breath__col { stroke-width: 2.5; }
+.now-breath__col.is-active { fill: var(--heat-yellow); }
+.now-breath__colval { font: 900 22px/1 var(--font-display); font-stretch: 66%; fill: var(--on-ink); font-variant-numeric: tabular-nums; pointer-events: none; }
+.now-breath__colval.is-active { fill: var(--ink); }
+.now-breath__tickcase { stroke: var(--ink); stroke-width: 8; }
+.now-breath__tick { stroke: var(--paper-hi); stroke-width: 4; }
+.key-tick { width: 22px; height: 8px; background: var(--paper-hi); box-shadow: 0 0 0 2px var(--ink); flex: none; margin: 0 4px 0 12px; }
+.now-breath__fig figcaption { min-height: 0; }
+.now-breath__fig h3 { text-wrap: balance; }
+.now-breath__bar { stroke-width: 2.5; }
+@media (min-width: 720px) {
+  .now-breath__grid { grid-template-columns: minmax(240px, 0.62fr) minmax(0, 1.5fr); gap: var(--s6); align-items: stretch; }
+  .now-breath__fig--nights { grid-column: 1 / -1; }
+  .now-breath__block { margin-right: 0; }
+}
+@media (min-width: 1024px) {
+  .now-breath__grid { grid-template-columns: minmax(300px, 0.6fr) minmax(0, 1.5fr); gap: var(--s7); }
+  .now-breath__num { font-size: clamp(11rem, 4rem + 13vw, 16rem); }
+}
+
+/* ---------- the colophon holds the slip when the map has no open paper left ---------- */
+.now-sources__lead { display: grid; gap: var(--s5); align-content: start; justify-items: start; }
+.now-sources__slip:empty { display: none; }
+.now-sources__slip .now-slip { animation: none; margin-top: 0; }
+/* the breathing numeral must sit inside its block at every width (it was cut at tablet and laptop widths) */
+@media (min-width: 720px) and (max-width: 1023px) { .now-breath__num { font-size: 6.25rem; } }
+@media (min-width: 1024px) { .now-breath__num { font-size: clamp(8.5rem, 2.5rem + 9vw, 12.5rem); } }

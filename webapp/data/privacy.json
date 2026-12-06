@@ -1,0 +1,693 @@
+{
+ "title": "Privacy study: does sharing only your change from your own usual make you harder to pick out?",
+ "status": "CONFIRMED ONCE on the reserved half (8 people, frozen script, independent run 2026-12-06 04:51). Small groups and wide intervals: harder to pick out, not anonymous. Show this line next to anything taken from this file.",
+ "generated_local": "2026-12-06 04:57",
+ "question": "Can a simple change to the nightly numbers, done on the device, make it much harder to tell which person a night belongs to, and still keep each person's night-to-night changes relative to their own usual range?",
+ "frozen_transformation": {
+  "id": "own_level",
+  "label": "Only the difference from your own running average of earlier nights",
+  "how": "Each night's value minus the average of that person's own earlier nights. Needs only the person's own history on the device; the first 3 nights are never shared.",
+  "chosen_by": "pre-registered rule on the open half, before the reserved half was opened"
+ },
+ "attackers": {
+  "centroid": "Nearest average (standardised features)",
+  "trees": "Gradient-boosted trees (LightGBM)",
+  "gauss": "Level and spread model (Gaussian per person)"
+ },
+ "outcome_definition": "Share of people correctly picked out of the group from their later nights, by an attacker trained on their earlier nights in the same released form (all later nights of a person taken together; at least one full day between). Chance is 1 divided by the number of people.",
+ "interval_note": "lo and hi are the pre-registered 95% percentile bootstrap over people. exact_lo and exact_hi are 95% Clopper-Pearson intervals from the count, added by the verifier: with 8 or 9 people the bootstrap is too narrow and collapses to zero width at 0 of n. Draw the exact interval. For the worst attacker the exact interval is descriptive (it is the worst of three).",
+ "confirmation": {
+  "confirmed": true,
+  "rule": "pre-registered: every attacker's drop has an interval above 0, the worst attacker after is at most half of before, rank agreement and flag agreement both at least 0.90",
+  "much_harder": true,
+  "useful": true,
+  "not_shown_above_chance_afterwards": true,
+  "runs_on_reserved_half": 1,
+  "marker": "CONFIRM_reserved.marker (the script refuses a second run)",
+  "note": "The reserved half had been used once before, for the fingerprint and life-event confirmations (a different question)."
+ },
+ "headline": {
+  "confirmed": {
+   "before_worst_attacker": {
+    "value": 0.875,
+    "correct": 7,
+    "of": 8,
+    "lo": 0.625,
+    "hi": 1.0,
+    "exact_lo": 0.4735,
+    "exact_hi": 0.9968
+   },
+   "after_worst_attacker": {
+    "value": 0.125,
+    "correct": 1,
+    "of": 8,
+    "lo": 0.0,
+    "hi": 0.375,
+    "exact_lo": 0.0032,
+    "exact_hi": 0.5265
+   },
+   "chance": 0.125,
+   "people": 8,
+   "flag_agreement": {
+    "value": 0.9596,
+    "lo": 0.9281,
+    "hi": 0.9886
+   },
+   "flag_kappa": 0.8557,
+   "flag_cells": 136,
+   "rank_agreement": {
+    "value": 1.0,
+    "lo": 1.0,
+    "hi": 1.0
+   }
+  },
+  "open": {
+   "before_worst_attacker": {
+    "value": 0.8889,
+    "correct": 8,
+    "of": 9,
+    "lo": 0.6667,
+    "hi": 1.0,
+    "exact_lo": 0.5175,
+    "exact_hi": 0.9972
+   },
+   "after_worst_attacker": {
+    "value": 0.2222,
+    "correct": 2,
+    "of": 9,
+    "lo": 0.0,
+    "hi": 0.4444,
+    "exact_lo": 0.0281,
+    "exact_hi": 0.6001
+   },
+   "chance": 0.1111,
+   "people": 9,
+   "flag_agreement": {
+    "value": 0.9396,
+    "lo": 0.8812,
+    "hi": 0.9841
+   },
+   "flag_kappa": 0.8204,
+   "flag_cells": 154,
+   "rank_agreement": {
+    "value": 1.0,
+    "lo": 1.0,
+    "hi": 1.0
+   }
+  }
+ },
+ "halves": {
+  "open": {
+   "role": "open half: development; the transformation was chosen here among 13 candidates",
+   "people": 9,
+   "people_with_4_or_more_nights": 10,
+   "chance": 0.1111,
+   "features": 22,
+   "nights": {
+    "valid_total": 104,
+    "training_total": 35,
+    "test_total": 33,
+    "training_median_per_person": 4.0,
+    "test_median_per_person": 4.0
+   },
+   "reidentification_by_attacker": {
+    "centroid": {
+     "label": "Nearest average (standardised features)",
+     "before": {
+      "value": 0.8889,
+      "correct": 8,
+      "of": 9,
+      "lo": 0.6667,
+      "hi": 1.0,
+      "exact_lo": 0.5175,
+      "exact_hi": 0.9972,
+      "p_above_chance": 0.0001
+     },
+     "after": {
+      "value": 0.1111,
+      "correct": 1,
+      "of": 9,
+      "lo": 0.0,
+      "hi": 0.3333,
+      "exact_lo": 0.0028,
+      "exact_hi": 0.4825,
+      "p_above_chance": 0.6679
+     },
+     "drop": {
+      "value": 0.7778,
+      "lo": 0.5556,
+      "hi": 1.0
+     },
+     "single_night_before": {
+      "value": 0.6167,
+      "lo": 0.4,
+      "hi": 0.8038
+     },
+     "single_night_after": {
+      "value": 0.0944,
+      "lo": 0.0,
+      "hi": 0.2278
+     },
+     "identification_auc_before": {
+      "value": 0.9722,
+      "lo": 0.9167,
+      "hi": 1.0
+     },
+     "identification_auc_after": {
+      "value": 0.5139,
+      "lo": 0.2778,
+      "hi": 0.75
+     }
+    },
+    "trees": {
+     "label": "Gradient-boosted trees (LightGBM)",
+     "before": {
+      "value": 0.7778,
+      "correct": 7,
+      "of": 9,
+      "lo": 0.4444,
+      "hi": 1.0,
+      "exact_lo": 0.3999,
+      "exact_hi": 0.9719,
+      "p_above_chance": 0.0001
+     },
+     "after": {
+      "value": 0.2222,
+      "correct": 2,
+      "of": 9,
+      "lo": 0.0,
+      "hi": 0.4444,
+      "exact_lo": 0.0281,
+      "exact_hi": 0.6001,
+      "p_above_chance": 0.2645
+     },
+     "drop": {
+      "value": 0.5556,
+      "lo": 0.2222,
+      "hi": 0.8889
+     },
+     "single_night_before": {
+      "value": 0.5222,
+      "lo": 0.2963,
+      "hi": 0.7222
+     },
+     "single_night_after": {
+      "value": 0.15,
+      "lo": 0.0,
+      "hi": 0.3
+     },
+     "identification_auc_before": {
+      "value": 0.8611,
+      "lo": 0.6382,
+      "hi": 1.0
+     },
+     "identification_auc_after": {
+      "value": 0.6111,
+      "lo": 0.4306,
+      "hi": 0.7778
+     }
+    },
+    "gauss": {
+     "label": "Level and spread model (Gaussian per person)",
+     "before": {
+      "value": 0.5556,
+      "correct": 5,
+      "of": 9,
+      "lo": 0.2222,
+      "hi": 0.8889,
+      "exact_lo": 0.212,
+      "exact_hi": 0.863,
+      "p_above_chance": 0.0009
+     },
+     "after": {
+      "value": 0.1111,
+      "correct": 1,
+      "of": 9,
+      "lo": 0.0,
+      "hi": 0.3333,
+      "exact_lo": 0.0028,
+      "exact_hi": 0.4825,
+      "p_above_chance": 0.6535
+     },
+     "drop": {
+      "value": 0.4444,
+      "lo": 0.1111,
+      "hi": 0.7778
+     },
+     "single_night_before": {
+      "value": 0.6389,
+      "lo": 0.4296,
+      "hi": 0.8222
+     },
+     "single_night_after": {
+      "value": 0.2185,
+      "lo": 0.0741,
+      "hi": 0.3926
+     },
+     "identification_auc_before": {
+      "value": 0.9028,
+      "lo": 0.8056,
+      "hi": 0.9722
+     },
+     "identification_auc_after": {
+      "value": 0.5417,
+      "lo": 0.3194,
+      "hi": 0.7365
+     }
+    }
+   },
+   "worst_attacker": {
+    "before": {
+     "value": 0.8889,
+     "correct": 8,
+     "of": 9,
+     "lo": 0.6667,
+     "hi": 1.0,
+     "exact_lo": 0.5175,
+     "exact_hi": 0.9972
+    },
+    "after": {
+     "value": 0.2222,
+     "correct": 2,
+     "of": 9,
+     "lo": 0.0,
+     "hi": 0.4444,
+     "exact_lo": 0.0281,
+     "exact_hi": 0.6001
+    }
+   },
+   "utility": {
+    "rank_agreement": {
+     "value": 1.0,
+     "lo": 1.0,
+     "hi": 1.0
+    },
+    "flag_agreement": {
+     "value": 0.9396,
+     "lo": 0.8812,
+     "hi": 0.9841
+    },
+    "flag_kappa": 0.8204,
+    "flag_cells": 154,
+    "reference_flag_rate": 0.2078
+   },
+   "missingness_only_attacker": {
+    "profile_top1": {
+     "value": 0.1111,
+     "lo": 0.0,
+     "hi": 0.3333
+    },
+    "p_above_chance": 0.75
+   },
+   "rules": {
+    "useful": true,
+    "every_attacker_drop_interval_above_0": true,
+    "worst_attacker_at_most_half_of_raw": true,
+    "much_harder": true,
+    "not_shown_above_chance": true
+   },
+   "generated_local": "2026-12-06 04:44"
+  },
+  "confirmed": {
+   "role": "reserved half: the single confirmation, frozen script run once by an independent agent",
+   "people": 8,
+   "people_with_4_or_more_nights": 8,
+   "chance": 0.125,
+   "features": 22,
+   "nights": {
+    "valid_total": 92,
+    "training_total": 31,
+    "test_total": 31,
+    "training_median_per_person": 3.5,
+    "test_median_per_person": 4.0
+   },
+   "reidentification_by_attacker": {
+    "centroid": {
+     "label": "Nearest average (standardised features)",
+     "before": {
+      "value": 0.75,
+      "correct": 6,
+      "of": 8,
+      "lo": 0.375,
+      "hi": 1.0,
+      "exact_lo": 0.3491,
+      "exact_hi": 0.9681,
+      "p_above_chance": 0.0001
+     },
+     "after": {
+      "value": 0.125,
+      "correct": 1,
+      "of": 8,
+      "lo": 0.0,
+      "hi": 0.375,
+      "exact_lo": 0.0032,
+      "exact_hi": 0.5265,
+      "p_above_chance": 0.6648
+     },
+     "drop": {
+      "value": 0.625,
+      "lo": 0.25,
+      "hi": 0.875
+     },
+     "single_night_before": {
+      "value": 0.6979,
+      "lo": 0.4583,
+      "hi": 0.9062
+     },
+     "single_night_after": {
+      "value": 0.0708,
+      "lo": 0.0,
+      "hi": 0.1708
+     },
+     "identification_auc_before": {
+      "value": 0.9643,
+      "lo": 0.9107,
+      "hi": 1.0
+     },
+     "identification_auc_after": {
+      "value": 0.4643,
+      "lo": 0.2321,
+      "hi": 0.7143
+     }
+    },
+    "trees": {
+     "label": "Gradient-boosted trees (LightGBM)",
+     "before": {
+      "value": 0.75,
+      "correct": 6,
+      "of": 8,
+      "lo": 0.375,
+      "hi": 1.0,
+      "exact_lo": 0.3491,
+      "exact_hi": 0.9681,
+      "p_above_chance": 0.0001
+     },
+     "after": {
+      "value": 0.0,
+      "correct": 0,
+      "of": 8,
+      "lo": 0.0,
+      "hi": 0.0,
+      "exact_lo": 0.0,
+      "exact_hi": 0.3694,
+      "p_above_chance": 1.0
+     },
+     "drop": {
+      "value": 0.75,
+      "lo": 0.375,
+      "hi": 1.0
+     },
+     "single_night_before": {
+      "value": 0.6521,
+      "lo": 0.3854,
+      "hi": 0.8833
+     },
+     "single_night_after": {
+      "value": 0.1063,
+      "lo": 0.025,
+      "hi": 0.2125
+     },
+     "identification_auc_before": {
+      "value": 0.9286,
+      "lo": 0.8214,
+      "hi": 1.0
+     },
+     "identification_auc_after": {
+      "value": 0.3393,
+      "lo": 0.1786,
+      "hi": 0.5
+     }
+    },
+    "gauss": {
+     "label": "Level and spread model (Gaussian per person)",
+     "before": {
+      "value": 0.875,
+      "correct": 7,
+      "of": 8,
+      "lo": 0.625,
+      "hi": 1.0,
+      "exact_lo": 0.4735,
+      "exact_hi": 0.9968,
+      "p_above_chance": 0.0001
+     },
+     "after": {
+      "value": 0.125,
+      "correct": 1,
+      "of": 8,
+      "lo": 0.0,
+      "hi": 0.375,
+      "exact_lo": 0.0032,
+      "exact_hi": 0.5265,
+      "p_above_chance": 0.6621
+     },
+     "drop": {
+      "value": 0.75,
+      "lo": 0.375,
+      "hi": 1.0
+     },
+     "single_night_before": {
+      "value": 0.8438,
+      "lo": 0.5938,
+      "hi": 1.0
+     },
+     "single_night_after": {
+      "value": 0.0667,
+      "lo": 0.0,
+      "hi": 0.1583
+     },
+     "identification_auc_before": {
+      "value": 0.9821,
+      "lo": 0.9464,
+      "hi": 1.0
+     },
+     "identification_auc_after": {
+      "value": 0.4643,
+      "lo": 0.2857,
+      "hi": 0.6607
+     }
+    }
+   },
+   "worst_attacker": {
+    "before": {
+     "value": 0.875,
+     "correct": 7,
+     "of": 8,
+     "lo": 0.625,
+     "hi": 1.0,
+     "exact_lo": 0.4735,
+     "exact_hi": 0.9968
+    },
+    "after": {
+     "value": 0.125,
+     "correct": 1,
+     "of": 8,
+     "lo": 0.0,
+     "hi": 0.375,
+     "exact_lo": 0.0032,
+     "exact_hi": 0.5265
+    }
+   },
+   "utility": {
+    "rank_agreement": {
+     "value": 1.0,
+     "lo": 1.0,
+     "hi": 1.0
+    },
+    "flag_agreement": {
+     "value": 0.9596,
+     "lo": 0.9281,
+     "hi": 0.9886
+    },
+    "flag_kappa": 0.8557,
+    "flag_cells": 136,
+    "reference_flag_rate": 0.25
+   },
+   "missingness_only_attacker": {
+    "profile_top1": {
+     "value": 0.125,
+     "lo": 0.0,
+     "hi": 0.375
+    },
+    "p_above_chance": 0.8757
+   },
+   "rules": {
+    "useful": true,
+    "every_attacker_drop_interval_above_0": true,
+    "worst_attacker_at_most_half_of_raw": true,
+    "much_harder": true,
+    "not_shown_above_chance": true
+   },
+   "generated_local": "2026-12-06 04:51"
+  }
+ },
+ "independent_attack_open_half": {
+  "half": "open only (the reserved half was not used for this)",
+  "name": "Drift-aware batch matcher (added by the verifier; not one of the builder's three)",
+  "what_it_adds": [
+   "uses the order of nights: recent nights of a known person weigh more (half-life 2 days), and the earliest nights of the unknown profile weigh more",
+   "uses all unknown profiles at once: both sides are centred on their own cross-person mean",
+   "matches one-to-one: identities are assigned jointly (Hungarian algorithm) instead of one by one"
+  ],
+  "specified_before_running": true,
+  "runs_on_real_data": 1,
+  "note": "With one-to-one matching the hits of different people are not independent, so its intervals are descriptive.",
+  "people": 9,
+  "chance": 0.1111,
+  "features": 22,
+  "training_nights": 35,
+  "test_nights": 33,
+  "primary_joint_assignment": {
+   "before": {
+    "value": 1.0,
+    "correct": 9,
+    "of": 9,
+    "lo": 1.0,
+    "hi": 1.0,
+    "exact_lo": 0.6637,
+    "exact_hi": 1.0,
+    "p_above_chance": 0.0001
+   },
+   "after": {
+    "value": 0.1111,
+    "correct": 1,
+    "of": 9,
+    "lo": 0.0,
+    "hi": 0.3333,
+    "exact_lo": 0.0028,
+    "exact_hi": 0.4825,
+    "p_above_chance": 0.6317
+   },
+   "drop": {
+    "value": 0.8889,
+    "lo": 0.6667,
+    "hi": 1.0
+   }
+  },
+  "secondary_one_by_one": {
+   "before": {
+    "value": 0.6667,
+    "correct": 6,
+    "of": 9,
+    "lo": 0.3333,
+    "hi": 1.0,
+    "exact_lo": 0.2993,
+    "exact_hi": 0.9251,
+    "p_above_chance": 0.0002
+   },
+   "after": {
+    "value": 0.1111,
+    "correct": 1,
+    "of": 9,
+    "lo": 0.0,
+    "hi": 0.3333,
+    "exact_lo": 0.0028,
+    "exact_hi": 0.4825,
+    "p_above_chance": 0.6524
+   },
+   "drop": {
+    "value": 0.5556,
+    "lo": 0.2222,
+    "hi": 0.8889
+   }
+  },
+  "identification_auc": {
+   "before": {
+    "value": 0.9444,
+    "lo": 0.875,
+    "hi": 1.0
+   },
+   "after": {
+    "value": 0.6111,
+    "lo": 0.3889,
+    "hi": 0.8194
+   }
+  },
+  "synthetic_controls": {
+   "note": "invented cohorts of 9 people, 22 features, 11 nights; mean share correctly assigned over 20 cohorts; chance 0.11. No real data.",
+   "level_only": {
+    "raw": 1.0,
+    "own": 0.083,
+    "own_builder_centroid": 0.072
+   },
+   "level_plus_personal_trend_0.25_sd_per_night": {
+    "raw": 1.0,
+    "own": 1.0,
+    "own_builder_centroid": 0.967
+   },
+   "level_plus_personal_random_walk_0.5_sd_per_night": {
+    "raw": 1.0,
+    "own": 0.556,
+    "own_builder_centroid": 0.367
+   },
+   "keys": {
+    "raw": "this attacker, nothing changed",
+    "own": "this attacker, after the transformation",
+    "own_builder_centroid": "the builder's nearest-average attacker, after the transformation"
+   }
+  },
+  "holds": true,
+  "reading": "On the open half the protection held against this attacker. On invented data it did not hold when each person had their own steady trend: a running average lags behind a drifting baseline, and the lag identifies the person."
+ },
+ "audit": {
+  "by": "independent verifying agent, before the reserved half was opened",
+  "passed": [
+   "frozen script sha256 matches the protocol; pre-registered sections 0 to 9 hash to the recorded value",
+   "open half = first byte of sha256(user id) even; development script and tests read the open half only",
+   "attackers are trained on earlier nights and tested on later nights of the same people, at least 2 calendar days apart (checked on the open half: no overlap, no duplicate nights)",
+   "standardisation, centroids, trees and variances are fitted on training nights only",
+   "the frozen transformation uses only the person's own earlier nights; no cohort constant enters it",
+   "bootstrap resamples people, not nights",
+   "all 754 open-half development numbers reproduced exactly; nearest-average result reproduced with separate code (8 of 9 before, 1 of 9 after)",
+   "the builder's 13 tests pass"
+  ],
+  "caveats": [
+   "for the projection and noise candidates (not the frozen one) the cohort constants were estimated on other people's training and test nights of the same half",
+   "the pre-registration time rests on file times and a recorded hash, not on an external timestamp"
+  ]
+ },
+ "statement": {
+  "verdict": "Confirmed under the pre-registered rules: it makes people much harder to pick out and keeps what the app shows. Two small groups; not anonymity.",
+  "shown": [
+   "Reserved half (8 people, chance 0.125, 31 training and 31 later nights, 22 features): with nothing changed the strongest of three attackers picked the right person for 7 of 8, 0.88 (exact 95% interval 0.47 to 1.00); after the change 1 of 8, 0.12 (exact 95% interval 0.00 to 0.53).",
+   "Open half (9 people, chance 0.111, 35 training and 33 later nights): 8 of 9, 0.89 (exact 95% interval 0.52 to 1.00) before; 2 of 9, 0.22 (exact 95% interval 0.03 to 0.60) after.",
+   "Drop per attacker on the reserved half (before minus after, bootstrap 95%): nearest average 0.62 [0.25, 0.88]; gradient-boosted trees 0.75 [0.38, 1.00]; level and spread model 0.75 [0.38, 1.00]. On the open half, same order: 0.78 [0.56, 1.00]; 0.56 [0.22, 0.89]; 0.44 [0.11, 0.78].",
+   "What the app shows is kept: the night-to-night change from a person's own usual is the released number itself (rank agreement 1.00 by construction), and the off-usual flags for resting heart rate and HRV agree in 0.96 [0.93, 0.99] of 136 checks on the reserved half (kappa 0.86) and 0.94 [0.88, 0.98] of 154 on the open half (kappa 0.82).",
+   "A fourth attacker added by the verifier (uses the order of nights, all unknown profiles at once, one-to-one matching; open half only, 9 people): 9 of 9 before, 1 of 9 after, 0.11 (exact 95% interval 0.00 to 0.48), permutation p 0.63. The protection held against it."
+  ],
+  "not_shown": [
+   "Anonymity. After the change the exact 95% interval reaches 0.53 on the reserved half and 0.60 on the open half, several times chance. 'Not distinguishable from chance' is absence of evidence with 8 and 9 people.",
+   "Longer periods or drifting baselines. The data cover about 2.5 weeks. On invented data where each person had their own steady trend, the verifier's attacker picked the right person at a rate of 1.00 through the same transformation (chance 0.11), because a running average lags behind a drifting baseline.",
+   "Attackers with other knowledge: the same nights in raw form from another source, or dates, timestamps, night counts and device ids attached to a record. None was tested.",
+   "Nights one day apart: training and later nights were always at least two calendar days apart.",
+   "Other features: only 22 heart, breathing and skin-temperature features. Bedtime, sleep stages, steps and scores were not included.",
+   "Absolute values: the release carries no level, so anything that needs a resting heart rate in beats per minute or a comparison between people is not available from it. Only the resting heart rate and HRV flags were checked.",
+   "Larger groups, people outside the group (open-set identification), larger models. No formal guarantee (not k-anonymity, not differential privacy).",
+   "That projection cannot work: it did not help here, with directions estimated from only 9 other people and at most 4 directions removed."
+  ],
+  "safe_wording": "In a pre-registered test, confirmed once on a held-back group of 8 people, sharing each night only as its change from your own running average cut how often the best of three attackers picked the right person from 7 of 8 to 1 of 8 (chance is 1 of 8), while the app's off-usual flags for resting heart rate and HRV agreed 96% of the time; with so few people the rate afterwards could still be as high as about one in two, so this means harder to pick out, not anonymous.",
+  "do_not_claim": [
+   "that the data are anonymous, de-identified or cannot be re-identified",
+   "that re-identification falls to chance (the upper ends of the intervals are several times chance)",
+   "any HIPAA, GDPR or other legal de-identification status, k-anonymity or differential privacy",
+   "that the band or the app already shares data this way, unless the export really does",
+   "that it protects over months, for drifting baselines, against record linkage by dates or device ids, or against someone who holds the raw nights",
+   "that all utility is kept (flags agree 94% and 96%, not 100%; absolute values are not released)",
+   "the ROADMAP W8 line about projection collapsing 94% re-identification to chance with over 90% utility (projection did not help here)",
+   "that projection or added noise protects privacy, or that they can never work (neither was shown)"
+  ]
+ },
+ "provenance": {
+  "protocol": "E:\\sensorbio\\research\\work\\privacy-study\\PROTOCOL.md",
+  "frozen_script": "E:\\sensorbio\\research\\work\\privacy-study\\confirm_once.py",
+  "frozen_script_sha256": "392d6763b6b13ed93d89396e9b9e70232ea64bd6dd6994c3b5f109722c9002df",
+  "open_result": "E:\\sensorbio\\research\\work\\privacy-study\\confirm_open.json",
+  "confirmed_result": "E:\\sensorbio\\research\\work\\privacy-study\\confirm_reserved.json",
+  "confirmed_result_sha256": "5300685b919a996e952f940481fa4c81d8545a0d9bf1830c27228644a599ea31",
+  "all_13_candidates_open_half": "C:\\Users\\DarkerCyan\\sensorbio\\appdata\\privacy_open.json (its status line and safe wording predate the confirmation; use this file's)",
+  "seed": 20261206,
+  "bootstrap_draws_over_people": 2000,
+  "permutations": 10000,
+  "verifier_attack_script_sha256": "fee0fdfc56cf621bf73e43e18c2814af82a3e0873fab94f0ab7ee54fbf63bffc",
+  "verifier_attack_script_source": "\"\"\"Verifier's own attacker on the OPEN half only (never the reserved half). Specified here BEFORE it was run on\nany real night; run once; no tuning afterwards.\n\nAttacker A4, \"drift-aware batch matcher\". It uses three things none of the builder's three attackers use:\n  1. the ORDER of nights: a person's known profile is a recency-weighted mean of their training nights\n     (weight 0.5 ** (days before their last training night / 2)); the unknown profile is weighted towards its\n     earliest nights (weight 0.5 ** (days after its first night / 2)). Reason: a running average lags behind slow\n     drift, so recent deviations should predict the next ones.\n  2. the whole BATCH of unknown profiles at once: known centroids and unknown profiles are each centred on their own\n     cross-person mean (removes a shift common to everyone between the two periods).\n  3. ONE-TO-ONE matching: in a closed group each unknown profile belongs to a different known person, so identities\n     are assigned jointly (Hungarian algorithm on the distance matrix) instead of one by one.\nFeatures standardised with the mean and SD of all training nights (as the builder's A1); distance = root mean squared\ndifference over the features both have. Same people, same nights, same split and gap as the builder's study.\nPRIMARY: share of people correctly assigned (joint). SECONDARY, declared in advance: the same distances decided one\nby one (nearest known person, ties share), to compare like for like with the builder's attackers.\nIntervals: 95% bootstrap over people, the builder's draws (seed 20261206, 2000). Permutation p: 10000.\nChance for both is 1/n. Controls: the same attacker on untransformed data (must be high), and synthetic checks.\nPrints aggregates only.\n\"\"\"\nimport sys, json, hashlib\nsys.dont_write_bytecode = True\nfrom pathlib import Path\nimport numpy as np\nfrom scipy.optimize import linear_sum_assignment\n\nSTUDY = Path(\"E:/sensorbio/research/work/privacy-study\")\nsys.path.insert(0, str(STUDY))\nimport confirm_once as co\nimport warnings\nwarnings.simplefilter(\"ignore\")\n\nHALF = \"open\"\nHALFLIFE = 2.0\n\n\ndef wmean(Z, w):\n    ok = np.isfinite(Z)\n    num = np.nansum(np.where(ok, Z, 0.0) * w[:, None], 0)\n    den = (ok * w[:, None]).sum(0)\n    return np.where(den > 0, num / np.maximum(den, 1e-12), np.nan)\n\n\ndef a4(rel, dates, splits, order):\n    n = len(order)\n    Ytr = np.vstack([rel[p][splits[p][0]] for p in order])\n    mu, sd = np.nanmean(Ytr, 0), np.nanstd(Ytr, 0)\n    keep = np.isfinite(sd) & (sd > 0)\n    z = lambda M: (M[:, keep] - mu[keep]) / sd[keep]\n    C, G = [], []\n    for p in order:\n        tr, te = splits[p]\n        age = (dates[p][tr[-1]] - dates[p][tr]).astype(float)\n        lead = (dates[p][te] - dates[p][te[0]]).astype(float)\n        C.append(wmean(z(rel[p][tr]), 0.5 ** (age / HALFLIFE)))\n        G.append(wmean(z(rel[p][te]), 0.5 ** (lead / HALFLIFE)))\n    C, G = np.array(C), np.array(G)\n    C = C - np.nanmean(C, 0)\n    G = G - np.nanmean(G, 0)\n    D = co.rms_dist(G, C)                      # rows: unknown profiles, columns: known people\n    Dfin = np.where(np.isfinite(D), D, 1e6)\n    r, c = linear_sum_assignment(Dfin)\n    pred = np.empty(n, dtype=int)\n    pred[r] = c\n    joint = (pred == np.arange(n)).astype(float)\n    S = -Dfin\n    single = co.hit_rows(S, np.arange(n))\n    return {\"joint\": joint, \"single\": single, \"auc\": co.auc_rows(S), \"pred_joint\": pred, \"pred_single\": np.argmax(S, 1)}\n\n\ndef summarise(R, n, seed_tag):\n    idx = np.random.default_rng(co.SEED).integers(0, n, (co.N_BOOT, n))\n    out = {}\n    for k, pk in ((\"joint\", \"pred_joint\"), (\"single\", \"pred_single\")):\n        out[k] = co.ci(R[k], idx)\n        out[k][\"p_above_chance\"] = round(co.perm_p(R[pk], np.random.default_rng([co.SEED, 41, seed_tag])), 4)\n    out[\"ident_auc\"] = co.ci(R[\"auc\"], idx)\n    return out\n\n\n# ------------------------------------------------------------ synthetic controls (no real data)\ndef synth(seed, n_people=9, n_nights=11, F=22, between=3.0, trend=0.0, walk=0.0):\n    rng = np.random.default_rng(seed)\n    people, dates = {}, {}\n    for p in range(n_people):\n        t = np.arange(n_nights)[:, None]\n        X = rng.normal(0, between, F) + rng.normal(0, 1, (n_nights, F))\n        X = X + rng.normal(0, trend, F) * t + np.cumsum(rng.normal(0, walk, (n_nights, F)), 0)\n        people[p] = X\n        dates[p] = np.datetime64(\"2026-11-01\") + np.arange(n_nights).astype(\"timedelta64[D]\")\n    return people, dates\n\n\ndef control(label, **kw):\n    res = {\"raw\": [], \"own\": [], \"own_builder_centroid\": []}\n    for s in range(20):\n        people, dates = synth(1000 + s, **kw)\n        splits = {p: co.split_person(dates[p]) for p in people}\n        order = sorted(people)\n        own = {p: co.own_level(X) for p, X in people.items()}\n        res[\"raw\"].append(a4(people, dates, splits, order)[\"joint\"].mean())\n        res[\"own\"].append(a4(own, dates, splits, order)[\"joint\"].mean())\n        Ytr = np.vstack([own[p][splits[p][0]] for p in order]); Yte = np.vstack([own[p][splits[p][1]] for p in order])\n        ltr = np.concatenate([np.full(len(splits[p][0]), i) for i, p in enumerate(order)])\n        lte = np.concatenate([np.full(len(splits[p][1]), i) for i, p in enumerate(order)])\n        res[\"own_builder_centroid\"].append(co.hit_rows(co.attack_centroid(Ytr, ltr, Yte, lte, len(order))[1], np.arange(len(order))).mean())\n    print(f\"synthetic {label:42s} A4 raw {np.mean(res['raw']):.2f}  A4 own_level {np.mean(res['own']):.2f}  \"\n          f\"builder centroid own_level {np.mean(res['own_builder_centroid']):.2f}  (chance 0.11, mean of 20 synthetic cohorts)\")\n    return {k: round(float(np.mean(v)), 3) for k, v in res.items()}\n\n\ndef main():\n    assert HALF == \"open\"\n    ctl = {\"level_only\": control(\"level only (iid nights)\"),\n           \"level_plus_trend\": control(\"level + personal trend 0.25 SD/night\", trend=0.25),\n           \"level_plus_walk\": control(\"level + personal random walk 0.5 SD/night\", walk=0.5)}\n    if \"--real\" not in sys.argv:\n        print(\"synthetic controls only; pass --real for the single open-half run\")\n        return\n    N, cols = co.load_nights(HALF)\n    people = co.person_tables(N, cols)\n    splits = {p: s for p, (X, d) in people.items() if (s := co.split_person(d)) is not None}\n    order = sorted(splits)\n    n = len(order)\n    assert n >= 5\n    dates = {p: d for p, (X, d) in people.items()}\n    raw = {p: X for p, (X, d) in people.items()}\n    own = {p: co.own_level(X) for p, (X, d) in people.items()}\n    Rr, Ro = a4(raw, dates, splits, order), a4(own, dates, splits, order)\n    idx = np.random.default_rng(co.SEED).integers(0, n, (co.N_BOOT, n))\n    out = {\"half\": HALF, \"people\": n, \"chance\": round(1 / n, 4), \"features\": len(cols),\n           \"training_nights\": int(sum(len(splits[p][0]) for p in order)), \"test_nights\": int(sum(len(splits[p][1]) for p in order)),\n           \"untransformed\": summarise(Rr, n, 0), \"own_level\": summarise(Ro, n, 1),\n           \"paired_drop_joint\": co.ci(Rr[\"joint\"] - Ro[\"joint\"], idx), \"paired_drop_single\": co.ci(Rr[\"single\"] - Ro[\"single\"], idx),\n           \"synthetic_controls_mean_top1\": ctl, \"halflife_days\": HALFLIFE,\n           \"script_sha256\": hashlib.sha256(Path(__file__).read_bytes()).hexdigest()}\n    Path(__file__).with_name(\"verifier_attack_open.json\").write_text(json.dumps(out, indent=1, allow_nan=False), encoding=\"utf-8\")\n    print(json.dumps({k: out[k] for k in (\"people\", \"chance\", \"untransformed\", \"own_level\", \"paired_drop_joint\", \"paired_drop_single\")}, indent=1))\n\n\nif __name__ == \"__main__\":\n    main()\n"
+ }
+}

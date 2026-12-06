@@ -1,0 +1,1 @@
+first streaming workers (g4-g6) exit after their current task: their guard wrongly blocked requests to the local server

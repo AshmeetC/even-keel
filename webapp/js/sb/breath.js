@@ -1,9 +1,14 @@
 // Breathing rate from one 45 s burst of intervals, no fitted parameters (port of python/sbfeatures/breath.py,
 // frozen candidate breath-r1-ar-counting-7b825e28). Median of breath counting, zero crossings and Burg AR pole.
+// Hardened against invalid input (gemini/tests/REPORT.md): on invalid input only, this browser code is stricter than
+// the research code in python/sbfeatures (which is not changed); on valid input every value is the same as before.
 import { median, mean, std, percentile, cumsum, arange, interp, lstsq, roots } from "./_num.js";
 import { medfilt, decimate2_fir, butter2_bandpass_sos, sosfiltfilt, find_peaks } from "./_sig.js";
 
 const FS = 4.0, FS_AR = 2.0, F_LO = 0.06, F_HI = 0.70;
+// REPORT #2: longest time axis accepted (2 h, 160 times the documented 45 s burst). One corrupt interval such as 1e10 ms
+// used to stretch the 4 Hz grid to tens of millions of samples and hang the page; at this cap the work stays ~0.1 s.
+const MAX_SPAN_S = 7200;
 
 function tachogram(rrIn) {
   const rr = Float64Array.from(rrIn), t = cumsum(rr).map(v => v / 1000);
@@ -15,8 +20,15 @@ function tachogram(rrIn) {
   }
   const tg = t.filter((_, i) => good[i]), vg = rr.filter((_, i) => good[i]);
   if (tg.length < 8) return null;
+  // REPORT #1, #2: a NaN, infinite or negative interval stays in the cumulative time axis though it is dropped from
+  // the beats, so the kept times are NaN or not strictly increasing (interp needs increasing times); no answer then
+  for (let i = 1; i < tg.length; i++) if (!(tg[i] > tg[i - 1])) return null;
+  // REPORT #3: perfectly constant intervals have no breathing modulation; the detrend left only ~1e-13 rounding
+  // noise, whose peaks and crossings were counted as a rate
+  if (vg.every(v => v === vg[0])) return null;
   const span = tg[tg.length - 1] - tg[0];
   if (span < 20) return null;
+  if (!(span <= MAX_SPAN_S)) return null; // REPORT #2: one huge interval, see MAX_SPAN_S
   const grid = arange(tg[0], tg[tg.length - 1], 1 / FS);
   const x = interp(grid, tg, vg), gm = mean(grid), sc = Math.max(span, 1);
   const A = Array.from(grid, g => { const tt = (g - gm) / sc; return [1, tt, tt * tt]; });

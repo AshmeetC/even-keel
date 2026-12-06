@@ -1,0 +1,1038 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Even Keel: Range Monogram</title>
+<style>
+@font-face { font-family: "Archivo"; src: url("../../fonts/archivo-var-latin.woff2") format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
+@font-face { font-family: "Inconsolata"; src: url("../../fonts/inconsolata-var-latin.woff2") format("woff2"); font-weight: 200 900; font-stretch: 50% 200%; font-display: swap; }
+@font-face { font-family: "Atkinson Hyperlegible"; src: url("../../fonts/atkinson-hyperlegible-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Atkinson Hyperlegible"; src: url("../../fonts/atkinson-hyperlegible-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+
+:root {
+  --paper: #F2E8D3;
+  --paper-hi: #FBF5E6;
+  --paper-lo: #E6D9BE;
+  --receipt: #FFFCF2;
+  --ink: #0C0A08;
+  --ink-2: #3B3328;
+  --ink-3: #5F5444;
+  --on-ink: #FBF5E6;
+  --on-ink-2: #CFC3AA;
+  --heat-blue: #1F3FE0;
+  --heat-pink: #E0218A;
+  --heat-red: #FF3D2E;
+  --heat-yellow: #FFD21F;
+  --font-display: "Archivo", "Bahnschrift", "Arial Narrow", system-ui, sans-serif;
+  --font-text: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "Inconsolata", "Consolas", ui-monospace, monospace;
+  --gutter: 20px;
+}
+@media (min-width: 1024px) { :root { --gutter: 40px; } }
+
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--paper); color: var(--ink); overflow-x: clip; }
+body {
+  margin: 0;
+  min-height: 100svh;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 1.0625rem/1.45 var(--font-text);
+  -webkit-font-smoothing: antialiased;
+}
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  pointer-events: none;
+  opacity: 0.5;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 0.35  0 0 0 0 0.27  0 0 0 0 0.16  0 0 0 0.55 -0.12'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+h1, h2, h3, p, figure, ul, ol, dl, dd { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+a { color: inherit; }
+svg { display: block; max-width: 100%; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; box-shadow: 0 0 0 6px var(--heat-yellow); }
+
+/* ---------- Top Bar ---------- */
+.bar {
+  height: 58px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 var(--gutter);
+  border-bottom: 3px solid var(--ink);
+  background: var(--paper);
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  flex: none;
+}
+.brand__name {
+  font: 900 1.3rem/1 var(--font-display);
+  font-stretch: 66%;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+.bar__nav {
+  display: flex;
+  align-self: stretch;
+  margin-left: auto;
+}
+.bar__link {
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  text-decoration: none;
+  font: 800 0.875rem/1 var(--font-display);
+  font-stretch: 75%;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  border-left: 2px solid var(--ink);
+}
+@media (min-width: 720px) {
+  .brand__name { font-size: 1.375rem; }
+  .bar__link { padding: 0 18px; font-size: 0.9375rem; }
+}
+.bar__link[aria-current="page"] {
+  background: var(--ink);
+  color: var(--on-ink);
+}
+@media (hover: hover) and (pointer: fine) {
+  .bar__link:not([aria-current="page"]):hover { background: var(--heat-yellow); }
+}
+
+/* ---------- Hero Stage ---------- */
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  padding: 20px var(--gutter) 32px;
+  align-items: center;
+}
+@media (min-width: 1120px) {
+  .hero {
+    grid-template-columns: 600px minmax(0, 1fr);
+    gap: 50px;
+    padding: 24px var(--gutter) 32px;
+    min-height: calc(900px - 58px);
+  }
+}
+
+.hero__glyph-col {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+}
+.glyph-600 {
+  width: min(100%, 600px);
+  aspect-ratio: 1;
+}
+.glyph-600 svg { width: 100%; height: 100%; }
+.glyph-caption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 18px;
+  width: min(100%, 600px);
+  font: 700 0.84rem/1.3 var(--font-mono);
+  color: var(--ink-2);
+  text-transform: uppercase;
+}
+.glyph-caption b { color: var(--ink); }
+.glyph-caption__wide { display: none; }
+.glyph-caption__narrow { display: inline; }
+@media (min-width: 1120px) {
+  .glyph-caption__wide { display: inline; }
+  .glyph-caption__narrow { display: none; }
+}
+
+.hero__copy {
+  display: grid;
+  gap: 18px;
+  align-content: center;
+}
+.hero__title {
+  font: 900 clamp(3.1rem, 1.8rem + 4.8vw, 5.65rem)/0.84 var(--font-display);
+  font-stretch: 62%;
+  text-transform: uppercase;
+  letter-spacing: -0.025em;
+}
+.encode-line {
+  font-size: 1.1875rem;
+  line-height: 1.44;
+  color: var(--ink);
+  max-width: 44ch;
+  padding-top: 12px;
+  border-top: 3px solid var(--ink);
+}
+
+.chamber-key {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px 16px;
+  font: 700 0.875rem/1.35 var(--font-mono);
+}
+@media (min-width: 520px) {
+  .chamber-key { grid-template-columns: repeat(2, minmax(0, 1fr)); font-size: 0.84rem; }
+}
+.chamber-key__item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.swatch {
+  width: 15px;
+  height: 15px;
+  flex: none;
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+
+/* Scale proof strip: 48 px on paper, 48 px on yellow tab, 48 px on dark bar, and 96 px */
+.scales {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px 20px;
+  padding: 16px 20px;
+  background: var(--paper-hi);
+  box-shadow: inset 0 0 0 3px var(--ink);
+}
+.scale-item {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
+.scale-item__label {
+  font: 800 0.76rem/1 var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-3);
+}
+.scale-48 { width: 48px; height: 48px; }
+.scale-96 { width: 96px; height: 96px; }
+.scale-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  background: var(--heat-yellow);
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+.scale-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 14px 6px 6px;
+  background: var(--ink);
+  color: var(--on-ink);
+  font: 800 0.84rem/1.2 var(--font-mono);
+  text-transform: uppercase;
+}
+.scale-pill__mark { width: 48px; height: 48px; flex: none; }
+.scale-pill__meta { display: grid; gap: 2px; }
+.scale-pill__meta span { color: var(--on-ink-2); font-size: 0.74rem; }
+
+/* One loud block of saturated heat color: blue */
+.proof-block {
+  background: var(--heat-blue);
+  color: var(--on-ink);
+  padding: 20px 24px 18px;
+  box-shadow: inset 0 0 0 3px var(--ink), 6px 6px 0 var(--ink);
+  display: grid;
+  gap: 12px;
+}
+.proof-block__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px 22px;
+}
+.proof-block__num {
+  font: 900 clamp(4.25rem, 2.8rem + 4vw, 6.25rem)/0.76 var(--font-display);
+  font-stretch: 62%;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+}
+.proof-block__head {
+  flex: 1 1 200px;
+  display: grid;
+  gap: 4px;
+}
+.proof-block__head strong {
+  font: 900 1.125rem/1.15 var(--font-display);
+  font-stretch: 72%;
+  text-transform: uppercase;
+}
+.proof-block__head span {
+  font: 700 0.875rem/1.35 var(--font-mono);
+  color: var(--on-ink);
+}
+.iv-bar { display: grid; gap: 6px; }
+.iv-bar__track {
+  position: relative;
+  height: 20px;
+  background: var(--ink);
+  box-shadow: inset 0 0 0 2px var(--on-ink);
+}
+.iv-bar__ci { position: absolute; top: 2px; bottom: 2px; background: var(--heat-yellow); }
+.iv-bar__dot {
+  position: absolute;
+  top: 50%;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--on-ink);
+  border: 2.5px solid var(--ink);
+  transform: translate(-50%, -50%);
+}
+.iv-bar__chance {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  width: 3px;
+  background: var(--on-ink);
+  transform: translateX(-50%);
+}
+.iv-bar__axis {
+  position: relative;
+  height: 15px;
+  font: 800 0.78rem/1 var(--font-mono);
+  text-transform: uppercase;
+  color: var(--on-ink);
+}
+.iv-bar__axis span { position: absolute; top: 2px; white-space: nowrap; }
+.iv-bar__axis .t-0 { left: 0; }
+.iv-bar__axis .t-ch { transform: translateX(-25%); }
+.iv-bar__axis .t-1 { right: 0; }
+.proof-block__exact {
+  font: 700 0.875rem/1.4 var(--font-mono);
+  padding-top: 10px;
+  border-top: 2px solid var(--on-ink);
+}
+.caveat {
+  font: 600 0.875rem/1.45 var(--font-mono);
+  color: var(--ink-2);
+  max-width: 54ch;
+}
+
+/* ---------- Perturbation Proof Section ---------- */
+.section {
+  border-top: 3px solid var(--ink);
+  padding: 36px var(--gutter) 52px;
+  display: grid;
+  gap: 24px;
+}
+.section__head {
+  display: grid;
+  gap: 10px;
+}
+@media (min-width: 1024px) {
+  .section__head {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    gap: 40px;
+    align-items: end;
+  }
+}
+.section__title {
+  font: 900 clamp(2.25rem, 1.4rem + 3vw, 3.75rem)/0.88 var(--font-display);
+  font-stretch: 64%;
+  text-transform: uppercase;
+  letter-spacing: -0.02em;
+}
+.section__lede {
+  font-size: 1.0625rem;
+  color: var(--ink-2);
+  max-width: 54ch;
+}
+
+.compare {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  border-top: 3px solid var(--ink);
+  border-bottom: 3px solid var(--ink);
+}
+@media (min-width: 720px) {
+  .compare { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1120px) {
+  .compare { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+.specimen {
+  padding: 20px 18px 22px;
+  display: grid;
+  gap: 14px;
+  align-content: start;
+  border-bottom: 2px solid var(--ink);
+}
+.specimen:last-child { border-bottom: 0; }
+@media (min-width: 720px) {
+  .specimen { border-right: 3px solid var(--ink); border-bottom: 3px solid var(--ink); }
+  .specimen:nth-child(2n) { border-right: 0; }
+  .specimen:nth-last-child(-n+2) { border-bottom: 0; }
+}
+@media (min-width: 1120px) {
+  .specimen { border-right: 3px solid var(--ink); border-bottom: 0; }
+  .specimen:nth-child(2n) { border-right: 3px solid var(--ink); }
+  .specimen:last-child { border-right: 0; }
+}
+.specimen--actual { background: var(--paper-hi); }
+.specimen__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.specimen__name {
+  font: 900 1.25rem/1 var(--font-display);
+  font-stretch: 70%;
+  text-transform: uppercase;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 0 8px;
+  font: 800 0.75rem/1 var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background: var(--ink);
+  color: var(--on-ink);
+}
+.chip--sim {
+  background: repeating-linear-gradient(135deg, transparent 0 5px, rgba(12, 10, 8, 0.16) 5px 6.5px), var(--heat-yellow);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+.specimen__visuals {
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+}
+.specimen__big {
+  flex: 1 1 auto;
+  max-width: 224px;
+  aspect-ratio: 1;
+}
+.specimen__big svg { width: 100%; height: 100%; }
+.specimen__mini {
+  flex: none;
+  display: grid;
+  gap: 6px;
+  justify-items: center;
+}
+.specimen__mini-box { width: 48px; height: 48px; }
+.specimen__mini-box svg { width: 48px; height: 48px; }
+.specimen__mini span {
+  font: 800 0.72rem/1 var(--font-mono);
+  color: var(--ink-3);
+  text-transform: uppercase;
+}
+.specimen__delta {
+  font: 700 0.875rem/1.35 var(--font-mono);
+  color: var(--ink);
+}
+.specimen__stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 10px;
+  padding-top: 10px;
+  border-top: 2px dotted var(--ink-3);
+  font: 600 0.8125rem/1.3 var(--font-mono);
+  color: var(--ink-2);
+}
+.specimen__stats b { color: var(--ink); font-weight: 800; }
+
+.boot { padding: 48px var(--gutter); font: 700 1rem/1.4 var(--font-mono); }
+</style>
+</head>
+<body>
+<header class="bar">
+  <a class="brand" href="../../#/lab">
+    <svg width="26" height="26" viewBox="0 0 30 30" aria-hidden="true">
+      <rect width="30" height="30" fill="#0C0A08"/>
+      <rect x="6" y="10" width="18" height="3" fill="#FBF5E6"/>
+      <path d="M7 18 Q15 24 23 18" fill="none" stroke="#FF3D2E" stroke-width="3.2" stroke-linecap="square"/>
+    </svg>
+    <span class="brand__name">Even Keel</span>
+  </a>
+  <nav class="bar__nav" aria-label="Signature prototypes">
+    <a class="bar__link" href="seal.html">Seal</a>
+    <a class="bar__link" href="barcode.html">Barcode</a>
+    <a class="bar__link" href="glyph.html" aria-current="page">Glyph</a>
+  </nav>
+</header>
+
+<main id="app">
+  <p class="boot">Loading wearer data…</p>
+</main>
+
+<script type="module">
+const NS = "http://www.w3.org/2000/svg";
+const ok = v => v !== null && v !== undefined && !Number.isNaN(v);
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+
+function el(tag, attrs = {}, ...kids) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v === null || v === undefined || v === false) continue;
+    if (k === "class") n.className = v;
+    else if (k === "style" && typeof v === "object") Object.assign(n.style, v);
+    else n.setAttribute(k, String(v));
+  }
+  for (const kid of kids.flat()) {
+    if (kid === null || kid === undefined || kid === false) continue;
+    n.append(typeof kid === "string" || typeof kid === "number" ? document.createTextNode(String(kid)) : kid);
+  }
+  return n;
+}
+
+function svgEl(tag, attrs = {}, ...kids) {
+  const n = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v === null || v === undefined || v === false) continue;
+    n.setAttribute(k, String(v));
+  }
+  for (const kid of kids.flat()) {
+    if (kid === null || kid === undefined || kid === false) continue;
+    n.append(typeof kid === "string" || typeof kid === "number" ? document.createTextNode(String(kid)) : kid);
+  }
+  return n;
+}
+
+function median(xs) {
+  const a = xs.filter(ok).slice().sort((x, y) => x - y);
+  if (!a.length) return null;
+  const m = Math.floor(a.length / 2);
+  return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2;
+}
+
+function quantile(xs, p) {
+  const a = xs.filter(ok).slice().sort((x, y) => x - y);
+  if (!a.length) return null;
+  const idx = (a.length - 1) * p;
+  const lo = Math.floor(idx), hi = Math.ceil(idx);
+  return lo === hi ? a[lo] : a[lo] + (a[hi] - a[lo]) * (idx - lo);
+}
+
+function localYmd(ms) {
+  const d = new Date(ms);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+/* Unified deterministic FNV-1a checksum identical across Seal, Barcode and Glyph */
+function signatureCode(state) {
+  let h = 2166136261;
+  const mix = s => {
+    for (let i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+  };
+  for (const row of state.hr_grid?.bpm || []) {
+    for (const v of row) mix(ok(v) ? v.toFixed(1) : "_");
+  }
+  for (const n of state.nights || []) {
+    mix(`${ok(n.resting_hr) ? n.resting_hr.toFixed(1) : "_"}:${ok(n.resting_hrv) ? n.resting_hrv.toFixed(0) : "_"}:${ok(n.sleep_score) ? n.sleep_score.toFixed(0) : "_"}:${ok(n.hours_asleep) ? n.hours_asleep.toFixed(2) : "_"}:${ok(n.bedtime_h) ? n.bedtime_h.toFixed(2) : "_"}`);
+  }
+  const r = state.readings || {};
+  const br = (r.breath || []).filter((v, i) => r.asleep?.[i] && ok(v));
+  const flags = (r.arousal_flag || []).reduce((a, b) => a + (b ? 1 : 0), 0) + (r.rhythm_flag || []).reduce((a, b) => a + (b ? 1 : 0), 0);
+  mix(`${(r.hr || []).length}:${ok(median(br)) ? median(br).toFixed(2) : "_"}:${flags}`);
+  return "EK-" + ((h >>> 0).toString(16).toUpperCase().padStart(8, "0")).slice(0, 6);
+}
+
+const BASE_PARAMS = {
+  resting_hr: { group_mean: 51.75057962962962, k0: 3.0, pooled: 3.135127885916399, q: 1.2948534797879259 },
+  resting_hrv: { group_mean: 66.10997592592591, k0: 3.0, pooled: 18.063062186851987, q: 1.2242535372448744 },
+  sleep_score: { group_mean: 82.79629629629629, k0: 1e9, pooled: 7.1250566805510624, q: 1.0457656416314391 },
+};
+function computeUsualRange(nights) {
+  const out = {};
+  for (const [k, p] of Object.entries(BASE_PARAMS)) {
+    const ys = nights.map(n => n[k]).filter(ok);
+    const n = ys.length;
+    const mean = n ? ys.reduce((a, b) => a + b, 0) / n : p.group_mean;
+    let v = p.pooled ** 2;
+    if (n >= 2) v = ys.reduce((a, y) => a + (y - mean) ** 2, 0) / (n - 1);
+    const km = Math.max(n - 1, 0);
+    const s = Math.sqrt((p.k0 * p.pooled ** 2 + km * v) / (p.k0 + km));
+    out[k] = { value: mean, lo80: mean - p.q * s, hi80: mean + p.q * s };
+  }
+  return out;
+}
+
+/* Identical deterministic perturbations across all three prototypes */
+function makePerturbations(state) {
+  const clone = s => JSON.parse(JSON.stringify(s));
+  const shiftRow = (row, deltaH) => {
+    const out = new Array(24).fill(null);
+    for (let h = 0; h < 24; h++) out[(h + deltaH + 240) % 24] = row[h];
+    return out;
+  };
+
+  // Perturbed A: Early riser
+  const pA = clone(state);
+  pA.hr_grid.bpm = pA.hr_grid.bpm.map(row => shiftRow(row, -6).map((v, h) => ok(v) ? Math.max(41, +(v - 5 + (h >= 10 && h <= 18 ? 3.5 : 0)).toFixed(1)) : null));
+  pA.nights = pA.nights.map(n => ({
+    ...n,
+    bedtime_h: n.bedtime_h - 6.0,
+    hours_asleep: Math.min(8.8, +(n.hours_asleep + 1.35).toFixed(2)),
+    resting_hr: +(n.resting_hr - 4.4).toFixed(2),
+    resting_hrv: +(n.resting_hrv + 21).toFixed(1),
+    sleep_score: Math.min(98, +(n.sleep_score + 11).toFixed(1)),
+    night_breath_band: +(n.night_breath_band - 1.2).toFixed(2),
+  }));
+  pA.usual_range = computeUsualRange(pA.nights);
+  pA.readings.t_ms = pA.readings.t_ms.map(t => t - 6 * 3600000);
+  pA.readings.hr = pA.readings.hr.map(v => ok(v) ? Math.max(40, +(v - 5).toFixed(1)) : null);
+  pA.readings.breath = pA.readings.breath.map(v => ok(v) ? Math.max(6, +(v - 1.5).toFixed(2)) : null);
+  let cleared = 0;
+  pA.readings.arousal_flag = pA.readings.arousal_flag.map(f => (f && cleared++ < 4 ? 0 : f));
+
+  // Perturbed B: Higher baseline
+  const pB = clone(state);
+  pB.hr_grid.bpm = pB.hr_grid.bpm.map(row => shiftRow(row, 2).map(v => ok(v) ? Math.min(118, +(v + 16.5).toFixed(1)) : null));
+  pB.nights = pB.nights.map(n => ({
+    ...n,
+    bedtime_h: n.bedtime_h + 2.0,
+    hours_asleep: Math.max(3.2, +(n.hours_asleep - 0.85).toFixed(2)),
+    resting_hr: +(n.resting_hr + 15.6).toFixed(2),
+    resting_hrv: Math.max(32, +(n.resting_hrv - 39).toFixed(1)),
+    sleep_score: Math.max(38, +(n.sleep_score - 17).toFixed(1)),
+    night_breath_band: +(n.night_breath_band + 3.2).toFixed(2),
+  }));
+  pB.usual_range = computeUsualRange(pB.nights);
+  pB.readings.t_ms = pB.readings.t_ms.map(t => t + 2 * 3600000);
+  pB.readings.hr = pB.readings.hr.map(v => ok(v) ? +(v + 16.5).toFixed(1) : null);
+  pB.readings.breath = pB.readings.breath.map(v => ok(v) ? +(v + 3.2).toFixed(2) : null);
+  for (const idx of [140, 412, 825, 1190, 1740, 2190]) {
+    if (idx < pB.readings.arousal_flag.length) pB.readings.arousal_flag[idx] = 1;
+  }
+
+  // Perturbed C: Flat & fragmented
+  const pC = clone(state);
+  const grandMed = median(pC.hr_grid.bpm.flat().filter(ok)) || 64;
+  const droppedDates = new Set([pC.hr_grid.days[2], pC.hr_grid.days[5], pC.hr_grid.days[8]].filter(Boolean));
+  pC.hr_grid.bpm = pC.hr_grid.bpm.map((row, rIdx) => {
+    if (rIdx === 2 || rIdx === 5 || rIdx === 8) return new Array(24).fill(null);
+    return shiftRow(row, -3).map(v => ok(v) ? +(grandMed + 5 + (v - grandMed) * 0.38).toFixed(1) : null);
+  });
+  pC.nights = pC.nights.filter(n => !droppedDates.has(n.date)).map(n => ({
+    ...n,
+    bedtime_h: n.bedtime_h - 3.0,
+    hours_asleep: +(4.5 + (n.hours_asleep - 5.5) * 0.35).toFixed(2),
+    resting_hr: +(n.resting_hr + 6.8).toFixed(2),
+    resting_hrv: +(74 + (n.resting_hrv - 97) * 0.35).toFixed(1),
+    sleep_score: +(60 + (n.sleep_score - 74) * 0.4).toFixed(1),
+    night_breath_band: +(n.night_breath_band - 1.6).toFixed(2),
+  }));
+  pC.usual_range = computeUsualRange(pC.nights);
+  const keepIdx = [];
+  for (let i = 0; i < pC.readings.t_ms.length; i++) {
+    const t = pC.readings.t_ms[i] - 3 * 3600000;
+    if (!droppedDates.has(localYmd(t))) keepIdx.push(i);
+  }
+  for (const k of Object.keys(pC.readings)) {
+    pC.readings[k] = keepIdx.map(i => pC.readings[k][i]);
+  }
+  pC.readings.t_ms = pC.readings.t_ms.map(t => t - 3 * 3600000);
+  pC.readings.hr = pC.readings.hr.map(v => ok(v) ? +(grandMed + 5 + (v - grandMed) * 0.38).toFixed(1) : null);
+  pC.readings.breath = pC.readings.breath.map(v => ok(v) ? Math.max(6, +(v - 1.9).toFixed(2)) : null);
+
+  return [
+    { key: "actual", name: "Wearer", perturbed: false, delta: "Actual band snapshot", state },
+    { key: "early", name: "Early riser", perturbed: true, delta: "−6 h shift, −5 bpm, +21 ms HRV", state: pA },
+    { key: "high", name: "Higher baseline", perturbed: true, delta: "+16.5 bpm, −39 ms HRV, +3.2 br/m", state: pB },
+    { key: "flat", name: "Flat & fragmented", perturbed: true, delta: "38% HR swing, 3 days off, short nights", state: pC },
+  ];
+}
+
+/* =====================================================================================
+   PROTOTYPE 3: glyphMark(state, { uid })
+   Bold Swiss geometric monogram on a 120x120 armature. Min feature >= 5 units
+   (2 px at 48 px, 25 px at 600 px). Pure flat color blocks, zero hairlines.
+   ===================================================================================== */
+export function glyphMark(state, { uid = "g0" } = {}) {
+  const g = state.hr_grid || { days: [], bpm: [] };
+  const nights = state.nights || [];
+  const r = state.readings || {};
+  const u = state.usual_range || computeUsualRange(nights);
+
+  const hrMeds = [];
+  for (let h = 0; h < 24; h++) {
+    const vals = [];
+    for (const row of g.bpm || []) if (ok(row[h])) vals.push(row[h]);
+    hrMeds.push(median(vals));
+  }
+  const validHr = hrMeds.filter(ok);
+  if (validHr.length < 3) return null;
+  const hrMax = Math.max(...validHr);
+  const swing = (quantile(validHr, 0.9) - quantile(validHr, 0.1)) || 12;
+
+  let sumSin = 0, sumCos = 0;
+  for (let h = 0; h < 24; h++) {
+    if (!ok(hrMeds[h])) continue;
+    const w = Math.pow(Math.max(0, hrMax - hrMeds[h]), 2);
+    const a = ((h + 0.5) / 24) * Math.PI * 2;
+    sumSin += w * Math.sin(a);
+    sumCos += w * Math.cos(a);
+  }
+  const troughH = ((Math.atan2(sumSin, sumCos) / (Math.PI * 2)) * 24 + 24) % 24;
+
+  const phaseNorm = clamp(troughH / 14, 0, 1);
+  const xSplit = Math.round(38 + phaseNorm * 44);
+  const swingNorm = clamp((swing - 7) / 22, 0, 1);
+  const ySplit = Math.round(42 + swingNorm * 34);
+
+  const rhr = u.resting_hr || { value: 52, lo80: 48, hi80: 56 };
+  const hrv = u.resting_hrv || { value: 75, lo80: 55, hi80: 95 };
+  const slp = u.sleep_score || { value: 75, lo80: 66, hi80: 84 };
+
+  const asleepBr = [];
+  let asleepN = 0, flags = 0;
+  const totalR = (r.hr || []).length;
+  for (let i = 0; i < totalR; i++) {
+    if (r.asleep?.[i]) {
+      asleepN++;
+      if (ok(r.breath?.[i])) asleepBr.push(r.breath[i]);
+    }
+    if (r.arousal_flag?.[i] || r.rhythm_flag?.[i]) flags++;
+  }
+  const breathMed = median(asleepBr) ?? 12.0;
+  const bedtimeMed = median(nights.map(n => n.bedtime_h));
+  const code = signatureCode(state);
+
+  const S = 120, PAD = 5;
+  const svg = svgEl("svg", { viewBox: `0 0 ${S} ${S}`, role: "img" });
+  const defs = svgEl("defs");
+
+  const c1 = { x: PAD, y: PAD, w: xSplit - PAD, h: ySplit - PAD };
+  const c2 = { x: xSplit, y: PAD, w: S - PAD - xSplit, h: ySplit - PAD };
+  const c3 = { x: PAD, y: ySplit, w: xSplit - PAD, h: S - PAD - ySplit };
+  const c4 = { x: xSplit, y: ySplit, w: S - PAD - xSplit, h: S - PAD - ySplit };
+
+  [c1, c2, c3, c4].forEach((c, idx) => {
+    defs.append(svgEl("clipPath", { id: `${uid}-c${idx + 1}` },
+      svgEl("rect", { x: c.x, y: c.y, width: c.w, height: c.h })
+    ));
+  });
+  svg.append(defs);
+
+  svg.append(svgEl("rect", { x: 0, y: 0, width: S, height: S, fill: "#0C0A08" }));
+
+  // ---------- CHAMBER 1 (Top-Left, Blue #1F3FE0): Resting HR Usual Range ----------
+  const g1 = svgEl("g", { "clip-path": `url(#${uid}-c1)` });
+  g1.append(svgEl("rect", { x: c1.x, y: c1.y, width: c1.w, height: c1.h, fill: "#1F3FE0" }));
+  const diag1 = Math.hypot(c1.w, c1.h);
+  const rhrNorm = clamp((rhr.value - 38) / 34, 0.08, 0.96);
+  const rhrSpread = clamp((rhr.hi80 - rhr.lo80) / 14, 0.25, 0.9);
+  const rMid = diag1 * (0.34 + rhrNorm * 0.56);
+  const ringW = Math.max(9, diag1 * (0.14 + rhrSpread * 0.16));
+  const rOut = rMid + ringW / 2;
+  const rIn = Math.max(8, rMid - ringW / 2);
+  g1.append(
+    svgEl("circle", { cx: PAD, cy: PAD, r: rOut.toFixed(1), fill: "#0C0A08" }),
+    svgEl("circle", { cx: PAD, cy: PAD, r: rIn.toFixed(1), fill: "#1F3FE0" })
+  );
+  if (rhr.value >= 56) {
+    g1.append(svgEl("circle", { cx: PAD, cy: PAD, r: Math.max(8, rIn * 0.48).toFixed(1), fill: "#0C0A08" }));
+  } else if (rhr.value <= 45) {
+    g1.append(svgEl("circle", { cx: PAD, cy: PAD, r: Math.max(8, rIn * 0.42).toFixed(1), fill: "#FBF5E6" }));
+  }
+  svg.append(g1);
+
+  // ---------- CHAMBER 2 (Top-Right, Pink #E0218A): HRV Usual Range ----------
+  const g2 = svgEl("g", { "clip-path": `url(#${uid}-c2)` });
+  g2.append(svgEl("rect", { x: c2.x, y: c2.y, width: c2.w, height: c2.h, fill: "#E0218A" }));
+  const hrvNorm = clamp((hrv.value - 35) / 95, 0.05, 0.98);
+  const cutFrac = 0.86 - hrvNorm * 0.52;
+  const wA = c2.w * cutFrac, hA = c2.h * cutFrac;
+  g2.append(svgEl("polygon", {
+    points: `${c2.x + c2.w},${c2.y} ${c2.x + c2.w - wA},${c2.y} ${c2.x + c2.w},${c2.y + hA}`,
+    fill: "#0C0A08"
+  }));
+  const hrvSpread = clamp((hrv.hi80 - hrv.lo80) / 48, 0.25, 0.92);
+  const wB = c2.w * (0.26 + hrvSpread * 0.36);
+  const hB = c2.h * (0.26 + hrvSpread * 0.36);
+  g2.append(svgEl("polygon", {
+    points: `${c2.x},${c2.y + c2.h} ${c2.x + wB},${c2.y + c2.h} ${c2.x},${c2.y + c2.h - hB}`,
+    fill: "#0C0A08"
+  }));
+  if (hrv.value >= 95) {
+    g2.append(svgEl("line", {
+      x1: (c2.x + 2).toFixed(1), y1: (c2.y + 2).toFixed(1),
+      x2: (c2.x + c2.w - 2).toFixed(1), y2: (c2.y + c2.h - 2).toFixed(1),
+      stroke: "#FBF5E6", "stroke-width": "6"
+    }));
+  }
+  svg.append(g2);
+
+  // ---------- CHAMBER 3 (Bottom-Left, Yellow #FFD21F): Sleep Score Usual Range ----------
+  const g3 = svgEl("g", { "clip-path": `url(#${uid}-c3)` });
+  g3.append(svgEl("rect", { x: c3.x, y: c3.y, width: c3.w, height: c3.h, fill: "#FFD21F" }));
+  const loFrac = clamp((slp.lo80 - 30) / 70, 0.08, 0.92);
+  const hiFrac = clamp((slp.hi80 - 30) / 70, 0.14, 0.98);
+  const step1H = Math.max(7, c3.h * (1 - hiFrac));
+  const step2H = Math.max(12, c3.h * (1 - loFrac));
+  const midX3 = c3.x + c3.w * 0.52;
+  g3.append(svgEl("path", {
+    d: `M${c3.x} ${c3.y + c3.h} L${c3.x} ${(c3.y + c3.h - step2H).toFixed(1)} L${midX3.toFixed(1)} ${(c3.y + c3.h - step2H).toFixed(1)} L${midX3.toFixed(1)} ${(c3.y + c3.h - step1H).toFixed(1)} L${c3.x + c3.w} ${(c3.y + c3.h - step1H).toFixed(1)} L${c3.x + c3.w} ${c3.y + c3.h} Z`,
+    fill: "#0C0A08"
+  }));
+  if (slp.value >= 80) {
+    const skyH = c3.h - step2H;
+    const rad = clamp(Math.min(c3.w * 0.24, skyH * 0.32), 5.5, 9);
+    const cx3 = c3.x + Math.min(c3.w * 0.34, c3.w - rad - 13);
+    const cy3 = c3.y + Math.max(rad + 5, skyH * 0.5);
+    g3.append(svgEl("circle", { cx: cx3.toFixed(1), cy: cy3.toFixed(1), r: rad.toFixed(1), fill: "#0C0A08" }));
+  }
+  svg.append(g3);
+
+  // ---------- CHAMBER 4 (Bottom-Right, Bone Paper #FBF5E6): Breath Rate & Readings ----------
+  const g4 = svgEl("g", { "clip-path": `url(#${uid}-c4)` });
+  g4.append(svgEl("rect", { x: c4.x, y: c4.y, width: c4.w, height: c4.h, fill: "#FBF5E6" }));
+  const barCount = breathMed < 11.0 ? 2 : breathMed <= 13.0 ? 3 : 4;
+  const hasRedFlag = flags >= 10;
+  const pad4 = 6;
+  const usableH = c4.h - pad4 * 2;
+  const maxStackGap = 11;
+  const rawBarH = (usableH - 5 * (barCount - 1)) / barCount;
+  const barH = clamp(rawBarH * 0.72, 5.5, 10.5);
+  const naturalGap = barCount > 1 ? (usableH - barH * barCount) / (barCount - 1) : 0;
+  const gap4 = barCount > 1 ? Math.min(maxStackGap, Math.max(5, naturalGap)) : 0;
+  const stackH = barCount * barH + Math.max(0, barCount - 1) * gap4;
+  // Vertically center the bar stack inside Chamber 4 so 2-bar wearers stay balanced and crisp
+  const startY4 = c4.y + pad4 + Math.max(0, (usableH - stackH) / 2);
+  const asleepRatio = totalR ? asleepN / totalR : 0.65;
+  const fullW = c4.w - pad4 * 2;
+  const sq = hasRedFlag ? clamp(Math.min(c4.w, c4.h) * 0.28, 9, 13) : 0;
+
+  for (let i = 0; i < barCount; i++) {
+    const by = startY4 + i * (barH + gap4);
+    let bw = i === barCount - 1 ? fullW * clamp(asleepRatio + 0.14, 0.45, 0.92) : fullW;
+    if (hasRedFlag && i === barCount - 1) bw = Math.min(bw, fullW - sq - 4);
+    g4.append(svgEl("rect", {
+      x: (c4.x + pad4).toFixed(1), y: by.toFixed(1),
+      width: Math.max(8, bw).toFixed(1), height: barH.toFixed(1),
+      fill: "#0C0A08"
+    }));
+  }
+  if (hasRedFlag) {
+    g4.append(svgEl("rect", {
+      x: (c4.x + c4.w - sq - pad4 + 1).toFixed(1), y: (c4.y + c4.h - sq - pad4 + 1).toFixed(1),
+      width: sq.toFixed(1), height: sq.toFixed(1),
+      fill: "#FF3D2E"
+    }));
+  }
+  svg.append(g4);
+
+  // ---------- Armature Cross-Beams & Keystone Pivot ----------
+  svg.append(
+    svgEl("rect", { x: xSplit - 2.5, y: 0, width: "5", height: S, fill: "#0C0A08" }),
+    svgEl("rect", { x: 0, y: ySplit - 2.5, width: S, height: "5", fill: "#0C0A08" }),
+    svgEl("rect", { x: 2.5, y: 2.5, width: S - 5, height: S - 5, fill: "none", stroke: "#0C0A08", "stroke-width": "5" })
+  );
+
+  const ks = 18;
+  const bedDeg = ok(bedtimeMed) ? Math.round((((bedtimeMed % 24) + 24) % 24) / 24 * 180) : 0;
+  svg.append(
+    svgEl("rect", { x: xSplit - ks / 2, y: ySplit - ks / 2, width: ks, height: ks, fill: "#0C0A08" }),
+    svgEl("rect", {
+      x: xSplit - 6, y: ySplit - 2.5, width: "12", height: "5",
+      fill: "#FBF5E6",
+      transform: `rotate(${bedDeg} ${xSplit} ${ySplit})`
+    })
+  );
+
+  svg.setAttribute("aria-label",
+    `Range monogram ${code}: cross-beams at ${xSplit}% / ${ySplit}% from 24-hour heart rate, blue chamber for resting HR ${rhr.value.toFixed(1)} bpm (${rhr.lo80.toFixed(1)} to ${rhr.hi80.toFixed(1)}), pink chamber for HRV ${Math.round(hrv.value)} ms (${Math.round(hrv.lo80)} to ${Math.round(hrv.hi80)}), yellow chamber for sleep score ${Math.round(slp.value)} (${Math.round(slp.lo80)} to ${Math.round(slp.hi80)}), and ${barCount} paper bars for ${breathMed.toFixed(1)} sleeping breaths per minute.`
+  );
+
+  return {
+    el: svg,
+    code,
+    xSplit,
+    ySplit,
+    troughH,
+    swing,
+    rhr,
+    hrv,
+    slp,
+    breathMed,
+    barCount,
+    flags,
+  };
+}
+
+function fmtHour(h) {
+  const x = ((Math.round(h) % 24) + 24) % 24;
+  return x === 0 ? "12 AM" : x === 12 ? "noon" : x < 12 ? `${x} AM` : `${x - 12} PM`;
+}
+
+function parseFingerprint(evidence) {
+  const list = evidence?.completed_negative_results || [];
+  const rec = list.find(x => /fingerprint/i.test(x.name || ""));
+  const text = rec ? String(rec.result || "") : "";
+  const mTop = text.match(/top-1\s+(\d+\.\d+)\s*\[(\d+\.\d+),\s*(\d+\.\d+)\]/);
+  const mCh = text.match(/chance\s+(\d+\.\d+)/);
+  const mN = text.match(/(\d+)\s+people/);
+  const mP = text.match(/p\s+(\d+\.\d+)/);
+  return {
+    text,
+    top1: mTop ? Number(mTop[1]) : null,
+    lo: mTop ? Number(mTop[2]) : null,
+    hi: mTop ? Number(mTop[3]) : null,
+    chance: mCh ? Number(mCh[1]) : null,
+    people: mN ? Number(mN[1]) : null,
+    p: mP ? mP[1] : null,
+  };
+}
+
+async function main() {
+  const app = document.getElementById("app");
+  const [stateRes, evRes] = await Promise.all([fetch("/data/state.json"), fetch("/data/evidence.json")]);
+  if (!stateRes.ok || !evRes.ok) {
+    app.replaceChildren(el("p", { class: "boot" }, "Could not load /data/state.json or /data/evidence.json."));
+    return;
+  }
+  const [state, evidence] = await Promise.all([stateRes.json(), evRes.json()]);
+  const fp = parseFingerprint(evidence);
+  const variants = makePerturbations(state);
+
+  const hero600 = glyphMark(state, { uid: "h600" });
+  const hero96 = glyphMark(state, { uid: "h96" });
+  const hero48 = glyphMark(state, { uid: "h48" });
+  const heroTab = glyphMark(state, { uid: "htab" });
+  const heroPill = glyphMark(state, { uid: "hpill" });
+
+  const proofBlock = fp.top1 !== null ? el("div", { class: "proof-block" },
+    el("div", { class: "proof-block__top" },
+      el("span", { class: "proof-block__num" }, fp.top1.toFixed(2)),
+      el("div", { class: "proof-block__head" },
+        el("strong", {}, `Top-1 accuracy (${fp.people}\u00A0people)`),
+        el("span", {}, `95% interval ${fp.lo.toFixed(2)} to ${fp.hi.toFixed(2)}, chance ${fp.chance} (1 in ${Math.round(1 / fp.chance)}), p\u00A0${fp.p}`)
+      )
+    ),
+    el("div", { class: "iv-bar", role: "img", "aria-label": `Top-1 accuracy ${fp.top1.toFixed(2)}, 95% interval ${fp.lo.toFixed(2)} to ${fp.hi.toFixed(2)}, versus chance ${fp.chance}.` },
+      el("div", { class: "iv-bar__track" },
+        el("span", { class: "iv-bar__chance", style: { left: `${fp.chance * 100}%` } }),
+        el("span", { class: "iv-bar__ci", style: { left: `${fp.lo * 100}%`, width: `${(fp.hi - fp.lo) * 100}%` } }),
+        el("span", { class: "iv-bar__dot", style: { left: `${fp.top1 * 100}%` } })
+      ),
+      el("div", { class: "iv-bar__axis" },
+        el("span", { class: "t-0" }, "0"),
+        el("span", { class: "t-ch", style: { left: `${fp.chance * 100}%` } }, `Chance ${fp.chance}`),
+        el("span", { class: "t-1" }, "1.0")
+      )
+    ),
+    el("p", { class: "proof-block__exact" },
+      "Confirmed on the reserved half: one night of physiology matched to the right person from their other nights."
+    )
+  ) : null;
+
+  const hero = el("section", { class: "hero" },
+    el("div", { class: "hero__glyph-col" },
+      el("div", { class: "glyph-600" }, hero600.el),
+      el("div", { class: "glyph-caption" },
+        el("span", {},
+          el("span", { class: "glyph-caption__wide" }, "600 px specimen "),
+          el("span", { class: "glyph-caption__narrow" }, "Actual wearer "),
+          el("b", {}, hero600.code)
+        ),
+        el("span", {}, "Spine ", el("b", {}, fmtHour(hero600.troughH)), ", ", el("b", {}, `${hero600.swing.toFixed(0)}\u00A0bpm`), " swing")
+      )
+    ),
+    el("div", { class: "hero__copy" },
+      el("h1", { class: "hero__title" }, "Range Monogram"),
+      el("p", { class: "encode-line" },
+        "The cross-beams shift with your 24-hour heart-rate cycle, the blue, pink, and yellow chambers cut your usual ranges for resting heart rate, HRV, and sleep score, and the paper bars count sleeping breaths per minute from your readings."
+      ),
+      el("div", { class: "chamber-key" },
+        el("span", { class: "chamber-key__item" }, el("i", { class: "swatch", style: { background: "var(--heat-blue)" } }), `Resting HR ${hero600.rhr.lo80.toFixed(1)}–${hero600.rhr.hi80.toFixed(1)}\u00A0bpm`),
+        el("span", { class: "chamber-key__item" }, el("i", { class: "swatch", style: { background: "var(--heat-pink)" } }), `HRV ${Math.round(hero600.hrv.lo80)}–${Math.round(hero600.hrv.hi80)}\u00A0ms`),
+        el("span", { class: "chamber-key__item" }, el("i", { class: "swatch", style: { background: "var(--heat-yellow)" } }), `Sleep score ${Math.round(hero600.slp.lo80)}–${Math.round(hero600.slp.hi80)}`),
+        el("span", { class: "chamber-key__item" }, el("i", { class: "swatch", style: { background: "var(--paper-hi)" } }), `${hero600.barCount} bars (${hero600.breathMed.toFixed(1)}\u00A0br/m)`)
+      ),
+      el("div", { class: "scales", "aria-label": "Monogram shown at 48 pixels on paper, on yellow, inside a dark bar, and at 96 pixels" },
+        el("div", { class: "scale-item" },
+          el("div", { class: "scale-48" }, hero48.el),
+          el("span", { class: "scale-item__label" }, "48 px")
+        ),
+        el("div", { class: "scale-item" },
+          el("div", { class: "scale-tab" }, el("div", { class: "scale-48" }, heroTab.el)),
+          el("span", { class: "scale-item__label" }, "48 px tab")
+        ),
+        el("div", { class: "scale-item" },
+          el("div", { class: "scale-pill" },
+            el("div", { class: "scale-pill__mark" }, heroPill.el),
+            el("div", { class: "scale-pill__meta" },
+              el("b", {}, hero600.code),
+              el("span", {}, "48 px bar")
+            )
+          ),
+          el("span", { class: "scale-item__label" }, "Dark bar")
+        ),
+        el("div", { class: "scale-item" },
+          el("div", { class: "scale-96" }, hero96.el),
+          el("span", { class: "scale-item__label" }, "96 px")
+        )
+      ),
+      proofBlock,
+      el("p", { class: "caveat" },
+        "That result comes from the reserved research half, not from this band. The monogram draws your own numbers. It is not an identity check or medical advice."
+      )
+    )
+  );
+
+  const compare = el("div", { class: "compare" }, variants.map((v, i) => {
+    const big = glyphMark(v.state, { uid: `cb${i}` });
+    const mini = glyphMark(v.state, { uid: `cm${i}` });
+    return el("article", { class: `specimen${v.perturbed ? "" : " specimen--actual"}` },
+      el("div", { class: "specimen__top" },
+        el("h3", { class: "specimen__name" }, v.name),
+        el("span", { class: `chip${v.perturbed ? " chip--sim" : ""}` }, v.perturbed ? "PERTURBED" : "ACTUAL")
+      ),
+      el("div", { class: "specimen__visuals" },
+        el("div", { class: "specimen__big" }, big.el),
+        el("div", { class: "specimen__mini" },
+          el("div", { class: "specimen__mini-box" }, mini.el),
+          el("span", {}, "48 px")
+        )
+      ),
+      el("p", { class: "specimen__delta" }, v.delta),
+      el("dl", { class: "specimen__stats" },
+        el("div", {}, el("dt", {}, "RHR range"), el("dd", {}, el("b", {}, `${big.rhr.lo80.toFixed(0)}–${big.rhr.hi80.toFixed(0)}\u00A0bpm`))),
+        el("div", {}, el("dt", {}, "HRV range"), el("dd", {}, el("b", {}, `${Math.round(big.hrv.lo80)}–${Math.round(big.hrv.hi80)}\u00A0ms`))),
+        el("div", {}, el("dt", {}, "Sleep / Breath"), el("dd", {}, el("b", {}, `${Math.round(big.slp.value)} / ${big.breathMed.toFixed(1)}`))),
+        el("div", {}, el("dt", {}, "Code"), el("dd", {}, el("b", {}, big.code)))
+      )
+    );
+  }));
+
+  const compareSection = el("section", { class: "section" },
+    el("div", { class: "section__head" },
+      el("h2", { class: "section__title" }, "Distinct at 600 px and 48 px"),
+      el("p", { class: "section__lede" },
+        "No stroke is thinner than 5 units on the 120-unit grid. Shift the sleep trough and the vertical spine leaps across the square; shift resting HR, HRV, or sleep score and the four chambers reshape completely."
+      )
+    ),
+    compare
+  );
+
+  app.replaceChildren(hero, compareSection);
+}
+
+main();
+</script>
+</body>
+</html>
