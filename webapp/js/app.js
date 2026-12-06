@@ -67,13 +67,12 @@ function renderSync() {
   if (!data.state) return;
   const f = freshness();
   const kids = [h("div", { class: "syncbox__when" },
-    h("b", {}, f.lastMs ? `Last reading ${f.ago}` : "No readings yet"),
+    h("b", {}, f.lastMs ? [h("span", {}, "Last reading "), h("span", {}, f.ago)] : "No readings yet"),
     h("span", { class: "syncbox__more" }, f.lastMs ? `${fmt.stamp(f.lastMs)}. ` : "", f.built ? `Snapshot built ${f.built}.` : ""))];
   if (api.available) {
     kids.push(h("button", { class: "btn btn--quiet" + (api.busy ? " is-busy" : ""), type: "button", disabled: api.busy, onclick: runSync }, ICON_SYNC(), api.busy ? "Syncing" : "Sync band"));
     if (api.message) kids.push(h("p", { class: "syncbox__more", role: "status" }, api.message));
   }
-  syncbox.dataset.stale = String(f.stale);
   syncbox.replaceChildren(...kids);
 }
 async function runSync() {
@@ -125,7 +124,6 @@ async function render({ keepScroll = false } = {}) {
   main.replaceChildren(root);
   try { cleanup = mod.render(root, ctx) || null; }
   catch (err) { console.error(err); showError("This screen hit a problem", String(err.message || err)); }
-  setTimeout(() => root.classList.add("is-settled"), 3300);      // every one-shot entrance is over: see "Settle" in DESIGN.md
   renderSync();
   if (!firstRender && !keepScroll) {
     window.scrollTo(0, 0);
@@ -133,6 +131,7 @@ async function render({ keepScroll = false } = {}) {
   }
   firstRender = false;
   if (query.receipt && findReceipt(query.receipt)) openSheetRef = openReceipt(query.receipt);
+  if (query.t) setTimeout(() => motion.freezeAt(Number(query.t) || 0), 80);      // #/?t=1200 holds the entrance at 1.2 s
 }
 
 // Receipts are part of the URL, so any open receipt can be linked or screenshotted.

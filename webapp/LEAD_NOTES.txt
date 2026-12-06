@@ -1,12 +1,33 @@
-Things that are not in `DESIGN.md`, or that deserve emphasis:
+DIRECTION: HEAT POSTER: warm bone paper, enormous condensed black type (Archivo at 62-75% width, weight 900, local font), and one loud block of saturated heat color per section, cut square and ruled in 3px ink with visible grain. The hero is the wearer's fortnight as a real thermal relief map: a smooth surface through every hourly median, filled with a blue-to-yellow heat scale, hillshaded, terraced at each 5 bpm, with true contour lines, a coastline around the gaps, and the latest reading set as a 264px numeral beside it. Proof is a literal till receipt (mono type, torn edges, barcode, grade stamp) that lies on the map's empty paper and rises as a sheet when opened.
 
-1. **I edited `tools\shot.py` and added `tools\frame.html`.** For widths under 500 the tool now shows the page inside a frame of the true width. Shooting my server with a different copy of `shot.py` at 390 will still give the cropped 500 px layout.
-2. **Headless Chrome starves frames.** Timers fast-forward, but CSS and WAAPI animations barely advance, so a one-shot entrance can be caught half-done or still hidden in a screenshot. That is why the "Settle" rule exists: use `animate()`, `run()`, `countUp()`, `typewriter()` or `reveal()`, and list any new CSS entrance in the SETTLE block at the end of `components.css`. The screen settles 3.3 s after render, so shoot with `--wait` of 4000 or more.
-3. **Never hide an element with `clip-path` on itself and then `reveal()` it.** Chrome's IntersectionObserver never reports it as in view. The refusal slip clips its `::before` instead.
-4. **CSS beats SVG presentation attributes.** `.chart__line` takes its stroke from the `--line` custom property; a `stroke` attribute is ignored.
-5. **`HEAT_DOMAIN` is now 45–105 and `HEAT_STOPS` changed.** Any screen calling `heat()` or `heatFromRR()` gets the new colours; if you show a legend, say "or less" and "or more".
-6. **Heat is no longer confined to a dark "window".** `.window` is kept as an alias of `.panel`. `hatchDefs()` still exists in `dom.js` but nothing uses it; do not bring hatching back.
-7. **The latest-reading marker uses the viewer's time zone** (as `fmt.stamp` does) to find its row and hour. If the laptop's zone differs from the wearer's, the marker shifts.
-8. **The hero words overlay the map's lower-left.** That reads well because those rows are empty in the current data; see `falls_short` for what happens after a sync.
-9. **On a laptop the bar is fixed over the page.** Screens that are not full-bleed must start with `.screen__head`, which clears it.
-10. **`app.js` now sets `data-stale` on `#syncbox`** (drives the hollow amber or solid green dot) and adds `.is-settled` to the screen root. Routing and data loading are unchanged.
+NOTES FOR BUILDERS:
+Not in DESIGN.md, or easy to miss there:
+
+1. **Chrome's stock `--screenshot` draws no frames.** `requestAnimationFrame` barely fires and animation clocks stay near zero, so anything that starts hidden stays hidden in a picture. That is why the old hero showed "0 bpm" and almost no terrain. `js/ui/motion.js` now watches for this: any half second with fewer than 3 frames in the first 6 s finishes all animations and switches to the reduced-motion state. The catch is that a real browser that janks that badly at load also skips the entrance.
+
+2. **I changed my copy of `tools/shot.py`.** The original cannot give a 390 px viewport: Chrome on Windows will not go below about 504 px, so "390" pictures were the left 390 px of a 504 px layout. That is the "phone overflows to the right" in the brief. Below 520 px wide, or with `--live`, my copy drives Chrome over its debugging port with an exact viewport and real time, and prints script errors. If the comparison pictures are taken with the original tool, the phone shot of either designer's page will be cropped.
+
+3. **Take pictures one at a time.** Parallel runs against the single-threaded server left pages stuck on "Loading the wearer's data."
+
+4. **`js/ui/heat.js` changed shape.** `HEAT_STOPS` is now `[bpm, hex]` pairs and `HEAT_DOMAIN` is `[40, 120]`, no longer linear. Use `heat()`, `heatLUT()` and `heatGradient()`; do not index the stops.
+
+5. **Dropped from Now:** the Terrain/Map switch and `?view=map`. `hatchDefs()` is still in `dom.js` but nothing uses it.
+
+6. **New URL state:** `#/?t=1200` holds every animation at that many milliseconds.
+
+7. **The latest-reading marker** finds its cell from `latest.t_ms` in the viewer's time zone. It will be off if the laptop's zone differs from the wearer's.
+
+8. **`countUp` now writes the true value first** and is not used on Now.
+
+WHAT THE DESIGNER SAID STILL FALLS SHORT:
+- Time: I ran well past the 50 minutes; most of the overrun went on diagnosing the screenshot tool.
+- Motion is unwatched: I confirmed the entrance from one mid-way frame and the settled states, not by watching it play. Easing, stagger and the ripple and sweep loops need a human look on the pitch laptop.
+- No real phone: the 390 px pictures use desktop Chrome with an emulated viewport. Touch feel, safe areas and the slider on a real device are untested.
+- Empty lower map: with this data the bottom third of the laptop map is 'no readings' (Dec 1-2 have none, Nov 30, Dec 3 and Dec 4 a few hours). The slip fills it only while that gap exists.
+- The latest reading is 40 bpm with HRV 0 and breathing 0 in state.json, and the hourly median in that cell is 38. I show it as the data gives it, but it is an odd headline number for a pitch and worth a look before tonight.
+- Weaker sections: the range bars still read a little like box plots and are small for a 1440 screen; the breathing histogram is small in its column; the night-by-night line is nearly flat on its axis.
+- Line draw is not composite-only: contours animate stroke-dashoffset, which repaints the SVG. It runs once for about 2 s; I did not measure frame rate.
+- Accessibility is partly unchecked: contrast was worked out by hand for the token pairs, not measured on the rendered page, and I did not tab through for focus order.
+- Tablet widths (720 to 1023 px) get the phone navigation with a wide map; I never took a picture there.
+- Placeholders: I looked at Lab only; Breathe and Rhythm share the same classes but were not pictured.
+- Skill scripts not run: the design-taste gate and checker, the impeccable context script and the dataviz palette validator. I used those skills for their rules only.

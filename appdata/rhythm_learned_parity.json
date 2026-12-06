@@ -7,8 +7,8 @@
  "files_to_copy_into_the_app": [
   {
    "path": "features/js/rhythm_learned.js",
-   "bytes": 15895,
-   "sha256": "2669e3c532426e5c1e339cfd719bc5e70e1911961b02b293ae5f6c76660f9504"
+   "bytes": 16189,
+   "sha256": "8251f8e2fa019a85611b272e3bda04d77b50c9b653395011cae97668c1f07e30"
   },
   {
    "path": "features/js/models/rhythm_model.js",
@@ -173,16 +173,16 @@
   "source": "every reading of every public subject in the rhythm v1 open dev inputs, score only"
  },
  "speed": {
-  "readings_per_second": 14965,
+  "readings_per_second": 15586,
   "runs": [
-   14900,
-   14934,
-   14965,
-   15346,
-   15727
+   15464,
+   15483,
+   15586,
+   15857,
+   16102
   ],
-  "features_only_per_second": 19048,
-  "trees_only_per_second": 89478,
+  "features_only_per_second": 19819,
+  "trees_only_per_second": 90887,
   "mean_intervals_per_reading": 54.387978142076506,
   "note": "one thread, Node; a phone browser will be slower"
  },
@@ -195,7 +195,7 @@
   "score_max_abs_diff": 0,
   "over_tolerance": 0,
   "refused": "5/5",
-  "readings_per_second": 13221,
+  "readings_per_second": 12793,
   "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
   "how": "one-off: a scratch page served on localhost imported js/rhythm_learned.js and compared every reading of the vectors file"
  },

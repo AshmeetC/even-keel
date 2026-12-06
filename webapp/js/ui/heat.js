@@ -1,33 +1,33 @@
-// HEAT: the one color scale in the app. Cool is less, hot is more.
-// On the map it encodes heart rate on a fixed domain, so a color means the same heart rate on every screen
-// (values outside the domain take the end colors; the legend says so). On a chart it runs along the value axis.
-import { s } from "./dom.js";
+// HEAT: the one data color scale in the app. It encodes heart rate (bpm) and nothing else.
+// The stops sit at fixed heart rates (not evenly spaced) so the whole thermal ramp is used inside a body's real range:
+// sleep is blue, the waking day is magenta to orange, exertion is yellow. A color means the same heart rate on every screen.
+export const HEAT_DOMAIN = [40, 120];
+export const HEAT_STOPS = [[40, "#101C7A"], [50, "#1F3FE0"], [58, "#8A2BD1"], [65, "#E0218A"], [73, "#FF3D2E"], [82, "#FF8A1F"], [95, "#FFD21F"], [120, "#FFF8D6"]];
+const RGB = HEAT_STOPS.map(([b, hex]) => [b, [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16))]);
 
-export const HEAT_DOMAIN = [45, 105];
-export const HEAT_STOPS = ["#2A2CC4", "#5F2CE0", "#B226C4", "#F2357C", "#FF6B2C", "#FFB42E", "#FFF4BE"];
-const RGB = HEAT_STOPS.map(hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)));
-
-/** position 0..1 on the ramp -> [r, g, b] */
-export function heatAt(t) {
-  const u = Math.min(1, Math.max(0, t)) * (RGB.length - 1), i = Math.min(RGB.length - 2, Math.floor(u)), f = u - i;
-  return RGB[i].map((c, k) => Math.round(c + (RGB[i + 1][k] - c) * f));
-}
 /** bpm -> [r, g, b] (clamped to the domain) */
-export function heatRGB(bpm) { return heatAt((bpm - HEAT_DOMAIN[0]) / (HEAT_DOMAIN[1] - HEAT_DOMAIN[0])); }
+export function heatRGB(bpm) {
+  if (!(bpm > RGB[0][0])) return RGB[0][1].slice();
+  for (let i = 1; i < RGB.length; i++) if (bpm <= RGB[i][0]) {
+    const [b0, c0] = RGB[i - 1], [b1, c1] = RGB[i], f = (bpm - b0) / (b1 - b0);
+    return c0.map((c, k) => Math.round(c + (c1[k] - c) * f));
+  }
+  return RGB[RGB.length - 1][1].slice();
+}
 /** bpm -> "rgb(r g b)" or "rgb(r g b / a)" */
 export function heat(bpm, alpha = 1) { const [r, g, b] = heatRGB(bpm); return alpha === 1 ? `rgb(${r} ${g} ${b})` : `rgb(${r} ${g} ${b} / ${alpha})`; }
 /** beat-to-beat interval (ms) -> the same scale, via instantaneous heart rate */
 export function heatFromRR(rr_ms, alpha = 1) { return heat(60000 / rr_ms, alpha); }
-
-let uid = 0;
-/**
- * heatGradient([x1, y1, x2, y2], {from: 0, to: 1}) -> {id, url, node}: an SVG <linearGradient> in user space running the ramp
- * from (x1, y1) to (x2, y2). Append node inside the <svg> (in <defs> or directly) and use fill/stroke = url.
- * from/to pick a part of the ramp (0 = indigo, 1 = yellow-white).
- */
-export function heatGradient([x1, y1, x2, y2], { from = 0, to = 1 } = {}) {
-  const id = `heat-g${++uid}`, n = 8;
-  const node = s("linearGradient", { id, gradientUnits: "userSpaceOnUse", x1, y1, x2, y2 },
-    Array.from({ length: n + 1 }, (_, i) => { const [r, g, b] = heatAt(from + ((to - from) * i) / n); return s("stop", { offset: i / n, "stop-color": `rgb(${r},${g},${b})` }); }));
-  return { id, url: `url(#${id})`, node };
+/** n colors across the domain as a flat Uint8Array [r, g, b, r, g, b, ...] for per-pixel work */
+export function heatLUT(n = 512) {
+  const out = new Uint8Array(n * 3), [lo, hi] = HEAT_DOMAIN;
+  for (let i = 0; i < n; i++) out.set(heatRGB(lo + ((hi - lo) * i) / (n - 1)), i * 3);
+  return out;
 }
+/** CSS gradient with every stop at its true place on a linear bpm axis: element.style.background = heatGradient("90deg") */
+export function heatGradient(dir = "90deg") {
+  const [lo, hi] = HEAT_DOMAIN;
+  return `linear-gradient(${dir}, ${HEAT_STOPS.map(([b, hex]) => `${hex} ${(((b - lo) / (hi - lo)) * 100).toFixed(1)}%`).join(", ")})`;
+}
+/** ink that reads on top of heat(bpm): black on the warm half, cream on the cool half */
+export function inkOn(bpm) { const [r, g, b] = heatRGB(bpm); return 0.2126 * r + 0.7152 * g + 0.0722 * b > 92 ? "#0C0A08" : "#FFF8E6"; }

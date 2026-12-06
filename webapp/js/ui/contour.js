@@ -60,3 +60,70 @@ export function contourPath(grid, level, sx = 1, sy = 1, ox = 0, oy = 0) {
   for (const [x1, y1, x2, y2] of contourSegments(grid, level)) d += `M${(ox + x1 * sx).toFixed(2)} ${(oy + y1 * sy).toFixed(2)}L${(ox + x2 * sx).toFixed(2)} ${(oy + y2 * sy).toFixed(2)}`;
   return d;
 }
+
+/** Contour as joined polylines [[[x, y], ...], ...] (grid units), longest first. Use these when a line has to draw in or carry a label. */
+export function contourLines(grid, level) {
+  const segs = contourSegments(grid, level), key = (x, y) => Math.round(x * 2000) + "," + Math.round(y * 2000);
+  const ends = new Map(), used = new Uint8Array(segs.length);
+  segs.forEach((sg, i) => { for (const k of [key(sg[0], sg[1]), key(sg[2], sg[3])]) { const a = ends.get(k); a ? a.push(i) : ends.set(k, [i]); } });
+  const next = (k, from) => { const a = ends.get(k) || []; for (const i of a) if (!used[i] && i !== from) return i; return -1; };
+  const walk = (pts, x, y, push) => {
+    for (;;) {
+      const i = next(key(x, y), -1);
+      if (i < 0) return;
+      used[i] = 1;
+      const sg = segs[i], atStart = key(sg[0], sg[1]) === key(x, y);
+      x = atStart ? sg[2] : sg[0]; y = atStart ? sg[3] : sg[1];
+      push ? pts.push([x, y]) : pts.unshift([x, y]);
+    }
+  };
+  const out = [];
+  for (let i = 0; i < segs.length; i++) {
+    if (used[i]) continue;
+    used[i] = 1;
+    const pts = [[segs[i][0], segs[i][1]], [segs[i][2], segs[i][3]]];
+    walk(pts, segs[i][2], segs[i][3], true);
+    walk(pts, segs[i][0], segs[i][1], false);
+    out.push(pts);
+  }
+  return out.sort((a, b) => b.length - a.length);
+}
+
+const CR = t => [((-t + 2) * t - 1) * t / 2, ((3 * t - 5) * t * t + 2) / 2, ((-3 * t + 4) * t + 1) * t / 2, (t - 1) * t * t / 2];   // exact at the data
+const BS = t => [(1 - t) ** 3 / 6, (3 * t ** 3 - 6 * t * t + 4) / 6, (-3 * t ** 3 + 3 * t * t + 3 * t + 1) / 6, t ** 3 / 6];          // never overshoots
+
+/**
+ * Smooth surface through the cell centers of grid[row][col] (numbers or null), k fine nodes per cell.
+ * Values pass exactly through the data (Catmull-Rom); `cov` says how much real data is under a node (1 land, 0 gap),
+ * so a gap never gets an invented value: draw only where cov >= SEA. Returns {R, C, k, fw, fh, V, COV, lo, hi}.
+ */
+export const SEA = 0.36;
+export function smoothField(grid, k = 8) {
+  const R = grid.length, C = grid[0].length, has = v => v !== null && v !== undefined && !Number.isNaN(v);
+  const vals = []; for (const row of grid) for (const v of row) if (has(v)) vals.push(v);
+  if (!vals.length) return null;
+  const lo = Math.min(...vals), hi = Math.max(...vals), mid = vals.slice().sort((a, b) => a - b)[vals.length >> 1];
+  const F = grid.map(row => row.slice()), M = grid.map(row => row.map(v => (has(v) ? 1 : 0)));
+  for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) {       // gaps borrow from neighbors only so the surface stays smooth at the coast
+    if (M[r][c]) continue;
+    let sw = 0, sv = 0;
+    for (let a = Math.max(0, r - 3); a <= Math.min(R - 1, r + 3); a++) for (let b = Math.max(0, c - 3); b <= Math.min(C - 1, c + 3); b++) {
+      if (!M[a][b]) continue;
+      const w = Math.exp(-((a - r) ** 2 + (b - c) ** 2) / 1.6); sw += w; sv += w * grid[a][b];
+    }
+    F[r][c] = sw > 0 ? sv / sw : mid;
+  }
+  const fw = C * k + 1, fh = R * k + 1, V = new Float32Array(fw * fh), COV = new Float32Array(fw * fh);
+  const cl = (v, n) => (v < 0 ? 0 : v > n ? n : v);
+  const xs = []; for (let j = 0; j < fw; j++) { const x = j / k - 0.5, c1 = Math.floor(x), t = x - c1; xs.push([c1, CR(t), BS(t)]); }
+  for (let i = 0; i < fh; i++) {
+    const y = i / k - 0.5, r1 = Math.floor(y), ty = y - r1, wy = CR(ty), by = BS(ty);
+    for (let j = 0; j < fw; j++) {
+      const [c1, wx, bx] = xs[j]; let v = 0, m = 0;
+      for (let a = 0; a < 4; a++) { const rr = cl(r1 - 1 + a, R - 1), Fr = F[rr], Mr = M[rr];
+        for (let b = 0; b < 4; b++) { const cc = cl(c1 - 1 + b, C - 1); v += wy[a] * wx[b] * Fr[cc]; m += by[a] * bx[b] * Mr[cc]; } }
+      V[i * fw + j] = v < lo ? lo : v > hi ? hi : v; COV[i * fw + j] = m;
+    }
+  }
+  return { R, C, k, fw, fh, V, COV, lo, hi };
+}

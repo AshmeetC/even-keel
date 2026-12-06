@@ -1,5 +1,4 @@
-/* Even Keel tokens: THERMAL NIGHT. A deep night canvas where the data is the light source,
-   and the proof is warm thermal paper printed over it. See DESIGN.md. */
+/* Even Keel design tokens: HEAT POSTER. Bone paper, black ink, saturated heat, till receipts. See DESIGN.md. */
 
 @font-face { font-family: "Archivo"; src: url("../fonts/archivo-var-latin.woff2") format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
 @font-face { font-family: "Inconsolata"; src: url("../fonts/inconsolata-var-latin.woff2") format("woff2"); font-weight: 200 900; font-stretch: 50% 200%; font-display: swap; }
@@ -8,102 +7,73 @@
 @font-face { font-family: "Atkinson Hyperlegible"; src: url("../fonts/atkinson-hyperlegible-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
 
 :root {
-  color-scheme: dark;
+  /* PAPER: warm bone. Never grey. */
+  --paper: #F2E8D3;
+  --paper-hi: #FBF5E6;          /* lifted paper: controls, cards that sit above the sheet */
+  --paper-lo: #E6D9BE;          /* recess: tracks, the "sea" where there are no readings */
+  --receipt: #FFFCF2;           /* till paper only */
+  --ink: #0C0A08;
+  --ink-2: #3B3328;             /* 11.6:1 on --paper */
+  --ink-3: #5F5444;             /* 6.2:1 on --paper: the lightest text allowed */
+  --rule: rgba(12, 10, 8, 0.24);
+  --rule-soft: rgba(12, 10, 8, 0.12);
+  --on-ink: #FBF5E6;            /* text on black */
+  --on-ink-2: #CFC3AA;          /* 10.6:1 on --ink */
 
-  /* NIGHT: blue-black, never grey. 0 is the deepest (behind data), 3 is a raised control. */
-  --night-0: #03040C;
-  --night-1: #070918;
-  --night-2: #0C0F25;
-  --night-3: #161A3A;
-  --ink: #F5F2FC;               /* 17.6:1 on night-1 */
-  --ink-2: #C3C0DE;             /* 10.6:1 */
-  --ink-3: #9794BA;             /* 6.5:1: the dimmest text allowed */
-  --rule: rgba(196, 192, 236, 0.14);
-  --rule-strong: rgba(196, 192, 236, 0.30);
+  /* HEAT: the data scale (js/ui/heat.js keeps the same stops at fixed heart rates) and the poster's only colors. */
+  --heat-deep: #101C7A;         /* 40 bpm */
+  --heat-blue: #1F3FE0;         /* 50 */
+  --heat-violet: #8A2BD1;       /* 58: only ever inside the ramp */
+  --heat-pink: #E0218A;         /* 65 */
+  --heat-red: #FF3D2E;          /* 73 */
+  --heat-orange: #FF8A1F;       /* 82 */
+  --heat-yellow: #FFD21F;       /* 95 */
+  --heat-pale: #FFF8D6;         /* 120 */
+  --heat-ramp: linear-gradient(90deg, #101C7A 0%, #1F3FE0 12.5%, #8A2BD1 22.5%, #E0218A 31.3%, #FF3D2E 41.3%, #FF8A1F 52.5%, #FFD21F 68.8%, #FFF8D6 100%);
 
-  /* HEAT: the light. Indigo, violet, magenta, orange, yellow-white. Cool is less, hot is more. */
-  --heat-0: #2A2CC4;
-  --heat-1: #5F2CE0;
-  --heat-2: #B226C4;
-  --heat-3: #F2357C;
-  --heat-4: #FF6B2C;
-  --heat-5: #FFB42E;
-  --heat-6: #FFF4BE;
-  --heat-ramp: linear-gradient(90deg, var(--heat-0), var(--heat-1), var(--heat-2), var(--heat-3), var(--heat-4), var(--heat-5), var(--heat-6));
-  --heat-ramp-up: linear-gradient(0deg, var(--heat-0), var(--heat-1), var(--heat-2), var(--heat-3), var(--heat-4), var(--heat-5), var(--heat-6));
+  /* STAMP INKS: grades only. */
+  --stamp-held: #0B6B41;        /* 6.3:1 on --receipt */
+  --stamp-weak: #8F5200;        /* 5.6:1 */
+  --stamp-stopped: #C8170F;     /* 5.6:1 */
 
-  /* GLASS: dark panels lit from the data. The edge is a hairline gradient, cool at the top-left, warm at the bottom-right. */
-  --glass: linear-gradient(170deg, rgba(27, 26, 84, 0.58), rgba(10, 11, 34, 0.82) 55%, rgba(24, 12, 40, 0.8));
-  --glass-solid: #0E1129;
-  --glass-edge: linear-gradient(140deg, rgba(214, 208, 255, 0.34), rgba(214, 208, 255, 0.06) 34%, rgba(255, 107, 44, 0.05) 62%, rgba(255, 150, 70, 0.42));
-  --glass-blur: blur(22px) saturate(170%);
+  /* TYPE */
+  --font-display: "Archivo", "Bahnschrift", "Arial Narrow", "Segoe UI", system-ui, sans-serif;   /* always condensed: font-stretch 62% to 75% */
+  --font-text: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "Inconsolata", "Consolas", ui-monospace, monospace;
+  --fs-mega: clamp(9.5rem, 5rem + 17.5vw, 21rem);       /* the one hero numeral */
+  --fs-num: clamp(4.5rem, 3rem + 6.5vw, 9rem);          /* section numerals */
+  --fs-hero: clamp(2.25rem, 1.5rem + 2.5vw, 3.6rem);    /* h1 */
+  --fs-1: clamp(2.75rem, 1.6rem + 5.2vw, 6.25rem);      /* section titles: posters, not labels */
+  --fs-2: clamp(1.5rem, 1.3rem + 0.8vw, 2rem);          /* h3 */
+  --fs-3: 1.0625rem;                                    /* body */
+  --fs-4: 0.9375rem;                                    /* .small */
+  --fs-5: 0.8125rem;                                    /* .micro, mono captions */
 
-  /* PAPER: warm thermal-printer stock. Receipts, receipt tabs, stamps and refusals only. */
-  --paper: #F4EDDC;
-  --paper-2: #E8DEC8;
-  --paper-ink: #1B1930;
-  --paper-ink-2: #46425E;
-  --paper-ink-3: #686380;        /* 4.9:1 on paper */
-  --paper-rule: rgba(27, 25, 48, 0.34);
-
-  /* STAMP INKS and STATES. Grades only; never a series color. */
-  --stamp-held: #0C7449;
-  --stamp-weak: #8F5800;
-  --stamp-stopped: #C0281A;
-  --ok: #57E3A4;
-  --warn: #FFB42E;
-
-  /* Type */
-  --font-display: "Archivo", "Bahnschrift", "Segoe UI", system-ui, sans-serif;
-  --font-text: "Atkinson Hyperlegible", "Segoe UI", system-ui, -apple-system, sans-serif;
-  --font-mono: "Inconsolata", "Consolas", "SF Mono", ui-monospace, monospace;
-  --fs-mega: clamp(8.5rem, 4.6rem + 15vw, 15rem);        /* the hero numeral */
-  --fs-num: clamp(3.75rem, 2.9rem + 3.4vw, 6.25rem);     /* a section's numeral */
-  --fs-1: clamp(2rem, 1.5rem + 2.2vw, 3.5rem);           /* screen title */
-  --fs-2: clamp(1.75rem, 1.4rem + 1.5vw, 2.75rem);       /* section heading */
-  --fs-3: 1.0625rem;                                     /* body, 17px */
-  --fs-4: 0.9375rem;                                     /* secondary, 15px */
-  --fs-5: 0.8125rem;                                     /* smallest, 13px */
-  --lh-tight: 1.02;
-  --lh-head: 1.08;
-  --lh-body: 1.5;
-
-  /* Space: 4px base */
+  /* SPACE (4px base) */
   --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 72px; --s9: 112px;
   --gutter: 20px;
-  --wrap: 1296px;
   --bar-h: 56px;
-  --tabbar-h: 64px;
+  --tab-h: 62px;
 
-  /* Radius: glass is molded, paper is cut, controls are pills */
-  --r-cut: 2px;
-  --r-ctl: 14px;
-  --r-glass: 26px;
+  /* SHAPE AND DEPTH: paper is cut square. Depth is a hard printed offset or a real paper shadow, never a grey blur card. */
+  --r-0: 0px;
+  --r-1: 3px;
   --r-pill: 999px;
+  --e-print: 5px 5px 0 var(--ink);                                              /* a block printed off register */
+  --e-paper: 0 1px 1px rgba(40, 24, 4, 0.18), 0 10px 24px -6px rgba(40, 24, 4, 0.34);   /* a slip of paper lying on the sheet */
+  --e-float: 0 2px 3px rgba(40, 24, 4, 0.2), 0 28px 60px -12px rgba(40, 24, 4, 0.5);
 
-  /* Depth: night shadows are deep and a little blue; paper throws a real shadow */
-  --e-glass: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 30px 70px -30px rgba(0, 0, 0, 0.85), 0 2px 10px rgba(0, 0, 0, 0.35);
-  --e-float: 0 24px 60px -18px rgba(0, 0, 0, 0.9), 0 4px 14px rgba(0, 0, 0, 0.5);
-  --e-paper: drop-shadow(0 18px 26px rgba(0, 0, 0, 0.55)) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.45));
-  --glow-hot: 0 0 28px rgba(255, 107, 44, 0.45), 0 0 80px rgba(242, 53, 124, 0.28);
-
-  /* Motion */
+  /* MOTION */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
   --ease-overshoot: cubic-bezier(0.34, 1.56, 0.64, 1);
   --t-press: 120ms;
   --t-fast: 180ms;
-  --t-base: 260ms;
-  --t-enter: 620ms;
-  --t-sheet: 480ms;
-
-  /* fine film grain, one tile, no network */
-  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 -.08'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  --grain-soft: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .16 -.03'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  --grain-ink: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .09 0 0 0 0 .18 0 0 0 .5 -.1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --t-move: 260ms;
+  --t-sheet: 460ms;
+  --t-enter: 700ms;
 }
-
 @media (min-width: 1024px) {
-  :root { --gutter: 48px; --fs-3: 1.125rem; --fs-4: 1rem; --fs-5: 0.875rem; --bar-h: 76px; }
+  :root { --gutter: 40px; --bar-h: 64px; --fs-3: 1.125rem; --fs-4: 1rem; --fs-5: 0.875rem; }
 }

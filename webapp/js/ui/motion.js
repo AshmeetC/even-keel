@@ -1,62 +1,64 @@
 // Motion helpers. Everything checks reduced motion first; under it, things simply appear.
 const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
 let forced = null;      // "reduce" | "full" | null, set from the URL (?motion=reduce) by app.js
+let frozen = false;     // true when the browser is not producing frames (a screenshot tool, a hidden tab): show the settled state
+const settlers = new Set();
 
 export const motion = {
-  get reduced() { return forced ? forced === "reduce" : mq.matches; },
+  get reduced() { return frozen || (forced ? forced === "reduce" : mq.matches); },
+  get frozen() { return frozen; },
   force(v) { forced = v === "reduce" || v === "full" ? v : null; sync(); },
   onChange(cb) { mq.addEventListener("change", cb); return () => mq.removeEventListener("change", cb); },
+  /** fn runs once if motion turns out to be impossible, so anything waiting on a frame can jump to its end. Returns an unsubscribe. */
+  onSettle(fn) { if (frozen) { fn(); return () => {}; } settlers.add(fn); return () => settlers.delete(fn); },
+  /** Hold every animation on the page at t milliseconds into its run: #/?t=1200 shows the entrance mid-way (for screenshots and review). */
+  freezeAt(t) { for (const a of document.getAnimations()) { try { a.pause(); a.currentTime = t; } catch { /* not seekable */ } } },
 };
 function sync() { document.documentElement.dataset.motion = motion.reduced ? "reduce" : "full"; }
 mq.addEventListener("change", sync);
 sync();
 
-/**
- * run(fn, totalMs) -> cancel(). Calls fn(elapsedMs) once a frame, then fn(Infinity) exactly once at the end.
- * A timer backs up requestAnimationFrame, so the last frame always lands even where frames are throttled
- * (a hidden tab, a projector mirror, a headless screenshot). Use it for every hand-written animation.
- */
-export function run(fn, total) {
-  let raf = 0, done = false, last = performance.now();
-  const t0 = last;
-  const finish = () => { if (done) return; done = true; cancelAnimationFrame(raf); clearInterval(iv); clearTimeout(to); fn(Infinity); };
-  const step = () => {
-    if (done) return;
-    last = performance.now();
-    const e = last - t0;
-    if (e >= total) return finish();
-    fn(e);
-    raf = requestAnimationFrame(step);
-  };
-  const iv = setInterval(() => { if (!done && performance.now() - last > 90) { cancelAnimationFrame(raf); step(); } }, 45);
-  const to = setTimeout(finish, total + 80);
-  raf = requestAnimationFrame(step);
-  return () => { if (done) return; done = true; cancelAnimationFrame(raf); clearInterval(iv); clearTimeout(to); };
-}
+// Proof of life: entrances start hidden, so they are only left running while frames are really being drawn.
+// For the first six seconds, any half second with almost no frames (a headless capture, a background tab) means:
+// finish everything now and behave as reduced motion from then on.
+let frames = 0, seen = 0, checks = 0, counting = true;
+requestAnimationFrame(function count() { frames++; if (counting) requestAnimationFrame(count); });
+const watch = setInterval(() => {
+  const alive = frames - seen >= 3; seen = frames;
+  if (++checks > 12 || motion.reduced || /[?&]t=\d/.test(location.hash)) { counting = false; return clearInterval(watch); }
+  if (alive) return;
+  counting = false; clearInterval(watch);
+  frozen = true; sync();
+  for (const fn of [...settlers]) { try { fn(); } catch (err) { console.error(err); } }
+  settlers.clear();
+  for (const a of document.getAnimations()) { try { a.finish(); } catch { /* endless loops are switched off by the reduced-motion CSS */ } }
+}, 500);
 
 /** WAAPI wrapper: animate(el, keyframes, {duration, delay, easing}) -> Animation | null (null under reduced motion). */
 export function animate(el, keyframes, opts = {}) {
   if (motion.reduced || !el.animate) return null;
-  const o = { duration: 300, easing: "cubic-bezier(0.23, 1, 0.32, 1)", fill: "backwards", ...opts };
-  const a = el.animate(keyframes, o);
-  setTimeout(() => { try { a.finish(); } catch { /* already gone */ } }, (o.delay || 0) + o.duration + 80);   // lands on the final state even where frames are starved
-  return a;
+  return el.animate(keyframes, { duration: 300, easing: "cubic-bezier(0.23, 1, 0.32, 1)", fill: "backwards", ...opts });
 }
 
 /** Typewriter: prints `text` into el one character at a time. Returns {done: Promise, cancel()}. Screen readers get the full text at once. */
 export function typewriter(el, text, { cps = 46, delay = 0 } = {}) {
   el.setAttribute("aria-label", text);
   if (motion.reduced) { el.textContent = text; return { done: Promise.resolve(), cancel() {} }; }
+  let raf = 0, cancelled = false, t0 = 0;
   el.textContent = "";
-  let stop = () => {};
+  const unsettle = motion.onSettle(() => { cancelled = true; cancelAnimationFrame(raf); el.textContent = text; });
   const done = new Promise(resolve => {
-    stop = run(ms => {
-      const n = ms === Infinity ? text.length : Math.max(0, Math.min(text.length, Math.floor(((ms - delay) / 1000) * cps)));
+    const tick = now => {
+      if (cancelled) return resolve();
+      if (!t0) t0 = now + delay;
+      const n = Math.max(0, Math.min(text.length, Math.floor(((now - t0) / 1000) * cps)));
       if (el.textContent.length !== n) el.textContent = text.slice(0, n);
-      if (ms === Infinity) resolve();
-    }, delay + (text.length / cps) * 1000);
+      if (n >= text.length) return resolve();
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
   });
-  return { done, cancel() { stop(); el.textContent = text; } };
+  return { done, cancel() { unsettle(); cancelled = true; cancelAnimationFrame(raf); el.textContent = text; } };
 }
 
 /** Line draw / print wipe: reveals el left to right (or top to bottom) with a clip-path. */

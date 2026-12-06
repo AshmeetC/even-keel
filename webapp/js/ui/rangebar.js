@@ -1,18 +1,16 @@
-// RANGE BAR: a person's own 80% range, with their nights placed on it. The axis is a dim strip of the heat ramp
-// (cool is less, hot is more); the usual range is the part of it that is lit.
+// RANGE BAR: a person's own 80% range as a solid block of color, with their nights placed on it as ink dots.
 import { h, s } from "./dom.js";
-import { heatGradient } from "./heat.js";
 import { fmt } from "./format.js";
 import { scaleLinear, extent, pad, autosize } from "./chart.js";
 
 /**
  * rangeBar({
- *   label: "Resting heart rate", unit: "bpm", decimals: 1,
+ *   label: "Resting heart rate", unit: "bpm", decimals: 1, tone: "blue" | "pink" | "yellow" | "orange",
  *   usual: {value, lo80, hi80},
  *   points: [{value, date: "2026-11-25", expected: {value, lo80, hi80} | null}],   // oldest first; null values are skipped
  * }) -> <div class="rangebar reveal">  (add it to the page, then call reveal(el) from ui/reveal.js)
  */
-export function rangeBar({ label, unit = "", decimals = 0, usual, points }) {
+export function rangeBar({ label, unit = "", decimals = 0, usual, points, tone = "blue" }) {
   const pts = points.filter(p => p.value !== null && p.value !== undefined);
   const f = v => fmt.num(v, decimals);
   const fu = v => (unit ? `${f(v)} ${unit}` : f(v));
@@ -21,7 +19,7 @@ export function rangeBar({ label, unit = "", decimals = 0, usual, points }) {
   const read = h("p", { class: "rangebar__read", "aria-live": "polite" });
   const plot = h("div", { class: "rangebar__plot", tabindex: "0", role: "group",
     "aria-label": `${label}: ${pts.length} nights against your usual range of ${f(usual.lo80)} to ${f(usual.hi80)} ${unit}. Left and right arrows step through the nights.` });
-  const root = h("div", { class: "rangebar reveal" },
+  const root = h("div", { class: "rangebar reveal", dataset: { tone } },
     h("div", { class: "rangebar__label" },
       h("h3", {}, label),
       h("div", { class: "num rangebar__value" }, f(usual.value), h("span", { class: "unit" }, unit)),
@@ -47,21 +45,20 @@ export function rangeBar({ label, unit = "", decimals = 0, usual, points }) {
   }
 
   autosize(plot, W => {
-    const H = 92, m = 16, y = 40;
-    const dom = pad(extent([usual.lo80, usual.hi80, ...pts.map(p => p.value)]), 0.09);
+    const H = 96, m = 14, y = 40;
+    const dom = pad(extent([usual.lo80, usual.hi80, ...pts.map(p => p.value)]), 0.07);
     const x = scaleLinear(dom, [m, W - m]);
-    const ramp = heatGradient([m, 0, W - m, 0], { from: 0.05, to: 0.95 });
-    const svg = s("svg", { width: W, height: H, viewBox: `0 0 ${W} ${H}`, "aria-hidden": "true" }, s("defs", {}, ramp.node));
+    const svg = s("svg", { width: W, height: H, viewBox: `0 0 ${W} ${H}`, "aria-hidden": "true" });
     svg.append(
-      s("rect", { class: "rangebar__track", x: m, y: y - 4, width: W - 2 * m, height: 8, rx: 4, fill: ramp.url }),
-      s("rect", { class: "rangebar__band", x: x(usual.lo80), y: y - 17, width: Math.max(2, x(usual.hi80) - x(usual.lo80)), height: 34, rx: 17, fill: ramp.url }),
-      s("line", { class: "rangebar__mid", x1: x(usual.value), x2: x(usual.value), y1: y - 27, y2: y + 27 }),
-      s("text", { class: "rangebar__tick rangebar__tick--edge", x: x(usual.lo80), y: H - 6, "text-anchor": "middle" }, f(usual.lo80)),
-      s("text", { class: "rangebar__tick rangebar__tick--edge", x: x(usual.hi80), y: H - 6, "text-anchor": "middle" }, f(usual.hi80)));
+      s("line", { class: "rangebar__axis", x1: m, x2: W - m, y1: y, y2: y }),
+      s("rect", { class: "rangebar__band", x: x(usual.lo80), y: y - 26, width: Math.max(2, x(usual.hi80) - x(usual.lo80)), height: 52 }),
+      s("line", { class: "rangebar__mid", x1: x(usual.value), x2: x(usual.value), y1: y - 25, y2: y + 25 }),
+      s("text", { class: "rangebar__tick rangebar__tick--edge", x: x(usual.lo80), y: H - 4, "text-anchor": "middle" }, f(usual.lo80)),
+      s("text", { class: "rangebar__tick rangebar__tick--edge", x: x(usual.hi80), y: H - 4, "text-anchor": "middle" }, f(usual.hi80)));
     halo = s("circle", { class: "rangebar__halo", cy: y, r: 14 });
     svg.append(halo);
     xs = pts.map(p => x(p.value));
-    dots = pts.map((p, i) => s("circle", { class: "rangebar__dot" + (i === pts.length - 1 ? " is-latest" : ""), cx: xs[i], cy: y, r: i === pts.length - 1 ? 8 : 5.5, style: { "--i": i } }));
+    dots = pts.map((p, i) => s("circle", { class: "rangebar__dot" + (i === pts.length - 1 ? " is-latest" : ""), cx: xs[i], cy: y, r: i === pts.length - 1 ? 8.5 : 6, style: { "--i": i } }));
     svg.append(...dots);
     queueMicrotask(() => setActive(active));
     return svg;
