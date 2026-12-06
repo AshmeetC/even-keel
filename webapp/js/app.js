@@ -1,4 +1,4 @@
-// Even Keel shell: hash router with query parameters, data loader, navigation, sync, reduced motion, receipt deep links.
+// Alea shell: hash router with query parameters, data loader, navigation, sync, reduced motion, receipt deep links.
 import { h } from "./ui/dom.js";
 import { fmt } from "./ui/format.js";
 import { motion } from "./ui/motion.js";
@@ -235,7 +235,7 @@ async function render({ keepScroll = false } = {}) {
   if (token !== renderToken) return;
   if (openSheetRef) { openSheetRef.close(); openSheetRef = null; }
   if (cleanup) { try { cleanup(); } catch (err) { console.error(err); } cleanup = null; }
-  document.title = `${mod.title} | Even Keel`;
+  document.title = `${mod.title} | Alea`;
   const root = h("div", { class: "screen", dataset: { screen: path } });
   const ctx = { ...data, path, query, navigate, setQuery, motion, api, sync: api, fresh: freshness() };
   main.replaceChildren(root);
@@ -275,7 +275,7 @@ motion.onChange(() => render({ keepScroll: true }));
   catch (err) {
     clearTimeout(slow);
     console.error(err);
-    return showError("The data did not load", "Even Keel reads data/state.json, data/evidence.json and data/program.json. Serve the webapp folder (python -m http.server) and reload. " + err.message);
+    return showError("The data did not load", "Alea reads data/state.json, data/evidence.json and data/program.json. Serve the webapp folder (python -m http.server) and reload. " + err.message);
   }
   clearTimeout(slow);
   await render();

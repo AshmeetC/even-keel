@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Even Keel pitch</title>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Alea pitch</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Atkinson+Hyperlegible:wght@400;700&family=Inconsolata:wght@400;700&display=swap">
 <style>
 @page { size: 1920px 1080px; margin: 0; }
@@ -13,7 +13,7 @@ section aside { display: none; }
   #notes { position: fixed; left: 0; right: 0; bottom: 0; background: rgba(12,10,8,.92); color: #FBF5E6; font: 20px/1.4 'Atkinson Hyperlegible', Arial, sans-serif; padding: 14px 20px; display: none; z-index: 9; }
   body.notes #notes { display: block; }
 }
-/* Even Keel pitch: the app's own look ("heat poster"): bone paper, heavy condensed capitals, flat heat-colour fields,
+/* Alea pitch: the app's own look ("heat poster"): bone paper, heavy condensed capitals, flat heat-colour fields,
    white till receipts in a typewriter face, rubber stamps at a slight angle. Five sizes: 340 / 150 / 110 / 36-44 / 26. */
 section { padding: 128px; background: #F2E8D3; color: #0C0A08; font-family: 'Atkinson Hyperlegible', Arial, sans-serif; font-size: 36px; line-height: 1.3; }
 .hasfoot { padding: 128px 128px 160px 128px; }
@@ -93,21 +93,23 @@ h1, h2, h3, .num, .nummid, .stamp, .coin, .wlabel { font-family: 'Anton', 'Arial
 .ctext { font-size: 30px; line-height: 1.3; margin: 0; }
 .quote { font-size: 44px; line-height: 1.25; font-style: italic; margin: 40px 0 0 0; }
 
+.wordmark { font-size: 460px; line-height: 0.9; letter-spacing: 6px; }
+
 </style></head><body>
 <div class='page'><section id="cover" data-transition="fade">
 <div class="edge"></div>
 <div class="fill">
 <p class="kicker">Team 18 · Hack the Waveform · Sensor Bio band</p>
-<h1 class="giant">Even Keel</h1>
-<p class="lede ledebig">Test one habit at a time on your own band. With receipts.</p>
+<h1 class="giant wordmark">Alea</h1>
+<div class="col"><p class="lede ledebig">Latin for the die. Each evening it is cast: ON or OFF.</p><p class="lede" style="margin-top:16px">Test one habit at a time on your own band. With receipts.</p></div>
 </div>
-<aside>0:00 to 0:08. Say only the name and the line: “Even Keel. Test one habit at a time on your own band, with receipts.” Then move on.</aside>
+<aside>0:00 to 0:06. “Alea. Latin for the die. Each evening it is cast: tonight is ON, or tonight is OFF.”</aside>
 </section>
 </div>
 <div class='page'><section id="problem" class="ink" data-transition="fade">
 <p class="kicker">The problem</p>
 <h2 class="statement">Every wearable gives you advice. <span class="hl">None tells you if it works for you.</span></h2>
-<aside>0:08 to 0:20. “Every wearable tells you to sleep earlier, breathe slower, cut late caffeine. None tells you whether it works for you. Even Keel does.”</aside>
+<aside>0:06 to 0:16. “Every wearable says sleep earlier, breathe slower, cut late caffeine. None lets you test whether it moves your own nights. Alea does.”</aside>
 </section>
 </div>
 <div class='page'><section id="trials" data-transition="fade">
@@ -133,8 +135,9 @@ h1, h2, h3, .num, .nummid, .stamp, .coin, .wlabel { font-family: 'Anton', 'Arial
 <p class="habit">No screens, last hour</p>
 <p class="habit">Your own</p>
 </div>
-<aside>0:20 to 0:42. “Pick one habit. For fourteen nights a coin says ON or OFF each evening, and the band measures every night. Then a receipt for you alone: moved it, no clear change, or not enough nights. Why a coin? Before and after mixes the habit up with everything else that changed that fortnight.”</aside>
-</section></div>
+<aside>0:16 to 0:35. “Pick one habit. For fourteen nights a coin says ON or OFF each evening, and the band measures every night. Then a receipt for you alone: moved it, no clear change, or not enough nights. Why a coin? Before-and-after mixes the habit with everything else.”</aside>
+</section>
+</div>
 <div class='page'><section id="verdict" class="ink hasfoot" data-transition="fade">
 <p class="kicker">Can you trust the verdict</p>
 <p class="num hl">1.4%</p>
@@ -145,7 +148,7 @@ h1, h2, h3, .num, .nummid, .stamp, .coin, .wlabel { font-family: 'Anton', 'Arial
 <p class="chip">Nothing computed until the last night</p>
 </div>
 <p class="foot">Simulated trials. No real trial has finished yet: the first one can start tonight.</p>
-<aside>0:42 to 0:56. “The rules come first, the coin order is hashed, and nothing is computed until the last night. On sixteen thousand made-up trials where the habit did nothing, it said moved it 1.4 percent of the time. With fourteen nights it can only see a big change, about three beats a minute, and it says so before you start.”</aside>
+<aside>0:35 to 0:54. “Rules come first, the coin order is hashed, nothing is computed early. On sixteen thousand made-up trials where the habit did nothing, it said moved it 1.4 percent. It sees only big changes, about three and a half beats a minute, and says so up front.”</aside>
 </section>
 </div>
 <div class='page'><section id="breathe" class="blue hasfoot" data-transition="fade">
@@ -164,7 +167,7 @@ h1, h2, h3, .num, .nummid, .stamp, .coin, .wlabel { font-family: 'Anton', 'Arial
 <p class="lede">of paced breathing recognized in one 30-second window, on 8 people it had never seen. Six windows, then a stamp either way.</p>
 </div>
 <p class="foot">Live: band, then our phone app on the Sensor Bio SDK, then this laptop. The 0.863 is from one public study; nobody has recorded paced breathing on this band yet. The six windows above are an illustration.</p>
-<aside>0:56 to 1:18. “Slow breathing is the one habit the band can check. It streams beats through our phone app on Sensor Bio’s SDK. Every thirty seconds a window seals: in step, or drifted, and it says so. On eight held-out people from one public study, a thirty-second window recognized paced breathing 0.863 of the time. Nobody has recorded it on this band yet.” OPTIONAL LIVE: only if the app’s chip reads BAND, LIVE, switch to the app tab for ten seconds and read the window that seals.</aside>
+<aside>0:54 to 1:16. “Slow breathing we check as you do it. Beats stream from the band through our phone app on Sensor Bio’s SDK; every thirty seconds a window seals. On eight held-out people from one public study, a thirty-second window recognized paced breathing 0.863 of the time. Not yet recorded on this band.” OPTIONAL LIVE: only if the app’s chip reads BAND, LIVE, switch to the app window for ten seconds and read the window that seals.</aside>
 </section>
 </div>
 <div class='page'><section id="twin" data-transition="fade">
@@ -177,7 +180,7 @@ h1, h2, h3, .num, .nummid, .stamp, .coin, .wlabel { font-family: 'Anton', 'Arial
 </div>
 <img class="shot" src="img/twin_whatif.png" alt="The Twin screen: hours asleep on a published curve, with KEEP THIS UP beside CHANGE THIS" style="width:940px;height:588px">
 </div>
-<aside>1:18 to 1:34. “Twin. If you keep this up, what did published studies of other people find? And if you change it? Association, not cause. Your personal twin stays locked until about sixty nights and must beat your own average.”</aside>
+<aside>1:16 to 1:30. “Twin sets your habits against studies of other people, to pick what to test next. Association, not cause. Your own twin stays locked until about sixty nights: our heart forecasts did no better than your average.”</aside>
 </section>
 </div>
 <div class='page'><section id="window" data-transition="fade">
@@ -191,7 +194,7 @@ h1, h2, h3, .num, .nummid, .stamp, .coin, .wlabel { font-family: 'Anton', 'Arial
 <p class="body" style="margin-top:36px">One button turns it into a 14-night trial.</p>
 </div>
 </div>
-<aside>1:34 to 1:44. “Your sleep window: a proposal from your own nights, by printed rules, stamped hypothesis. One button tests it as a trial.”</aside>
+<aside>1:30 to 1:39. “Need a next trial? Your nights propose a sleep window, by printed rules, stamped hypothesis. One button tests it for fourteen nights.”</aside>
 </section>
 </div>
 <div class='page'><section id="ask" class="yellow hasfoot" data-transition="fade">
@@ -203,7 +206,7 @@ h1, h2, h3, .num, .nummid, .stamp, .coin, .wlabel { font-family: 'Anton', 'Arial
 <p class="body" style="margin-top:24px"><b>Otherwise the line prints as WITHHELD.</b></p>
 </div>
 <div class="receipt wide">
-<p class="rhead">Even Keel · Ask the receipts</p>
+<p class="rhead">Alea · Ask the receipts</p>
 <hr class="rrule">
 <p class="rline">The band cannot tell you whether you have sleep apnea. It is a wellness tool, not a diagnosis.</p>
 <p class="rline">The team tried a night breathing-events screen and stopped it. Its own rule needed 0.65, and the reference method reached 0.58.</p>
@@ -213,7 +216,7 @@ h1, h2, h3, .num, .nummid, .stamp, .coin, .wlabel { font-family: 'Anton', 'Arial
 </div>
 </div>
 <p class="foot">The answer shown is the app’s own, word for word, printed today at 13:52. The check confirms a figure is in the source it cites, not that the sentence around it is wise.</p>
-<aside>1:44 to 2:00. “Ask it anything. A language model writes the words. Code prints a line only if every figure traces to a signed card or your own reading. Otherwise it prints withheld. Ask whether you have sleep apnea, and it refuses, and tells you why: we tried to build that screen, and we stopped it.”</aside>
+<aside>1:39 to 1:57. “A language model writes the words; code prints a line only if every figure traces to a signed card or your reading. Otherwise: withheld. Ask whether you have sleep apnea: it refuses, and says why. We tried to build that screen, and stopped it.”</aside>
 </section>
 </div>
 <div class='page'><section id="killed" class="red" data-transition="fade">
@@ -226,7 +229,7 @@ h1, h2, h3, .num, .nummid, .stamp, .coin, .wlabel { font-family: 'Anton', 'Arial
 <div class="stamps" style="margin-top:36px"><p class="stamp onred thud">Stopped</p><p class="body">It stays on screen.</p></div>
 </div>
 </div>
-<aside>2:00 to 2:16. “Why believe any of it? This is the feature we came to build: a night breathing-events screen. We wrote the rule first. It needed 0.65. It reached 0.58. So it is stopped, and it stays on screen.” (0.58 with a 95% interval of 0.35 to 0.81, on 30 people in open development data.)</aside>
+<aside>1:57 to 2:12. “Why believe any of it? We came to build a night breathing-events screen. Our rule, written first, needed 0.65. On thirty people it reached 0.58. We stopped it, and it stays on screen.”</aside>
 </section>
 </div>
 <div class='page'><section id="signed" class="ink hasfoot" data-transition="fade">
@@ -246,7 +249,7 @@ h1, h2, h3, .num, .nummid, .stamp, .coin, .wlabel { font-family: 'Anton', 'Arial
 </div>
 <p class="lede">21 results sit on receipts signed with our key. Your browser checks them.</p>
 <p class="foot">Our own key, so it shows nothing was edited after signing. It is not an outside audit. Try it on your phone: even-keel-nine.vercel.app/#/judge</p>
-<aside>2:16 to 2:28. “Our results sit on receipts signed with our key. Change one digit: void. Our own key, not an outside audit. You can run this check on your own phone.”</aside>
+<aside>2:12 to 2:25. “Fifty-four methods, thirteen final tests on held-out people, twenty-one signed receipts. Change one digit: void. Our own key, not an outside audit. You can run this check on your own phone.”</aside>
 </section>
 </div>
 <div class='page'><section id="platform" class="hasfoot" data-transition="fade">
@@ -259,7 +262,7 @@ h1, h2, h3, .num, .nummid, .stamp, .coin, .wlabel { font-family: 'Anton', 'Arial
 </div>
 <p class="lede">Sign up with a handle. No email, no name. Link your own band, and the nights and trials are yours.</p>
 <p class="foot">Behind the results: 54 methods tried, 49 sealed validation runs, 13 one-time final tests. Accounts pass 86 checks against a stand-in service.</p>
-<aside>2:28 to 2:44. “It uses all three Sensor Bio surfaces: the REST API for nights and readings, the raw export for beat-to-beat data, and the phone SDK for live beats. And it is not one person’s dashboard. On the public site you sign up with a handle, no email, and link your own band.”</aside>
+<aside>2:25 to 2:44. “It uses all three Sensor Bio surfaces: the REST API, the raw export of beat-to-beat data, and the phone SDK for live beats. On the public site you sign up with a handle, no email, and link your band by claim code or your own key.”</aside>
 </section>
 </div>
 <div class='page'><section id="close" class="yellow hasfoot" data-transition="fade">
@@ -267,8 +270,8 @@ h1, h2, h3, .num, .nummid, .stamp, .coin, .wlabel { font-family: 'Anton', 'Arial
 <h2 class="statement">A year holds 26 fortnights.</h2>
 <p class="lede" style="margin-top:36px">Keep what moves your nights. Drop what doesn’t. Stop guessing.</p>
 <p class="quote">“We would rather tell you three true things than ten comforting ones.”</p>
-<p class="foot">Even Keel · Team 18 · even-keel-nine.vercel.app · A wellness tool, not a diagnosis.</p>
-<aside>2:44 to 3:00. “A year holds twenty-six fortnights. Keep what moves your nights, drop what doesn’t.” (pause one second) “We would rather tell you three true things than ten comforting ones. Even Keel.”</aside>
+<p class="foot">Alea · Team 18 · even-keel-nine.vercel.app · A wellness tool, not a diagnosis.</p>
+<aside>2:44 to 3:00. “A year holds twenty-six fortnights. Keep what moves your nights, drop what doesn’t.” (pause one second) “We would rather tell you three true things than ten comforting ones. Alea.”</aside>
 </section>
 </div>
 

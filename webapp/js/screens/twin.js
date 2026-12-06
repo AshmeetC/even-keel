@@ -239,7 +239,7 @@ function fillWhat(sec, L, H, placeable, ctx, open, offs) {
   function printSlip(gc) {
     const cfg = SLIDERS[metric];
     slip.replaceChildren(h("div", { class: "tw-slip__paper" },
-      h("p", { class: "tw-slip__brand" }, "Even Keel · what if"),
+      h("p", { class: "tw-slip__brand" }, "Alea · what if"),
       h("p", { class: "tw-slip__line tw-slip__big" }, `${cfg.short} ${cfg.say(to)}`),
       h("p", { class: "tw-slip__line" }, gc ? `${groupName(curve, gc)}: ${sayRatio(gc)}` : "No published group holds this value."),
       h("p", { class: "tw-slip__line" }, curve.citation),

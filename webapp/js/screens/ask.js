@@ -133,7 +133,7 @@ export default {
         ["Rests on your own readings", r.personal ? "yes" : "no"], ["Model", r.model || "not recorded"], ["Took", r.seconds !== undefined ? `${fmt.num(r.seconds, 1)} s` : "not recorded"]] : [];
       const el = h("article", { class: "receipt ak-receipt", dataset: { verdict: r.verdict || "NOT PRINTED", earlier: earlier ? "1" : "0" } },
         h("header", { class: "receipt__grab ak-receipt__top" },
-          h("span", { class: "receipt__brand" }, "Even Keel"),
+          h("span", { class: "receipt__brand" }, "Alea"),
           earlier ? h("span", { class: "chip chip--sim" }, "Printed earlier") : h("span", { class: "ak-fresh" }, "Printed now")),
         h("div", { class: "receipt__roll ak-receipt__roll", role: "document", "aria-label": `Answer to: ${r.question}` },
           h("div", { class: "receipt__print" },

@@ -772,7 +772,7 @@ function runCoreSuite() {
   console.log("PASS  All version 1..10 capacity boundaries (14..213 bytes) verified");
 
   // Empty string and UTF-8 multi-byte round-trip
-  for (const edge of ["", "Even Keel — receipts", "http://192.168.0.10:8770/#/?q=caf\u00e9&\u2713=1"]) {
+  for (const edge of ["", "Alea — receipts", "http://192.168.0.10:8770/#/?q=caf\u00e9&\u2713=1"]) {
     const dec = decodeQrMatrix(qrMatrix(edge));
     assert.equal(dec.text, edge);
     const svg = qrSvg(edge, { quiet: 2 });

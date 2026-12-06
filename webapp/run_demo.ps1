@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  Even Keel: start everything the pitch needs with one command.
+  Alea: start everything the pitch needs with one command.
 
 .DESCRIPTION
   Starts webapp\server.py on 0.0.0.0:8770 so the phone can reach the laptop, with a fresh random live token, and
@@ -102,7 +102,7 @@ try {
     $phoneUrl = if ($ip) { "http://${ip}:$Port" } else { "(no wifi address found: is the laptop on a network?)" }
     Say ""
     Say "==================================================================" Yellow
-    Say " EVEN KEEL IS RUNNING                              Ctrl+C stops it" Yellow
+    Say " ALEA IS RUNNING                                   Ctrl+C stops it" Yellow
     Say "==================================================================" Yellow
     Say ""
     Say " TYPE INTO THE PHONE APP" White
@@ -143,5 +143,5 @@ try {
 } finally {
     if ($fake) { Stop-Tree $fake.Id }
     if ($proc) { Stop-Tree $proc.Id }
-    Say "Even Keel stopped." DarkGray
+    Say "Alea stopped." DarkGray
 }

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#F2E8D3">
 <meta name="color-scheme" content="light">
-<title>Nights | Even Keel (harness)</title>
+<title>Nights | Alea (harness)</title>
 <link rel="preload" href="../../fonts/archivo-var-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../../css/tokens.css">
 <link rel="stylesheet" href="../../css/base.css">
@@ -20,13 +20,13 @@
 <a class="skip" href="#main">Skip to content</a>
 <div class="shell">
   <header class="bar">
-    <a class="brand" href="../../#/" aria-label="Even Keel, home">
+    <a class="brand" href="../../#/" aria-label="Alea, home">
       <svg class="brand__mark" viewBox="0 0 32 32" width="32" height="32" aria-hidden="true">
         <rect width="32" height="32" fill="currentColor"/>
         <path d="M6 13h20" stroke="var(--paper)" stroke-width="2.5" stroke-linecap="round"/>
         <path d="M9 18c2 5 12 5 14 0" fill="none" stroke="var(--heat-red)" stroke-width="2.5" stroke-linecap="round"/>
       </svg>
-      <span class="brand__name">Even Keel</span>
+      <span class="brand__name">Alea</span>
       <span class="brand__line">Shows its receipts.</span>
     </a>
     <nav class="nav" aria-label="Sections">
@@ -67,7 +67,7 @@ function render() {
   const fresh = { lastMs, stale: Date.now() - lastMs > 6 * 3600000, ago: fmt.ago(lastMs), built: m.generated_local, lastNight: nights.length ? nights[nights.length - 1].date : null };
   const root = h("div", { class: "screen", dataset: { screen: path } });
   main.replaceChildren(root);
-  document.title = `${screen.title} | Even Keel (harness)`;
+  document.title = `${screen.title} | Alea (harness)`;
   cleanup = screen.render(root, { state, evidence, program, path, query, setQuery, navigate, motion, api, sync: api, fresh }) || null;
   if (!first) { window.scrollTo(0, 0); root.querySelector("h1")?.focus({ preventScroll: true }); }
   first = false;

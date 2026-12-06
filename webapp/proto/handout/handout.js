@@ -1,4 +1,4 @@
-// Even Keel — Judge Copy half-letter handout (2 per US Letter landscape page).
+// Alea — Judge Copy half-letter handout (2 per US Letter landscape page).
 // Reads sealed results and signing key id from ../../data/cards.json and counts from ../../data/program.json,
 // matching README.md and cards.json exactly. Encodes ?u=https://... locally with ./qr.js (zero network requests).
 
@@ -219,7 +219,7 @@ function buildCopy(data, urlInfo) {
 
   const tallyLine = `${p.candidates} candidates, ${p.sealed_validation_runs} sealed validation runs, ${p.one_time_final_runs} final runs`;
 
-  return el("article", { class: "slip", "aria-label": "Even Keel Judge Copy" },
+  return el("article", { class: "slip", "aria-label": "Alea Judge Copy" },
     makeSawtooth("top"),
 
     el("div", { class: "slip__inner" },
@@ -228,7 +228,7 @@ function buildCopy(data, urlInfo) {
           el("span", { class: "slip__team" }, "Team 18 · Hack the Waveform"),
           el("span", { class: "slip__copy" }, "Judge copy"),
         ),
-        el("p", { class: "slip__brand" }, "Even Keel"),
+        el("p", { class: "slip__brand" }, "Alea"),
         el("p", { class: "slip__tagline" }, "the health app that shows its receipts"),
       ),
 
@@ -256,7 +256,7 @@ function buildCopy(data, urlInfo) {
         buildQrBox(urlInfo),
         el("div", { class: "verify__info" },
           el("p", { class: "verify__head" }, "Verify this on your own phone"),
-          el("p", { class: "verify__lead" }, "Scan to open the public copy of Even Keel and inspect every receipt in your browser."),
+          el("p", { class: "verify__lead" }, "Scan to open the public copy of Alea and inspect every receipt in your browser."),
           el("div", { class: "keybox" },
             el("span", { class: "keybox__k" }, `Signed card key ID · Ed25519 · ${data.cardCount} cards`),
             el("code", { class: "keybox__id" }, data.keyId),

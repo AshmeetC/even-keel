@@ -1,10 +1,10 @@
-// Even Keel demo film: one command, from storyboard to MP4 and GIFs.
+// Alea demo film: one command, from storyboard to MP4 and GIFs.
 //
 //   node film.mjs                 capture every shot, assemble, mix, write the MP4, GIFs and check frames
 //   node film.mjs --reuse         skip capture for shots already captured (re-cut and re-mix only)
 //   node film.mjs --only cards    re-capture one shot (others reused), then assemble
 //
-// Needs: an Even Keel server (start your own: python webapp/server.py --port 8791 --no-sync), Chrome installed
+// Needs: an Alea server (start your own: python webapp/server.py --port 8791 --no-sync), Chrome installed
 // (playwright-core drives it with channel "chrome"), ffmpeg on PATH. The storyboard is shots.json (see README.txt).
 import { chromium } from "playwright-core";
 import fs from "node:fs";
@@ -287,5 +287,5 @@ async function ensureServer() {
   stopServer = stop;
   process.on("exit", stop); process.on("SIGINT", () => { stop(); process.exit(130); });
   for (let i = 0; i < 50; i++) { if (await up()) return; await sleep(200); }
-  console.error(`No Even Keel server at ${BASE}, and starting one failed.`); process.exit(1);
+  console.error(`No Alea server at ${BASE}, and starting one failed.`); process.exit(1);
 }

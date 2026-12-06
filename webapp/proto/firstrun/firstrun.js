@@ -1,4 +1,4 @@
-// Even Keel first-run walk-through. Self-contained: zero network requests, zero storage, zero libraries.
+// Alea first-run walk-through. Self-contained: zero network requests, zero storage, zero libraries.
 // URL parameters for review and deep links: ?step=1..5  ?door=claim|key  ?habit=breathe|earlier|caffeine|screens
 //   ?measure=fixed_hr|fixed_rmssd|hours|sleep_score  ?coin=on|off  ?motion=reduce
 

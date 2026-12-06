@@ -1,6 +1,6 @@
 <!doctype html>
 <!--
-  EVEN KEEL MOTION KIT — 01 / RECEIPT PRINT
+  ALEA MOTION KIT — 01 / RECEIPT PRINT
   ==============================================================================
   Function to lift : printReceipt(printerEl, options) -> { finished, cancel(), finish() }
   Properties       : transform, clip-path, opacity ONLY (100% composite-only WAAPI)
@@ -23,7 +23,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Receipt Print — Even Keel Motion Kit</title>
+<title>Receipt Print — Alea Motion Kit</title>
 <style>
 @font-face { font-family: "Archivo"; src: url("../../fonts/archivo-var-latin.woff2") format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
 @font-face { font-family: "Inconsolata"; src: url("../../fonts/inconsolata-var-latin.woff2") format("woff2"); font-weight: 200 900; font-stretch: 50% 200%; font-display: swap; }
@@ -325,7 +325,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
     <div class="printer" id="printer">
       <div class="printer__head">
         <div class="printer__meta">
-          <span><i class="printer__led" aria-hidden="true"></i>EVEN KEEL · EVIDENCE ROLL</span>
+          <span><i class="printer__led" aria-hidden="true"></i>ALEA · EVIDENCE ROLL</span>
           <span id="statusTag">READY</span>
         </div>
         <div class="printer__slot" aria-hidden="true"></div>
@@ -413,7 +413,7 @@ function renderReceiptMarkup(sheetEl, data) {
     </div>
   `).join("");
   sheetEl.innerHTML = `
-    <div class="receipt__brand"><b>Even Keel</b><span>Sealed receipt</span></div>
+    <div class="receipt__brand"><b>Alea</b><span>Sealed receipt</span></div>
     <div class="receipt__head">
       <h2>${data.name}</h2>
       <div class="stamp-slot">

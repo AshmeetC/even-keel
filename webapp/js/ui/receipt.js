@@ -169,7 +169,7 @@ export function buildReceipt(key) {
   const code = rec.kind === "feature" ? e.candidate : `negative-result/${rec.key}`;
   return h("article", { class: "receipt", dataset: { receiptKey: key } },
     h("header", { class: "receipt__grab", "data-sheet-grab": "" },
-      h("span", { class: "receipt__brand" }, "Even Keel"),
+      h("span", { class: "receipt__brand" }, "Alea"),
       h("button", { class: "receipt__close", type: "button", "data-sheet-close": "" }, "Close")),
     h("div", { class: "receipt__roll", tabindex: "0", role: "document", "aria-label": `Receipt for ${rec.name}` },
       h("div", { class: "receipt__print" },

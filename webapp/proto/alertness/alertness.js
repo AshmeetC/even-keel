@@ -258,7 +258,7 @@ function receipt() {
       h("div", { class: "receipt__head" },
         h("h2", {}, "Three-process model of alertness"),
         h("span", { class: "stamp", dataset: { grade: "none" } }, "Published model"),
-        h("p", { class: "receipt__meta" }, "Even Keel · built on a published model and your own nights")),
+        h("p", { class: "receipt__meta" }, "Alea · built on a published model and your own nights")),
       h("hr", { class: "receipt__cut" }),
       h("h3", {}, "Alertness"),
       eq("A = S + C + U + W"),

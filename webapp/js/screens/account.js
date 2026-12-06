@@ -46,8 +46,8 @@ export default {
     function off() {
       return [h("div", { class: "ac-panel" }, h("h2", {}, "Accounts are off here"),
         h("p", {}, PUBLIC.on
-          ? "This copy of Even Keel has no sign-in. You can still read your own nights: connect your band with your Sensor Bio key, in this browser."
-          : "This copy of Even Keel runs on the presenter's laptop and shows one band. Accounts live on the public site. You can still connect your own band with your Sensor Bio key, in this browser."),
+          ? "This copy of Alea has no sign-in. You can still read your own nights: connect your band with your Sensor Bio key, in this browser."
+          : "This copy of Alea runs on the presenter's laptop and shows one band. Accounts live on the public site. You can still connect your own band with your Sensor Bio key, in this browser."),
         h("p", {}, h("a", { class: "btn", href: "#/connect" }, "Connect your band")))];
     }
     /* ---------- what an account's nights lead to ---------- */
@@ -110,7 +110,7 @@ export default {
         rows[k].textContent = v;
       };
       const receipt = h("article", { class: "ac-receipt", "aria-label": "Sync receipt", hidden: true },
-        h("div", { class: "ac-receipt__head" }, h("b", {}, "Even Keel"), h("span", {}, "sync receipt")),
+        h("div", { class: "ac-receipt__head" }, h("b", {}, "Alea"), h("span", {}, "sync receipt")),
         h("p", { class: "ac-receipt__sub" }, `Your band, read from Sensor Bio through your account. The last ${DAYS} days.`), lines, foot);
       const syncBtn = h("button", { class: "btn ac-go ac-sync", type: "button", onclick: () => busy(syncBtn, async () => {
         showErr(err, ""); lines.replaceChildren(); foot.replaceChildren(); for (const k in rows) delete rows[k];
@@ -119,7 +119,7 @@ export default {
           const t0 = performance.now();
           const rest = await acct.pullAccount({ days: DAYS, onStep: step });
           const state = buildVisitorState(rest, { days: DAYS });
-          state.meta.sources.computed = "Sensor Bio REST API (/v1/sleep, /v1/biometrics), read through your Even Keel account";
+          state.meta.sources.computed = "Sensor Bio REST API (/v1/sleep, /v1/biometrics), read through your Alea account";
           state.meta.account = { handle: who.handle };
           const secs = (performance.now() - t0) / 1000;
           step("build", `${fmt.plural(state.nights.length, "night")} in ${secs < 1 ? "under 1" : fmt.num(secs, 0)} s`);

@@ -1,5 +1,5 @@
 // YOUR BAND (Export Lab): drop your own Sensor Bio raw export and see your readings, read and scored in this browser.
-// Structured as an Even Keel screen module ({ title, css, render(root, ctx) }) so it can be grafted straight into
+// Structured as an Alea screen module ({ title, css, render(root, ctx) }) so it can be grafted straight into
 // webapp/js/screens/band.js. Nothing is uploaded; the Performance API count is measured live and printed in the receipt.
 
 import { h, s } from "../../js/ui/dom.js";
@@ -221,7 +221,7 @@ function detectBinaryMagic(u) {
 }
 
 /* =====================================================================================
-   SCREEN FACTORY (matches Even Keel screen contract: { title, css, render(root, ctx) })
+   SCREEN FACTORY (matches Alea screen contract: { title, css, render(root, ctx) })
    ===================================================================================== */
 export function createBandScreen(opts = {}) {
   const workerUrl = opts.workerUrl || new URL("./lib/exportlab_worker.js", import.meta.url);
@@ -787,7 +787,7 @@ function buildProofSlip({ net, netListeners, mode, runMeta = null, out = null, d
   function paint(snap) {
     const isSample = !!(runMeta && runMeta.isSynthetic);
     const kids = [
-      h("span", { class: "bd-slip__row bd-slip__row--head" }, h("b", {}, "Even Keel"), h("span", {}, detailed ? "export receipt" : "network proof")),
+      h("span", { class: "bd-slip__row bd-slip__row--head" }, h("b", {}, "Alea"), h("span", {}, detailed ? "export receipt" : "network proof")),
       h("div", { class: "bd-slip__pledge" }, "Read and scored in this browser; not uploaded."),
     ];
 

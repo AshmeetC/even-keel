@@ -1,4 +1,4 @@
-# Even Keel accounts in the phone app (door c: SWITCHED OFF)
+# Alea accounts in the phone app (door c: SWITCHED OFF)
 
 `POST /api/sdk/token` answers **503 "The phone app door is not available yet."** and mints nothing. Do not build
 against it until the problem below is solved.
@@ -7,7 +7,7 @@ against it until the problem below is solved.
 
 - `POST /sdk/v1/token` takes an empty body. The `sdk_token` it returns is tied to our organisation, not to one user id.
 - `registerUser(userId)` is register-or-login on **any** id the caller chooses (docs/SENSORBIO_NOTES.md, "Users").
-- Anyone can make an Even Keel account. A server that hands a fresh SDK token to every signed-in account therefore hands
+- Anyone can make an Alea account. A server that hands a fresh SDK token to every signed-in account therefore hands
   every visitor a way to call `registerUser` with someone else's id: the demo wearer's, or another account's band. The
   SDK reads that user's timeline and uploads into it. "Use exactly the user_id the server returned" is a request to the
   phone, not a control: a modified app or a plain HTTP client ignores it.

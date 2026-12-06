@@ -77,7 +77,7 @@ const chNames = codes => [...codes].map(c => CH[CODE2CH[c]]?.[0]).filter(Boolean
 function cardText(card, link) {
   const { sum, week, to, from, note, sim } = card;
   const L = [];
-  L.push("EVEN KEEL · WEEKLY CARD" + (sim ? " · SIMULATED" : ""));
+  L.push("ALEA · WEEKLY CARD" + (sim ? " · SIMULATED" : ""));
   L.push(`For ${to}, from ${from}`);
   L.push(`${sum.total} nights, ${DAYS[week[0].dow]} to ${DAYS[week[week.length - 1].dow]}`);
   L.push("");
@@ -91,7 +91,7 @@ function cardText(card, link) {
   L.push("Only changes from my own usual. No heart rate, no times, no dates.");
   L.push(sum.o ? "Off the usual range describes a night. It never says why, and it is not a medical finding." :
     "A quiet card is not proof I'm well. Call anyway.");
-  L.push("Even Keel. Changes from your usual only. Wellness, not diagnosis.");
+  L.push("Alea. Changes from your usual only. Wellness, not diagnosis.");
   if (link) L.push("", link);
   return L.join("\n");
 }
@@ -113,7 +113,7 @@ function cardEl(card, { received = false } = {}) {
   const quiet = sum.o === 0;
   return h("article", { class: "receipt tc-card" + (received ? " tc-card--got" : ""), "aria-label": "The weekly card" },
     h("div", { class: "tc-card__roll" },
-      h("div", { class: "tc-card__top" }, h("span", { class: "receipt__brand" }, "Even Keel"), h("span", { class: "tc-card__kind" }, "Weekly card")),
+      h("div", { class: "tc-card__top" }, h("span", { class: "receipt__brand" }, "Alea"), h("span", { class: "tc-card__kind" }, "Weekly card")),
       h("p", { class: "tc-card__who" }, `For ${to} · from ${from}`),
       sim && h("span", { class: "chip chip--sim tc-card__sim" }, "Simulated week"),
       h("hr", { class: "receipt__cut" }),
@@ -136,7 +136,7 @@ function cardEl(card, { received = false } = {}) {
         h("p", {}, "Only changes from my own usual. No heart rate, no times, no dates."),
         h("span", { class: "stamp tc-card__stamp", dataset: { kind: quiet ? "quiet" : "off" } }, quiet ? "Not an all-clear" : "Off usual range"),
         h("p", { class: "tc-card__caveat" }, quiet ? "A quiet card is not proof I'm well. Call anyway." : "Off the usual range describes a night. It never says why, and it is not a medical finding.")),
-      h("p", { class: "tc-card__fine" }, "Even Keel · changes from your usual only · wellness, not diagnosis")));
+      h("p", { class: "tc-card__fine" }, "Alea · changes from your usual only · wellness, not diagnosis")));
 }
 
 /* ---------------- save as picture: the card drawn again on a canvas ---------------- */
@@ -161,7 +161,7 @@ async function savePicture(card, { show = false } = {}) {
   const mono = (wt, px) => `${wt} ${px}px Inconsolata, Consolas, monospace`;
   const disp = px => `900 extra-condensed ${px}px Archivo, Bahnschrift, sans-serif`;
   let y = 64;
-  g.fillStyle = INK; g.font = disp(30); g.fillText("EVEN KEEL", P, y);
+  g.fillStyle = INK; g.font = disp(30); g.fillText("ALEA", P, y);
   g.font = mono(800, 15); g.textAlign = "right"; g.fillText("WEEKLY CARD", W - P, y); g.textAlign = "left";
   y += 28; g.font = mono(600, 16); g.fillText(`For ${to} · from ${from}`, P, y);
   if (sim) { y += 26; g.fillStyle = "#FFD21F"; g.fillRect(P, y - 16, 150, 22); g.fillStyle = INK; g.font = mono(800, 13); g.fillText("SIMULATED WEEK", P + 8, y); }
@@ -197,7 +197,7 @@ async function savePicture(card, { show = false } = {}) {
   g.strokeRect(-108, -26, 216, 50); g.font = disp(26); g.textAlign = "center"; g.fillText(sum.o ? "OFF USUAL RANGE" : "NOT AN ALL-CLEAR", 0, 9); g.restore();
   y += 62; g.font = mono(800, 15); g.fillText(sum.o ? "It never says why. Not a medical finding." : "A quiet card is not proof I'm well. Call anyway.", P, y);
   y += 34; g.fillStyle = "#5F5444"; g.font = mono(600, 12.5);
-  g.fillText("Even Keel · changes from your usual only", P, y); g.fillText("Wellness, not diagnosis. Made in the browser; nothing was uploaded.", P, y + 18);
+  g.fillText("Alea · changes from your usual only", P, y); g.fillText("Wellness, not diagnosis. Made in the browser; nothing was uploaded.", P, y + 18);
   if (show) { const img = h("img", { src: cv.toDataURL("image/png"), alt: "The card as a picture", class: "tc-pic" }); document.body.append(h("div", { class: "tc-picwrap" }, img)); return; }
   const a = document.createElement("a"); a.download = `even-keel-weekly-card${sim ? "-SIMULATED" : ""}.png`; a.href = cv.toDataURL("image/png"); a.click();
 }

@@ -103,7 +103,7 @@ export function render(section, doc, ctx) {
   /* ----- the tally receipt, at poster scale ----- */
   const line = (k, v, cls = "") => h("div", { class: `lc-tally__row ${cls}` }, h("dt", {}, k), h("dd", {}, fmt.int(v)));
   const receipt = h("article", { class: "lc-tally", "aria-label": "The checking tally" }, h("div", { class: "lc-tally__paper" },
-    h("p", { class: "lc-tally__head" }, h("b", {}, "Even Keel"), h("span", {}, "source check")),
+    h("p", { class: "lc-tally__head" }, h("b", {}, "Alea"), h("span", {}, "source check")),
     h("p", { class: "lc-tally__meta" }, `Re-read ${ic.date || doc.generated || ""}`),
     h("dl", {},
       line("Papers looked up", t.checked, "is-total"),

@@ -296,10 +296,10 @@ export default {
         text = `${cap(word(N))} windows. ${cap(word(MIN))} in step.`;
         line = S.source === "sim" ? "A simulated heart rhythm, not a person. Start it, then switch between following and off-pace and watch the check answer."
           : S.source === "replay" ? (has(rec?.paced_bpm) ? `A real session from the band, paced at ${rateTxt(rec.paced_bpm)} breaths a minute.` : "A real recording from the band. No pacer rate was recorded with it, so nobody knows whether the wearer was pacing.")
-          : S.source === "live" ? (liveIdle() ? (live.state.session && (relaySim() || relayTest()) ? "The last session here came from a stand-in phone, with made-up beats; no band is connected. A Breathe session on the phone starts this screen." : "The band's beats, relayed by the Even Keel phone app. It starts here when a Breathe session starts on the phone.")
+          : S.source === "live" ? (liveIdle() ? (live.state.session && (relaySim() || relayTest()) ? "The last session here came from a stand-in phone, with made-up beats; no band is connected. A Breathe session on the phone starts this screen." : "The band's beats, relayed by the Alea phone app. It starts here when a Breathe session starts on the phone.")
             : relaySim() ? "SIMULATED. A stand-in phone is sending made-up beats; no band is connected." : relayTest() ? "A test sender is sending beats; no band is connected."
-            : relayKind() === "direct" ? "Beats from a Bluetooth heart sensor, read directly, not through the Even Keel phone app. They are scored here, but the session does not count toward the run."
-            : relayKind() === "unknown" ? "Beats from a sender that is not the Even Keel phone app. Nothing from it is counted." : "The band's beats, relayed by the Even Keel phone app. It starts here when a Breathe session starts on the phone.")
+            : relayKind() === "direct" ? "Beats from a Bluetooth heart sensor, read directly, not through the Alea phone app. They are scored here, but the session does not count toward the run."
+            : relayKind() === "unknown" ? "Beats from a sender that is not the Alea phone app. Nothing from it is counted." : "The band's beats, relayed by the Alea phone app. It starts here when a Breathe session starts on the phone.")
           : "A Bluetooth chest strap, read in this browser. Connect one, start, then breathe with the water.";
       } else if (sm.complete || finished) {
         const v = sm.verdict || (sm.following ? "following" : "not_following");
@@ -361,10 +361,10 @@ export default {
       const row = (k, val) => h("span", { class: "br-slip__row" }, h("span", {}, k), h("span", {}, val));
       // the real band names its path: the phone app is built on SensorBioSDK 7.0.0 (app\ios\BUILD_ON_MAC.md), the session id is the relay's own
       const from = S.source === "replay" && rec ? `Replay of ${fmt.stamp(rec.t_ms)}`
-        : bandLive() ? `Band, live: Even Keel phone app on SensorBioSDK 7.0.0, session ${live.state.session}, ${fmt.plural(beatsIn(), "beat")} relayed`
+        : bandLive() ? `Band, live: Alea phone app on SensorBioSDK 7.0.0, session ${live.state.session}, ${fmt.plural(beatsIn(), "beat")} relayed`
         : info.chip;
       const paper = h("div", { class: "br-slip__paper br-ticket__paper" },
-        h("span", { class: "br-slip__row br-slip__row--head" }, h("b", {}, "Even Keel"), h("span", {}, "breathe")),
+        h("span", { class: "br-slip__row br-slip__row--head" }, h("b", {}, "Alea"), h("span", {}, "breathe")),
         row("printed", fmt.stamp(Date.now())),
         row("heart rhythm from", from),
         row("pacer", `${rateTxt(S.rate)} a minute${liveRun && has(live.state.pacerBpm) ? ", set by the phone" : ""}`),
@@ -544,14 +544,14 @@ export default {
         const st = live.state, k = relayKind(), quiet = st.lastBeatAt ? Math.round((performance.now() - st.lastBeatAt) / 1000) : null;
         if (st.available === null) text = "Looking for the live relay on this server.";
         else if (st.available === false) text = "The live relay is not running on this server, so the phone cannot be heard here. The simulated rhythm and the recordings still work.";
-        else if (!st.session || (st.stopped && !liveRun && !running)) text = "Waiting for the phone. Start a Breathe session in the Even Keel phone app and this screen starts with it.";
+        else if (!st.session || (st.stopped && !liveRun && !running)) text = "Waiting for the phone. Start a Breathe session in the Alea phone app and this screen starts with it.";
         else {
           text = st.simulated && k !== "sim" ? "SIMULATED. Made-up beats from a stand-in phone; no band is connected."
             : k === "fake" ? "SIMULATED. A stand-in phone is sending made-up beats; no band is connected."
             : k === "sim" ? "SIMULATED. The phone app is sending simulated beats; no band is connected."
             : k === "replay" ? "REPLAY. The phone is sending a saved band recording again, not live beats."
-            : k === "direct" ? "Beats from a Bluetooth heart sensor, read directly, not through the Even Keel phone app. Scored here, not counted toward the run."
-            : k === "unknown" ? "Beats from a sender that is not the Even Keel phone app. Nothing from it is counted."
+            : k === "direct" ? "Beats from a Bluetooth heart sensor, read directly, not through the Alea phone app. Scored here, not counted toward the run."
+            : k === "unknown" ? "Beats from a sender that is not the Alea phone app. Nothing from it is counted."
             : relayTest() ? "A test sender, not the band: nothing from it is counted."
             : k === "stream" ? "The phone is streaming the band, but not a Breathe session."
             : "Live from the band, through the phone app.";
@@ -683,7 +683,7 @@ export default {
       off.push(reveal(block, { threshold: 0.3 }));
       const slip = h("div", { class: "br-slip", role: "group", "aria-label": "Pacer check, short receipt" },
         h("div", { class: "br-slip__paper" },
-          h("span", { class: "br-slip__row br-slip__row--head" }, h("b", {}, "Even Keel"), h("span", {}, "pacer check")),
+          h("span", { class: "br-slip__row br-slip__row--head" }, h("b", {}, "Alea"), h("span", {}, "pacer check")),
           sens && row("tested on", sens.people),
           fs && row("paced, recognized", fmt.interval(fs.value, fs.ci95[0], fs.ci95[1])),
           fw && row("off-pace, passed anyway", fmt.interval(fw.value, fw.ci95[0], fw.ci95[1])),
@@ -826,7 +826,7 @@ export default {
         h("h2", {}, "Session log"),
         h("p", { class: "section__lede" }, "Kept in this browser and nowhere else: when, from what, how fast, how many windows were in step, and the verdict.")),
       h("div", { class: "br-log__grid" }, lBlock,
-        h("div", { class: "br-log__roll" }, h("div", { class: "br-log__sheet" }, h("div", { class: "br-log__paper" }, h("p", { class: "br-log__title" }, h("b", {}, "Even Keel"), h("span", {}, "sessions")), lRoll)), lNote, lClear)));
+        h("div", { class: "br-log__roll" }, h("div", { class: "br-log__sheet" }, h("div", { class: "br-log__paper" }, h("p", { class: "br-log__title" }, h("b", {}, "Alea"), h("span", {}, "sessions")), lRoll)), lNote, lClear)));
 
     /* =====================================================================================
        COMPOSE

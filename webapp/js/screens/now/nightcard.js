@@ -118,7 +118,7 @@ export function nightCard(ctx, off) {
 
   const slip = h("div", { class: "now-card__slip" },
     h("div", { class: "now-card__paper" },
-      h("span", { class: "now-card__row now-card__row--head" }, h("b", {}, "Even Keel"), h("span", {}, "night")),
+      h("span", { class: "now-card__row now-card__row--head" }, h("b", {}, "Alea"), h("span", {}, "night")),
       row("night ending", fmt.day(night.date)),
       full && has(full.start_ms) && has(full.end_ms) ? row("in the band", `${clock(full.start_ms)} to ${clock(full.end_ms)}`) : null,
       has(night.hours_asleep) ? row("asleep", fmt.hours(night.hours_asleep)) : null,
@@ -203,7 +203,7 @@ function offUsualReceipt(ev, { night, full, nn, definition, built }) {
   ];
   return h("article", { class: "receipt ni-receipt", dataset: { receiptKey: "off-usual" } },
     h("header", { class: "receipt__grab", "data-sheet-grab": "" },
-      h("span", { class: "receipt__brand" }, "Even Keel"),
+      h("span", { class: "receipt__brand" }, "Alea"),
       h("button", { class: "receipt__close", type: "button", "data-sheet-close": "" }, "Close")),
     h("div", { class: "receipt__roll", tabindex: "0", role: "document", "aria-label": "Receipt for the off-your-usual check" },
       h("div", { class: "receipt__print" },

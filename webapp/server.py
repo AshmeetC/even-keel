@@ -1,4 +1,4 @@
-"""Even Keel local server: the web app's static files plus a two-call API that pulls fresh band data.
+"""Alea local server: the web app's static files plus a two-call API that pulls fresh band data.
 
     E:\\sensorbio\\research\\venv\\Scripts\\python.exe webapp\\server.py [--port 8770] [--host 127.0.0.1]
 
@@ -1107,7 +1107,7 @@ def _own_addresses():
 
 def main():
     global PIPE, UNAVAILABLE, LIVE_TOKEN, LIVE_DIR, SHARED
-    ap = argparse.ArgumentParser(description="Serve the Even Keel web app and its sync API.")
+    ap = argparse.ArgumentParser(description="Serve the Alea web app and its sync API.")
     ap.add_argument("--port", type=int, default=8770)
     ap.add_argument("--host", default="127.0.0.1",
                     help="address to listen on; 0.0.0.0 lets a phone on the same wifi open the app, and shows the "
@@ -1140,7 +1140,7 @@ def main():
         print(f"Port {args.port} on {args.host} is in use or not available. Stop the other server or pass --port.")
         return 1
     shown = "127.0.0.1" if args.host in ("0.0.0.0", "") else args.host
-    print(f"Even Keel is at http://{shown}:{args.port}/   (Ctrl+C stops it)", flush=True)
+    print(f"Alea is at http://{shown}:{args.port}/   (Ctrl+C stops it)", flush=True)
     if SHARED:
         lan = sorted(a for a in LOCAL_ADDRS if "." in a and not a.startswith("127."))
         for a in (lan if args.host in ("0.0.0.0", "") else [args.host]):

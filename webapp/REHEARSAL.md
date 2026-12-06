@@ -11,7 +11,7 @@ stay on that screen until the laptop has joined (iOS drops an idle hotspot). On 
 Windows Settings, Network and Internet, the hotspot's properties, Network profile **Private** (the firewall allows
 Python on Private and blocks it on Public; no administrator needed). Its sync goes out over the phone's mobile data.
 
-Stop any other Even Keel server first (a server already on port 8770 makes the script stop with a message).
+Stop any other Alea server first (a server already on port 8770 makes the script stop with a message).
 
 ```
 powershell -ExecutionPolicy Bypass -File webapp\run_demo.ps1 -Rehearse

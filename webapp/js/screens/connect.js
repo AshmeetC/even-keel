@@ -27,7 +27,7 @@ export default {
     let ctl = null;
 
     root.append(screenHead({ title: "Connect your band", kicker: "Your own nights, in this browser",
-      lede: "Type your Sensor Bio API key and Even Keel reads your last 30 nights straight from Sensor Bio. The Nights screen then shows your nights, scored the same way as the demo wearer's." }));
+      lede: "Type your Sensor Bio API key and Alea reads your last 30 nights straight from Sensor Bio. The Nights screen then shows your nights, scored the same way as the demo wearer's." }));
 
     /* ---------- the form ---------- */
     const status = h("p", { class: "cn-error", role: "alert", hidden: true });
@@ -56,13 +56,13 @@ export default {
       h("ul", {},
         h("li", {}, "Your key is held in this tab's memory for the one pull, then dropped. It is never saved and never sent anywhere but Sensor Bio."),
         h("li", {}, "Your readings stay in this browser tab. Close the tab, or press Disconnect, and they are gone."),
-        h("li", {}, "Even Keel has no server here and keeps no copy. Your browser talks to Sensor Bio directly.")));
+        h("li", {}, "Alea has no server here and keeps no copy. Your browser talks to Sensor Bio directly.")));
 
     const notIn = h("div", { class: "cn-not" },
       h("h3", {}, "What a key cannot bring"),
       h("p", {}, "Sensor Bio's API sends nights and 5-minute readings, not the beat-to-beat intervals. So these stay out: the rhythm check, the breathing check history, the fixed-window heart rate and skin temperature. The night check reads the two measures the band reports for a night, breathing and blood oxygen, not all five."),
       h("p", {}, "Have the raw export from the Sensor Bio dashboard? ", h("a", { href: "#/band" }, "Your band"), " scores a dropped export in this browser too."),
-      PUBLIC.on && PUBLIC.accounts ? h("p", {}, "Rather keep your band linked? ", h("a", { href: "#/account" }, "Sign in"), " and your account reads it through Even Keel.") : null,
+      PUBLIC.on && PUBLIC.accounts ? h("p", {}, "Rather keep your band linked? ", h("a", { href: "#/account" }, "Sign in"), " and your account reads it through Alea.") : null,
       h("h3", {}, "Other ways in"),
       h("p", {}, h("a", { href: "proto/directlink/" }, "Direct sensor link: a Bluetooth heart-rate sensor straight to this laptop")),
       h("p", {}, h("a", { href: "proto/twosensors/?cam=camera&band=live" }, "Two sensors, one heart: camera pulse beside the band")),
@@ -72,7 +72,7 @@ export default {
     const lines = h("div", { class: "cn-lines", "aria-live": "polite" });
     const foot = h("div", { class: "cn-foot" });
     const receipt = h("article", { class: "cn-receipt", "aria-label": "Pull receipt" },
-      h("div", { class: "cn-receipt__head" }, h("b", {}, "Even Keel"), h("span", {}, "pull receipt")),
+      h("div", { class: "cn-receipt__head" }, h("b", {}, "Alea"), h("span", {}, "pull receipt")),
       h("p", { class: "cn-receipt__sub" }, connected?.meta?.sources?.test_api ? `Connected from a local test API (${connected.meta.sources.test_api}), not Sensor Bio.` : testApi ? `From a local test API (${base}), not Sensor Bio.` : "From api.sensorbio.com, read by this browser."),
       lines, foot);
     const line = (k, v = "") => { const val = h("span", {}, v); lines.append(h("p", { class: "cn-row" }, h("span", {}, k), val)); return val; };

@@ -260,7 +260,7 @@ function drawTacho() {
 /* ---------- sample mode: hand-made bytes through the same parser, clearly labelled, never relayed ---------- */
 function startSample() {
   for (const id of ["sample", "bpmTag", "tachoTag"]) $(id).hidden = false;
-  document.title = "SAMPLE | Direct link | Even Keel";
+  document.title = "SAMPLE | Direct link | Alea";
   const noRR = SAMPLE === "norr";
   let t = Date.now() - 45000, phase = 0, k = 0;
   const packet = rrs => {

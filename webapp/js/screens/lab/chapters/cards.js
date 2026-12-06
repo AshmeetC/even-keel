@@ -128,7 +128,7 @@ export function render(section, doc, ctx) {
   const rows = new Map();
   let rowIndex = 0;
   const roll = h("div", { class: "lc-roll" }, h("div", { class: "lc-roll__paper" },
-    h("p", { class: "lc-roll__head" }, h("b", {}, "Even Keel"), h("span", {}, "signed cards")),
+    h("p", { class: "lc-roll__head" }, h("b", {}, "Alea"), h("span", {}, "signed cards")),
     h("p", { class: "lc-roll__meta" }, doc.manifest && doc.manifest.minted_at ? `Signed ${String(doc.manifest.minted_at).slice(0, 16).replace("T", " ")} UTC. Checked here, now.` : "Checked here, now."),
     grouped(cards).map(g => h("section", { class: "lc-roll__feat", dataset: { kind: g.kind } },
       h("h3", {}, g.name, g.kind === "negative_result" ? h("span", { class: "lc-roll__neg" }, "stopped") : null),
@@ -186,7 +186,7 @@ export function render(section, doc, ctx) {
     const sig = c.signature && c.signature.value ? String(c.signature.value) : "";
     const slip = h("article", { class: "lc-slip", dataset: { state: st.voided ? "void" : base, split: c.split }, "aria-label": `Signed card: ${c.feature}, ${SPLIT_LABEL[c.split] || c.split}` },
       h("div", { class: "lc-slip__paper" },
-        h("header", { class: "lc-slip__top" }, h("b", {}, "Even Keel"), h("span", {}, "signed card")),
+        h("header", { class: "lc-slip__top" }, h("b", {}, "Alea"), h("span", {}, "signed card")),
         h("p", { class: "lc-slip__split", dataset: { split: c.split } }, SPLIT_LABEL[c.split] || c.split),
         h("h3", {}, c.feature),
         h("p", { class: "lc-slip__meta" }, `Method ${c.candidate_id}`, h("br"), `Scored ${String(c.evaluated_at || "").slice(0, 16).replace("T", " ")} UTC`),

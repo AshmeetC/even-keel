@@ -1,4 +1,4 @@
-"""Build a public, read-only static copy of the Even Keel app (no server, no sync, no live relay).
+"""Build a public, read-only static copy of the Alea app (no server, no sync, no live relay).
 
     python webapp/tools/build_public.py                 # both variants
     python webapp/tools/build_public.py --variant guest
@@ -132,7 +132,7 @@ def scan(root: Path):
 
 POSTER = """<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Not in this copy | Even Keel</title>
+<title>Not in this copy | Alea</title>
 <style>
 @font-face{{font-family:Archivo;src:url("{up}fonts/archivo-var-latin.woff2") format("woff2");font-weight:100 900;font-stretch:62% 125%}}
 html{{background:#F2E8D3;color:#0C0A08}}body{{margin:0;font:17px/1.5 system-ui,sans-serif;padding:8vw 6vw;max-width:46rem}}

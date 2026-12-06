@@ -290,14 +290,14 @@ function buildKeptAndReceipt(confirmed, off) {
       h("h4", {}, "What the release carries"),
       h("p", {}, "Only tonight minus your own running average of earlier nights. Because that is the app's own deviation, within-person night order is unchanged by construction; only resting HR and HRV flags were tested (not sleep score).")));
 
-  // Literal Even Keel till receipt with verbatim safe wording & confirmation provenance
+  // Literal Alea till receipt with verbatim safe wording & confirmation provenance
   const stampEl = h("span", { class: "stamp", dataset: { grade: "held" } }, "Confirmed once");
   const receipt = h("div", { class: "priv-receipt-wrap" },
     h("article", { class: "priv-receipt", "aria-label": "Privacy study proof receipt" },
       h("div", { class: "priv-receipt__paper" },
         h("div", { class: "priv-receipt__head" },
           h("div", {},
-            h("p", { class: "priv-receipt__brand" }, "Even Keel"),
+            h("p", { class: "priv-receipt__brand" }, "Alea"),
             h("p", { class: "priv-receipt__sub" }, `Privacy study · ${(confirmed.generated_local || "").slice(0, 10)}`)),
           stampEl),
         h("p", { class: "priv-receipt__quote" }, confirmed.statement.safe_wording),

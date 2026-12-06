@@ -1,6 +1,6 @@
-# Even Keel design system: HEAT POSTER
+# Alea design system: HEAT POSTER
 
-**Concept.** Even Keel is a printed poster that moves: warm bone paper, enormous condensed black type, and one loud block of saturated heat color per section, drawn from the wearer's own data. Proof is a literal till receipt (mono type, torn edges, a grade stamp) lying on that paper.
+**Concept.** Alea is a printed poster that moves: warm bone paper, enormous condensed black type, and one loud block of saturated heat color per section, drawn from the wearer's own data. Proof is a literal till receipt (mono type, torn edges, a grade stamp) lying on that paper.
 
 Rules that make it this and not a dashboard: no grey, no rounded cards, no soft grey shadows, no hairline charts. Everything is cut square, ruled with 3px ink, and either flat paper or a solid color field.
 

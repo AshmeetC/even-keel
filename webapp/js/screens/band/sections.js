@@ -314,10 +314,10 @@ export function labReceipt(lab, { inline = false } = {}) {
   const head = h("div", { class: "receipt__head" }, h("h2", {}, "Export Lab"), stamp("none"),
     h("p", { class: "receipt__meta" }, `Printed from data made ${lab.made_local}`));
   if (inline) return h("article", { class: "bd-till", "aria-label": "Receipt: Export Lab" },
-    h("div", { class: "bd-till__paper" }, h("header", { class: "bd-till__brand" }, h("b", {}, "Even Keel"), h("span", {}, "receipt")), head, h("hr", { class: "receipt__cut" }), body,
+    h("div", { class: "bd-till__paper" }, h("header", { class: "bd-till__brand" }, h("b", {}, "Alea"), h("span", {}, "receipt")), head, h("hr", { class: "receipt__cut" }), body,
       h("p", { class: "receipt__foot" }, "A wellness device. Every flag is a candidate, never a diagnosis.")));
   return h("article", { class: "receipt", dataset: { receiptKey: "exportlab" } },
-    h("header", { class: "receipt__grab", "data-sheet-grab": "" }, h("span", { class: "receipt__brand" }, "Even Keel"), h("button", { class: "receipt__close", type: "button", "data-sheet-close": "" }, "Close")),
+    h("header", { class: "receipt__grab", "data-sheet-grab": "" }, h("span", { class: "receipt__brand" }, "Alea"), h("button", { class: "receipt__close", type: "button", "data-sheet-close": "" }, "Close")),
     h("div", { class: "receipt__roll", tabindex: "0", role: "document", "aria-label": "Receipt for Export Lab" },
       h("div", { class: "receipt__print" }, head, h("hr", { class: "receipt__cut" }), body,
         h("p", { class: "receipt__foot", style: "margin-top:14px" }, "A wellness device. Every flag is a candidate, never a diagnosis."))));

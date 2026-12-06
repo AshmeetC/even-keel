@@ -90,7 +90,7 @@ export const store = {
   /** bytes the namespace uses now, and the cap */
   usage() { return { bytes: usedBytes(), cap: CAP_BYTES }; },
   keys: allKeys,
-  /** forget everything Even Keel stored on this device */
+  /** forget everything Alea stored on this device */
   clearAll() { for (const k of allKeys()) { rawDel(k); emit(k, null); } },
 };
 

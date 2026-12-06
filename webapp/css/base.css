@@ -49,7 +49,7 @@ h2 { font-size: var(--fs-1); line-height: 0.9; letter-spacing: -0.02em; }    /* 
 .ni-k, .ni-win__cap b, .ni-two__vs b, .xt-field legend, .xt-opt__box b,
 .bd-unknown__big, .bd-field__label b, .bd-block__unit, .bn-zero p, .bn-left__list b,
 .cc-find__label, .cc-tape__name, .cardstamp__word,
-/* the "Even Keel" head of every till slip, on every screen */
+/* the "Alea" head of every till slip, on every screen */
 .receipt__brand, [class*="__head"] > b, [class*="__top"] > b, [class*="--head"] > b, [class*="__brand"] > b, .br-log__title b,
 /* found by walking every text node on the seven routes (display face under 80% stretch, word-spacing 0) */
 .thermal__gap b, .br-seg__opt span, .br-poster b, .rh-beat figcaption > b,

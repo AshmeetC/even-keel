@@ -1,5 +1,5 @@
 // JUDGE: the page a judge holds during the pitch, opened from a QR code on their own phone (#/judge). About 20 seconds
-// of scrolling: what Even Keel is, every signed card checked on this phone, then three receipts (one HELD UP, one WEAK,
+// of scrolling: what Alea is, every signed card checked on this phone, then three receipts (one HELD UP, one WEAK,
 // one STOPPED) with a VERIFY button that runs the Ed25519 check here, and a "change one digit" button that edits the
 // card in this phone's memory and checks it again, so the signature fails and the slip is stamped VOID.
 //
@@ -43,9 +43,9 @@ export default {
 
     root.append(
       h("header", { class: "jg-hero" },
-        h("p", { class: "jg-kicker" }, "Even Keel", h("span", {}, "Team 18, Hack the Waveform")),
+        h("p", { class: "jg-kicker" }, "Alea", h("span", {}, "Team 18, Hack the Waveform")),
         h("h1", { class: "jg-title", tabindex: "-1" }, h("span", {}, "The health app"), h("span", {}, "that shows"), h("span", { class: "jg-title__hot" }, "its receipts.")),
-        h("p", { class: "jg-lede" }, "Even Keel reads the Sensor Bio band. Every claim it makes opens to a till receipt: who it was tested on, the range, the limits. The ideas that failed are printed too, stamped STOPPED."),
+        h("p", { class: "jg-lede" }, "Alea: Latin for the die. Each evening it is cast. Alea reads the Sensor Bio band. Every claim it makes opens to a till receipt: who it was tested on, the range, the limits. The ideas that failed are printed too, stamped STOPPED."),
         h("p", { class: "jg-lede jg-lede--b" }, `Each receipt's numbers are signed with the team's key. Don't take our word for it: check one on your own ${HERE === "phone" ? "phone" : "device"}.`)),
       h("section", { class: "jg-tally", "aria-label": `Signatures checked on this ${HERE}` },
         h("div", { role: "status", "aria-live": "polite", "aria-atomic": "true" }, tally, tallySay),
@@ -110,7 +110,7 @@ function slip(cfg, { pin, keyDoc }) {
   const verifyBtn = h("button", { class: "btn jg-btn", type: "button" }, `Verify on this ${HERE}`);
   const editBtn = h("button", { class: "btn btn--quiet jg-btn", type: "button" }, "Change one digit");
   const el = h("article", { class: "jg-slip", dataset: { grade: g.grade } },
-    h("header", { class: "jg-slip__head" }, h("span", {}, "Even Keel"), h("span", {}, "signed receipt")),
+    h("header", { class: "jg-slip__head" }, h("span", {}, "Alea"), h("span", {}, "signed receipt")),
     h("div", { class: "jg-slip__title" }, h("h3", {}, rec.name), stamp(cfg.key)),
     h("p", { class: "jg-slip__metric" }, cfg.label || plainMetric(m.label)),
     h("p", { class: "jg-slip__num" }, value),

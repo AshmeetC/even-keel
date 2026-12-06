@@ -314,7 +314,7 @@ function buildWallSlip(cardIdx) {
     "aria-label": `${card.feature} (${sp.text}) receipt`,
   },
     h("div", { class: "slip__top" },
-      h("span", { class: "slip__brand" }, "Even Keel"),
+      h("span", { class: "slip__brand" }, "Alea"),
       h("span", { class: `split-tag ${sp.cls}` }, sp.text)),
     h("div", { class: "slip__head" },
       h("h3", {}, card.feature),
@@ -499,7 +499,7 @@ function renderWall() {
       h("div", { class: "wall-section__head" },
         h("h2", {}, "Stopped before shipping"),
         h("p", { class: "wall-section__lede" },
-          "Signed receipts for ideas that failed testing or hit their stop rule. Keeping the negative results signed is how Even Keel proves what it chose not to ship.")),
+          "Signed receipts for ideas that failed testing or hit their stop rule. Keeping the negative results signed is how Alea proves what it chose not to ship.")),
       h("div", { class: "receipt-wall" }, stoppedIdx.map(buildWallSlip))));
   }
 
@@ -768,7 +768,7 @@ function renderBench(cardId, { animateVoid = false } = {}) {
     dataset: { cardId: card.card_id, verify: rep.status, receiptPaper: "" },
   },
     h("div", { class: "slip__top" },
-      h("span", { class: "slip__brand" }, "Even Keel"),
+      h("span", { class: "slip__brand" }, "Alea"),
       h("span", { class: `split-tag ${sp.cls}` }, sp.text)),
     h("div", { class: "slip__head" },
       h("h2", {}, card.feature),

@@ -1,4 +1,4 @@
-// ONE YEAR, 26 FORTNIGHTS: a made-up sample year in the Even Keel trial ledger.
+// ONE YEAR, 26 FORTNIGHTS: a made-up sample year in the Alea trial ledger.
 // Pure ES module, zero network requests, zero libraries. Every number is an obviously round made-up figure.
 
 const MEASURES = {
@@ -458,7 +458,7 @@ function buildReceiptContent(idx, { animateStamp = true } = {}) {
       h("button", { class: "yl-rc__close", type: "button", onclick: () => closeSlip() }, "Close")),
     h("div", { class: "yl-rc__roll", tabindex: "0" },
       h("p", { class: "yl-rc__topmeta" },
-        h("span", { class: "yl-rc__brand" }, "Even Keel"),
+        h("span", { class: "yl-rc__brand" }, "Alea"),
         h("span", {}, `Fortnight ${t.n} of 26 · ${t.dates}`)),
       h("h2", { class: "yl-rc__habit", id: "rc-habit" }, t.habit),
       h("p", { class: "yl-rc__measure" }, `Measure: ${t.m.full}. Named at the start: ${t.m.dir} on ON nights.`),
@@ -486,7 +486,7 @@ function buildReceiptContent(idx, { animateStamp = true } = {}) {
         : h("p", { class: "yl-rc__measure" }, "None. All 14 made-up nights counted."),
       barcode(code),
       h("p", { class: "yl-rc__code" }, code),
-      h("p", { class: "yl-rc__foot" }, "SAMPLE ONLY. Made-up round figures to show what a year in the ledger looks like. Not from any band or person. Even Keel is a wellness tool, never a medical test."),
+      h("p", { class: "yl-rc__foot" }, "SAMPLE ONLY. Made-up round figures to show what a year in the ledger looks like. Not from any band or person. Alea is a wellness tool, never a medical test."),
       h("div", { class: "yl-rc__nav" },
         h("button", { class: "yl-rc__navbtn", type: "button", onclick: () => openSlip(prevIdx) }, `Previous (F${String(TRIALS[prevIdx].n).padStart(2, "0")})`),
         h("button", { class: "yl-rc__navbtn", type: "button", onclick: () => openSlip(nextIdx) }, `Next (F${String(TRIALS[nextIdx].n).padStart(2, "0")})`)))

@@ -196,7 +196,7 @@ def load_sources():
         add("stopped:beats", "stopped", "Stopped: " + b.get("title", "beat recovery"), text, b.get("results"), "#/lab?section=failed")
 
     add("rule:scope", "rule", "The app's own scope rule",
-        "Even Keel is a wellness tool for the Sensor Bio band, not a medical device. It flags candidate episodes worth a second look. "
+        "Alea is a wellness tool for the Sensor Bio band, not a medical device. It flags candidate episodes worth a second look. "
         "It never diagnoses, never gives medical or medication advice, never says what someone has or does not have, "
         "and answers only about the wearer's own band data and the team's own tested results, never about other people. "
         "For a health worry, the right step is a clinician.", {}, "#/lab?section=method")
@@ -263,7 +263,7 @@ def load_sources():
 
 
 # ---------------------------------------------------------------- prompt
-SYSTEM = """You answer questions for Even Keel, a wellness app for the Sensor Bio wrist band. Its promise: it never prints a figure it cannot trace.
+SYSTEM = """You answer questions for Alea, a wellness app for the Sensor Bio wrist band. Its promise: it never prints a figure it cannot trace.
 You may use ONLY the SOURCES given. Every answer line must cite the id(s) of the source(s) it rests on, copied exactly.
 Every number you write must appear in a source you cite on that line. Copy it as the source writes it, or round it to no fewer than 2 significant digits. Do not compute new numbers, percentages or differences, and add no numbers of your own (no "0.5 is a coin flip").
 Rules:

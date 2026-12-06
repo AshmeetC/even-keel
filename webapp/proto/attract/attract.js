@@ -177,7 +177,7 @@ function stoppedPoster(evidence) {
     h("h1", { class: "ap-h ap-h--stop" }, line("We wanted", "", 0), line("this one", "", 1), line("to work.", "", 2)),
     h("div", { class: "ap-stop__slip" },
       h("div", { class: "ap-stop__paper" },
-        h("p", { class: "ap-slip__brand" }, h("b", {}, "Even Keel"), h("span", {}, "stopped by rule")),
+        h("p", { class: "ap-slip__brand" }, h("b", {}, "Alea"), h("span", {}, "stopped by rule")),
         rec ? h("p", { class: "ap-stop__name" }, rec.name) : null,
         h("p", { class: "ap-stop__rule" }, "Stopped by its own go/no-go rule, written down before the result existed.")),
       big),
@@ -195,7 +195,7 @@ function receiptPoster(state, cards) {
   const m = state.meta;
   const paper = h("article", { class: "receipt ap-rc", "aria-hidden": "true" },
     h("div", { class: "ap-rc__roll" },
-      h("p", { class: "ap-slip__brand" }, h("b", {}, "Even Keel"), h("span", {}, "receipt")),
+      h("p", { class: "ap-slip__brand" }, h("b", {}, "Alea"), h("span", {}, "receipt")),
       h("p", { class: "receipt__meta" }, has(m.generated_ms) ? `Printed ${fmt.stamp(m.generated_ms)}` : ""),
       h("hr", { class: "receipt__cut" }),
       row("45-second readings", c.readings),
@@ -240,10 +240,10 @@ function benchPoster(manifest) {
 
 /* ---------- 6. the name ---------- */
 function namePoster() {
-  return poster("name", "paper", "Even Keel. Shows its receipts.", [
+  return poster("name", "paper", "Alea. Shows its receipts.", [
     h("div", { class: "ap-name" },
       h("div", { class: "ap-name__mark" }, brandMark("ap-name__svg")),
-      h("h1", { class: "ap-h ap-h--name" }, line("Even Keel", "", 0)),
+      h("h1", { class: "ap-h ap-h--name" }, line("Alea", "", 0)),
       h("p", { class: "ap-h ap-name__line" }, line("shows its receipts.", "", 1))),
   ], "Wellness, not diagnosis.");
 }

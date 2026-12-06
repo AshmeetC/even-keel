@@ -3,7 +3,7 @@
   "createdOnFiles": { "v": 1, "at": "2026-12-06T20:47:54Z" },
   "lists": "css",
   "format": { "v": 1, "shared": ["project/deck.css"] },
-  "title": "Even Keel pitch",
+  "title": "Alea pitch",
   "cover": "cover",
   "order": ["cover", "problem", "trials", "verdict", "breathe", "twin", "window", "ask", "killed", "signed", "platform", "close"],
   "sections": {

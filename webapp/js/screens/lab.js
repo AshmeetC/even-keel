@@ -150,7 +150,7 @@ function hero(ctx, off, entries, index, beats) {
   const beatsFoot = h("p", { class: "lab-roll__foot", hidden: true });
   beats.then(doc => { if (!doc) return; beatsFoot.textContent = `+1 more stopped. ${fmt.int(openStopped + 1)} of the stopped never reached a sealed test: see What failed.`; beatsFoot.hidden = false; });
   const roll = h("div", { class: "lab-roll" }, h("div", { class: "lab-roll__paper" },
-    h("p", { class: "lab-roll__head" }, h("b", {}, "Even Keel"), h("span", {}, "lab tally")),
+    h("p", { class: "lab-roll__head" }, h("b", {}, "Alea"), h("span", {}, "lab tally")),
     h("p", { class: "lab-roll__meta" }, built ? `Printed from data built ${built}` : "Printed from the sealed results"),
     h("ul", { class: "lab-roll__rows" }, entries.map(e => {
       const g = gradeFor(e.key);
@@ -336,7 +336,7 @@ function leadReceipt(rec, ctx, off) {
     h("p", { class: "lab-lead__poster" }, "We wanted this one to work."),
     h("div", { class: "lab-lead__paper" },
       h("header", { class: "lab-lead__head" },
-        h("p", { class: "lab-lead__brand" }, h("b", {}, "Even Keel"), h("span", {}, "stopped by rule")),
+        h("p", { class: "lab-lead__brand" }, h("b", {}, "Alea"), h("span", {}, "stopped by rule")),
         h("h3", {}, rec.name),
         h("p", { class: "lab-lead__idea" }, "The idea: a nightly screen that flags nights worth a second look for breathing events, from the band alone.")),
       h("div", { class: "lab-lead__body" },

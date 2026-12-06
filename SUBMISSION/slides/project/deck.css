@@ -1,4 +1,4 @@
-/* Even Keel pitch: the app's own look ("heat poster"): bone paper, heavy condensed capitals, flat heat-colour fields,
+/* Alea pitch: the app's own look ("heat poster"): bone paper, heavy condensed capitals, flat heat-colour fields,
    white till receipts in a typewriter face, rubber stamps at a slight angle. Five sizes: 340 / 150 / 110 / 36-44 / 26. */
 section { padding: 128px; background: #F2E8D3; color: #0C0A08; font-family: 'Atkinson Hyperlegible', Arial, sans-serif; font-size: 36px; line-height: 1.3; }
 .hasfoot { padding: 128px 128px 160px 128px; }
@@ -77,3 +77,5 @@ h1, h2, h3, .num, .nummid, .stamp, .coin, .wlabel { font-family: 'Anton', 'Arial
 .ctitle { font-size: 60px; line-height: 1; margin: 0 0 14px 0; }
 .ctext { font-size: 30px; line-height: 1.3; margin: 0; }
 .quote { font-size: 44px; line-height: 1.25; font-style: italic; margin: 40px 0 0 0; }
+
+.wordmark { font-size: 460px; line-height: 0.9; letter-spacing: 6px; }

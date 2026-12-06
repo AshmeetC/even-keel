@@ -117,7 +117,7 @@ function build(state, evidence) {
 
   /* header */
   const head = h("header", { class: "rc-head" },
-    h("p", { class: "rc-brand" }, "Even Keel"),
+    h("p", { class: "rc-brand" }, "Alea"),
     h("p", { class: "rc-sub" }, "The wearer's last two weeks"),
     h("p", { class: "rc-range" }, `${day(firstDay)} to ${day(lastDay)}, ${firstDay.slice(0, 4)}`),
     h("p", { class: "rc-meta" }, `${fmt.plural(nights.length, "recorded night")} · ${fmt.int(nReadings)} readings`),

@@ -39,7 +39,7 @@ export default {
       /* ---------- the head: the claim and a contents slip ---------- */
       const contents = h("aside", { class: "bn-tally", "aria-label": "Contents" },
         h("div", { class: "bn-tally__paper" },
-          h("p", { class: "bn-tally__top" }, h("b", {}, "Even Keel"), h("span", {}, "more")),
+          h("p", { class: "bn-tally__top" }, h("b", {}, "Alea"), h("span", {}, "more")),
           ...groups.map(g => h("div", { class: "bn-tally__group" },
             h("p", { class: "bn-tally__gname" }, g.name),
             h("ol", { class: "bn-tally__rows" }, g.items.map(e => h("li", {},

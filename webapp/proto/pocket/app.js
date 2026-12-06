@@ -384,7 +384,7 @@ function receipt() {
 
   return h("section", { class: "pk-done" },
     h("article", { class: "pk-r", "aria-label": "Receipt" },
-      h("header", { class: "pk-r__head" }, h("b", {}, "EVEN KEEL"), h("span", {}, "POCKET RECEIPT")),
+      h("header", { class: "pk-r__head" }, h("b", {}, "ALEA"), h("span", {}, "POCKET RECEIPT")),
       h("div", { class: "pk-r__stamps" },
         h("span", { class: "pk-stamp pk-stamp--red" }, "Camera, not the band"),
         SYN && h("span", { class: "pk-stamp pk-stamp--sim" }, "Simulated")),

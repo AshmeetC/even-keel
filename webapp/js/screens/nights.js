@@ -253,7 +253,7 @@ function ledger(ctx, rows, off) {
   const line = (k, v, cls = "") => h("p", { class: "ni-tab__row " + cls }, h("span", {}, k), h("span", {}, v));
   const tab = h("article", { class: "ni-tab", "aria-label": "Sleep tab for the last 7 days" },
     h("div", { class: "ni-tab__paper" },
-      h("p", { class: "ni-tab__row ni-tab__row--head" }, h("b", {}, "Even Keel"), h("span", {}, "sleep tab")),
+      h("p", { class: "ni-tab__row ni-tab__row--head" }, h("b", {}, "Alea"), h("span", {}, "sleep tab")),
       target !== null && h("p", { class: "ni-tab__sub" }, `${fmt.int(debt.window_days || 7)} days to ${day(last.date)}. Reference line ${fmt.num(target, 0)} h a night.`),
       items.map(({ r, d }) => line(`${fmt.day(r.date, { weekday: "short", day: "numeric", month: "short" })}  ${has(r.hours) ? fmt.num(r.hours, 1) + " h" : "no reading"}`, has(d) ? (Math.abs(d) < 0.05 ? "on the line" : d > 0 ? `short ${fmt.num(d, 1)}` : `over ${fmt.num(-d, 1)}`) : "not available")),
       h("p", { class: "ni-tab__rule" }),

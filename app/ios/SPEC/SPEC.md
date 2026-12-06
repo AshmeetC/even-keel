@@ -8,7 +8,7 @@ download and sign-in.
 
 ## 1. What the app is for
 
-Even Keel is "the health app that shows its receipts". The web app on the laptop (port 8770) is what the judges
+Alea is "the health app that shows its receipts". The web app on the laptop (port 8770) is what the judges
 look at. The Sensor Bio band only streams live values through the phone SDK, and only while a recording the app
 started is running. So the phone app has three jobs, in order of what must work on stage:
 

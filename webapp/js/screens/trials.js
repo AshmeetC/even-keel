@@ -251,7 +251,7 @@ function receipt(t, res, { sample = false } = {}) {
   const mde = t.mde ?? (t.spread && t.spread.sd ? E.smallestVisible(t.spread.sd, null).value : null);
   return h("article", { class: "tr-rc" + (sample ? " is-sample" : ""), "aria-label": `Trial receipt: ${V.label}` },
     sample && h("p", { class: "tr-rc__sample" }, "SAMPLE"),
-    h("p", { class: "tr-rc__brand" }, "Even Keel  /  Trial receipt"),
+    h("p", { class: "tr-rc__brand" }, "Alea  /  Trial receipt"),
     h("p", { class: "tr-rc__meta" }, `${fmt.day(t.start_date)} to ${fmt.day(E.bandDateOf(t, t.nights - 1))}  ·  ${t.nights} nights`),
     h("h3", { class: "tr-rc__habit" }, habitName(t)),
     h("p", { class: "tr-rc__meta" }, `Measure: ${M.label.toLowerCase()}. Named at the start: ${t.direction} on ON nights.`),

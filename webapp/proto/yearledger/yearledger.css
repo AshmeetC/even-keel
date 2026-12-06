@@ -318,7 +318,7 @@ h1, h2, h3,
     conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / calc(2 * var(--zz)) calc(var(--zz) + 1px) repeat-x;
 }
 
-/* MOVED IT slips carry Even Keel's yellow highlight band across their top meta bar */
+/* MOVED IT slips carry Alea's yellow highlight band across their top meta bar */
 .slip[data-verdict="moved"] .slip__paper {
   box-shadow: inset 0 3px 0 var(--ink);
 }

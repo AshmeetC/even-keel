@@ -1,6 +1,6 @@
-# Even Keel (Team 18)
+# Alea (Team 18)
 
-Even Keel turns a Sensor Bio band into a personal test lab you keep for years. Pick one habit, and for 14 nights a
+Alea (Latin for the die) turns a Sensor Bio band into a personal test lab you keep for years. Pick one habit, and for 14 nights a
 coin decides ON or OFF while the band measures your sleep and night heart rate. Then a receipt says whether the habit
 moved them. Every claim carries its evidence, and the ideas that failed stay on screen. The trial engine is checked on
 16,000 simulated trials; no real trial has finished yet.
@@ -161,15 +161,15 @@ Sensor Bio REST API, Sensor Bio raw data export, SensorBioSDK 7.0.0 (iOS), Swift
 pandas, LightGBM, JavaScript (ES modules), Node.js, Web Workers, WebCrypto (Ed25519), Web Bluetooth, Vercel
 Functions, Vercel Blob, AES-256-GCM, Claude Haiku (Ask the receipts), server-sent events, HTML, CSS.
 
-*Even Keel is a wellness tool, not a diagnosis. At most it flags a candidate episode worth a second look.*
+*Alea is a wellness tool, not a diagnosis. At most it flags a candidate episode worth a second look.*
 
 ---
 
 ## Paste into Devpost's fields
 
-- **Project name:** Even Keel
+- **Project name:** Alea
 - **Team number:** 18
-- **Tagline:** Test one habit at a time on your own band, with receipts.
+- **Tagline:** Each evening the die is cast: ON or OFF. Test one habit at a time on your own band, and a receipt tells you if it worked for you.
 - **Try it out:**
   - https://even-keel-nine.vercel.app
   - https://github.com/AshmeetC/even-keel

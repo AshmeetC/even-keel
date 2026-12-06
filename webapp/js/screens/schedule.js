@@ -31,7 +31,7 @@ const row = (k, v) => h("dd", { class: "receipt__row" }, h("span", {}, k), h("sp
 /** a till receipt in the shared sheet: title, stamp, how many nights, the per-night lines, how it was read */
 function paper({ title, n, span, lines, how, limits }) {
   return h("article", { class: "receipt sc-receipt" },
-    h("header", { class: "receipt__grab", "data-sheet-grab": "" }, h("span", { class: "receipt__brand" }, "Even Keel"),
+    h("header", { class: "receipt__grab", "data-sheet-grab": "" }, h("span", { class: "receipt__brand" }, "Alea"),
       h("button", { class: "receipt__close", type: "button", "data-sheet-close": "" }, "Close")),
     h("div", { class: "receipt__roll", tabindex: "0", role: "document", "aria-label": `Receipt for ${title}` },
       h("div", { class: "receipt__print" },

@@ -1,4 +1,4 @@
-# Even Keel: the hardest questions
+# Alea: the hardest questions
 
 Each spoken answer is at most 45 words and concedes what is true first. **Rests on** gives the number and where it
 is written down. Final-test numbers lead; validation numbers are the selection split. Never say "detects",

@@ -1,4 +1,4 @@
-# Even Keel local server
+# Alea local server
 
 `server.py` serves this folder and adds two API calls and a live relay. The app works without it (any static host will do);
 with it, the app can pull the wearer's newest band data.

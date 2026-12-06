@@ -235,7 +235,7 @@ main.replaceChildren(
 function buildReceipt() {
   const row = (k, v) => h("li", {}, h("span", {}, k), h("i", { "aria-hidden": "true" }), h("b", {}, v));
   return h("article", { class: "fc-receipt" },
-    h("header", { class: "fc-receipt__head" }, h("span", { class: "fc-receipt__brand" }, "Even Keel"), h("span", {}, "Built on")),
+    h("header", { class: "fc-receipt__head" }, h("span", { class: "fc-receipt__brand" }, "Alea"), h("span", {}, "Built on")),
     h("p", { class: "fc-receipt__sub" }, "What each number on this page is"),
     h("ul", { class: "fc-receipt__rows" },
       row("Pacer fit", "TESTED (one public study)"),

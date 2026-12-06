@@ -1,15 +1,15 @@
-# Even Keel
+# Alea
 
-![Even Keel: the health app that shows its receipts](docs/img/hero.png)
+![Alea: the health app that shows its receipts](docs/img/hero.png)
 
 Team 18, Hack the Waveform. A wellness app for the Sensor Bio band. It is a wellness tool, not a diagnosis: at most it
 flags a candidate episode worth a second look.
 
-![Even Keel, screen by screen](docs/img/screens.png)
+![Alea, screen by screen](docs/img/screens.png)
 
 ## What it is
 
-Even Keel turns a Sensor Bio band into a personal test lab you keep for years. You pick one habit. For 14 nights the
+Alea (Latin for the die: each evening it is cast) turns a Sensor Bio band into a personal test lab you keep for years. You pick one habit. For 14 nights the
 app flips a coin each evening, ON or OFF, and the band measures every night. After the last night a receipt tells you,
 and only you, whether the habit moved your nights: MOVED IT, NO CLEAR CHANGE, or NOT ENOUGH NIGHTS. Then you start the
 next one. Beside the trials, a twin places your habits on published studies and fills in a model of you as your
@@ -144,7 +144,7 @@ it); the build fails if a copy holds an email, a drive path, key material or a t
 
 | Path | What it is |
 |---|---|
-| `webapp/` | The Even Keel app: `index.html`, `js/screens/` (Now, Trials, Twin, Schedule, Breathe, Rhythm, Nights, Your band, Lab, More, Ask, Account, Connect, Judge), `js/trials/` (the trial engine), `js/schedule/`, `js/visitor/` (Connect), `js/account/`, `js/sb/` (a byte-identical copy of `features/js/`), `data/` (the receipts the screens read; see `data/SCHEMA.md`), `server.py`, `ask_backend.py`, `run_demo.ps1`, `REHEARSAL.md`, `DESIGN.md` |
+| `webapp/` | The Alea app: `index.html`, `js/screens/` (Now, Trials, Twin, Schedule, Breathe, Rhythm, Nights, Your band, Lab, More, Ask, Account, Connect, Judge), `js/trials/` (the trial engine), `js/schedule/`, `js/visitor/` (Connect), `js/account/`, `js/sb/` (a byte-identical copy of `features/js/`), `data/` (the receipts the screens read; see `data/SCHEMA.md`), `server.py`, `ask_backend.py`, `run_demo.ps1`, `REHEARSAL.md`, `DESIGN.md` |
 | `webapp/vercel/` | The public site's account functions and settings |
 | `webapp/proto/` | The More pages (`manifest.json`), the judge handout, the backup deck and the projector loop |
 | `webapp/tools/` | `build_public.py`, `claim_codes.py`, `accounts_dev.mjs`, `sb_mock_api.py`, the Bluetooth bridge and probe, the stand-in phone, the film (`film/`) |

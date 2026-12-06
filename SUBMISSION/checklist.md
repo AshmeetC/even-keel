@@ -34,7 +34,7 @@ Commands run from `C:\Users\DarkerCyan\sensorbio` unless stated. Devpost closes 
    `cd webapp/tools/film && npm run film` (about 3 minutes) before you upload.
 5. **Devpost.** Make the repository visible to the judges (https://github.com/AshmeetC/even-keel). Then paste
    `SUBMISSION/devpost.md` from "Inspiration" down into the description, and fill the fields from its last block:
-   name Even Keel, team number **18**, tagline, Try it out links, video link (if uploaded), and the images from
+   name Alea, team number **18**, tagline, Try it out links, video link (if uploaded), and the images from
    `SUBMISSION/gallery/` in the listed order with their captions (thumbnail `cover.png`; leave `07_bench.png` out).
    If the phone app streamed live beats before 4 PM, you may change the one sentence "Its first build on a Mac is on
    demo day" to what was seen. Press **Submit** before 4:00, reopen the page and check every link.
@@ -42,7 +42,7 @@ Commands run from `C:\Users\DarkerCyan\sensorbio` unless stated. Devpost closes 
 ## After 4:00 PM
 
 6. **Sync the band.** The wearer opens the official Sensor Bio app with the band nearby and lets it upload. Do it
-   before the band streams to the Even Keel phone app.
+   before the band streams to the phone app.
 7. **The Mac phone-app build**, following `app/ios/SPEC/MAC_DAY.md` and its cut lines. By 5:00 decide: the optional live
    moment on slide 5 only if Link held LIVE for 5 minutes; otherwise the slides alone (`pitch.md`, Fallbacks).
 8. **Start the demo and run the ten-minute check:**

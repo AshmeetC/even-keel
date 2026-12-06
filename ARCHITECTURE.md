@@ -1,4 +1,4 @@
-# Even Keel architecture
+# Alea architecture
 
 The research produces frozen methods and sealed numbers. The app scores the wearer's own band data with those same
 methods and shows each number beside its receipt. Everything runs on one laptop, and the phone is needed only for
@@ -9,7 +9,7 @@ flowchart LR
     subgraph band_side["Band and phone"]
         band["Sensor Bio band"]
         official["Official Sensor Bio app<br/>(background sync)"]
-        phone["Even Keel phone app<br/>app/ios, SensorBioSDK 7.0.0<br/>(written ahead, built on demo day)"]
+        phone["Alea phone app<br/>app/ios, SensorBioSDK 7.0.0<br/>(written ahead, built on demo day)"]
     end
 
     subgraph cloud["Sensor Bio platform"]

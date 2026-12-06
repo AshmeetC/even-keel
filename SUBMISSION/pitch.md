@@ -1,7 +1,7 @@
-# Even Keel: the 3-minute pitch, on slides
+# Alea: the 3-minute pitch, on slides
 
 Twelve slides, spoken. The app runs in a second window for one optional live moment (slide 5) and for questions.
-Spoken words on the main path: 427 (count "point eight six three" as four words); the slide beats sum to 180
+Spoken words on the main path: 428 (count "point eight six three" as four words); the slide beats sum to 180
 seconds. Every number below is in `README.md` or `features/RESULTS.md` (table at the end).
 
 ## Setup (by 5:30)
@@ -28,8 +28,8 @@ is up. Stay on the slides and read it in the first question.
 
 | Time | Slide | Words |
 |---|---|---|
-| 0:00 to 0:06 | 1 `cover` | "Even Keel. Test one habit at a time on your own band, with receipts." |
-| 0:06 to 0:16 | 2 `problem` | "Every wearable says sleep earlier, breathe slower, cut late caffeine. None lets you test whether it moves your own nights. Even Keel does." |
+| 0:00 to 0:07 | 1 `cover` | "Alea. Latin for the die. Each evening it is cast: tonight is ON, or tonight is OFF." |
+| 0:07 to 0:16 | 2 `problem` | "Every wearable says sleep earlier, breathe slower, cut late caffeine. None lets you test whether it moves your own nights. Alea does." |
 | 0:16 to 0:35 | 3 `trials` | "Pick one habit. For fourteen nights a coin says ON or OFF each evening, and the band measures every night. Then a receipt for you alone: moved it, no clear change, or not enough nights. Why a coin? Before-and-after mixes the habit with everything else." |
 | 0:35 to 0:54 | 4 `verdict` | "Rules come first, the coin order is hashed, nothing is computed early. On sixteen thousand made-up trials where the habit did nothing, it said moved it 1.4 percent. It sees only big changes, about three and a half beats a minute, and says so up front." |
 | 0:54 to 1:16 | 5 `breathe` | "Slow breathing we check as you do it. Beats stream from the band through our phone app on Sensor Bio's SDK; every thirty seconds a window seals. On eight held-out people from one public study, a thirty-second window recognized paced breathing 0.863 of the time. Not yet recorded on this band." |
@@ -39,7 +39,7 @@ is up. Stay on the slides and read it in the first question.
 | 1:57 to 2:12 | 9 `killed` | "Why believe any of it? We came to build a night breathing-events screen. Our rule, written first, needed 0.65. On thirty people it reached 0.58. We stopped it, and it stays on screen." |
 | 2:12 to 2:25 | 10 `signed` | "Fifty-four methods, thirteen final tests on held-out people, twenty-one signed receipts. Change one digit: void. Our own key, not an outside audit. You can run this check on your own phone." |
 | 2:25 to 2:44 | 11 `platform` | "It uses all three Sensor Bio surfaces: the REST API, the raw export of beat-to-beat data, and the phone SDK for live beats. On the public site you sign up with a handle, no email, and link your band by claim code or your own key." |
-| 2:44 to 3:00 | 12 `close` | "A year holds twenty-six fortnights. Keep what moves your nights, drop what doesn't." (pause one second) "We would rather tell you three true things than ten comforting ones. Even Keel." |
+| 2:44 to 3:00 | 12 `close` | "A year holds twenty-six fortnights. Keep what moves your nights, drop what doesn't." (pause one second) "We would rather tell you three true things than ten comforting ones. Alea." |
 
 About 2.4 words a second throughout; the fastest slides (3, 4, 5) are at 2.5. Do not add words.
 
@@ -75,11 +75,11 @@ Take the ten seconds back by skipping slide 6 (`twin`: press the right arrow twi
 
 | Time | Slide | Words |
 |---|---|---|
-| 0:00 to 0:12 | 2 `problem` | "Every wearable tells you to sleep earlier or breathe slower. None lets you test whether it moves your own nights. Even Keel does." |
+| 0:00 to 0:12 | 2 `problem` | "Every wearable tells you to sleep earlier or breathe slower. None lets you test whether it moves your own nights. Alea does." |
 | 0:12 to 0:30 | 3 `trials` | "Pick one habit. For fourteen nights a coin says ON or OFF, the band measures every night, and a receipt says whether it moved your nights. The rules come first and nothing is computed early." |
 | 0:30 to 0:42 | 5 `breathe` | "Slow breathing we check while you do it, through Sensor Bio's SDK: 0.863 on held-out data from one public study, eight people. Not yet recorded on this band." |
 | 0:42 to 0:52 | 9 `killed` | "Why believe it? The feature we came to build needed 0.65 and reached 0.58, so we stopped it." |
-| 0:52 to 1:00 | 12 `close` | "Change one digit and a receipt voids. Three true things, not ten comforting ones. Even Keel." |
+| 0:52 to 1:00 | 12 `close` | "Change one digit and a receipt voids. Three true things, not ten comforting ones. Alea." |
 
 ## Numbers in this script and where they come from
 

@@ -1,0 +1,29 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Alea pitch</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Atkinson+Hyperlegible:wght@400;700&family=Inconsolata:wght@400;700&display=swap">
+<style>
+@page { size: 1920px 1080px; margin: 0; }
+html, body { margin: 0; background: #0C0A08; }
+.page { width: 1920px; height: 1080px; overflow: hidden; position: relative; page-break-after: always; }
+.page > section { width: 1920px; height: 1080px; box-sizing: border-box; position: relative; overflow: hidden; margin: 0; }
+section aside { display: none; }
+@media screen {
+  body { overflow: hidden; }
+  .page { display: none; position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+  .page.show { display: block; }
+  #notes { position: fixed; left: 0; right: 0; bottom: 0; background: rgba(12,10,8,.92); color: #FBF5E6; font: 20px/1.4 'Atkinson Hyperlegible', Arial, sans-serif; padding: 14px 20px; display: none; z-index: 9; }
+  body.notes #notes { display: block; }
+}
+/*DECK_CSS*/
+</style></head><body>
+<!--SLIDES-->
+<div id="notes"></div>
+<script>
+// Arrow keys, space or click to move; N shows the speaker notes; F goes full screen. Scales to any window.
+const pages = [...document.querySelectorAll('.page')]; let i = Math.max(0, (parseInt(location.hash.slice(1)) || 1) - 1);
+function fit() { const s = Math.min(innerWidth / 1920, innerHeight / 1080); for (const p of pages) { p.style.transform = 'scale(' + s + ')'; p.style.left = ((innerWidth - 1920 * s) / 2) + 'px'; p.style.top = ((innerHeight - 1080 * s) / 2) + 'px'; } }
+function show(n) { i = Math.max(0, Math.min(pages.length - 1, n)); pages.forEach((p, k) => p.classList.toggle('show', k === i)); const a = pages[i].querySelector('aside'); document.getElementById('notes').textContent = (i + 1) + ' / ' + pages.length + '   ' + (a ? a.textContent : ''); history.replaceState(null, '', '#' + (i + 1)); }
+addEventListener('resize', fit); addEventListener('keydown', e => { if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); show(i + 1); } else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); show(i - 1); } else if (e.key === 'n' || e.key === 'N') document.body.classList.toggle('notes'); else if (e.key === 'f' || e.key === 'F') document.documentElement.requestFullscreen(); else if (e.key === 'Home') show(0); else if (e.key === 'End') show(pages.length - 1); });
+addEventListener('click', e => show(i + (e.clientX < innerWidth / 3 ? -1 : 1)));
+if (matchMedia('screen').matches) { fit(); show(i); }
+</script>
+</body></html>

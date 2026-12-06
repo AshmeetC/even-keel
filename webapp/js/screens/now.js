@@ -108,7 +108,7 @@ function hero(ctx, off, slipHome, cardAbove = false) {
   const slipLine = h("span", { class: "now-slip__line" });
   const slip = h("a", { class: "now-slip", href: "#/lab", "aria-label": "See everything we tested, in the Lab" },
     h("span", { class: "now-slip__paper" },
-      h("span", { class: "now-slip__row now-slip__row--head" }, h("b", {}, "Even Keel"), h("span", {}, "receipt")),
+      h("span", { class: "now-slip__row now-slip__row--head" }, h("b", {}, "Alea"), h("span", {}, "receipt")),
       h("span", { class: "now-slip__row" }, h("span", {}, "45-s readings"), h("span", {}, fmt.int(c.readings))),
       h("span", { class: "now-slip__row" }, h("span", {}, "nights"), h("span", {}, fmt.int(c.nights))),
       h("span", { class: "now-slip__row" }, h("span", {}, "recordings"), h("span", {}, fmt.int(c.recordings))),

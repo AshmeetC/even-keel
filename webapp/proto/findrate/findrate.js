@@ -445,7 +445,7 @@ export function mount(root, { state, evidence }) {
   }
   const slip = h("div", { class: "br-slip fr-rc" },
     h("div", { class: "br-slip__paper" },
-      h("span", { class: "br-slip__row br-slip__row--head" }, h("b", {}, "Even Keel"), h("span", {}, "rate sweep")),
+      h("span", { class: "br-slip__row br-slip__row--head" }, h("b", {}, "Alea"), h("span", {}, "rate sweep")),
       rRows, rFoot,
       h("span", { class: "br-slip__foot" }, h("span", { class: "stamp fr-stamp-ink br-slip__stamp" }, "Your sweep"), h("span", {}, "Every number printed here was computed from the beats in this sweep."))));
   const below = h("section", { class: "section fr-below" },

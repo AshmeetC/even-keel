@@ -20,7 +20,7 @@ export const notYouStamp = () => h("p", { class: "tw-notyou" }, NOT_YOU);
 function paper({ key, title, stampEl, meta, body, foot }) {
   return h("article", { class: "receipt tw-receipt", dataset: { receiptKey: key } },
     h("header", { class: "receipt__grab", "data-sheet-grab": "" },
-      h("span", { class: "receipt__brand" }, "Even Keel"),
+      h("span", { class: "receipt__brand" }, "Alea"),
       h("button", { class: "receipt__close", type: "button", "data-sheet-close": "" }, "Close")),
     h("div", { class: "receipt__roll", tabindex: "0", role: "document", "aria-label": `Receipt for ${title}` },
       h("div", { class: "receipt__print" },

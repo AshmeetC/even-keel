@@ -150,7 +150,7 @@ function hero(ctx, A, off, store, select, onSel, goBeats) {
   const print = i => {
     if (i === null || !has(r.rhythm_learned[i])) {
       fill(
-        h("span", { class: "rh-slip__row rh-slip__row--head" }, h("b", {}, "Even Keel"), h("span", {}, "rhythm count")),
+        h("span", { class: "rh-slip__row rh-slip__row--head" }, h("b", {}, "Alea"), h("span", {}, "rhythm count")),
         row("readings scored", fmt.int(n)),
         row("above the line", fmt.int(nx)),
         A.expected !== null && row("by chance, at the budget", `about ${fmt.num(A.expected, 1)}`),
@@ -201,7 +201,7 @@ function hero(ctx, A, off, store, select, onSel, goBeats) {
     const kids = list => list.flat().filter(x => x !== null && x !== undefined && x !== false && x !== true);
     fill(
       h("span", { class: "rh-slip__main" }, ...kids([
-        h("span", { class: "rh-slip__row rh-slip__row--head" }, h("b", {}, "Even Keel"), h("span", {}, "held back")),
+        h("span", { class: "rh-slip__row rh-slip__row--head" }, h("b", {}, "Alea"), h("span", {}, "held back")),
         h("span", { class: "rh-slip__title" }, h("b", {}, "One reading crossed the line."), h("span", { class: "stamp rh-stamp-back" }, "Held back")),
         isSim && simChip(),
         row("when", dayTime(r.t_ms[i])),
@@ -608,7 +608,7 @@ function proof(ctx, A, off) {
 
   const till = e && h("article", { class: "rh-till", "aria-label": "Receipt: irregular rhythm score" },
     h("div", { class: "rh-till__paper" },
-      h("header", { class: "rh-till__head" }, h("b", {}, "Even Keel"), h("span", {}, "receipt")),
+      h("header", { class: "rh-till__head" }, h("b", {}, "Alea"), h("span", {}, "receipt")),
       h("div", { class: "rh-till__title" }, h("h3", {}, rec.name), big),
       built && h("p", { class: "who" }, `Printed from data built ${built}`),
       h("hr", { class: "receipt__cut" }),

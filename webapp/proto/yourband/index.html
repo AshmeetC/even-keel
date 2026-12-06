@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#F2E8D3">
 <meta name="color-scheme" content="light">
-<title>Your band | Even Keel (harness)</title>
+<title>Your band | Alea (harness)</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230C0A08'/%3E%3C/svg%3E">
 <link rel="preload" href="../../fonts/archivo-var-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../../fonts/atkinson-hyperlegible-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -21,13 +21,13 @@
 <a class="skip" href="#main">Skip to content</a>
 <div class="shell">
   <header class="bar">
-    <a class="brand" href="../../#/" aria-label="Even Keel, home">
+    <a class="brand" href="../../#/" aria-label="Alea, home">
       <svg class="brand__mark" viewBox="0 0 32 32" width="32" height="32" aria-hidden="true">
         <rect width="32" height="32" fill="currentColor"/>
         <path d="M6 13h20" stroke="var(--paper)" stroke-width="2.5" stroke-linecap="round"/>
         <path d="M9 18c2 5 12 5 14 0" fill="none" stroke="var(--heat-red)" stroke-width="2.5" stroke-linecap="round"/>
       </svg>
-      <span class="brand__name">Even Keel</span>
+      <span class="brand__name">Alea</span>
       <span class="brand__line">Shows its receipts.</span>
     </a>
     <nav class="nav" aria-label="Sections">
@@ -65,7 +65,7 @@ async function render() {
   if (cleanup) cleanup();
   const root = h("div", { class: "screen", dataset: { screen: "/band" } });
   main.replaceChildren(root);
-  document.title = `${screen.title} | Even Keel`;
+  document.title = `${screen.title} | Alea`;
   cleanup = screen.render(root, { state, evidence, program, path: "/band", query, setQuery, navigate: () => {}, motion, api: {}, sync: {}, fresh: {} }) || null;
   if (query.receipt && findReceipt(query.receipt)) openReceipt(query.receipt);
   if (query.t) setTimeout(() => motion.freezeAt(Number(query.t) || 0), 80);
