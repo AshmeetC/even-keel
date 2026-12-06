@@ -137,7 +137,8 @@ b, strong { font-weight: 700; }
 .reveal.is-in { opacity: 1; transform: none; }
 html[data-motion="reduce"] .reveal { opacity: 1; transform: none; transition: none; }
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; transition-delay: 0ms !important; }
 }
 
 /* =====================================================================================
@@ -195,6 +196,7 @@ html[data-motion="reduce"] .reveal { opacity: 1; transform: none; transition: no
   .nav > .nav__item--wide { display: none; }
   .nav__more { box-shadow: inset 2px 0 0 var(--heat-yellow); }
   .nav__more.is-current { background: var(--heat-yellow); color: var(--ink); box-shadow: none; }
+  .nav__item[aria-current="page"]:focus-visible, .nav__more.is-current:focus-visible { outline-color: var(--ink); outline-offset: -4px; }
 }
 @media (max-width: 719px) {
   .nav > .nav__item { gap: 5px; font-size: 0.75rem; letter-spacing: 0.06em; }

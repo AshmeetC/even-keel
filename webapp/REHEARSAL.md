@@ -46,9 +46,9 @@ Only nights and the 5-minute readings come with a sync. Rhythm, night breathing 
 raw export, so they do not change.
 
 Sync here, before 6 PM, not on stage: the header's "Newest reading" and the yellow band on Now then show a recent
-time, and the night card on `#/` (the pitch's Tab 1) shows the newest night. Then re-read the card's date, hours asleep and
-stamp into the pitch's opening words (`SUBMISSION/pitch.md`, 0:00). After the sync, reload Tab 1 so the bar goes
-back to "Newest reading <date>": the sync message stays on every screen of that tab until a reload.
+time, and the night card on `#/` shows the newest night, ready for questions (the slides show no nights). After the sync,
+reload `#/` so the bar goes back to "Newest reading <date>": the sync message stays on every screen of that tab until
+a reload.
 
 **The paper receipt** (only if the wearer agreed to show their nights): now open
 `http://127.0.0.1:8770/proto/print/` and reload it, so it reads the synced data. The line under the buttons says what
@@ -65,7 +65,7 @@ reads Start after 5 seconds.
 - Beats arrive about once a second and the six windows fill one by one; most should read IN STEP, and the verdict
   stamp should read FOLLOWING (the other verdicts are NOT PICKED UP and NOT ENOUGH SIGNAL). Between windows the black
   band reads LISTENING, IN STEP SO FAR, IN STEP AGAIN, DRIFTED OFF THE PACE or STILL SETTLING IN; rehearse the
-  pitch's line for each (`SUBMISSION/pitch.md`, about 1:00 and 1:58).
+  line for each (`SUBMISSION/pitch.md`, "The one optional live moment").
 - The stand-in's beats are marked `"simulated":true` by the server. **The screen must say SIMULATED.** If it shows
   "Band, live" for the stand-in, that screen has not picked up the mark yet: never run the stand-in during the
   pitch, and say "simulated" out loud if it is ever on screen.
@@ -81,40 +81,33 @@ the band is off its charger (MAC_DAY: it charges 5:00 to 5:35, stream off): type
 `ek-rhythm-...` entry in `/api/live/sessions` and its file in `E:\sensorbio\out\live\` (each finished session is
 saved by itself after its stop, or 10 s of silence).
 
-## 5. Each screen once, then the pitch tabs (4 min)
+## 5. Each screen once, then the slides (4 min)
 
 In the laptop browser, at 1440x900, every entry in the tab bar: **Now, Breathe, Trials, Nights, Sleep (the sleep
 window, `#/schedule`), Twin, Rhythm, Ask, Your band, Lab, More**. On each: it draws without "This screen didn't open", the big
 type fits, and nothing reads as an error.
 
-- **Now:** the Today band sits on top. Read what it says; the pitch's first beat points at it. Tonight's coin shows
-  only from 5 PM and only if a trial is running on this laptop. If none is, the pitch uses the "where tonight's coin
-  lands" line.
+- **Now:** the Today band sits on top. Tonight's coin shows only from 5 PM and only if a trial is running on this
+  laptop.
 - **Trials:** find the fastest way from `#/trials` to the SAMPLE receipt (scroll, or `Ctrl+L`,
   `http://127.0.0.1:8770/#/trials?section=sample`, Enter). Use that one way every time.
-- **Twin and Sleep window:** the pitch opens them part-way down, on `#/twin?section=whatif` and
-  `#/schedule?section=proposal`. In F11 the Twin slider's red knob sits at the very bottom edge of the screen;
-  rehearse dragging it once and check that CHANGE THIS moves. If the knob is off screen, press the down arrow once
-  before the pitch, not on stage.
+- **Twin and Sleep window:** open `#/twin?section=whatif` and `#/schedule?section=proposal` once; drag the Twin
+  slider's red knob and check that CHANGE THIS moves.
 - **Ask:** tap the chip "Do I have sleep apnea?" once. It must print within about 9 seconds (it needs this server,
-  started by `run_demo.ps1`, which has `/api/ask`). If it says no model or nothing prints, use the saved answer on
-  stage: `http://127.0.0.1:8770/#/ask?cached=1&q=Do%20I%20have%20sleep%20apnea%3F`, labelled PRINTED EARLIER.
+  started by `run_demo.ps1`, which has `/api/ask`). If it says no model or nothing prints, use the saved answer in
+  questions: `http://127.0.0.1:8770/#/ask?cached=1&q=Do%20I%20have%20sleep%20apnea%3F`, labelled PRINTED EARLIER.
 - **Public account page:** open `https://even-keel-nine.vercel.app/#/account` once over the hotspot. If it does not
-  draw, the close is said over Tab 8 instead.
-- Then open the nine pitch tabs listed at the top of `SUBMISSION/pitch.md`, each loaded while it is in front, then
-  press **F11** last with Tab 1 in front. Full screen hides the tab strip, so every move on stage is `Ctrl+1` to
-  `Ctrl+8`, and `Ctrl+9` for the last tab. Without F11 the page is only about 760 px tall and the 0.58 and the VOID
-  stamp fall below the fold. Rehearse once in F11.
-- Reopen a pitch tab while it is in front by retyping its exact address (`Ctrl+L`, paste, Enter), not F5: a scrolled
-  Lab tab rewrites its own address. Do not alt-tab away in its first seconds: the entrances run once.
+  draw, the platform slide's words still hold; in questions use the judge handout.
+- **Signed cards:** `#/lab?section=cards&tamper=1` opens with VOID stamped and **Restore the digit** clears it.
+- **The slides:** open `SUBMISSION\slides\present.html` from disk in Chrome, in its **own window**, press **F** for
+  full screen, and click through all twelve once (right arrow). Check each draws and fits the projector, then press
+  **N** once to see the notes and **N** again to hide them, and go back to the cover (Home). Open
+  `SUBMISSION\slides\even_keel_pitch.pdf` once too, as the backup. Rehearse the pitch from `SUBMISSION/pitch.md` on
+  the slides; when to switch to the PDF: `pitch.md`, Fallbacks.
+- **The app window** (for the optional live moment and for questions): `#/breathe?source=live&rate=6`, plus `#/`,
+  `#/trials`, `#/ask`, `#/lab?section=cards&tamper=1` as tabs. Open each by typing its exact address, not F5. Rehearse
+  `Alt+Tab` from the full-screen slides to Breathe and back once.
 - On Breathe in the presenter's browser, press **Clear the log**, always, before -1:10 (when the wearer taps BEGIN).
-- In the F11 rehearsal, check that `Ctrl+L` drops the address bar down in full screen (the Trials, Ask and Breathe
-  fallbacks use it), and that Tab 8 opens with VOID stamped and **Restore the digit** clears it.
-- **The backup deck**: open `webapp\proto\deck\index.html` from disk in its **own window** (Ctrl+N, drag the file
-  in; a double-click may land it as an extra tab in the pitch window and shift the tab numbers). Press 1 to 7 and see
-  each slide draw, then minimise it and leave it open. It needs no server. It still follows the earlier pitch order:
-  if it is needed, say the product sentences from `pitch.md` over it. When to switch: `SUBMISSION/pitch.md`, "If the
-  app fails on stage".
 - **More** (`#/bench`) is for the table afterwards, not the projector. Its pages that open on a replay, a sample or a
   simulated fingertip say so on screen; say so too if a judge asks.
 - Clicking the tab of the screen you are on now scrolls to its top and does not redraw it, so a running Breathe
@@ -137,11 +130,11 @@ type fits, and nothing reads as an error.
 - **No internet at all** (the phone's mobile data is down; the hotspot itself still carries the live link):
   everything but Sync works offline. Skip the sync and say the data is from the last sync
   (the header shows when).
-- **Live stream dead on stage**: switch Breathe's source to RECORDING (a real recording from this band, replayed;
-  the screen labels it) and carry on. Do not debug in front of the judges.
+- **Live stream dead on stage**: skip the live moment and stay on the slides. In questions, switch Breathe's source
+  to RECORDING (a real recording from this band, replayed; the screen labels it). Do not debug in front of the judges.
 - **Server will not start**: plain local server, no phone, no live view:
-  `E:\sensorbio\research\venv\Scripts\python.exe webapp\server.py`, then URL 1. If that fails too, pitch from the
-  backup deck (section 5).
+  `E:\sensorbio\research\venv\Scripts\python.exe webapp\server.py`, then URL 1. If that fails too, pitch on the
+  slides alone: they need no server.
 
 ## 7. Before walking on
 
@@ -151,15 +144,13 @@ Ctrl+C, then start again **without** `-Rehearse`:
 powershell -ExecutionPolicy Bypass -File webapp\run_demo.ps1
 ```
 
-This clears the stand-in's session from memory and makes a fresh token: type it into the phone. **Reopen every pitch
-tab after the restart** (each while it is in front, by retyping its exact address from `pitch.md`, not F5; before
-the wearer presses BEGIN), or an open live page
-keeps a red "Stalled" chip from the old server. Then, if the wearer agreed to show their nights, open
-`http://127.0.0.1:8770/proto/attract/` in its **own window** (`Ctrl+N`), not as a tenth tab: `Ctrl+9` must still
-land on the public account page. It is a silent loop of posters from the app's data, for the projector from 5:30;
+This clears the stand-in's session from memory and makes a fresh token: type it into the phone. **Reopen every app
+tab after the restart** (by retyping its exact address from `pitch.md`, Setup, not F5; before the wearer presses
+BEGIN), or an open live page keeps a red "Stalled" chip from the old server. Then, if the wearer agreed to show their nights, open
+`http://127.0.0.1:8770/proto/attract/` in its **own window** (`Ctrl+N`). It is a silent loop of posters from the app's data, for the projector from 5:30;
 F11 with it in front. Any plain key or a click on it opens the app in that window (`Ctrl+number` and F11 do not); if
-that happens, `Ctrl+L`, retype the address, Enter. Just before the pitch, `Alt+Tab` to the pitch window (F11, Tab 1).
-At -1:10, when the wearer taps BEGIN, `Ctrl+2` to check Tab 2, then `Ctrl+1`. Leave the window open; Ctrl+C after
+that happens, `Ctrl+L`, retype the address, Enter. Just before the pitch, `Alt+Tab` to the slides (F, the cover).
+Only if the live moment is on: at -1:10, when the wearer taps BEGIN, `Alt+Tab` to check Breathe, then back. Leave the window open; Ctrl+C after
 the pitch stops the server. While it runs, anyone on the hotspot can read the app (not change it): stop it when the
 pitch is over.
 

@@ -128,7 +128,7 @@ export function sha256(str) {
 }
 /** the text that is hashed: everything fixed at START */
 export function commitText(t) {
-  return [ENGINE_VERSION, t.id, t.habit, t.habit_text || "", t.measure, t.direction, t.start_date, t.nights, t.seed, t.order.join(",")].join("|");
+  return [t.engine || ENGINE_VERSION, t.id, t.habit, t.habit_text || "", t.measure, t.direction, t.start_date, t.nights, t.seed, t.order.join(",")].join("|");
 }
 export const orderHash = t => sha256(commitText(t));
 /** true when the stored order is the one its seed draws and its hash still matches */
@@ -217,14 +217,15 @@ export function analyse(trial, rows, opts = {}) {
   // permutation test over every order the coin could have drawn within the same blocks
   const vals = nights.map(n => (n.status === "used" ? n.value : null)), orders = allOrders(trial.nights);
   const obs = sign * out.effect;
-  let ge = 0, tot = 0;
-  if (orders) for (const o of orders) { const d = diffMed(vals, o); if (d === null) continue; tot++; if (sign * d >= obs - 1e-9) ge++; }
+  let ge = 0, le = 0, tot = 0;
+  if (orders) for (const o of orders) { const d = diffMed(vals, o); if (d === null) continue; tot++; if (sign * d >= obs - 1e-9) ge++; if (sign * d <= obs + 1e-9) le++; }
   out.p = tot ? ge / tot : null; out.n_orders = tot;
 
   if (out.verdict === "short") return out;
   const clear = sign > 0 ? out.lo > 0 : out.hi < 0;
   out.verdict = clear && out.p !== null && out.p <= ALPHA ? "moved" : "none";
-  out.otherWay = sign > 0 ? out.hi < 0 : out.lo > 0;
+  // the other way is only said when both checks agree on it, as for MOVED IT
+  out.otherWay = (sign > 0 ? out.hi < 0 : out.lo > 0) && tot > 0 && le / tot <= ALPHA;
   return out;
 }
 

@@ -202,14 +202,14 @@ export default {
       return `Middle values, against the other nights. Bedtime ${shiftWords(Math.round((tS.bed - rS.bed) * 60))}. ${dh === null ? "Sleep not compared." : dh === 0 ? "The same hours asleep." : `${mins(dh)} ${dh > 0 ? "more" : "less"} sleep.`}`;
     };
     root.append(h("section", { class: "section sc-best", id: "best" },
-      h("h2", { class: "sc-h2" }, "Your best nights so far"),
-      h("p", { class: "section__lede" }, "The nights with the band's lowest resting heart rate, and with its highest HRV, set beside the rest. What did their timing have in common?"),
+      h("h2", { class: "sc-h2" }, "Your lowest heart rate and highest HRV nights"),
+      h("p", { class: "section__lede" }, "The nights with the band's lowest resting heart rate, and with its highest HRV, set beside the rest. Neither figure proves a night was better. What did their timing have in common?"),
       h("div", { class: "sc-best__cols" },
         bestCol(best.hr, "Lowest resting heart rate", "bpm", 1, sayDiff),
         bestCol(best.hrv, "Highest HRV", "ms", 0, sayDiff)),
       h("div", { class: "sc-warn" },
         h("p", { class: "sc-warn__big" }, `${S.n} nights cannot tell timing apart from everything else.`),
-        h("p", {}, "Those days also differed in what you ate, drank, did and felt. Any of it could sit behind a good night. Among 9 band wearers, the band's own resting heart rate read about 0.5 bpm lower for each extra hour of night, so a long night can read lower on that figure for that reason alone. The way to find out what a window does for you is to test it."))));
+        h("p", {}, "Those days also differed in what you ate, drank, did and felt. Any of it could sit behind those numbers. In a check of 9 band wearers, the band's own resting heart rate read about 0.5 bpm lower for each extra hour of night, so a long night can read lower on that figure. The way to find out what a window does for you is to test it."))));
 
     /* ---------- 4. the proposal ---------- */
     const P = () => S.p;

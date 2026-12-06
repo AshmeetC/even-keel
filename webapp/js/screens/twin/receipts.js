@@ -61,7 +61,7 @@ export function figureReceipt(st, marks, habit) {
     st.other_reported && sec("Also reported", h("p", {}, st.other_reported)),
     cut(),
     marks.length > 0 && sec("Where the marks sit", h("dl", {}, marks.map(m => h("div", { class: "receipt__item" }, h("dt", {}, m.word),
-      row("value", `${sayValue(st.wearer_metric, m.value, m.own ? habit : null)}${m.own && days !== null ? `, from ${days} ${habit.n_day_pairs !== undefined ? "pairs of days" : "nights"}, provisional` : ""}`),
+      row("value", `${sayValue(st.wearer_metric, m.value, m.own ? habit : null)}${m.own && days !== null ? `, from ${days} ${habit.n_day_pairs !== undefined ? "pairs of days" : habit.n_nights !== undefined ? "nights" : "days"}, provisional` : ""}`),
       row("published group", m.group ? groupName(st, m.group) : "none holds this value"),
       m.group ? row("that group's ratio", sayRatio(m.group)) : null))),
       h("p", { class: "who" }, "Each ratio compares groups of people in the study with the reference group. None of them is about you, nothing is read between published points, and two groups are never divided into each other.")),

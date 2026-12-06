@@ -53,7 +53,8 @@ export default {
     const go = h("button", { class: "btn ak-q__go", type: "submit" }, "Print");
     const mode = h("p", { class: "ak-mode", id: "ak-mode", "aria-live": "polite" }, "Looking for the model on this laptop.");
     const chips = h("ul", { class: "ak-chips", "aria-label": "Suggested questions" });
-    const out = h("div", { class: "ak-out", "aria-live": "polite" });
+    const out = h("div", { class: "ak-out" });
+    const said = h("p", { class: "sr-only", role: "status", "aria-live": "polite" });   // one short line per answer, not a ticking clock
     const form = h("form", { class: "ak-q", onsubmit: e => { e.preventDefault(); run(input.value); } },
       h("label", { class: "ak-q__label", for: "ak-q" }, "Your question"), h("div", { class: "ak-q__row" }, input, go), mode);
     input.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); form.requestSubmit(); } });
@@ -65,7 +66,7 @@ export default {
         h("div", { class: "screen__side" },
           h("p", { class: "screen__lede" }, "Every health app has a chatbot now. This one cannot print a number it cannot trace. Each figure must match a signed evidence card or your own readings, or the line is withheld."))),
       h("section", { class: "section ak-ask" }, form, chips),
-      h("section", { class: "section ak-paper" }, out));
+      h("section", { class: "section ak-paper" }, said, out));
 
     const chipList = qs => chips.replaceChildren(...qs.map(q => h("li", {}, h("button", { class: "ak-chip", type: "button", onclick: () => { if (busy) return; input.value = q; run(q); } }, q))));
 
@@ -73,11 +74,12 @@ export default {
       const t0 = performance.now(), sec = h("span", { class: "ak-printing__s" }, "0 s");
       clearInterval(ticker);
       ticker = setInterval(() => { sec.textContent = `${Math.round((performance.now() - t0) / 1000)} s`; }, 250);
-      const box = h("div", { class: "ak-printing", role: "status" },
+      const box = h("div", { class: "ak-printing" },
         h("div", { class: "ak-printing__run", "aria-hidden": "true" }, h("i")),
         h("p", {}, h("b", {}, "Printing. "), "The model is writing; then code checks each figure. ", sec),
         h("p", { class: "ak-printing__q" }, `"${q}"`));
       out.replaceChildren(box);
+      said.textContent = "Printing the answer. Code checks each figure before it prints.";
       reveal(box);       // on a phone the chips push it below the fold: without this a tap seems to do nothing
     }
     const reveal = el => el.scrollIntoView({ block: "nearest", behavior: ctx.motion?.reduced ? "auto" : "smooth" });
@@ -94,13 +96,13 @@ export default {
         reveal(out.firstChild);
         return;
       }
-      busy = true; go.disabled = true; chips.setAttribute("aria-busy", "true"); printing(q);
+      busy = true; go.disabled = true; chips.setAttribute("aria-busy", "true"); chips.querySelectorAll("button").forEach(b => { b.disabled = true; }); printing(q);
       let r;
       try {
         const res = await fetch(at("api/ask"), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ question: q }), cache: "no-store" });
         r = await res.json().catch(() => ({ ok: false, error: `The laptop answered ${res.status} and nothing was printed.` }));
       } catch { r = { ok: false, error: "Could not reach the laptop's server, so nothing was printed." }; }
-      clearInterval(ticker); busy = false; go.disabled = false; chips.removeAttribute("aria-busy");
+      clearInterval(ticker); busy = false; go.disabled = false; chips.removeAttribute("aria-busy"); chips.querySelectorAll("button").forEach(b => { b.disabled = false; });
       if (!alive) return;
       show({ question: q, ...r }, { earlier: false });
     }
@@ -142,13 +144,14 @@ export default {
             cut(),
             r.ok ? h("ol", { class: "ak-lines" }, lines)
               : h("section", {}, h("h3", {}, "Nothing printed"), h("p", {}, r.error || "The answer did not arrive."), h("p", { class: "who" }, "This app never writes an answer itself. Ask again in a moment.")),
-            r.ok && r.needed ? [cut(), h("section", {}, h("h3", {}, "To answer this properly"), h("p", {}, r.needed))] : null,
+            r.ok && r.needed && r.verdict !== "WITHHELD" ? [cut(), h("section", {}, h("h3", {}, "To answer this properly"), h("p", {}, r.needed))] : null,
             rows.length ? [cut(), h("dl", { class: "ak-tally" }, rows.map(([k, x]) => h("div", { class: "receipt__row" }, h("span", {}, k), h("span", {}, x))))] : null,
             cut(),
             h("p", { class: "ak-llm" }, LLM_LINE),
             h("div", { class: "receipt__barcode", "aria-hidden": "true" }),
             h("p", { class: "receipt__foot" }, "This band is a wellness device, not a medical one. These checks can point to moments worth a second look. They never diagnose."))));
       out.replaceChildren(el);
+      said.textContent = r.ok ? `Answer printed. ${v.label}. ${fmt.plural(printed, "line")} printed, ${held} withheld.` : "Nothing printed. " + (r.error || "The answer did not arrive.");
       reveal(el);
     }
 

@@ -18,7 +18,7 @@ const loadFiles = () => (filesP ||= Promise.all(Object.values(FILES).map(u => fe
 
 const ORDER = ["sleep_hours", "sleep_onset_clock", "sleep_regularity_index", "steps_per_day"];
 const WORD = { sleep_hours: "Hours asleep", sleep_onset_clock: "Falling asleep at", sleep_regularity_index: "Sleep regularity", steps_per_day: "Steps a day" };
-const UNIT = { sleep_hours: "h a night", sleep_onset_clock: "median", sleep_regularity_index: "index, 0 to 100", steps_per_day: "median" };
+const UNIT = { sleep_hours: "h a night on average", sleep_onset_clock: "median", sleep_regularity_index: "index, up to 100", steps_per_day: "median" };
 const TWIN_NIGHTS = 60, TWIN_NIGHTS_HI = 90;
 
 /** The wearer's habits: state.habits when the build made it; otherwise hours asleep from state.nights (a signed-in visitor). */
@@ -136,11 +136,15 @@ function tile(st, metric, hb, pos, open) {
     line = "Your value is below the lowest published point.";
     sub = "Nothing is known from a curve outside its published points.";
   } else return null;
-  const caveat60 = /paluch2023/.test(st.id) ? (st.caveats || []).find(c => /60/.test(c)) : null;
+  const caveat60 = /paluch2023/.test(st.id) ? (st.caveats || []).find(c => /60/.test(c))
+    : /nikbakhtian2021/.test(st.id) ? (st.caveats || []).find(c => /^In men/.test(c)) : null;
+  // Windred 2024: the ratios come from the fully adjusted model, not from everyone studied (SCHEMA.md 6)
+  const adj = /from the ([\d,]+) in the fully adjusted model/.exec(headcount(st));
+  const who = adj ? `${adj[1]} people, adjusted model` : `${headcount(st)} people`;
   const marks = [{ word: "You", value: hb.value, group: g, own: true }];
   return h("button", { class: "tw-tile", type: "button", dataset: { tone, curve: st.id }, "aria-label": `${st.outcome}, ${studyName(st)}. Open its receipt.`,
     onclick: () => open(figureReceipt(st, marks, hb), `Receipt for ${st.outcome}`) },
-    h("span", { class: "tw-tile__study" }, `${studyName(st)} · ${headcount(st).split(";")[0]} people`),
+    h("span", { class: "tw-tile__study" }, `${studyName(st)} · ${who}`),
     h("span", { class: "tw-tile__outcome" }, st.outcome.replace(/\s*\(.*\)$/, "")),
     h("span", { class: "tw-tile__fig" }, h("span", { class: `num${word ? " is-word" : ""}` }, big), tag && h("span", { class: "tw-tile__tag" }, tag)),
     h("span", { class: "tw-tile__line" }, line),
@@ -227,7 +231,7 @@ function fillWhat(sec, L, H, placeable, ctx, open, offs) {
     const type = String(curve.ratio_type || "ratio").split(",")[0];
     if (!gc) return `No published group in ${studyName(curve)} holds ${SLIDERS[metric].say(to)}, so no figure is printed for it.${curve.other_reported ? " " + curve.other_reported : ""}`;
     if (!gk) return `In the paper, ${nm(gc)} had a ${type} of ${sayRatio(gc)} against the reference group, ${dot(ref)} No published group holds your own value.`;
-    if (gk === gc) return "The slider is in the same published group as your value. The study gives one figure for the whole group, so nothing changes inside it.";
+    if (gk === gc) return "The slider sits in the same published group as your value. The paper reports one ratio for that whole group, so the printed figure does not change inside it.";
     if (isRef(gk)) return `In the paper, ${nm(gc)} had a ${type} of ${sayRatio(gc)} against the reference group, ${ref}, which holds your value.`;
     if (isRef(gc)) return `In the paper, ${nm(gk)}, which holds your value, had a ${type} of ${sayRatio(gk)} against the reference group, ${dot(ref)} The slider is in that reference group.`;
     return `Both against the reference group, ${ref}: ${sayRatio(gk)} for the group that holds your value, ${sayRatio(gc)} for the slider's group. The paper does not compare these two groups with each other, so this screen does not either.`;
@@ -243,7 +247,16 @@ function fillWhat(sec, L, H, placeable, ctx, open, offs) {
       h("p", { class: "tw-slip__stamp" }, NOT_YOU)));
     slip.classList.remove("is-printing"); void slip.offsetWidth; slip.classList.add("is-printing");
   }
-  let settleT = 0, lastGc = undefined;
+  // an open-ended or wide group (Windred's top fifth runs 7.56 to 13.49 h) gives one figure for everyone in it,
+  // so a slider value far out in that group was not itself studied as a dose
+  function wideWords(g) {
+    const sp = spanOf(g);
+    if (!sp) return "";
+    if (!has(sp.lo) || !has(sp.hi)) return " That group is open-ended. Its figure covers everyone in it, not this exact value.";
+    if (sp.hi - sp.lo >= 3) return " That group is wide. Its figure covers everyone in it, not this exact value.";
+    return "";
+  }
+  let settleT = 0, lastGc = undefined, lastTo = undefined;
   function update({ redrawChart = true, settle = true } = {}) {
     const cfg = cfgOf(metric), keep = H.habits[metric].value;
     slider.min = cfg.min; slider.max = cfg.max; slider.step = cfg.step; slider.value = to;
@@ -254,15 +267,16 @@ function fillWhat(sec, L, H, placeable, ctx, open, offs) {
     blockFill(keepBlock, "Keep this up", keep, gk, true);
     blockFill(changeBlock, "Change this", to, gc, false);
     changeBlock.dataset.same = gk && gk === gc ? "1" : "";
-    said.textContent = sentence(gk, gc);
+    said.textContent = sentence(gk, gc) + (gc && gc !== gk ? wideWords(gc) : "");
+    slider.setAttribute("aria-label", `What if: ${SLIDERS[metric].word.toLowerCase()}`);
     clearTimeout(settleT);
-    if (settle) settleT = setTimeout(() => { if (gc !== lastGc) { lastGc = gc; printSlip(gc); } ctx.setQuery({ habit: metric, curve: curve.id, to: String(to) }); }, 260);
+    if (settle) settleT = setTimeout(() => { if (gc !== lastGc || to !== lastTo) { lastGc = gc; lastTo = to; printSlip(gc); } ctx.setQuery({ habit: metric, curve: curve.id, to: String(to) }); }, 260);
   }
   function tabs() {
     habitTabs.replaceChildren(...metrics.map(m => h("button", { class: "tw-tab", type: "button", "aria-pressed": String(m === metric),
-      onclick: () => { if (m === metric) return; metric = m; curve = curvesFor(m)[0]; to = defaultTo(m, cfgOf(m)); lastGc = undefined; tabs(); update(); } }, SLIDERS[m].word)));
+      onclick: () => { if (m === metric) return; metric = m; curve = curvesFor(m)[0]; to = defaultTo(m, cfgOf(m)); lastGc = undefined; tabs(); update(); habitTabs.querySelector('[aria-pressed="true"]')?.focus(); } }, SLIDERS[m].word)));
     curveTabs.replaceChildren(...curvesFor(metric).map(st => h("button", { class: "tw-tab tw-tab--curve", type: "button", "aria-pressed": String(st === curve),
-      onclick: () => { if (st === curve) return; curve = st; lastGc = undefined; tabs(); update(); } },
+      onclick: () => { if (st === curve) return; curve = st; lastGc = undefined; tabs(); update(); curveTabs.querySelector('[aria-pressed="true"]')?.focus(); } },
       h("b", {}, studyName(st)), " ", st.outcome.replace(/\s*\(.*\)$/, ""))));
   }
   slider.addEventListener("input", () => { to = snap(Number(slider.value), cfgOf(metric)); update(); });
@@ -290,7 +304,7 @@ function fillLock(sec, ctx, tw, nights, open) {
     h("div", { class: "tw-lock__grid" },
       h("div", { class: "tw-lock__left" },
         wordStamp("Locked until it passes its own test", { xl: true, cls: "tw-stamp--lock" }),
-        h("p", { class: "tw-lock__words" }, `It needs about ${TWIN_NIGHTS} to ${TWIN_NIGHTS_HI} nights from this band, about two to three months. Then, by the rule we use everywhere, it must first beat your own plain average on nights it has not seen. Until then it says nothing about you.`),
+        h("p", { class: "tw-lock__words" }, `Our plan is about ${TWIN_NIGHTS} to ${TWIN_NIGHTS_HI} nights from this band, about two to three months, before it is tried. Then, by the rule we use everywhere, it must first beat your own plain average on nights it has not seen. Until then it says nothing about you.`),
         h("div", { class: "tw-progress", role: "img", "aria-label": `${n} of ${TWIN_NIGHTS} nights on file` },
           h("div", { class: "tw-progress__bar" }, h("span", { style: { "--f": String(frac) } })),
           h("p", { class: "tw-progress__words" }, h("span", { class: "num" }, String(n)), h("span", {}, ` of ${TWIN_NIGHTS} nights on file`))),

@@ -161,7 +161,7 @@
   "detectable_80_in_sd_when_enough": 1.91,
   "spread_source": "the presenter's own nights, used only for the shape of night-to-night variation; no values are stored here",
   "not_checked": [
-    "Habits whose effect lasts into the next night: an ON night can then lift the OFF night after it, which hides the effect.",
+    "Habits whose effect lasts into the next night: an ON night can lift the OFF night after it, which hides a real effect, or cost the OFF night after it, which can make a habit look better than it is.",
     "A wearer who marks nights as not followed after seeing the band's numbers. The screen only lets tonight be marked.",
     "Real trials: none has finished yet."
   ],

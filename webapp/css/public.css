@@ -27,6 +27,7 @@ html[data-public="guest"] .bar > .ac-chip { margin-left: auto; }
 /* ---------- guest poster ---------- */
 .pg-poster { margin: var(--s5) var(--gutter) 0; padding: var(--s6) var(--s5) var(--s7); background: var(--ink); color: var(--on-ink); max-width: 1100px; position: relative; overflow: hidden; }
 .pg-poster::after { content: ""; position: absolute; right: -40px; top: -40px; width: 180px; height: 180px; background: var(--heat-red); border-radius: 50%; mix-blend-mode: normal; opacity: 0.95; }
+@media (max-width: 719px) { .pg-poster::after { display: none; } }   /* on a phone the red disc would sit behind the kicker and the title */
 .pg-kicker { position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: 6px 14px; font: 800 var(--fs-5)/1 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--heat-yellow); margin: 0 0 var(--s5); }
 .pg-kicker span { color: var(--on-ink-2); }
 .pg-title { position: relative; z-index: 1; margin: 0 0 var(--s5); display: grid; font: 900 clamp(3.5rem, 2rem + 9vw, 9rem)/0.84 var(--font-display); font-stretch: 62%; text-transform: uppercase; word-spacing: var(--ws-display); letter-spacing: -0.01em; }
@@ -41,7 +42,7 @@ html[data-public="guest"] .bar > .ac-chip { margin-left: auto; }
   font: 900 var(--fs-5)/1 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; }
 .jg-kicker span { font-weight: 700; color: var(--ink-3); }
 .jg-title { display: grid; margin: 0 0 var(--s5); font: 900 clamp(3.6rem, 1.6rem + 11vw, 10rem)/0.82 var(--font-display); font-stretch: 62%; text-transform: uppercase; word-spacing: var(--ws-display); letter-spacing: -0.015em; }
-.jg-title__hot { color: var(--paper); background: var(--heat-red); justify-self: start; padding: 0.06em 0.12em 0; margin-top: 0.06em; box-shadow: var(--e-print); }
+.jg-title__hot { color: var(--ink); background: var(--heat-red); justify-self: start; padding: 0.06em 0.12em 0; margin-top: 0.06em; box-shadow: var(--e-print); }
 .jg-lede { max-width: 36rem; margin: 0 0 var(--s3); font: 400 var(--fs-3)/1.5 var(--font-text); }
 .jg-lede--b { font-weight: 700; }
 

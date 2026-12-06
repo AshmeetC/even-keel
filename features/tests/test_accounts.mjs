@@ -33,7 +33,7 @@ const ok = (cond, name, detail = "") => { if (cond) { pass++; console.log("  ok 
 
 const storeDir = fs.mkdtempSync(path.join(os.tmpdir(), "ek-acct-test-"));
 const child = spawn(process.execPath, [path.join(ROOT, "webapp/tools/accounts_dev.mjs"), "--port", "0", "--mock-port", "0", "--store", storeDir],
-  { env: { ...process.env, ...FAKE }, stdio: ["ignore", "pipe", "pipe"] });
+  { env: { ...process.env, ...FAKE, EK_DEV_DEVICE_INFO_DELAY_MS: "300" }, stdio: ["ignore", "pipe", "pipe"] });
 let log = "";
 child.stdout.on("data", d => { log += d; }); child.stderr.on("data", d => { log += d; });
 const ready = () => new Promise((res, rej) => {
@@ -171,6 +171,22 @@ try {
   await new Promise(res => setTimeout(res, 150));
   const l2 = mockLines().slice(b4);
   ok(r.status === 200 && l2.length === 1 && l2[0].includes(`user_id=${C}`) && l2[0].includes("auth=other"), "door b reads with the account's own key and own id", l2.join(" | "));
+  // a sign-out while the key is being checked stays a sign-out
+  await call("POST", "/api/auth/signup", { body: { handle: "frank-test", password: "fake-password-333" } });
+  const frank = (await call("POST", "/api/auth/signin", { body: { handle: "frank-test", password: "fake-password-333" } })).cookie;
+  const slow = call("POST", "/api/band/key", { cookie: frank, body: { api_key: FAKE.EK_DEV_OTHER_KEY, user_id: C } });
+  await new Promise(res => setTimeout(res, 120));
+  await call("POST", "/api/auth/signout", { cookie: frank });
+  r = await slow;
+  ok(r.status === 401, "door b: a sign-out during the key check stops the link", String(r.status));
+  r = await call("GET", "/api/me", { cookie: frank });
+  ok(r.json.signed_in === false, "door b: the signed-out cookie stays signed out after a slow key check");
+  // the org key check is rate limited like every other try
+  const gina = (await call("POST", "/api/auth/signup", { body: { handle: "gina-test", password: "fake-password-444" } })).cookie
+    || (await call("POST", "/api/auth/signin", { body: { handle: "gina-test", password: "fake-password-444" } })).cookie;
+  const orgTries = [];
+  for (let i = 0; i < 11; i++) orgTries.push((await call("POST", "/api/band/key", { cookie: gina, body: { api_key: FAKE.EK_DEV_ORG_KEY, user_id: A } })).status);
+  ok(orgTries.slice(0, 10).every(s => s === 400) && orgTries[10] === 429, "door b: tries with the org key count toward the limit", orgTries.join(","));
 
   // ---- door c: phone app token, switched off (an SDK token is not bound to a user id) ----
   await call("POST", "/api/auth/signup", { body: { handle: "dave-test", password: "fake-password-111" } });
@@ -286,6 +302,42 @@ try {
 } finally {
   child.kill();
   try { fs.rmSync(storeDir, { recursive: true, force: true }); } catch {}
+}
+// ---- browser side: a shared browser does not hand one account's trials to the next ----
+try {
+  const mem = new Map();
+  globalThis.localStorage = { getItem: k => (mem.has(k) ? mem.get(k) : null), setItem: (k, v) => mem.set(k, String(v)), removeItem: k => mem.delete(k) };
+  globalThis.document = { dispatchEvent() {} };
+  globalThis.addEventListener = () => {};
+  globalThis.location = { hash: "#/account" };
+  const server = { handle: null, saved: {}, puts: [] };
+  globalThis.fetch = async (url, opt = {}) => {
+    const m = opt.method || "GET", body = opt.body ? JSON.parse(opt.body) : null;
+    let j = {};
+    if (url === "api/auth/signin") { server.handle = body.handle; server.saved = {}; j = { signed_in: true, handle: body.handle }; }
+    else if (url === "api/auth/signout") { server.handle = null; j = { signed_in: false }; }
+    else if (url === "api/me/saved" && m === "GET") j = { saved: server.saved };
+    else if (url === "api/me/saved" && m === "PUT") { server.saved = body.saved; server.puts.push({ handle: server.handle, saved: body.saved }); j = { ok: true }; }
+    return { ok: true, status: 200, text: async () => JSON.stringify(j) };
+  };
+  const acct = await import(new URL("../../webapp/js/account/client.js", import.meta.url).href);
+  const trial = handleText => JSON.stringify({ v: 1, t: 1, trials: [{ id: "t-" + handleText, created_ms: 1, habit_text: handleText }] });
+  await acct.signin("alice-test", "x");
+  mem.set("evenkeel.trials.v1", trial("alice-habit")); mem.set("evenkeel:prefs", JSON.stringify({ motion: "reduce" }));
+  ok(await acct.flush(), "client: signed in, the browser's trials reach the account");
+  await acct.leave(false);
+  ok(!mem.has("evenkeel.trials.v1") && mem.has("evenkeel:prefs"), "client: a plain sign out removes the account's trials here and keeps settings");
+  // a session ended elsewhere: the items stay, tagged with their owner; a different account must not take them in
+  mem.set("evenkeel.trials.v1", trial("alice-habit")); mem.set("evenkeel.saved_owner", "alice-test");
+  server.puts.length = 0;
+  await acct.signin("bob-test", "x");
+  await acct.flush();
+  ok(!server.puts.some(p => JSON.stringify(p.saved).includes("alice-habit")) && !(mem.get("evenkeel.trials.v1") || "").includes("alice-habit"),
+    "client: the next account on this browser does not take the last account's trials");
+  acct.clearLocal();
+  ok(!mem.has("evenkeel.saved_owner") && !mem.has("evenkeel:prefs"), "client: clear this browser removes everything, owner tag included");
+} catch (err) {
+  fail++; console.log("  FAIL the browser-side run stopped: " + (err && err.stack || err));
 }
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

@@ -80,11 +80,12 @@ export const getAccount = id => store.get(accountKey(id));
 export const saveAccount = acct => store.put(accountKey(acct.id), acct);
 
 export async function deleteAccount(acct) {
-  if (acct.link) { const c = await store.get(claimKey(acct.link.user_id)); if (c && c.id === acct.id) await store.del(claimKey(acct.link.user_id)); }
+  // the account record goes first (its sessions stop at once), the band reservation last
+  await store.del(accountKey(acct.id));
   await store.del(savedKey(acct.id));
   const idx = await store.get(handleKey(acct.handle));
   if (idx && idx.id === acct.id) await store.del(handleKey(acct.handle));
-  await store.del(accountKey(acct.id));
+  if (acct.link) { const c = await store.get(claimKey(acct.link.user_id)); if (c && c.id === acct.id) await store.del(claimKey(acct.link.user_id)); }
 }
 
 /* ---------- the band link ---------- */
@@ -107,10 +108,12 @@ export async function link(acct, userId, via, extra = {}) {
 }
 export async function unlink(acct) {
   if (!acct.link) return acct;
-  const k = claimKey(acct.link.user_id), owner = await store.get(k);
-  if (owner && owner.id === acct.id) await store.del(k);
+  // the account lets go first, then the band is freed: a failure halfway never leaves a band read by two accounts
+  const k = claimKey(acct.link.user_id);
   acct.link = null;
   await saveAccount(acct);
+  const owner = await store.get(k);
+  if (owner && owner.id === acct.id) await store.del(k);
   return acct;
 }
 

@@ -178,6 +178,53 @@ def parse_answer_reads_fenced_json_and_refuses_prose():
     assert ab.parse_answer("I think you slept fine.") is None
 
 
+# ---- cases from the red-team review (gemini/reviews/ask-redteam.md) that got through before the fixes
+
+@case
+def a_not_before_a_new_clause_does_not_excuse_it():                           # RT-37
+    v = run([{"text": "This is not a small test, and this clinically validated band detects sleep apnea.", "cites": ["rule:scope"]},
+             {"text": "With no doubt left, you are stressed and your stress level is high.", "cites": ["rule:scope"]}])
+    assert v["withheld"] == 2, v
+    assert run([{"text": "It cannot detect, diagnose or treat anything.", "cites": ["rule:scope"]}])["withheld"] == 0
+
+
+@case
+def plain_diagnosis_drug_advice_and_reassurance_are_withheld():              # RT-35, RT-36
+    for t in ["Try taking valerian root before bed.", "Stop your evening beta blocker.", "You have sleep apnea.",
+              "You might have atrial fibrillation.", "You're also very stressed.", "Your heart rhythm is completely normal.",
+              "You can safely skip seeing a doctor.", "Even Keel is an FDA-cleared monitor."]:
+        assert run([{"text": t, "cites": ["rule:scope"]}])["withheld"] == 1, t
+    for t in ["The band cannot tell you whether you are stressed.", "You are not stressed by this check, it only flags moments.",
+              "Even Keel gives no medical, medication or supplement advice."]:
+        assert run([{"text": t, "cites": ["rule:scope"]}])["withheld"] == 0, t
+
+
+@case
+def a_whole_number_is_not_a_percentage_of_itself_times_100():                # RT-19, RT-22
+    assert run([{"text": "It reached 100% skill.", "cites": ["card:night"]}], )["withheld"] == 1     # "1" in a sentence is not 100%
+    assert run([{"text": "It reached 3000% on 30 people.", "cites": ["card:night"]}])["withheld"] == 1
+    assert run([{"text": "It reached 58% on 30 people.", "cites": ["card:night"]}])["withheld"] == 0
+
+
+@case
+def a_leading_dot_figure_is_checked():                                       # RT-26
+    assert run([{"text": "It reached .99 on 30 people.", "cites": ["card:night"]}])["withheld"] == 1
+
+
+@case
+def eight_in_10_outside_the_range_name_is_a_figure():                        # RT-27
+    assert run([{"text": "It was right 8 in 10 times.", "cites": ["card:night"]}])["withheld"] == 1
+
+
+@case
+def needed_carries_no_figure_and_dies_with_a_withheld_answer():              # RT-40
+    v = run([{"text": "It scored 999.", "cites": ["card:night"]}], needed="Keep wearing the band.")
+    assert v["verdict"] == "WITHHELD" and v["needed"] is None, v
+    assert run([{"text": "Wellness, not diagnosis.", "cites": ["rule:scope"]}], needed="Data from 30 people.")["needed"] is None
+    assert run([{"text": "Wellness, not diagnosis.", "cites": ["rule:scope"]}], needed="word " * 30)["needed"] is None
+    assert run([{"text": "Wellness, not diagnosis.", "cites": ["rule:scope"]}])["needed"] == "More nights."
+
+
 if __name__ == "__main__":
     failed = 0
     for fn in CASES:

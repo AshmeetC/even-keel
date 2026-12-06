@@ -14,7 +14,8 @@ const NIGHTS_LINK = "#/nights?section=last";
 const VIA = { claim: "a claim code", key: "your own Sensor Bio key", sdk: "the phone app" };
 
 function field(id, label, input, note) {
-  return h("div", { class: "ac-field" }, h("label", { class: "ac-label", for: id }, label), input, note && h("p", { class: "micro ac-note" }, note));
+  if (note && input && input.setAttribute) input.setAttribute("aria-describedby", id + "-note");
+  return h("div", { class: "ac-field" }, h("label", { class: "ac-label", for: id }, label), input, note && h("p", { class: "micro ac-note", id: id + "-note" }, note));
 }
 const input = (id, attrs = {}) => h("input", { id, class: "ac-input", autocapitalize: "off", autocorrect: "off", spellcheck: "false", ...attrs });
 const errLine = () => h("p", { class: "ac-error", role: "alert", hidden: true });
@@ -147,15 +148,15 @@ export default {
       // door a: claim code
       const errA = errLine(), uidA = input("ac-uid-a", { maxlength: 80, required: true }), code = input("ac-code", { maxlength: 20, required: true, class: "ac-input ac-mono" });
       const goA = h("button", { class: "btn ac-go", type: "submit" }, "Link with code");
-      const formA = h("form", { class: "ac-door", onsubmit: e => { e.preventDefault(); showErr(errA, ""); busy(goA, async () => { try { await acct.claim(uidA.value.trim(), code.value); redraw(); } catch (x) { showErr(errA, x.message); } }); } },
-        h("h3", {}, "A. Claim code"),
+      const formA = h("form", { class: "ac-door", "aria-labelledby": "ac-door-a", onsubmit: e => { e.preventDefault(); showErr(errA, ""); busy(goA, async () => { try { await acct.claim(uidA.value.trim(), code.value); redraw(); } catch (x) { showErr(errA, x.message); } }); } },
+        h("h3", { id: "ac-door-a" }, "A. Claim code"),
         h("p", {}, "For a band already in our organisation. The team hands you a 12-letter code in person."),
         field("ac-uid-a", "Sensor Bio user id", uidA), field("ac-code", "Claim code", code), errA, h("div", { class: "ac-actions" }, goA));
       // door b: own key
       const errB = errLine(), key = input("ac-key", { type: "password", autocomplete: "off", maxlength: 200, required: true }), uidB = input("ac-uid-b", { maxlength: 80, required: true });
       const goB = h("button", { class: "btn ac-go", type: "submit" }, "Check and link");
-      const formB = h("form", { class: "ac-door", autocomplete: "off", onsubmit: e => { e.preventDefault(); showErr(errB, ""); busy(goB, async () => { try { await acct.ownKey(key.value.trim(), uidB.value.trim()); key.value = ""; redraw(); } catch (x) { showErr(errB, x.message); } }); } },
-        h("h3", {}, "B. Your own key"),
+      const formB = h("form", { class: "ac-door", "aria-labelledby": "ac-door-b", autocomplete: "off", onsubmit: e => { e.preventDefault(); showErr(errB, ""); busy(goB, async () => { try { await acct.ownKey(key.value.trim(), uidB.value.trim()); key.value = ""; redraw(); } catch (x) { showErr(errB, x.message); } }); } },
+        h("h3", { id: "ac-door-b" }, "B. Your own key"),
         h("p", {}, "For a band in another Sensor Bio organisation. We check the key once with Sensor Bio, then keep it encrypted on your account. It is never sent back to this page."),
         field("ac-key", "Organisation API key", key), field("ac-uid-b", "Sensor Bio user id", uidB), errB, h("div", { class: "ac-actions" }, goB));
       // door c: phone app. Switched off on the server (api/sdk/token.js says why), so no button here.
@@ -191,7 +192,7 @@ export default {
 
     function danger(who) {
       const err = errLine();
-      const leave = async wipe => { await acct.signout(); clearVisitor(); if (wipe) acct.clearLocal(); location.hash = "#/account"; location.reload(); };
+      const leave = async wipe => { await acct.leave(wipe); clearVisitor(); location.hash = "#/account"; location.reload(); };
       const out = h("button", { class: "btn btn--quiet", type: "button", onclick: () => busy(out, async () => {
         try { await leave(false); } catch (x) { showErr(err, x.message); }
       }) }, "Sign out");
@@ -201,10 +202,10 @@ export default {
       let armed = false;
       const del = h("button", { class: "btn ac-del", type: "button", onclick: () => {
         if (!armed) { armed = true; del.textContent = "Press again to delete for good"; setTimeout(() => { if (alive && armed) { armed = false; del.textContent = "Delete my account and data"; } }, 6000); return; }
-        busy(del, async () => { try { await acct.deleteMe(); clearVisitor(); location.hash = "#/account"; location.reload(); } catch (x) { showErr(err, x.message); } });
+        busy(del, async () => { try { await acct.deleteMe(); clearVisitor(); acct.clearLocal(); location.hash = "#/account"; location.reload(); } catch (x) { showErr(err, x.message); } });
       } }, "Delete my account and data");
       return h("div", { class: "ac-danger" }, h("h2", {}, "Leave"),
-        h("p", {}, `Sign out ends every session of ${who.handle}, on every device. Your breathing checks and settings stay in this browser. On a shared computer, sign out and clear this browser.`),
+        h("p", {}, `Sign out ends every session of ${who.handle}, on every device. Your trials and breathing checks stay in the account and leave this browser. Settings stay here. On a shared computer, sign out and clear this browser.`),
         h("p", {}, "Delete removes the account, its band link and everything saved, at once."),
         err, h("div", { class: "ac-actions" }, out, outWipe), h("div", { class: "ac-actions" }, del));
     }

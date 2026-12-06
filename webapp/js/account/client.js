@@ -112,7 +112,19 @@ export function localSaved() {
 }
 /** Forget the saved items in this browser (sign out on a shared computer). The account copy is untouched. */
 export function clearLocal() {
-  for (const key of Object.values(LOCAL_KEYS)) { try { localStorage.removeItem(key); } catch { /* storage blocked */ } }
+  for (const key of [...Object.values(LOCAL_KEYS), OWNER_KEY]) { try { localStorage.removeItem(key); } catch { /* storage blocked */ } }
+  trialStore.reload();
+}
+// Which account the items in this browser belong to (a handle, nothing secret). A different account signing in here
+// starts from its own items, not the last person's.
+const OWNER_KEY = "evenkeel.saved_owner";
+const ACCOUNT_ITEMS = ["breathe_log", "breathe_sessions", "experiments", "trials"];   // settings (prefs) stay with the browser
+const getOwner = () => { try { return localStorage.getItem(OWNER_KEY) || ""; } catch { return ""; } };
+const setOwner = h => { try { if (h) localStorage.setItem(OWNER_KEY, h); else localStorage.removeItem(OWNER_KEY); } catch { /* storage blocked */ } };
+/** Remove the trials and breathing checks that belong to the account. Settings stay. */
+export function clearAccountItems() {
+  for (const name of ACCOUNT_ITEMS) { try { localStorage.removeItem(LOCAL_KEYS[name]); } catch { /* storage blocked */ } }
+  setOwner("");
   trialStore.reload();
 }
 /** Put the account's items in this browser. Trials and the breathing-check log are merged, so nothing kept here is lost. */
@@ -167,7 +179,7 @@ export function mergeSaved(here, there) {
   return out;
 }
 
-let who = null, lastSent = "", lastSeen = "", busy = null, again = false, poll = 0, soon = 0, hideHooked = false;
+let who = null, lastSent = "", lastSeen = "", busy = null, again = false, poll = 0, soon = 0, hideHooked = false, lastOk = false;
 function writeLocal(items) {
   let changedTrials = false;
   for (const [name, key] of Object.entries(LOCAL_KEYS)) {
@@ -183,6 +195,7 @@ async function syncNow() {
   if (!who || !who.signed_in) return;
   if (busy) { again = true; return busy; }
   busy = (async () => {
+    lastOk = false;
     try {
       const there = await getSaved();
       const merged = mergeSaved(localSaved(), there);
@@ -190,6 +203,7 @@ async function syncNow() {
       lastSeen = JSON.stringify(localSaved());
       const text = JSON.stringify(merged);
       if (text !== lastSent && Object.keys(merged).length) { await putSaved(merged); lastSent = text; }
+      lastOk = true;
       // a screen that shows trials was drawn before the account's trials arrived: draw it again
       if (trialsMoved && /^#\/(trials|now)?(\?|$)/.test(location.hash || "#/")) window.dispatchEvent(new HashChangeEvent("hashchange"));
       document.dispatchEvent(new CustomEvent("account:saved", { detail: { ok: true } }));
@@ -200,6 +214,21 @@ async function syncNow() {
   try { await busy; } finally { busy = null; if (again) { again = false; syncNow(); } }
 }
 const later = (ms = 1500) => { clearTimeout(soon); soon = setTimeout(syncNow, ms); };
+/** Send this browser's items to the account now. true when the account holds them. */
+export async function flush() {
+  if (!who || !who.signed_in) return false;
+  clearTimeout(soon);
+  await syncNow();
+  while (busy) await busy;
+  return lastOk;
+}
+/** Sign out here. The account's trials and breathing checks leave this browser once the account holds them; wipe also
+ *  removes settings. If the last save failed they stay, tagged with the owner, so a different account never takes them. */
+export async function leave(wipe) {
+  const saved = wipe ? true : await flush().catch(() => false);
+  await signout();
+  if (wipe) clearLocal(); else if (saved) clearAccountItems();
+}
 /** Called with every answer about who is signed in. */
 function follow(v) {
   const was = !!(who && who.signed_in);
@@ -210,7 +239,12 @@ function follow(v) {
       poll = setInterval(() => { const now = JSON.stringify(localSaved()); if (now !== lastSeen) later(200); }, 5000);   // the breathing-check log and the rest
     }
     if (!hideHooked) { hideHooked = true; addEventListener("pagehide", () => { if (who && who.signed_in && JSON.stringify(localSaved()) !== lastSeen) syncNow(); }); }
-    if (!was) { lastSent = ""; syncNow(); }
+    if (!was) {
+      const mine = String(who.handle || "").toLowerCase(), had = getOwner().toLowerCase();
+      if (had && mine && had !== mine) clearAccountItems();            // the last account's items are not this one's
+      if (mine) setOwner(mine);
+      lastSent = ""; syncNow();
+    }
   } else {
     trialStore.setRemote(null);
     clearInterval(poll); poll = 0; clearTimeout(soon); lastSent = ""; lastSeen = "";

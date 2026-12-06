@@ -37,7 +37,7 @@ export default {
     root.classList.add("jg");
     let alive = true;
     const pin = ctx.state?.thresholds?.cards_key_id || PUBLIC.pin || null;
-    const tally = h("p", { class: "jg-tally__n", "aria-live": "polite" }, h("span", { class: "num" }, "…"));
+    const tally = h("p", { class: "jg-tally__n" }, h("span", { class: "num" }, "…"));
     const tallySay = h("p", { class: "jg-tally__say" }, `Checking every signed card on this ${HERE}.`);
     const slipsHost = h("div", { class: "jg-slips" });
 
@@ -48,7 +48,7 @@ export default {
         h("p", { class: "jg-lede" }, "Even Keel reads the Sensor Bio band. Every claim it makes opens to a till receipt: who it was tested on, the range, the limits. The ideas that failed are printed too, stamped STOPPED."),
         h("p", { class: "jg-lede jg-lede--b" }, `Each receipt's numbers are signed with the team's key. Don't take our word for it: check one on your own ${HERE === "phone" ? "phone" : "device"}.`)),
       h("section", { class: "jg-tally", "aria-label": `Signatures checked on this ${HERE}` },
-        tally, tallySay,
+        h("div", { role: "status", "aria-live": "polite", "aria-atomic": "true" }, tally, tallySay),
         h("p", { class: "jg-tally__fine" }, pin ? `Key ${pin}, pinned. Ed25519, checked by this browser's own WebCrypto.` : "No key id is pinned, so nothing is shown as checked.")),
       h("section", { class: "jg-sec" },
         h("h2", { class: "jg-h2" }, "Three receipts.", h("br"), "One held up, one is weak, one stopped."),
@@ -81,7 +81,7 @@ export default {
         target.scrollIntoView({ block: "start", behavior: "instant" });
         target.querySelectorAll(".jg-btn")[q.run === "void" ? 1 : 0].click();
       }
-    })().catch(err => { console.error(err); slipsHost.replaceChildren(h("p", { class: "jg-sub" }, "The signed cards could not be read, so nothing here is shown as checked.")); });
+    })().catch(err => { console.error(err); slipsHost.replaceChildren(h("p", { class: "jg-sub", role: "alert" }, "The signed cards could not be read, so nothing here is shown as checked.")); });
     return () => { alive = false; };
   },
 };
@@ -105,7 +105,7 @@ function slip(cfg, { pin, keyDoc }) {
   const value = h("b", { class: "jg-slip__v num" }, d3(m.value));
   const range = h("span", { class: "jg-slip__r" }, Array.isArray(m.ci95) ? `95% range ${d3(m.ci95[0])} to ${d3(m.ci95[1])}` : "");
   const log = h("ol", { class: "jg-log", "aria-live": "polite" });
-  const seal = h("div", { class: "jg-seal" });
+  const seal = h("div", { class: "jg-seal", role: "status", "aria-live": "polite" });
   const big = h("div", { class: "jg-bigstamp", "aria-hidden": "true" });
   const verifyBtn = h("button", { class: "btn jg-btn", type: "button" }, `Verify on this ${HERE}`);
   const editBtn = h("button", { class: "btn btn--quiet jg-btn", type: "button" }, "Change one digit");

@@ -155,7 +155,7 @@ it); the build fails if a copy holds an email, a drive path, key material or a t
 | `*.py` at the root | REST client and pull scripts (`sensorbio_client.py`, `pull_data.py`, `pull_org.py`, `check_setup.py`), raw-signal tools (`analyze_ppg.py`, `make_test_ppg.py`), the earlier `engine.py` (replaced by `features/`) |
 | `docs/` | `SENSORBIO_NOTES.md` (the Sensor Bio API, export and SDK, as found during the hackathon) and the README images |
 | `ARCHITECTURE.md` | One page and one diagram showing how data goes from the band to the screen |
-| `SUBMISSION/` | Devpost text, pitch script, Q&A, checklist, gallery, the demo film and the short (`media/`) |
+| `SUBMISSION/` | Devpost text, pitch slides (`slides/`, offline copy `slides/present.html`) and their script, Q&A, checklist, gallery, the demo film and the short (`media/`) |
 | `gemini/` | Drafts and simulated reviews written by another AI model, kept for the record (not checked; `SUBMISSION/` and this page are) |
 
 ## Run it

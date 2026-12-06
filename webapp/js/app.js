@@ -136,7 +136,7 @@ function renderSync() {
   const f = freshness(), canSync = (api.available || api.simulated) && !data.state?.meta?.visitor;
   let head, detail, more;
   const sim = api.busy ? api.simulated : !!(api.last && api.last.simulated);       // a preview sync is labelled wherever it shows
-  if (api.busy) { head = sim ? "Simulated sync" : "Syncing"; detail = h("span", { "data-sync-elapsed": "" }, `${elapsedS()} s`); more = sim ? "A stand-in answer. No request is made." : "Checking Sensor Bio for new readings."; }
+  if (api.busy) { head = sim ? "Simulated sync" : "Syncing"; detail = h("span", { "data-sync-elapsed": "", "aria-hidden": "true" }, `${elapsedS()} s`); more = sim ? "A stand-in answer. No request is made." : "Checking Sensor Bio for new readings."; }
   else if (api.last && !api.last.ok) { head = sim ? "Simulated sync" : "Couldn't sync"; detail = sim ? "failed" : "showing your last readings"; more = "Your earlier readings are still here."; }
   else if (api.last) { head = sim ? "Simulated sync" : "Synced"; detail = api.last.new_nights ? fmt.plural(api.last.new_nights, "new night") : api.last.new_readings ? fmt.plural(api.last.new_readings, "new reading") : "nothing new"; more = sim ? "A stand-in answer, not the band." : syncSentence(api.last, { short: true }); }
   else { head = f.heardMs ? "Newest reading" : "No readings yet"; detail = f.heardShort || ""; more = null; }   // one line: the snapshot time is on the Lab tally and Now's sync band

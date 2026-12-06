@@ -499,7 +499,7 @@ function method(ctx, off) {
   return chapter("method", "lab-method",
     h("div", { class: "lab-head" },
       h("h2", {}, "The method, in numbers"),
-      h("div", { class: "lab-head__side" }, h("p", { class: "section__lede" }, "Methods compete in the open. The best meet data they have never seen. A finalist gets one run on the final test. The app prints that number beside the validation one, and says so where the final test is still pending."))),
+      h("div", { class: "lab-head__side" }, h("p", { class: "section__lede" }, "Methods compete in the open. The best meet data they have never seen. A finalist gets one run on the final test. The app prints that number beside the validation one."))),
     h("div", { class: "lab-method__grid" },
       lead,
       h("div", { class: "lab-method__funnel" },

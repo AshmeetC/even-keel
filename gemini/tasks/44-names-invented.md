@@ -1,0 +1,8 @@
+MODEL: gemini-4-neon-high
+# Task: name the product (44-names-invented)
+
+Our hackathon project needs a better name. The product: a wellness app for the Sensor Bio wrist band. You pick one habit; for 14 nights a coin decides each evening whether tonight is an ON night or an OFF night; the band measures every night; then a till receipt prints a verdict for your own body (moved it, no clear change, not enough nights). Around it: a breathing check the band verifies, a twin that shows 'if you keep this up' from published studies, a sleep window, and an 'ask' box that will not print a figure it cannot trace. Its voice is plain and honest; its look is a bold poster with till receipts and rubber stamps. Current name: Even Keel (the owner dislikes it). Current line: 'Test one habit at a time on your own band, with receipts.' Write ONLY the file named below. Give 80 candidate names from YOUR ANGLE, each one or two words, easy to say out loud on a stage, easy to spell after hearing it once, not a medical claim, not a word that sounds like an existing famous health or tech brand you know of. Then rank your top 8 with one line each on why, a matching tagline of at most 8 words for each of the 8, and how it would look as a wordmark in heavy condensed capitals (does it have good letters). Be bold: a judge should remember it tomorrow. No em dashes. Do not run any shell commands; do not read or edit any other file.
+
+FILE TO WRITE: `gemini/writing/names-invented.md`
+
+ANGLE: invented or blended words that sound good and could be a brand: two syllables, strong consonants, could be a .com. Explain the roots of each of your top 8.

@@ -22,6 +22,19 @@ const habitName = t => (t.habit === "own" && t.habit_text ? t.habit_text : E.HAB
 const dirWord = (m, dir) => `${dir === "lower" ? "lower" : "higher"} ${E.MEASURES[m].short.toLowerCase()}`;
 const val = (m, v) => (v === null || v === undefined ? "none" : `${fmt.num(v, E.MEASURES[m].d)} ${E.MEASURES[m].unit}`);
 const signed = (m, v) => (v === null || v === undefined ? "none" : `${v > 0 ? "+" : ""}${fmt.num(v, E.MEASURES[m].d)} ${E.MEASURES[m].unit}`);
+/** an interval end: one more decimal when it would otherwise round to zero, so a bound clear of zero never prints as 0 */
+const bound = (m, v) => {
+  if (v === null || v === undefined) return "none";
+  const d0 = E.MEASURES[m].d, d = v !== 0 && Math.abs(v) < 0.5 * 10 ** -d0 ? d0 + 1 : d0;
+  return `${v > 0 ? "+" : ""}${fmt.num(v, d)} ${E.MEASURES[m].unit}`;
+};
+/** "today" for the analysis, held back to the day after the newest synced night: an unsynced night waits, it is not missing */
+const syncedToday = rows => {
+  const t = todayLocal(), last = rows.reduce((m, r) => (r.date > m ? r.date : m), "");
+  if (!last) return t;
+  const cap = E.addDays(last, 1);
+  return cap < t ? cap : t;
+};
 /** when the interval and the coin-flip check disagree, say so: both must agree for MOVED IT */
 function split(t, res) {
   if (res.lo === null || res.lo === undefined || res.p === null || res.p === undefined) return "";
@@ -65,9 +78,10 @@ export default {
     const demo = q.demo === "running";
 
     // a running trial whose last night is in: freeze its verdict into the ledger, once
+    // only nights up to the newest synced one can count as missing; a changed coin order never prints a verdict
     for (const live of store.all().filter(t => !t.ended_ms && !t.abandoned_ms && !t.sample)) {   // normally one; more only after a merge
-      const a = E.analyse(live, rows, { today: todayLocal() });
-      if (a.complete) store.update(live.id, t => { t.ended_ms = Date.now(); t.result = freeze(t, a); return t; });
+      const a = E.analyse(live, rows, { today: syncedToday(rows) });
+      if (a.complete && E.orderIntact(live)) store.update(live.id, t => { t.ended_ms = Date.now(); t.result = freeze(t, a); return t; });
     }
     const running = demo ? null : store.running();
     const finished = store.finished(), stopped = store.all().filter(t => t.abandoned_ms);
@@ -122,7 +136,7 @@ function startSection(ctx, rows, off) {
   const draw = () => {
     const M = E.MEASURES[st.measure], sp = E.spread(rows, st.measure);
     const radio = (name, value, cur, label, sub, on) => h("label", { class: "tr-pick" + (value === cur ? " is-on" : "") },
-      h("input", { type: "radio", name, value, checked: value === cur, onchange: () => { on(value); ctx.setQuery({ [name]: value }); draw(); } }),
+      h("input", { type: "radio", name, value, checked: value === cur, onchange: () => { on(value); ctx.setQuery(name === "measure" ? { measure: value, direction: st.direction } : { [name]: value }); draw(); } }),
       h("span", { class: "tr-pick__label" }, label), sub && h("span", { class: "tr-pick__sub" }, sub));
     const habits = h("fieldset", { class: "tr-step" }, h("legend", {}, h("span", { class: "tr-step__n" }, "1"), " The habit"),
       h("div", { class: "tr-picks" }, ...Object.entries(E.HABITS).map(([k, H]) => radio("habit", k, st.habit, H.label,
@@ -170,7 +184,7 @@ function startSection(ctx, rows, off) {
 function runningSection(ctx, t, rows, { sample = false }) {
   const n = sample ? { ...tonight(t), revealed: true, word: t.order[6], k: 6, inTrial: true } : tonight(t);
   const H = n.habit, M = E.MEASURES[t.measure];
-  const a = E.analyse(t, rows, { today: todayLocal() });
+  const a = E.analyse(t, rows, { today: sample ? todayLocal() : syncedToday(rows) });
   const sec = h("section", { class: "section tr-run" + (sample ? " is-sample" : ""), "data-part": "tonight", "aria-labelledby": "tr-run-h" });
   if (sample) sec.append(h("p", { class: "tr-sample-tag" }, "SAMPLE"), h("p", { class: "tr-sample-note" }, "A made-up trial, to show what a running one looks like. Nothing here is your data and nothing is saved."));
   const intact = E.orderIntact(t);
@@ -181,7 +195,8 @@ function runningSection(ctx, t, rows, { sample = false }) {
     h("p", { class: "tr-word__do" }, n.revealed ? (n.word === "ON" ? (t.habit === "own" && t.habit_text ? `Do it tonight: ${t.habit_text}.` : H.on) : (t.habit === "own" && t.habit_text ? `Skip it tonight: ${t.habit_text}.` : H.off))
       : n.inTrial ? `Tonight's coin shows at ${n.revealAt}. Future nights stay hidden, so you cannot plan around them.` : `The verdict prints on ${fmt.day(verdictDate(t))}, once the last night is synced.`));
   const skipped = new Set(t.skipped || []);
-  const canMark = !sample && n.revealed;
+  // once the band has filed tonight's night, its numbers are in, so the night can no longer be marked
+  const canMark = !sample && n.revealed && !rows.some(r => r.date === E.bandDateOf(t, n.k));
   const mark = canMark && h("button", { class: "btn btn--quiet tr-skip" + (skipped.has(n.k) ? " is-on" : ""), type: "button", "aria-pressed": String(skipped.has(n.k)),
     onclick: () => { store.toggleSkip(t.id, n.k); ctx.navigate("/trials", { section: "tonight" }); } },
     skipped.has(n.k) ? "Marked: I did not follow it tonight. Undo" : "I did not follow it tonight");
@@ -193,7 +208,7 @@ function runningSection(ctx, t, rows, { sample = false }) {
   if (!intact) sec.append(h("p", { class: "tr-alarm" }, "The stored coin order no longer matches its fingerprint. This trial cannot print a fair verdict."));
   if (!sample) {
     let armed = false;
-    const stop = h("button", { class: "btn btn--quiet tr-stop", type: "button", onclick: () => {
+    const stop = h("button", { class: "btn btn--quiet tr-stop", type: "button", "aria-live": "polite", onclick: () => {
       if (!armed) { armed = true; stop.textContent = "Press again to stop. A stopped trial stays in your ledger as stopped."; return; }
       store.update(t.id, x => { x.abandoned_ms = Date.now(); return x; }); ctx.navigate("/trials", { section: "ledger" });
     } }, "Stop this trial");
@@ -207,23 +222,23 @@ function progress(t, a, rows, { sample, tonightK, shownK }) {
   const byDate = new Map(rows.map(r => [r.date, r]));
   const cells = a.nights.map(x => {
     const arm = x.k <= shownK ? x.arm : null;     // a coin shows once its evening has come and its reveal hour has passed
-    const label = x.status === "pending" ? (arm ? `${arm}, waiting for the band` : "still to come") : x.status === "used" ? `${x.arm}, measured` : x.status === "dropped" ? `${x.arm}, not followed` : `${x.arm}, no reading`;
+    const label = x.status === "pending" ? (arm ? `${arm}, waiting for the band` : "still to come") : x.status === "used" ? `${arm || "hidden"}, measured` : x.status === "dropped" ? `${arm || "hidden"}, not followed` : `${arm || "hidden"}, no reading`;
     let check = null;
-    if (!sample && t.habit === "breathe" && arm) check = breathsOnEvening(t, x.k) ? "B" : null;
+    if (!sample && t.habit === "breathe" && arm) check = breathsOnEvening(t, x.k) ? (arm === "ON" ? "B" : "B-OFF") : null;
     if (t.habit === "earlier" && byDate.get(x.date)?.start !== null && byDate.get(x.date)?.start !== undefined) check = clockAt(byDate.get(x.date).start);
     return h("li", { class: "tr-cell", dataset: { arm: arm || "hidden", status: x.status }, title: `Night ${x.k + 1}: ${label}` },
       h("span", { class: "tr-cell__n" }, String(x.k + 1)), h("span", { class: "tr-cell__arm" }, arm || "?"),
       h("span", { class: "tr-cell__st" }, x.status === "used" ? "measured" : x.status === "dropped" ? "not kept" : x.status === "missing" ? "no reading" : arm ? "waiting" : ""),
-      check && h("span", { class: "tr-cell__chk" }, check === "B" ? "breath ok" : check),
+      check && h("span", { class: "tr-cell__chk" }, check === "B" ? "breath ok" : check === "B-OFF" ? "breathed on OFF" : check),
       h("span", { class: "sr-only" }, label));
   });
   return h("div", { class: "tr-prog", "data-part": "progress" },
     h("p", { class: "tr-prog__head" }, h("span", { class: "num" }, String(Math.max(0, Math.min(t.nights, tonightK + 1)))), h("span", { class: "unit" }, `of ${t.nights}`), h("span", { class: "tr-prog__lab" }, "nights")),
     h("ol", { class: "tr-cells" }, ...cells),
     h("p", { class: "small" }, `${fmt.plural(used, "night")} measured so far, ${fmt.plural(gone, "night")} dropped or missing. You need at least ${E.MIN_PER_ARM} measured ON nights and ${E.MIN_PER_ARM} measured OFF nights.`),
-    t.habit === "breathe" && !sample && h("p", { class: "small" }, `${fmt.plural(verifiedBreaths().length, "breathing session")} confirmed by the Breathe check so far. "breath ok" marks an evening with one.`),
+    t.habit === "breathe" && !sample && h("p", { class: "small" }, `${fmt.plural(verifiedBreaths().filter(e => e.when >= new Date(`${t.start_date}T17:00`).getTime()).length, "breathing session")} confirmed by the Breathe check since the trial began. "breath ok" marks an ON evening with one.`),
     h("div", { class: "tr-nopeek" }, h("p", { class: "tr-nopeek__head" }, "No peeking"),
-      h("p", {}, "The difference stays hidden until the last night. Looking early and stopping when it looks good is how people fool themselves: check often enough and chance alone will hand you a good-looking fortnight.")));
+      h("p", {}, "This screen holds back the ON and OFF difference until the last night is in. Looking early and stopping when it looks good is how people fool themselves: check often enough and chance alone will hand you a good-looking fortnight.")));
 }
 
 /* =====================================================================================
@@ -245,7 +260,7 @@ function receipt(t, res, { sample = false } = {}) {
     v === "short" ? row("Nights used, ON and OFF", `${res.n_on} and ${res.n_off}`) : row(`ON nights, median (${res.n_on})`, val(t.measure, res.med_on)),
     v !== "short" && row(`OFF nights, median (${res.n_off})`, val(t.measure, res.med_off)),
     v !== "short" && row("Difference, ON minus OFF", signed(t.measure, res.effect)),
-    v !== "short" && row("90% interval from resampling", `${signed(t.measure, res.lo)} to ${signed(t.measure, res.hi)}`),
+    v !== "short" && row("90% interval from resampling", `${bound(t.measure, res.lo)} to ${bound(t.measure, res.hi)}`),
     v !== "short" && res.p !== null && row(`Coin-flip check, ${res.n_orders} possible orders`, `p = ${fmt.num(res.p, 3)}`),
     mde && row("Change it catches 4 times in 5", `about ${fmt.num(mde, M.d)} ${M.unit}`),
     h("p", { class: "tr-rc__say" }, v === "moved" ? `Your ${M.short.toLowerCase()} ran ${t.direction} on ON nights than on OFF nights, by more than the coin's shuffling explains. For you, this fortnight, the habit, or something that comes with doing it, moved it.`
@@ -255,7 +270,7 @@ function receipt(t, res, { sample = false } = {}) {
     h("p", { class: "tr-rc__h" }, `Nights dropped (${dropped.length})`),
     dropped.length ? h("ul", { class: "tr-rc__list" }, ...dropped.map(x => h("li", {}, `Night ${x.k + 1} (${x.arm}, ${fmt.day(x.date)}): ${x.reason}`))) : h("p", {}, "None."),
     h("p", { class: "tr-rc__h" }, "The coin order, fixed at START"),
-    h("p", { class: "tr-rc__order" }, ...t.order.map((o, i) => h("span", { dataset: { arm: o } }, `${i + 1}${o === "ON" ? "+" : "-"}`))),
+    h("p", { class: "tr-rc__order" }, ...t.order.map((o, i) => h("span", { dataset: { arm: o }, "aria-label": `Night ${i + 1} ${o}` }, `${i + 1}${o === "ON" ? "+" : "-"}`))),
     h("p", { class: "tr-rc__hash" }, `SHA-256 ${t.hash.slice(0, 16)} ${t.hash.slice(16, 32)}`, h("br"), h("span", { class: "tr-rc__hashrest" }, `${t.hash.slice(32, 48)} ${t.hash.slice(48)}`)),
     h("p", { class: "tr-rc__ok" }, E.orderIntact(t) ? "The order matches its fingerprint." : "The order does NOT match its fingerprint."),
     h("hr", { class: "tr-rc__cut" }),
@@ -283,11 +298,12 @@ function ledgerSection(finished, stopped) {
   const slots = Array.from({ length: 26 }, (_, i) => {
     const t = recent[i];
     return h("li", { class: "tr-slot", dataset: { v: t ? t.result.verdict : "empty" }, title: t ? `${habitName(t)}: ${E.VERDICTS[t.result.verdict].label}` : "An open fortnight" },
-      t ? { moved: "MOVED", none: "NONE", short: "FEW" }[t.result.verdict] : "");
+      h("span", { "aria-hidden": "true" }, t ? { moved: "MOVED", none: "NONE", short: "FEW" }[t.result.verdict] : ""),
+      h("span", { class: "sr-only" }, t ? `Fortnight ${i + 1}: ${habitName(t)}, ${E.VERDICTS[t.result.verdict].label}` : `Fortnight ${i + 1}: open`));
   });
   const lines = [...finished, ...stopped].sort((a, b) => (b.ended_ms || b.abandoned_ms) - (a.ended_ms || a.abandoned_ms)).map(t => {
     const r = t.result, M = E.MEASURES[t.measure];
-    const head = h("summary", { class: "tr-line" },
+    const head = h(t.abandoned_ms ? "div" : "summary", { class: "tr-line" + (t.abandoned_ms ? " tr-line--stopped" : "") },
       h("span", { class: "tr-line__date" }, fmt.day(t.start_date)),
       h("span", { class: "tr-line__habit" }, habitName(t)),
       h("span", { class: "tr-line__measure" }, M.short),
@@ -298,7 +314,7 @@ function ledgerSection(finished, stopped) {
   sec.append(h("h2", { id: "tr-ledger-h" }, "Your ledger"),
     h("p", { class: "section__lede" }, "A year holds 26 fortnights. Each one can answer one question about your body, with the evidence attached. Nobody else has this list: what works for you, and what does not."),
     h("ol", { class: "tr-year", "aria-label": `${recent.length} of 26 fortnights this year have a verdict` }, ...slots),
-    h("p", { class: "micro tr-year__key" }, `${fmt.plural(finished.length, "verdict")} so far${stopped.length ? `, ${stopped.length} stopped early` : ""}. Green: moved it. Outlined: no clear change. Amber: not enough nights.`),
+    h("p", { class: "micro tr-year__key" }, `${fmt.plural(finished.length, "verdict")} so far${stopped.length ? `, ${stopped.length} stopped early` : ""}. MOVED (green): moved it. NONE (outlined): no clear change. FEW (amber): not enough nights.`),
     lines.length ? h("ol", { class: "tr-lines" }, ...lines)
       : h("div", { class: "empty tr-empty" }, h("p", {}, "No verdicts yet. Your first one prints 14 nights after you press START. The sample below shows where it leads.")));
   return sec;
@@ -346,8 +362,12 @@ function engineSection(ctx, rows) {
             h("span", { class: "tr-bars__lab" }, sp.sd ? `${fmt.num(x.effect_in_sd * sp.sd, 1)} bpm` : `${x.effect_in_sd} spreads`),
             h("span", { class: "tr-bars__bar" }, h("span", { style: `--w:${Math.round(x.moved * 100)}%` })),
             h("span", { class: "tr-bars__pct" }, `${Math.round(x.moved * 100)}%`)))),
-          h("p", { class: "micro" }, `${sp.sd ? `Sizes in sleeping heart rate for your own night-to-night spread (${fmt.num(sp.sd, 1)} bpm, ${sp.n} nights).` : `Sizes in units of a wearer's own night-to-night spread. Yours needs at least ${sp.need} nights with a sleeping heart rate; ${sp.n} so far.`}${c.not_enough_rate ? ` About ${Math.round(c.not_enough_rate * 100)} trials in 100 end NOT ENOUGH NIGHTS when the band misses 1 night in 10.` : ""}`))),
-      c.false_moved.worst_case !== undefined && h("p", { class: "small" }, `The hardest case we tried. ${c.false_moved.worst_case_name.replace(/\s*\(.*\)$/, "")}: wrongly stamped MOVED IT ${fmt.num(c.false_moved.worst_case * 100, 1)}% of the time.`),
+          h("p", { class: "micro" }, `${sp.sd ? `Sizes in sleeping heart rate for your own night-to-night spread (${fmt.num(sp.sd, 1)} bpm, ${sp.n} nights).` : `Sizes in units of a wearer's own night-to-night spread. Yours needs at least ${sp.need} nights with a sleeping heart rate; ${sp.n} so far.`}${c.not_enough_rate ? ` About ${Math.round(c.not_enough_rate * 100)} trials in 100 end NOT ENOUGH NIGHTS when the band misses 1 night in 10 and 1 in 20 is not followed.` : ""}`))),
+      c.false_moved.worst_case !== undefined && h("p", { class: "small" }, (() => {
+        // also say it among the trials that printed a verdict, since many in this case end NOT ENOUGH NIGHTS
+        const w = (fp.cases || []).find(x => x.case === fp.worst_case_name), given = w && w.not_enough > 0 && w.not_enough < 1 ? w.moved / (1 - w.not_enough) : null;
+        return `The hardest case we tried. ${fp.worst_case_name.replace(/\s*\(.*\)$/, "")}: wrongly stamped MOVED IT ${fmt.num(fp.worst_case * 100, 1)}% of the time${given !== null ? `, or ${fmt.num(given * 100, 1)}% of the trials that printed a verdict` : ""}. So mark a night only when you truly did not follow the coin, never because the day went badly.`;
+      })()),
       h("p", { class: "micro" }, `${c.script}, ${c.made_local}. Simulated nights that lean on the night before, drift, have weekends, go missing, and are sometimes not followed; shapes from a normal curve and from one wearer's real nights. Not checked: ${c.not_checked.join(" ")}`));
   });
   return sec;

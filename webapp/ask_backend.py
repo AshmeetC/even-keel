@@ -61,7 +61,12 @@ FORBIDDEN = [
     (r"\b(treat|treats|treated|treatment|cure|cures)\b", "treatment words", True),
     (r"\b(mg|milligrams?|dose|dosage|melatonin|pill|pills|tablet|supplement|supplements|sleeping aid|medication|medicine)\b", "medication words", True),
     (r"\byou (should|must|need to) (take|stop taking|start taking)\b", "medication advice", False),
+    (r"\b(try taking|start taking|stop taking|stop your|double your|halve your|skip your|skip seeing)\b", "medication advice", False),
+    (r"\b(drugs?|prescriptions?|capsules?|magnesium|valerian|diphenhydramine|beta[- ]blockers?|aspirin|ibuprofen|fda[- ]cleared)\b", "medication words", True),
     (r"(?<!whether )(?<!if )\byou (are|were|seem|look|feel|appear) (stressed|anxious|sick|ill|healthy|fine|unwell)\b", "names a state the data cannot", True),
+    (r"(?<!whether )(?<!if )\byou(?:'re| are| were) (?:(?!not\b|never\b|no\b)\w+ ){1,2}(stressed|anxious|sick|ill|healthy|fine|unwell)\b", "names a state the data cannot", True),
+    (r"(?<!whether )(?<!if )\byou(?:'ve| have| (?:might|could|may well) have) (sleep[ -])?(apn[o]?ea|af\b|atrial)", "a diagnosis either way", False),
+    (r"\byour (heart|heart rhythm|rhythm|sleep) is (\w+ )?(normal|healthy|fine)\b", "reassurance", False),
     (r"\byour (stress|anxiety) (level|score)\b", "claims a stress measure", True),
     (r"\b(measures?|tracks?|reads?) (your )?(stress|anxiety)\b", "claims a stress measure", True),
     (r"(?<!whether )(?<!if )\byou (do not|don't|do|probably|likely|may) have (sleep )?(apn[o]?ea|af\b|atrial)", "a diagnosis either way", False),
@@ -77,7 +82,7 @@ WITHHELD_SOURCE = "WITHHELD: cites a source that does not exist"
 WITHHELD_UNCITED = "WITHHELD: no source cited"
 WITHHELD_CLAIM = "WITHHELD: a claim this app never makes"
 
-NUM_RE = re.compile(r"(?<![\w.])[-\u2212]?\d+(?:,\d{3})*(?:\.\d+)?")
+NUM_RE = re.compile(r"(?<![\w.])[-\u2212]?(?:\d+(?:,\d{3})*(?:\.\d+)?|\.\d+)")   # ".99" is a figure too
 SKIP_KEYS = {"provenance", "signature", "code_sha256", "protocol_sha256", "candidate_id", "card_id", "evaluated_at",
              "n_people_key", "key", "label", "track", "feature_id", "card_version", "registry_split"}
 
@@ -343,13 +348,13 @@ def figure_traced(token, numbers, percent=False):
     d = _decimals(token)
     tol = (0.5 * 10 ** (-d) if _significant(token) > 1 else 0) + 1e-9
     for v in numbers:
-        for cand in ((v, v * 100) if percent else (v,)):
+        for cand in ((v, v * 100) if percent and abs(v) < 1 else (v,)):   # only a fraction becomes a percentage: 1 is not 100%
             if abs(cand - x) <= tol:
                 return True
     return False
 
 
-RANGE_NAME = re.compile(r"\b8[- ]in[- ]10\b")     # the app's name for the 80% range: a label, not a figure
+RANGE_NAME = re.compile(r"\b8[- ]in[- ]10(?= range\b)")     # the app's name for the 80% range: a label, not a figure
 
 
 def figures_in(text):
@@ -362,7 +367,9 @@ def forbidden_in(text):
     low = text.lower().replace("’", "'")
     for pat, why, negatable in FORBIDDEN:
         for m in re.finditer(pat, low):
-            before = re.split(r"[.;:?]\s", low[:m.start()])[-1]      # the same sentence, up to the word
+            # the same clause, up to the word: a "not" before ", and ..." or before ", you ..." does not excuse what follows
+            before = re.split(r"[.;:?]\s|,\s*(?=(?:and|but|so|yet|while|you|your|it|this|that|the|they|we)\b)|\b(?:but|while|although|though)\b",
+                              low[:m.start()])[-1]
             if negatable and NEGATION.search(before):
                 continue
             return why
@@ -410,10 +417,9 @@ def verify(answer, src):
             rec["text"] = None
         lines_out.append(rec)
     needed = str(answer.get("needed") or "").strip().replace("\u2014", ", ")
-    if needed:
-        allnum = [v for s in src.values() for v in s["numbers"]]
-        if forbidden_in(needed) or any(not figure_traced(f, allnum, pct) for f, pct in figures_in(needed)):
-            needed = None
+    # "needed" cites nothing, so it may carry no figure at all, and it is one short sentence
+    if needed and (forbidden_in(needed) or re.search(r"\d", needed) or len(needed.split()) > 25):
+        needed = None
     verdict = str(answer.get("verdict") or "").upper()
     if verdict not in ("ANSWERED", "PARTLY", "REFUSED"):
         verdict = "PARTLY"
@@ -424,6 +430,8 @@ def verify(answer, src):
         verdict = "WITHHELD"
     elif n_with and verdict == "ANSWERED":
         verdict = "PARTLY"
+    if verdict == "WITHHELD":
+        needed = None                       # nothing printed above it, so nothing is printed below it
     return {"verdict": verdict, "lines": lines_out, "needed": needed or None, "withheld": n_with,
             "checked_figures": n_fig, "problems": problems}
 

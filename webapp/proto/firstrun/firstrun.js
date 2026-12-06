@@ -6,7 +6,7 @@ const STEPS = [
   { n: 1, title: "What this is", nextLabel: "Next: Account" },
   { n: 2, title: "Make an account", nextLabel: "Next: Link band" },
   { n: 3, title: "Link your band", nextLabel: "Next: First trial" },
-  { n: 4, title: "Pick your first trial", nextLabel: "Start. Flip coin" },
+  { n: 4, title: "Pick your first trial", nextLabel: "Next: Tonight" },
   { n: 5, title: "Tonight", nextLabel: "Start over" },
 ];
 
@@ -19,7 +19,7 @@ const DOORS = {
   key: {
     num: "B",
     unit: "your own key",
-    explain: "For a band in another Sensor Bio organisation. On the real Account screen, the key is checked once with Sensor Bio and kept encrypted.",
+    explain: "For a band in another Sensor Bio group. On the real Account screen, the key is checked once with Sensor Bio and kept encrypted.",
   },
 };
 
@@ -156,7 +156,7 @@ function renderTonight({ animate = false } = {}) {
   if (!state.coin) {
     coinBlock.dataset.state = "ready";
     coinWordEl.textContent = "?";
-    coinDoEl.textContent = "Press the button to flip tonight's coin. It decides ON or OFF for night 1.";
+    coinDoEl.textContent = "A fair coin decides ON or OFF for night 1.";
     flipBtn.textContent = "Flip tonight's coin";
     if (night1Cell && night1Arm) {
       night1Cell.dataset.arm = "ready";
@@ -230,8 +230,7 @@ function goToStep(nextStep, { focusHeading = false, animate = true, syncUrl = tr
   prevBtn.disabled = state.step === 1;
   nextBtn.textContent = meta.nextLabel;
   nextBtn.classList.toggle("fr-btn--quiet", state.step === 5);
-  nextBtn.classList.toggle("fr-btn--primary", state.step !== 5 && state.step !== 4);
-  nextBtn.classList.toggle("fr-btn--start", state.step === 4);
+  nextBtn.classList.toggle("fr-btn--primary", state.step !== 5);
   countEl.textContent = `${state.step} of ${STEPS.length}`;
   liveEl.textContent = `Step ${state.step} of ${STEPS.length}: ${meta.title}.`;
 

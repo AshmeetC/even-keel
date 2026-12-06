@@ -52,7 +52,7 @@ export function startMock({ port, merged, orgKey, otherKey, sdkKey, log = consol
   const people = { [MOCK_USERS.A]: { org: "org", d: base }, [MOCK_USERS.B]: { org: "org", d: shift(base, "", 1) }, [MOCK_USERS.C]: { org: "other", d: shift(base, "", 2) } };
   const keys = { [orgKey]: "org", [otherKey]: "other" };
   const server = http2.createServer();
-  server.on("stream", (stream, headers) => {
+  server.on("stream", async (stream, headers) => {
     const url = new URL(headers[":path"], "http://mock"), p = url.pathname, q = url.searchParams, method = headers[":method"];
     const auth = String(headers.authorization || "");
     let status = 200, body = null, who = "none";
@@ -80,7 +80,9 @@ export function startMock({ port, merged, orgKey, otherKey, sdkKey, log = consol
       return out.length ? { data: out } : null;
     };
     switch (p) {
-      case "/v1/device-info": body = d.device_info; break;
+      case "/v1/device-info":   // EK_DEV_DEVICE_INFO_DELAY_MS: a slow key check, for the stale-write test
+        if (Number(process.env.EK_DEV_DEVICE_INFO_DELAY_MS) > 0) await new Promise(res => setTimeout(res, Number(process.env.EK_DEV_DEVICE_INFO_DELAY_MS)));
+        body = d.device_info; break;
       case "/v1/sleep": body = date && d.sleep[date] ? { data: d.sleep[date] } : null; break;
       case "/v1/sleep/details/day": body = date && d.sleep_day[date] ? d.sleep_day[date] : null; break;
       case "/v1/scores": body = date && d.scores[date] ? d.scores[date] : null; break;

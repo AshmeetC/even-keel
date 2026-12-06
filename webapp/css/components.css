@@ -244,6 +244,7 @@ html[data-motion="reduce"] .rangebar__band, html[data-motion="reduce"] .rangebar
 .slider:active::-webkit-slider-thumb { transform: scale(1.12); }
 .slider:focus-visible { outline: none; box-shadow: none; }
 .slider:focus-visible::-webkit-slider-thumb { outline: 3px solid var(--ink); outline-offset: 3px; }
+.slider:focus-visible::-moz-range-thumb { outline: 3px solid var(--ink); outline-offset: 3px; }
 
 /* ---------- Pointer readout ---------- */
 .tip { position: fixed; left: 0; top: 0; z-index: 110; max-width: 260px; padding: 9px 12px 8px; background: var(--ink); color: var(--on-ink); font: 600 var(--fs-5)/1.35 var(--font-mono); pointer-events: none; box-shadow: 4px 4px 0 var(--heat-yellow); will-change: transform; }
@@ -358,7 +359,8 @@ html[data-motion="reduce"] .btn.is-busy svg { animation: none; }
 .wtag__say { min-width: 0; overflow-wrap: anywhere; }
 .wtag__act { flex: none; display: inline-flex; align-items: center; min-height: 36px; padding: 0 12px; border: 0; background: var(--ink); color: var(--heat-yellow);
   font: inherit; letter-spacing: 0.1em; text-transform: uppercase; text-decoration: none; cursor: pointer; }
-.wtag:focus-visible, .wtag__act:focus-visible { outline: 3px solid var(--heat-blue); outline-offset: 2px; }
+.wtag:focus-visible, .wtag__act:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.wtag:focus-visible { box-shadow: 0 0 0 8px var(--heat-yellow); }   /* ink ring inside a yellow one: seen over paper and over black blocks */
 @media (min-width: 1024px) { .wtag { left: auto; right: var(--gutter); bottom: var(--s5); max-width: 32rem; } }
 body:has(> .wtag) #main::after { content: ""; display: block; height: 76px; }
 @media (pointer: coarse) { .wtag__act { min-height: 44px; } }

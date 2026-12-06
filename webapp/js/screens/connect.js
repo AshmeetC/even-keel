@@ -102,7 +102,7 @@ export default {
       ctl?.abort(); const mine = ctl = new AbortController();
       const m = mode();
       resetReceipt(); busy(true); pending = [];
-      if (chosen && matchMedia("(max-width: 899px)").matches) receipt.scrollIntoView({ block: "start", behavior: "smooth" });   // on a phone the receipt sits below the form
+      if (chosen && matchMedia("(max-width: 899px)").matches) receipt.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.dataset.motion === "reduce" ? "auto" : "smooth" });   // on a phone the receipt sits below the form
       try {
         let userId = chosen;
         if (m === "apikey" && !userId) {

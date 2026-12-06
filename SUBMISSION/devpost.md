@@ -1,8 +1,9 @@
 # Even Keel (Team 18)
 
 Even Keel turns a Sensor Bio band into a personal test lab you keep for years. Pick one habit, and for 14 nights a
-coin decides ON or OFF while the band measures every night. Then a receipt says whether it moved your nights. Every
-claim carries its evidence.
+coin decides ON or OFF while the band measures your sleep and night heart rate. Then a receipt says whether the habit
+moved them. Every claim carries its evidence, and the ideas that failed stay on screen. The trial engine is checked on
+16,000 simulated trials; no real trial has finished yet.
 
 ## Inspiration
 
@@ -13,11 +14,13 @@ moved, and shows its working.
 
 ## What it does
 
-**The product loop.** You sign in with your own account and link your own band. You pick one habit. For 14 nights
+**The product loop.** You sign in with your own account and link your own band (a claim code, or your own Sensor
+Bio key). You pick one habit. For 14 nights
 the app flips a coin each evening, and the band measures every night. After the last night you get a verdict receipt
 for you alone: MOVED IT, NO CLEAR CHANGE, or NOT ENOUGH NIGHTS. You keep what worked, drop what did not, and start the
 next one. A year holds 26 fortnights, and the ledger keeps them all. Meanwhile the twin shows where your habits sit on
-published studies, and it fills in a personal model of you as your nights add up.
+published studies of other people, to pick what to test next. A personal model of you stays locked until about 60
+nights and must beat your own average.
 
 **The health outcome, in one sentence:** a wearer stops guessing which sleep and breathing habits help them, tries
 one at a time on their own nights, and finds out from their own band whether it moved their sleep or night heart rate.
@@ -34,9 +37,11 @@ Each screen in one line:
 - **Your sleep window** (`#/schedule`): your own sleep timing on a 24-hour ring, a proposed window by rules printed on
   screen, and one button to test it as a trial.
 - **Breathe** (`#/breathe`): breathe with a pacer while the band's beat timing shows whether your heart rhythm
-  followed it, one 30-second window at a time. This is the habit the band can check live.
+  followed it, one 30-second window at a time, built to take live beats from the band through our phone app. Nobody has
+  recorded paced breathing on the band yet: the check was tested on one public study.
 - **Ask the receipts** (`#/ask`): ask a question. A language model writes the words, and code prints a line only if
-  every figure in it traces to a signed card or your own reading. Otherwise the line prints as WITHHELD.
+  every figure in it traces to a signed card or your own reading. Otherwise the line prints as WITHHELD. New
+  questions run on the demo laptop; the public site offers answers printed earlier, labelled so.
 - **Account** (`#/account`) and **Connect** (`#/connect`): your own handle and password, your own band and nights.
   With a Sensor Bio key you can also see your own nights with no account at all.
 - **Rhythm** (`#/rhythm`): flags candidate irregular-rhythm episodes worth a second look. One reading is never an
@@ -168,20 +173,24 @@ Functions, Vercel Blob, AES-256-GCM, Claude Haiku (Ask the receipts), server-sen
 - **Try it out:**
   - https://even-keel-nine.vercel.app
   - https://github.com/AshmeetC/even-keel
-- **Video:** `[PASTE YOUTUBE LINK HERE: upload SUBMISSION/media/evenkeel_demo.mp4 first]`
+- **Video (optional):** the pitch is given live with slides. If you want one on the page anyway, upload
+  `SUBMISSION/media/evenkeel_demo.mp4` (83 seconds) to YouTube and paste its link.
+- **Slides:** `SUBMISSION/slides/even_keel_pitch.pdf` can be uploaded as a file if Devpost offers the field.
 - **Image gallery, in this order** (files in `SUBMISSION/gallery/`; thumbnail `cover.png`):
 
 | # | File | Caption |
 |---|---|---|
-| 1 | `01_night_card.png` | Your newest night, set against your own usual. |
+| 1 | `01_trials.png` | One habit, 14 nights, a coin each evening. |
 | 2 | `02_breathing_check.png` | Breathe with the pacer. Six windows, one verdict. |
-| 3 | `03_receipt.png` | Claims come with receipts. Tap one for the evidence. |
-| 4 | `04_signed_cards.png` | Change one digit and the signed card prints VOID. |
-| 5 | `05_stopped.png` | Ideas that failed stay on screen, stamped STOPPED. |
-| 6 | `06_privacy.png` | Harder to pick out, not anonymous. |
-| 7 | `08_research_path.png` | 54 methods, 49 sealed validation runs, 13 final tests. |
+| 3 | `03_sleep_window.png` | Your sleep window, drawn from your own nights. |
+| 4 | `04_twin.png` | Drag a habit. See what studies of others found. |
+| 5 | `05_ask.png` | Ask. It refuses what the band cannot know. |
+| 6 | `06_night_card.png` | Your newest night, set against your own usual. |
+| 7 | `07_receipt.png` | Claims come with receipts. Tap one for the evidence. |
+| 8 | `08_signed_cards.png` | Change one digit and the signed card prints VOID. |
+| 9 | `09_stopped.png` | Ideas that failed stay on screen, stamped STOPPED. |
+| 10 | `10_research_path.png` | 54 methods, 49 sealed validation runs, 13 final tests. |
 
-Image 2 shows simulated beats (labelled SIMULATED on screen) beside a replay of a real band recording (labelled
-REPLAY). Leave `07_bench.png` out: it was captured before the More page existed and shows the old page.
-If it is re-rendered from the new More page before 4 PM, upload it last with the caption "Ten more features, each on
-its own page."
+Image 1 shows the app's SAMPLE trial (made-up nights, labelled SAMPLE on screen). Image 2 shows simulated beats
+(labelled SIMULATED) beside a replay of a real band recording (labelled REPLAY). Image 5 is a saved answer, labelled
+"Printed earlier".

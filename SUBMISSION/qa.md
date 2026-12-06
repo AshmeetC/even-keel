@@ -212,3 +212,22 @@ not why.
 No. The map stripes the days with no readings instead of filling them, and a sync brings newer nights. The header
 says when the newest reading came.
 *Rests on:* the Now map's NO READINGS band and the header's "Newest reading" (the wearer's `state.json`).
+
+## Likely after the slides
+
+**34. What actually ran end to end on real Sensor Bio hardware?**
+Nights and readings from the REST API, and the band's raw export, scored for beat timing and the rhythm threshold.
+Not yet: any paced-breathing or AF recording on the band, and accounts with a real key. The phone app: see 30.
+*Rests on:* `README.md` (three surfaces; accounts tested against a stand-in API); `features/RESULTS.md` (band wearers
+set the irregular-rhythm threshold; 0 band AF cases); answers 17, 30 and 31.
+
+**35. A trial says NO CLEAR CHANGE. Won't people drop a habit that helps?**
+They might, so we never word it as "did nothing". Fourteen nights only see big changes, and the screen says so before
+START. A habit that carries over to the next night shrinks the gap, which pushes toward NO CLEAR CHANGE, not a false win.
+*Rests on:* catches 4 in 5 at 2.47 spreads, about 3.4 bpm on the presenter's heart rate (`webapp/TRIALS_REPORT.md`);
+blocks of four with no washout night (answer 5).
+
+**36. Why would anyone open the app on night fifteen?**
+We have not shown they will: no real trial has finished. What is there: a coin each evening, a receipt at the end, the
+sleep window and twin proposing the next test, and a ledger of 26 fortnights a year.
+*Rests on:* `README.md` (`#/trials` row); `webapp/TRIALS_REPORT.md`.
