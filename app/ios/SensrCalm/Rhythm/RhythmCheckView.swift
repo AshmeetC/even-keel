@@ -252,7 +252,8 @@ struct RhythmCheckView: View {
     @ViewBuilder
     private var relayContent: some View {
         if session.record?.relay?.complete == true {
-            // The web Rhythm screen scores synced readings (state.json), not live relay sessions: claim only receipt.
+            // Claim only receipt. (The web Rhythm screen does score live `ek-rhythm-...` sessions, but it skips
+            // `ek-replay-...` and `ek-sim-...`, so a SEND TO LAPTOP replay never shows there.)
             Text("The laptop has these beats.")
                 .font(Theme.body)
                 .foregroundStyle(Theme.ink)

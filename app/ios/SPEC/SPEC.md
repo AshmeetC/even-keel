@@ -175,8 +175,8 @@ Breathe screen, on a table or in the wearer's other hand. Do not rely on backgro
 1. The phone is the hotspot (Settings > Personal Hotspot, Allow Others to Join, Maximize Compatibility on) and
    the laptop joins it. The laptop gets 172.20.10.2 to .14; `FIND LAPTOP ON MY HOTSPOT` asks
    `GET /api/live/status` on those 13 addresses and on 192.168.137.1 at once (600 ms timeout) and fills in the
-   one that answers. Windows treats the hotspot as a Public network: Python must be allowed through the
-   firewall on Public networks, and the server must run with `--host 0.0.0.0`. The phone needs mobile data only
+   one that answers. Windows may class the hotspot as Public, and this laptop's firewall allows Python on Private networks
+   only: mark the hotspot Private and start the laptop with `webapp\run_demo.ps1` (it listens on 0.0.0.0). The phone needs mobile data only
    for sign-in. Keep the hotspot screen open until the laptop has joined; iOS turns the hotspot off when
    nothing is joined.
 2. The laptop is the hotspot (Windows Mobile hotspot, needs the laptop itself to be online); the phone joins;
@@ -302,6 +302,9 @@ minutes; (4) the light visibly starts within about half a second of the screen's
 - Anything simulated or replayed wears the striped yellow SIMULATED chip.
 
 ## 10. Order of work and cut lines
+
+**`MAC_DAY.md` is the schedule of record**: where its times or cut lines differ from this table (cut lines,
+no stretch today, rehearsal and charging times), `MAC_DAY.md` wins.
 
 Roles on the Mac (one phone, so only one agent builds to the device at a time):
 A = build and device (owns Xcode, `project.yml`, the phone). B = kit (`swift test`, no device). C = screens in

@@ -79,10 +79,14 @@ struct RootView: View {
             // stay on the sign-in screen even if the SDK briefly publishes a session.
             if let session, !authFlow.isRegistering {
                 HomeView(session: session)
+            } else if RootView.simulatorSkipsSignIn {
+                // Simulator test door (MAC_DAY "FIRST HOUR, BLIND"): no SDK key, no band; simulated beats only.
+                HomeView(session: nil)
             } else {
                 NavigationStack { SignInView() }
             }
         }
+        .task { applySimulatorLaunchArguments() }
         .onReceive(sensorBio.$session.receive(on: DispatchQueue.main)) { session = $0 }
         // Launch and every foreground: the one session call a host makes (v7.0.0).
         .onChange(of: scenePhase, initial: true) { _, phase in
@@ -114,5 +118,23 @@ struct RootView: View {
         .onChange(of: envIsDev) { _, newValue in
             SB_SDK.environment = newValue ? .staging : .production
         }
+    }
+
+    /// True only in a Debug build running in the iOS Simulator that was launched with `-EKSkipSignIn YES`
+    /// (`xcrun simctl launch booted <bundle id> -EKSkipSignIn YES`). Never true on a phone or in Release.
+    static let simulatorSkipsSignIn: Bool = {
+        #if DEBUG && targetEnvironment(simulator)
+        return ProcessInfo.processInfo.arguments.contains("-EKSkipSignIn")
+        #else
+        return false
+        #endif
+    }()
+
+    /// Debug builds only: `-EKToken <t> -EKAddress <a> -EKSimBeats <mode>` set the Link token, then the address,
+    /// then simulated beats, in that order (token first, so no push goes out without it). Nothing in Release.
+    private func applySimulatorLaunchArguments() {
+        #if DEBUG
+        SimulatorLaunchArguments.applyOnce()
+        #endif
     }
 }

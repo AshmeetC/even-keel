@@ -230,7 +230,7 @@ struct LinkView: View {
                     let found = await link.findOnHotspot()
                     findText = found
                         ? "Found the laptop at \(link.addressText)."
-                        : "No laptop answered on the hotspot addresses. Is the laptop joined to this phone's hotspot, the server started with --host 0.0.0.0, and Python allowed through the Windows firewall on Public networks?"
+                        : "No laptop answered on the hotspot addresses. Is the laptop joined to this phone's hotspot, the server started with --host 0.0.0.0, and that network marked Private on the laptop (its firewall blocks Python on Public networks)?"
                     finding = false
                 }
             }

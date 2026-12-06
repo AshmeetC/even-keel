@@ -512,7 +512,7 @@ final class LinkStore {
         let text: String
         switch code {
         case .cannotConnectToHost:
-            text = "nothing is listening there. Start the server with --host 0.0.0.0 and allow Python through the Windows firewall on Public networks."
+            text = "nothing is listening there. Start the laptop with webapp\\run_demo.ps1 and mark its network Private (the laptop's firewall blocks Python on Public networks)."
         case .timedOut:
             text = "no answer within 2 seconds. Check both are on the same network; venue Wi-Fi often blocks this, so use the phone's hotspot."
         case .cannotFindHost, .dnsLookupFailed:

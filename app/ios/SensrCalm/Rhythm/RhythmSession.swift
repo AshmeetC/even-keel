@@ -179,7 +179,7 @@ final class RhythmSession {
     private func startRunning(t0: Int64) {
         let kind = BeatHub.shared.isSimulated ? "sim" : "rhythm"
         sessionID = LinkStore.shared.begin(kind: kind, pacerBpm: nil, t0Ms: t0)
-        engine = RhythmEngine(t0Ms: t0)
+        engine = RhythmEngine(rule: RhythmRule(graceMs: BeatHub.graceMs), t0Ms: t0)   // RISKS R4 knob
         trace = []
         hrSamples = []
         snrValues = []

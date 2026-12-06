@@ -7,7 +7,8 @@ import SensorBioSDK
 /// account (user, server, SDK version, forget key, sign out), Signal, and in debug
 /// builds the simulated-beats picker.
 struct SettingsView: View {
-    let session: SB_Session
+    /// nil only in the Simulator test door (`RootView.simulatorSkipsSignIn`, Debug builds).
+    let session: SB_Session?
 
     @State private var band = BandMonitor.shared
     @State private var recorder = RecordingController.shared
@@ -172,7 +173,7 @@ struct SettingsView: View {
 
     private var accountSection: some View {
         SettingsGroup("Account") {
-            SettingsRow("Signed in as", session.username)
+            SettingsRow("Signed in as", session?.username ?? "Not signed in (Simulator test)")
             SettingsRow("Server", envIsDev ? "Staging" : "Production")
             SettingsRow("SDK", SB_SDK.version)
             SettingsRow("Coherence for org", band.coherenceAvailable ? "Yes" : "No")

@@ -142,6 +142,8 @@ html[data-motion="reduce"] .rh-field__layer.is-arriving .rh-flag, html[data-moti
   .rh-slip.is-held .rh-slip__paper { grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); column-gap: 22px; padding: 16px 20px 20px; }
   .rh-slip.is-held .rh-slip__side { padding-left: 20px; border-left: 2px dashed var(--ink); }
   .rh-slip.is-held .rh-slip__said { margin-top: 0; padding-top: 0; border-top: 0; }
+  /* the held slip covers the middle words: hide them instead of leaving cut-off fragments beside it (the buttons below stay) */
+  .rh-hero__top:has(.rh-slip.is-held) .rh-hero__words > :not(.claim) { visibility: hidden; }
   .rh-field__box { min-height: 420px; }
   .rh-field { gap: var(--s2); }
   .rh-key { justify-content: flex-end; }

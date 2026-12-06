@@ -9,7 +9,8 @@ import EvenKeelKit
 /// as the hero numeral); Link block; problems with their actions; BREATHE,
 /// RHYTHM CHECK, LOG; gear to Settings; the wellness line.
 struct HomeView: View {
-    let session: SB_Session
+    /// nil only in the Simulator test door (`RootView.simulatorSkipsSignIn`, Debug builds).
+    let session: SB_Session?
 
     @State private var band = BandMonitor.shared
     @State private var hub = BeatHub.shared

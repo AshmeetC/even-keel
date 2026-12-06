@@ -184,7 +184,7 @@ function offUsualReceipt(ev, { night, full, nn, definition, built }) {
         has(fr.mean_rate_per_person) && Array.isArray(fr.ci95) ? `: a mean rate per person of ${fmt.num(fr.mean_rate_per_person, 2)} (95% interval ${fmt.num(fr.ci95[0], 2)} to ${fmt.num(fr.ci95[1], 2)}), about one night in ${fmt.int(Math.round(1 / fr.mean_rate_per_person))}.` : "."),
       h("dl", {}, h("div", { class: "receipt__item" }, h("dt", {}, "nights off, measure by measure"),
         ORDER.filter(k => meas[k]).map(k => row(MEASURE[k].name, `${fmt.int(meas[k].nights_off)} of ${fmt.int(meas[k].nights_judged)}`)),
-        has(fr.flags_where_only_heart_rate_and_variation_moved) && row("flags where only heart rate and variation moved", `${fmt.int(fr.flags_where_only_heart_rate_and_variation_moved)} of ${fmt.int(fr.flags)}`))),
+        has(fr.flags_where_only_heart_rate_and_variation_moved) && row("flags where only heart rate and variation moved", `${fmt.int(fr.flags_where_only_heart_rate_and_variation_moved)} of ${fmt.int(fr.flags)}`))),
       fr.note && h("p", { class: "who", style: "margin-top:6px" }, sayEvidence(fr.note))),
     cut(),
     sec(`This night, ${fmt.day(night.date)}`,

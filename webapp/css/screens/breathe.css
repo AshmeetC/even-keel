@@ -313,7 +313,7 @@
 .br-water[data-done="1"] .br-cue { visibility: hidden; }
 @media (min-width: 1024px) {
   /* on the laptop the receipt lies on the water, above the button */
-  .br-ticket { grid-column: 1; grid-row: 1; align-self: start; justify-self: center; width: min(400px, calc(100% - 2 * var(--s4))); margin-top: 58px; padding: 0; background: none; }
+  .br-ticket { grid-column: 1; grid-row: 1; align-self: start; justify-self: center; width: min(400px, calc(100% - 2 * var(--s4))); margin-top: 72px; padding: 0; background: none; }
   .br-ticket .br-slip__paper { width: 100%; font-size: 0.8125rem; line-height: 1.22; padding: 14px 16px 18px; }
   .br-ticket__stamp { font-size: 1.9rem; margin: 6px 0 4px; }
   .br-water[data-done="1"] .br-disc, .br-water[data-done="1"] .br-ripple { visibility: hidden; }

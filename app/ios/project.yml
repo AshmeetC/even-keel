@@ -1,7 +1,8 @@
 # XcodeGen spec for the Even Keel phone app (target and folder keep the name
 # SensrCalm; SPEC/SPEC.md section 2). On the Mac:
 #   brew install xcodegen
-#   cd app/ios && xcodegen generate && open SensrCalm.xcodeproj
+#   cd app/ios && xcodegen generate
+# then build from the command line (SPEC/MAC_DAY.md "FIRST HOUR, BLIND").
 # Modeled on the SensorBioSDK v7.0.0 ExampleApp/project.yml; the SDK comes from the
 # GitHub URL at an exact version, and the feature kit is a local Swift package.
 name: SensrCalm
@@ -38,6 +39,9 @@ targets:
   SensrCalm:
     type: application
     platform: iOS
+    # A shared scheme named SensrCalm, so `xcodebuild -scheme SensrCalm` works from the command line before
+    # anyone has opened the project in Xcode (Xcode would otherwise only autocreate it in the GUI).
+    scheme: {}
     sources:
       - path: SensrCalm
         excludes:
@@ -63,8 +67,10 @@ targets:
         GENERATE_INFOPLIST_FILE: NO
         TARGETED_DEVICE_FAMILY: "1"
         CODE_SIGN_STYLE: Automatic
-        # Put your Team ID here to survive `xcodegen generate`, or pick the team
-        # in Xcode > target > Signing & Capabilities after each generate.
+        # Every `xcodegen generate` rewrites the project and forgets a team picked in
+        # Xcode. Write the 10-character Team ID here once, BEFORE generating
+        # (SPEC/MAC_DAY.md "FIRST HOUR, BLIND" step A3 does it with sed), or pass
+        # DEVELOPMENT_TEAM=<id> on every xcodebuild command line. Not a secret.
         # DEVELOPMENT_TEAM: ABCDE12345
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
       # Stretch only: uncomment the six lines below. Debug must keep DEBUG in the list

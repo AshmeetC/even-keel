@@ -117,7 +117,7 @@ one entry of `recordings[]` in `webapp\data\state.json` (`t_ms`, `dur_s`, `paced
       "id": "ek-breathe-mf3k2p9a",
       "kind": "breathe",
       "t_ms": 1796580000000,
-      "started_at": "2026-12-06T22:00:00Z",
+      "started_at": "2026-12-06T18:00:00Z",
       "dur_s": 180.0,
       "duration_s": 180,
       "paced_bpm": 6,
@@ -148,7 +148,7 @@ one entry of `recordings[]` in `webapp\data\state.json` (`t_ms`, `dur_s`, `paced
 | Key | Type, unit | Notes |
 |---|---|---|
 | `id` | string | The relay session id of that session. |
-| `kind` | `"breathe"`, `"rhythm"`, `"link"` | `link` entries are only written by "Save last 3 minutes". |
+| `kind` | `"breathe"`, `"rhythm"`, `"link"` | No button writes `link` entries in this build (a "Save last 3 minutes" control was planned, not built). |
 | `t_ms` | integer, Unix ms | Session start (t0). |
 | `started_at` | string | ISO-8601 UTC of `t_ms`. |
 | `dur_s`, `duration_s` | number s, integer s | Same length, two names. |

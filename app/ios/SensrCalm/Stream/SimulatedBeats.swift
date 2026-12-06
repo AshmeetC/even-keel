@@ -112,4 +112,29 @@ final class SimulatedBeats {
         return (-2 * log(u1)).squareRoot() * cos(2 * Double.pi * u2)
     }
 }
+
+/// Debug builds only. Lets an agent drive Link from the command line, with no taps:
+///     xcrun simctl launch booted io.hackathon.team18.sensrcalm \
+///         -EKSkipSignIn YES -EKToken demo -EKAddress 127.0.0.1 -EKSimBeats paced6
+/// Every flag takes a value (UserDefaults reads launch arguments as `-key value` pairs). Applied once per launch,
+/// token first, then address, then beats, so the first push already carries the token. A flag left out changes
+/// nothing. The token still goes to the Keychain (LinkTokenStore), as when typed.
+enum SimulatorLaunchArguments {
+    private static var applied = false
+
+    static func applyOnce() {
+        guard !applied else { return }
+        applied = true
+        let defaults = UserDefaults.standard
+        if let token = defaults.string(forKey: "EKToken") {
+            LinkTokenStore.save(token)
+        }
+        if let address = defaults.string(forKey: "EKAddress") {
+            LinkStore.shared.addressText = address
+        }
+        if let name = defaults.string(forKey: "EKSimBeats"), let mode = SimMode(rawValue: name) {
+            SimulatedBeats.shared.mode = mode
+        }
+    }
+}
 #endif

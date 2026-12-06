@@ -18,6 +18,10 @@ final class BeatHub {
     /// Raw times are then passed to BeatClock as 0 ("not a date"), which makes it
     /// choose `.cumulative` and stamp beats from the phone's arrival clock.
     static let forceCumulative = false
+    /// RISKS R4 (MAC_DAY test 5): wait before a Breathe window or Rhythm reading is scored. If live beats arrive
+    /// more than about 1.5 s late, set this to the measured delay + 1000. Change it here, never the kit's
+    /// default (EvenKeelKit's tests assert 2500). Display timing only; the rule does not change.
+    static let graceMs: Int64 = 2500
     /// CONTRACTS 6.1: one batch = every interval that arrived within 60 ms of each other.
     static let batchWindowMs = 60
     /// A batch is closed after this long even if intervals keep arriving.

@@ -1,0 +1,25 @@
+Even Keel phone tests, Mac day. The one results file (MAC_DAY.md, TEST_PLAN.md, RISKS.md all point here).
+One line per answer: time, test id, PASS/FAIL/VALUE, what was seen. Never write the SDK key or the laptop token here.
+
+-- setup --
+iPhone iOS version:
+Xcode version (xcodebuild -version):
+Team ID used (10 chars, not secret):
+Bundle id used (project.yml PRODUCT_BUNDLE_IDENTIFIER):
+Laptop address printed by run_demo.ps1 (http://<ip>:8770):
+
+-- kit (agent B) --
+swift test summary line:
+max abs error per function:
+
+-- phone tests (MAC_DAY "five-minute tests") --
+T1 sign-in (R14/R15):
+T2 pairing (R3):
+T3 bbi events per second after 40 s (R1)   <-- THE DECISION POINT:
+T4 last three bbi tuples, unit guess, clock source, dt==rr? (R2):
+T5 clumping, seconds behind (R4):
+T6 Safari /api/live/status JSON? Link LIVE within 3 s? (R5/R6):
+T7 kill-and-reopen STOP (R13):
+T8 TEST LIGHT x5 (R8, optional):
+
+-- band sessions (R9) --

@@ -1,8 +1,8 @@
 # Even Keel phone app: test plan
 
 Three layers: unit tests that need no device (`swift test` in `app/ios/EvenKeelKit`), a checklist on the phone
-with the band, and a stage rehearsal with a clock. Record results in a text file next to this one
-(`TEST_RESULTS.txt`): the time, the test id, pass or fail, and one line of what was seen.
+with the band, and a stage rehearsal with a clock. Record results in `app/ios/TEST_RESULTS.txt`
+(the one results file, created with a header): the time, the test id, pass or fail, and one line of what was seen.
 
 ## 1. Unit tests (kit, no device)
 
@@ -92,21 +92,22 @@ Do them in order. Stop and fix at the first failure in D1 to D12; D13 on are che
 | D17 | Words | Read every screen once aloud: no "detect", no "diagnose", no condition names, the wellness line on Home, Breathe verdict, Rhythm result |
 | D18 | Phone on Do Not Disturb, notifications off, auto-brightness as is, volume irrelevant | No banner can cover the screen on stage |
 
-## 3. Stage rehearsal (run it three times: 3:30, 4:30, 5:00)
+## 3. Stage rehearsal (run it three times: about 4:00, 4:20, 4:40; drills at 4:50; times from `MAC_DAY.md`)
 
 The pitch is 3 minutes and a Breathe session is also 3 minutes, so the wearer starts **one minute before** the
 pitch clock. People: the presenter (laptop), the wearer (band, phone in the other hand or on the lectern).
 The pitch owner decides the words; this is the timing the app can keep.
 
-**Before (by 5:15 PM).** Band above 60%, snug, on the wrist for 10 minutes already. Phone above 60%, Do Not
-Disturb, hotspot on, laptop joined, server running with `--host 0.0.0.0` (and its token), laptop page on the
-Breathe screen, phone Link screen LIVE, stream running since at least two minutes, official Sensor Bio app
+**Before (by 5:45 PM; the band charges 5:00 to 5:35).** Band above 60%, snug, on the wrist for 10 minutes already. Phone above 60%, Do Not
+Disturb, hotspot on, laptop joined and its network Private, laptop started with `webapp\run_demo.ps1` (not `-Rehearse`; its new token
+typed into the phone), laptop page on the Breathe tab (`#/breathe?source=live&rate=6`, Clear the log pressed; it starts by itself and
+its button must never be pressed while it reads Stop), phone Link screen LIVE, stream running since at least two minutes, official Sensor Bio app
 force-quit. One completed FOLLOWING session from this afternoon is in the phone's log and its replay or log file
 is on the laptop.
 
 | Clock | Wearer | Laptop shows | Said (pitch owner's words) |
 |---|---|---|---|
-| T-1:10 | Sits, arm resting, taps BREATHE > BEGIN | LIVE, beats | |
+| T-1:10 | Sits, arm resting, taps BREATHE > BEGIN | LIVE, beats; the Breathe tab starts by itself (operator touches nothing) | |
 | T-1:00 | Settle ends, pacer starts; breathes with it, eyes on the phone | pacer rate 6, window 1 filling | |
 | T+0:00 | keeps breathing | | Pitch starts: the problem, receipts |
 | T-0:27 (first stamp) to T+0:33 | | windows 1 to 3 stamped | "This is live from the band on her wrist, through her phone" |
@@ -134,6 +135,6 @@ needs it earlier, start at T-1:30.
 purpose), the two-sensor or perfusion screens unless their conditions in SPEC section 8 were met at 4 PM, the
 words "detects", "diagnoses", "accurate on the band".
 
-**Drills at 4:30** (each under two minutes): pull the laptop off the hotspot during a session and watch the phone
+**Drills at 4:50** (each under two minutes): pull the laptop off the hotspot during a session and watch the phone
 finish; force-quit and reopen the app during a stream; start a session with the band loose (expect NOT ENOUGH
 SIGNAL); replay a saved session to the laptop.

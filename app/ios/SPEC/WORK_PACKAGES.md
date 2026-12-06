@@ -44,11 +44,13 @@ sensorBio.beginPairing(); sensorBio.selectDevice(device.id); sensorBio.endPairin
 1. Check versions first: iPhone *Settings > General > About* iOS version; Xcode must know that iOS (iOS 26.x
    needs Xcode 26.x). Xcode 16.3 or newer in any case.
 2. `cd app/ios/EvenKeelKit && swift test` (or hand this to agent B). It needs no device and no SDK.
-3. `brew install xcodegen` (once), `cd app/ios && xcodegen generate && open SensrCalm.xcodeproj`.
-4. Wait for package resolution (two binary frameworks, about 100 MB each). Select the team under Signing.
+3. `MAC_DAY.md` "FIRST HOUR, BLIND" steps A1 to A6 have every command: Team ID into `project.yml` before
+   `xcodegen generate` (A3), package download (A4), command-line build with `-derivedDataPath ~/ek-phone` (A5),
+   install and launch with `xcrun devicectl` (A6).
+4. Package resolution downloads two binary frameworks, about 100 MB each.
 5. Build for the iPhone. Fix errors with the table below. Do not rewrite a file to fix one line.
-6. Run. Allow Bluetooth. Sign in: Production, the team's SDK key typed on the phone, a user id such as
-   `team18-stage`. Settings > Pair band; press the band's button when asked.
+6. HUMAN: trust the developer if asked, allow Bluetooth, sign in (Wi-Fi off, Production, the team's SDK key
+   typed on the phone, user id `team18-stage`), then Home > PAIR BAND; press the band's button when asked.
 7. Home shows the band connected with battery and "on wrist". Go to P1.
 
 **Acceptance (2 minutes).**
@@ -167,27 +169,32 @@ steps 3 and 4 of package P1 in your final message; other agents need them.
 ## P2. Link (M1)
 
 **Goal.** Beats reach the laptop once a second under the relay contract, with a visible state, and survive a
-network drop. **Owner.** Agent C until it works in the Simulator, then agent A on the phone.
-**Files.** `SensrCalm/Link/*.swift`, `EvenKeelKit/Sources/EvenKeelKit/Relay/*.swift`,
-`EvenKeelKit/Tests/EvenKeelKitTests/Relay/*.swift`, `Tools/fake_relay.py`.
+network drop. **Owner.** Agent C until it works in the Simulator, then agent A on the phone; the kit half
+(step 1) is agent B's. **Files.** Agent C: `SensrCalm/Link/*.swift`, `Tools/fake_relay.py`. Agent B (owns all
+of `EvenKeelKit/`): `EvenKeelKit/Sources/EvenKeelKit/Relay/*.swift`, `EvenKeelKit/Tests/EvenKeelKitTests/Relay/*.swift`.
 
 **SDK calls.** None directly. It reads `BeatHub.shared.beats`, `BandMonitor.shared.freshHR`, `.freshSNR`, `.worn`,
 `RecordingController.shared.isOn` and `BeatHub.shared.isSimulated` (simulated beats count as the stream on).
 
 **Steps.**
-1. `swift test --filter Relay` in `EvenKeelKit`: batching, sequence numbers, exact retry, explicit nulls.
+1. Agent B: `swift test --filter Relay` in `EvenKeelKit`: batching, sequence numbers, exact retry, explicit nulls.
 2. On the Mac: `python3 Tools/fake_relay.py --port 8770 --token demo` (prints each push, answers `ok:true`,
    serves `/api/live/status`). Find the Mac's address: `ipconfig getifaddr en0`.
-3. Simulator: Settings > Simulated beats on; Link: address `127.0.0.1`, token `demo`. No START STREAM: while
-   simulated beats run the Link screen says "Stream: SIMULATED" and the session starts by itself. The fake
-   relay prints one push a second, session `ek-sim-...`, `seq` 1, 2, 3..., `event` `"start"` on the first.
+3. Simulator, no sign-in, no taps: `MAC_DAY.md` step C2 launches the Debug build with
+   `-EKSkipSignIn YES -EKToken demo -EKAddress 127.0.0.1 -EKSimBeats paced6` (token, then address, then beats).
+   By hand instead: Link: token `demo` **first**, then address `127.0.0.1`, then Settings > Simulated beats (a
+   valid address with no token yet sends pushes that are refused, and the first one is dropped after five
+   refusals). No START STREAM: while simulated beats run the Link screen says "Stream: SIMULATED" and the
+   session starts by itself. The fake relay prints one push a second, session `ek-sim-...`, `seq` 1, 2, 3...,
+   `event` `"start"` on the first.
 4. Stop the fake relay for 10 s: the app shows RETRYING and a growing queue. Start it: the queue drains in
    order, no `seq` is skipped, the state returns to LIVE.
 5. Start it with `--token other`: the app shows REFUSED and the server's sentence.
-6. On the phone with the band: address = the Mac's LAN address, then the real laptop (SPEC section 5 networks).
+6. On the phone with the band: the real laptop over the phone's hotspot (`MAC_DAY.md` H7 and H8: laptop runs
+   `webapp\run_demo.ps1` and reads out its address and token; token first on the phone, then the address).
    First request: answer Allow on the local-network prompt.
-7. With the real laptop: `http://<laptop>:8770/api/live/status` in a browser shows `"connected": true` and
-   `beats_buffered` climbing; the web Breathe screen shows beats.
+7. With the real laptop: `http://127.0.0.1:8770/api/live/status` on the laptop shows `"connected": true` and
+   `beats_buffered` climbing; the web Breathe tab starts by itself only for `ek-breathe-...` (not `ek-link-...`).
 8. Compare the phone's "beats sent" with the laptop's `beats_buffered` after one minute.
 
 **Acceptance (2 minutes).**
@@ -202,21 +209,22 @@ network drop. **Owner.** Agent C until it works in the Simulator, then agent A o
 |---|---|
 | Error -1009 at once, Safari on the phone works | Local network permission denied or never asked: Settings > Privacy & Security > Local Network > Even Keel on. If the app is not listed, `NSLocalNetworkUsageDescription` is missing from `Info.plist`; add, rebuild, delete and reinstall the app. |
 | Error -1022 | ATS. `Info.plist` already has `NSAllowsArbitraryLoads = true` alone; check nobody added `NSAllowsLocalNetworking` beside it (iOS then ignores the first), then delete and reinstall the app. |
-| Error -1004 "could not connect" | Server not listening on that address: start it with `--host 0.0.0.0`; Windows firewall must allow Python on **Public** networks (the hotspot is Public); right port. |
+| Error -1004 "could not connect" | Server not listening on that address: start it with `webapp\run_demo.ps1` (it listens on 0.0.0.0:8770); the laptop's firewall allows Python on **Private** networks only, so mark the hotspot Private in Windows Settings (run_demo.ps1 prints a red PUBLIC warning otherwise); right port. |
 | Error -1001 timeouts on venue Wi-Fi | Client isolation. Use the phone's hotspot. |
-| REFUSED "…token…" | Token field differs from the server's token. The real server's flag is `--live-token` (or `EK_LIVE_TOKEN`); only `Tools/fake_relay.py` uses `--token`. |
+| REFUSED "…token…" | Token field differs from the server's token. run_demo.ps1 makes a new 8-character token at every start and prints it; retype it. (Under the hood: `X-EK-Token` header, server flag `--live-token` or `EK_LIVE_TOKEN`; only `Tools/fake_relay.py` uses `--token`.) |
 | Laptop shows `connected` flipping | Pushes are more than 5 s apart: the 1 s timer is not firing (app in background or the main run loop is blocked). Keep the app in front; the timer must be a `Task` loop or a `.common` run-loop timer. |
 | JSON rejected | Compare one body printed by `fake_relay.py` with CONTRACTS 1.1: nulls must be explicit, `rr_ms` integer. |
 | Duplicated beats on the laptop after a drop | Should not happen: `webapp/server.py` answers a repeated `seq` with `ok:true, duplicate:true` and drops beats within 2 ms of one it holds (read in review). If it does, report it; do not change the retry rule. |
 
 **Prompt.**
 ```
-You own app/ios/SensrCalm/Link/*.swift, app/ios/EvenKeelKit/Sources/EvenKeelKit/Relay/*.swift, their tests in
-EvenKeelKit/Tests/EvenKeelKitTests/Relay/ and app/ios/Tools/fake_relay.py. Read SPEC/CONTRACTS.md sections 1,
-2, 6.5 and 7, SPEC/SPEC.md section 5 and SPEC/WORK_PACKAGES.md package P2. The relay contract in CONTRACTS
-section 1 is fixed: do not add, rename or drop a field. The code exists but was never run. First make
-`swift test --filter Relay` pass. Then run Tools/fake_relay.py and, in the iOS Simulator with Settings >
-Simulated beats on, make package P2 steps 3 to 5 pass: one push a second, seq from 1, "start" on the first
+You own app/ios/SensrCalm/Link/*.swift and app/ios/Tools/fake_relay.py. Agent B owns everything under
+app/ios/EvenKeelKit/ (including Relay/ and its tests): read those, report a kit bug to agent B with the test
+name, never edit them. Read SPEC/CONTRACTS.md sections 1, 2, 6.5 and 7, SPEC/SPEC.md section 5 and
+SPEC/WORK_PACKAGES.md package P2. The relay contract in CONTRACTS section 1 is fixed: do not add, rename or
+drop a field. The code exists but was never run. Build and launch the Simulator exactly as MAC_DAY.md steps
+C1 and C2 say (own build folder ~/ek-sim; launch arguments, no sign-in), run Tools/fake_relay.py, and make
+package P2 steps 3 to 5 pass: one push a second, seq from 1, "start" on the first
 push of a session, explicit JSON nulls, exact-byte retry after a failure, queue drain in order, REFUSED with
 the server's sentence. The request must use an ephemeral URLSession with a 2 s timeout and
 waitsForConnectivity false. Map NSURLErrorNotConnectedToInternet to the "Local Network" BLOCKED text and
@@ -229,8 +237,8 @@ what you changed and the output of the fake relay for the first three pushes.
 ## P3. Breathe (M2)
 
 **Goal.** A 3-minute paced session on the phone with a verdict from the validated rule, logged, and visible on
-the laptop when Link is live. **Owner.** Agent C in the Simulator, then A on the phone.
-**Files.** `SensrCalm/Breathe/*.swift`, `EvenKeelKit/Sources/EvenKeelKit/Breathe/*.swift`,
+the laptop when Link is live. **Owner.** Agent C in the Simulator, then A on the phone; step 1 is agent B's.
+**Files.** Agent C: `SensrCalm/Breathe/*.swift`. Agent B: `EvenKeelKit/Sources/EvenKeelKit/Breathe/*.swift`,
 `EvenKeelKit/Tests/EvenKeelKitTests/Breathe/*.swift`.
 
 **SDK calls.** Only the optional light cue, through `BandMonitor.led`:
@@ -241,8 +249,9 @@ public func userLED(red: Bool = false, green: Bool = false, blue: Bool = false,
 No `hapticMotor` in this package (SPEC 6.3).
 
 **Steps.**
-1. `swift test --filter Breathe`: the engine against `Vectors/breathe_session.json` and the hand cases.
-2. Simulator, simulated beats "paced 6": BEGIN. Settle ends within 8 s. The pacer block rises 4 s, falls 6 s.
+1. Agent B: `swift test --filter Breathe`: the engine against `Vectors/breathe_session.json` and the hand cases.
+2. Simulator (C2 launch with `-EKSimBeats paced6`; a HUMAN clicks BEGIN, each run is a real 3 minutes):
+   BEGIN. Settle ends within 8 s. The pacer block rises 4 s, falls 6 s.
    A stamp lands in slot 1 at about 0:32.5, and so on. At about 3:02.5 the verdict shows FOLLOWING.
 3. Simulated beats "free": verdict NOT FOLLOWING. Simulated beats "dropouts": NOT ENOUGH SIGNAL.
 4. With `fake_relay.py` running and an address set: at BEGIN+settle the session id changes to a new `ek-sim-...`
@@ -253,7 +262,8 @@ No `hapticMotor` in this package (SPEC 6.3).
    results. They are the first real paced-on-the-band data the project has; say nothing about accuracy from them.
 6. The Log has both entries; SHARE LOG, AirDrop to the Mac, open the JSON, compare with CONTRACTS section 3.
 
-**Acceptance (2 minutes, simulated beats).** BEGIN to verdict takes 3:03 +-2 s; six stamps; the verdict
+**Acceptance (one full run, about 3 min 10 s, simulated beats; there is no short debug duration).** BEGIN to
+verdict takes settle + 3:03 +-2 s; six stamps; the verdict
 sentence states the count of passes out of 6; the log entry's `pacer."6".scores` has 6 numbers and `rr_ms` and
 `beat_s` have the same length.
 
@@ -265,18 +275,19 @@ sentence states the count of passes out of 6; the log entry's `pacer."6".scores`
 | Every window fails on the band though the wearer paced | Check `nBeats` per window (about HR/2). If low: beats are dropped or stamped outside the window; print window boundaries and beat stamps. If normal: the score may truly be low; shallow breathing gives a small swing. Breathe slowly and deeply for a retry. Do **not** lower the threshold or the 4-of-6 rule. |
 | Pacer animation and stamps drift apart | The view must read `PacerClock` from `TimelineView`, not keep its own timer. |
 | LED cue throws | Turn the cue off (it is optional and ships off). |
-| Verdict differs between phone and laptop | Expected now and then: the web Breathe screen anchors its six windows on the first beats after its own start button, not on the phone's `"start"` push (read in review, `webapp/js/screens/breathe.js` `onPush`). Start the laptop within a second of the phone's pacer. Do not change either rule. |
+| Verdict differs between phone and laptop | Expected now and then: the web Breathe tab starts by itself on the phone's `"start"` push but anchors its six windows on its first beat minus that beat's interval (`webapp/js/screens/breathe.js`, `onLiveEvent` / `beginLive`), the phone on its own t0. Never press the web tab's button once it reads Stop (that ends the web session). Do not change either rule. |
 
 **Prompt.**
 ```
-You own app/ios/SensrCalm/Breathe/*.swift and app/ios/EvenKeelKit/Sources/EvenKeelKit/Breathe/*.swift with
-their tests in EvenKeelKit/Tests/EvenKeelKitTests/Breathe/. Read SPEC/SPEC.md section 6, SPEC/CONTRACTS.md
+You own app/ios/SensrCalm/Breathe/*.swift. Agent B owns everything under app/ios/EvenKeelKit/ (the Breathe
+engine and its tests): read it, report a kit bug to agent B, never edit it. Read SPEC/SPEC.md section 6, SPEC/CONTRACTS.md
 sections 2, 3, 5 (pacerScore), 6.2, 6.3, 7 and 8, and SPEC/WORK_PACKAGES.md package P3. The session rule is
 fixed and validated: six back-to-back 30 s windows from t0, intervals 300...2000 ms, SB.pacerScore at 6
 breaths a minute, a window passes above 0.18677590798103294, FOLLOWING needs 4 of 6, three or more windows
 with fewer than 15 beats means NOT ENOUGH SIGNAL. Never change those numbers and never show a verdict before
-window 6 is scored. First make `swift test --filter Breathe` pass. Then, in the Simulator with Settings >
-Simulated beats, make package P3 steps 2 to 4 pass. The pacer is visual only: no hapticMotor calls. The band
+window 6 is scored. Check `swift test --filter Breathe` is green (agent B's). Then, in the Simulator
+launched as MAC_DAY.md step C2 says, make package P3 steps 2 to 4 pass (a person clicks BEGIN; each run is
+3 minutes). The pacer is visual only: no hapticMotor calls. The band
 light cue goes through BandMonitor.led and is off by default. All claim sentences come from Wording.swift.
 Use Theme.swift components (PosterBlock, StampView, PosterButtonStyle); do not invent colours. Report what
 you changed and the three verdicts from step 2 and 3.
@@ -287,14 +298,14 @@ you changed and the three verdicts from step 2 and 3.
 ## P4. Rhythm check and session log (M3)
 
 **Goal.** A 3-minute still recording that saves raw intervals, shows the no-fit score with honest wording, and
-gets the beats to the laptop. The log exports as v2 JSON. **Owner.** Agent C, then A.
-**Files.** `SensrCalm/Rhythm/*.swift`, `SensrCalm/SessionLog.swift`,
+gets the beats to the laptop. The log exports as v2 JSON. **Owner.** Agent C, then A; step 1 is agent B's.
+**Files.** Agent C: `SensrCalm/Rhythm/*.swift`, `SensrCalm/SessionLog.swift`. Agent B:
 `EvenKeelKit/Sources/EvenKeelKit/Rhythm/*.swift`, `EvenKeelKit/Tests/EvenKeelKitTests/Rhythm/*.swift`.
 
 **SDK calls.** None directly (it rides the stream).
 
 **Steps.**
-1. `swift test --filter Rhythm`, including `Vectors/rhythm_session.json`.
+1. Agent B: `swift test --filter Rhythm`, including `Vectors/rhythm_session.json`.
 2. Simulator, simulated "steady": NOTHING FLAGGED with four scores under 2.26. Simulated "irregular": CANDIDATE
    EPISODE. Check both sentences against CONTRACTS 8 word for word.
 3. With `fake_relay.py`: a new session id (`ek-sim-...` on simulated beats, `ek-rhythm-...` on the band),
@@ -305,11 +316,11 @@ gets the beats to the laptop. The log exports as v2 JSON. **Owner.** Agent C, th
    "Simulated beats (testing), not from the band."
 5. Phone with band: one real check, sitting still. Share the log; it parses as JSON; `rr_ms` values are integers.
 6. The web app has no import for this file (checked in review); keep it as the offline evidence. The web
-   Rhythm screen scores synced readings from `state.json`, not live sessions, so the phone only says "The
-   laptop has these beats." when the relay acknowledged them.
+   Rhythm screen scores live `ek-rhythm-...` sessions from `/api/live/sessions` but skips `ek-replay-...` and
+   `ek-sim-...` (so a SEND TO LAPTOP replay never shows there); the phone only says "The laptop has these
+   beats." when the relay acknowledged them.
 
-**Acceptance (2 minutes, simulated, with a 30 s debug duration if the build has one; else read the log of a
-full run).** Result screen shows four readings with beat counts, the line value 2.26, the verdict title from
+**Acceptance (one full run of about 3 min 10 s, simulated; there is no short debug duration).** Result screen shows four readings with beat counts, the line value 2.26, the verdict title from
 CONTRACTS 8 and the method text; the log entry has `kind` `"rhythm"`, `rhythm.scores` of length 4, `verdict` set.
 
 **Likely failures and fixes.**
@@ -323,14 +334,14 @@ CONTRACTS 8 and the method text; the log entry has `kind` `"rhythm"`, `rhythm.sc
 
 **Prompt.**
 ```
-You own app/ios/SensrCalm/Rhythm/*.swift, app/ios/SensrCalm/SessionLog.swift and
-app/ios/EvenKeelKit/Sources/EvenKeelKit/Rhythm/*.swift with tests in EvenKeelKit/Tests/EvenKeelKitTests/Rhythm/.
-Read SPEC/SPEC.md section 7, SPEC/CONTRACTS.md sections 2, 3, 5 (rhythmScore, breathRate), 6.4, 7 and 8, and
+You own app/ios/SensrCalm/Rhythm/*.swift and app/ios/SensrCalm/SessionLog.swift. Agent B owns everything
+under app/ios/EvenKeelKit/ (the Rhythm engine and its tests): read it, report a kit bug to agent B. Read SPEC/SPEC.md section 7, SPEC/CONTRACTS.md sections 2, 3, 5 (rhythmScore, breathRate), 6.4, 7 and 8, and
 SPEC/WORK_PACKAGES.md package P4. The rhythm check is a wellness screen: it may say "flags a candidate
 irregular-rhythm episode", never "detects", never names a condition, never treats a low score as
 reassurance, never alerts on one reading. Sentences come from Wording.swift unchanged. The phone shows only
-the no-fit score; the learned model runs on the laptop. First make `swift test --filter Rhythm` pass. Then
-in the Simulator with simulated beats make package P4 steps 2 to 4 pass. The session log file must match
+the no-fit score; the learned model runs on the laptop. Check `swift test --filter Rhythm` is green (agent
+B's). Then in the Simulator launched as MAC_DAY.md step C2 says (`-EKSimBeats steady`, then `irregular`; a
+person clicks BEGIN; each run is 3 minutes) make package P4 steps 2 to 4 pass. The session log file must match
 CONTRACTS section 3 exactly (hand-written CodingKeys, non-finite numbers as null, no ids, keys or addresses
 in the file). Report what you changed and paste one logged session with its arrays shortened.
 ```
@@ -372,8 +383,10 @@ in the file). Report what you changed and paste one logged session with its arra
 
 **Prompt.**
 ```
-You own app/ios/EvenKeelKit/Package.swift, EvenKeelKit/Sources/EvenKeelKit/Features/*.swift and
-EvenKeelKit/Tests/EvenKeelKitTests/Features/*.swift. Read SPEC/CONTRACTS.md section 5 and
+You own everything under app/ios/EvenKeelKit/: Package.swift, all Sources (Features, Models, Relay, Breathe,
+Rhythm) and all Tests; nobody else edits them. After P5 also make
+`swift test --filter "Relay|Breathe|Rhythm"` pass (the kit steps of packages P2 to P4). Never change a kit
+default that a test asserts (for example graceMs 2500); the app has its own knob (BeatHub.graceMs). Read SPEC/CONTRACTS.md section 5 and
 SPEC/WORK_PACKAGES.md package P5. The Swift files are a never-compiled port of the dependency-free
 JavaScript in features/js/{_num,_sig,pacer,breath,rhythm,arousal,baseline,bursts}.js (repository root,
 read only). The JSON files in Tests/EvenKeelKitTests/Vectors were produced by the Python reference from

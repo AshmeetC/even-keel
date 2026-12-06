@@ -1,7 +1,7 @@
 # Even Keel: the 3-minute pitch
 
 Laptop on the projector at 1440x900, browser zoom 100%, Chrome or Edge, started with `webapp\run_demo.ps1` (not
-`-Rehearse`). Seven tabs, opened in this order before walking on, in one window. Load each one while it is in front
+`-Rehearse`). Seven pitch tabs and a setup loop, opened in this order by 5:30, in one window. Load each one while it is in front
 (type the address, press Enter, wait until it has drawn), so its entrance has run and it sits at its top:
 
 - **Tab 1** (`Ctrl+1`): `http://127.0.0.1:8770/#/` (Now: the night card, its receipt and the heart-rate map on one
@@ -13,10 +13,14 @@ Laptop on the projector at 1440x900, browser zoom 100%, Chrome or Edge, started 
 - **Tab 6** (`Ctrl+6`): `http://127.0.0.1:8770/proto/dutycycle/?focus=code`
 - **Tab 7** (`Ctrl+7`): `http://127.0.0.1:8770/#/bench?close=1` (the close: a "0 OF 14 TESTED" stamp lands on the
   tally's black close line)
-- **F11 last**, with Tab 1 in front. Full screen hides the tab strip, the address bar and the bookmarks bar; only
-  full screen gives the 1440x900 page every position in this script was timed at (without it about 760 px are
-  left, and the 0.58, the VOID stamp and the header's last line fall below the fold). Every move below is a
-  `Ctrl+number` key, which works in full screen. Rehearse once in F11.
+- **Tab 8**, for setup only: `http://127.0.0.1:8770/proto/attract/`, a silent self-running loop for the projector
+  from 5:30 (only if the wearer agreed to show their nights: its first poster is their heart-rate map). Do not press
+  plain keys or click on it: that turns the tab into the app. `Ctrl+number` and F11 are safe.
+- **F11 last**, with Tab 8 in front (Tab 1 if there is no loop). Full screen hides the tab strip, the address bar
+  and the bookmarks bar; only full screen gives the 1440x900 page every position in this script was timed at
+  (without it about 760 px are left, and the 0.58, the VOID stamp and the header's last line fall below the fold).
+  Every move below is a `Ctrl+number` key, which works in full screen. Rehearse once in F11.
+- The backup deck waits, minimised, in its own window (see "If the app fails on stage", below the no-phone version).
 
 Never reload Tab 2: it holds the live session. If a rehearsal touched Tabs 3 to 7, reopen each while it is in front by
 retyping its exact address from the list above (`Ctrl+3`, `Ctrl+L`, paste, Enter, and so on) before F11, never with
@@ -25,8 +29,9 @@ reload the wrong state. "The wearer" is the team member wearing the band and hol
 resting on the table. "The operator" drives the laptop.
 
 **Cue at -1:00 (the setup minute, as in `app/ios/SPEC/MAC_DAY.md`):** while the laptop is connected to the projector,
-the wearer presses BEGIN on the phone app's Breathe screen and starts breathing with the pacer. Tab 2 joins that
-session by itself; if it has not started within 5 seconds, the operator presses Start. A session lasts 3:00, so
+the wearer presses BEGIN on the phone app's Breathe screen and starts breathing with the pacer. The operator
+presses `Ctrl+2` (this takes the loop off the screen): Tab 2 joins that session by itself; if it has not started
+within 5 seconds, the operator presses Start. Then `Ctrl+1`. A session lasts 3:00, so
 the six windows seal at about -0:30, 0:00, 0:30, 1:00, 1:30 and 2:00 on the pitch clock, and the verdict lands at
 about 2:03. If the pitch clock had to start at the same moment as BEGIN, everything on Tab 2 comes one minute later:
 read whatever window has just sealed, and read the verdict in the first question.
@@ -71,6 +76,11 @@ sentence: NO NIGHT FLAG sits about a screen and a half further down on that page
 
 *Optional, only if the team decided a member has a true personal story:* it replaces the first sentence, in at most
 15 words, told exactly as it happened.
+
+*Optional, the paper receipt in hand* (printed from `/proto/print/` after the pre-show sync; only if the wearer
+agreed): the speaker holds it up on the first sentence, "Even Keel: the health app that shows its receipts," and
+puts it down on "A real night from this band". No extra words: this beat is already full. Do not read numbers off
+it. If a personal story replaces the first sentence, leave the paper out. Afterwards it can go to the judges' table.
 
 ### 0:22 to 0:55. The live breathing check
 **Screen:** `Ctrl+2`, Tab 2, `http://127.0.0.1:8770/#/breathe?source=live&rate=6`
@@ -202,7 +212,8 @@ Use this when the phone app cannot carry beats tonight (not built, will not pair
 call these beats live or say they come from the band now. Nobody presses BEGIN.
 
 Before walking on, set Tab 2 to `http://127.0.0.1:8770/#/breathe?source=replay&rate=6&speed=10` (RECORDING, 10x,
-the first recording in the list) and check that it says REPLAY.
+the first recording in the list) and check that it says REPLAY. With no BEGIN, leave the Tab 8 loop with `Ctrl+1`
+as the pitch starts.
 
 | Time | On screen | Exact URL |
 |---|---|---|
@@ -245,7 +256,21 @@ that shows its receipts, and we start with what failed. This is the feature we c
 feature from 0:00 to 0:30, then the breathing check from 0:30 to 0:55 (the 0:22 and 0:35 lines, shortened). From
 0:55, run the receipt beat (`Ctrl+4`, to 1:25), then hold 1:25 to 1:58 on the bench (`Ctrl+5`), come back to the
 verdict at 1:58 (`Ctrl+2`), and close on the bench (`Ctrl+7`, F5). Do not open Now, Nights or Rhythm on the
-projector.
+projector. No paper receipt and no Tab 8 loop: both show the wearer's data. In the backup deck, skip slide 1.
+
+## If the app fails on stage: the backup deck
+
+Switch when the server will not start, a screen will not draw, or the browser freezes. Do not debug in front of the
+judges. A single live part failing is not a reason: the phone link has its own fallbacks above.
+
+- `Alt+Tab` to the deck window (`webapp\proto\deck\index.html`, opened from disk, no server needed), F11.
+- Number keys jump to a slide; Right arrow or Space moves on. Go to the slide for the beat you are in: 0:00 slide 1,
+  0:22 slide 2, 0:55 slide 3, 1:25 slide 4, 1:58 slide 5 (the live verdict has no slide), slide 6 only if there is
+  time, about 2:40 slide 7.
+- Words: `webapp\proto\deck\speaker-notes.md`. Nothing in the deck is live: never say "right now", "streaming now"
+  or "this browser just checked". Slide 2 uses the no-phone words; slide 4 shows a VOID already stamped (no tap).
+- Slide 1 is the night as of Dec 6 (Sun Nov 29). If the pre-show sync brought a newer night, say "this night", not
+  "last Sunday".
 
 ## Numbers in this script and where they come from
 

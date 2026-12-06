@@ -187,7 +187,8 @@ final class BreatheSession {
     /// t0: the instant Settle ends.
     @MainActor
     private func startRunning(t0: Int64) {
-        let rule = BreatheRule()
+        var rule = BreatheRule()
+        rule.graceMs = BeatHub.graceMs          // RISKS R4: the app's one knob; kit default untouched
         simulated = BeatHub.shared.isSimulated
         engine = BreatheEngine(rule: rule, t0Ms: t0)
         pacer = PacerClock(t0Ms: t0, bpm: rule.pacerBpm, inhaleFraction: rule.inhaleFraction)

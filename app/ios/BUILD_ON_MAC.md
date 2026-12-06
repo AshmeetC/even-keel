@@ -8,7 +8,9 @@ Expect a few compile errors; the table in section 7 lists the likely ones.
 Read first: `SPEC/SPEC.md` (what the app is, screens, the stream, cut lines and times),
 `SPEC/WORK_PACKAGES.md` (packages P0 to P5 with prompts for AI agents and a fix table each),
 `SPEC/CONTRACTS.md` (relay JSON, log format, SDK calls, app interfaces), `SPEC/TEST_PLAN.md`,
-`SPEC/RISKS.md` (unknowns, each with a five-minute test). The SDK's own documents are in `SPEC/sdk/`.
+`SPEC/RISKS.md` (unknowns, each with a five-minute test). The SDK's own documents are in `SPEC/sdk/`
+(git-ignored: after a git clone, fetch them with `SPEC/FETCH_SDK_DOCS.md`). **On the day, follow
+`SPEC/MAC_DAY.md` "FIRST HOUR, BLIND"**: it has every command; this page is the background.
 
 - SDK: `https://github.com/GetSensr-io/mobile_sensorbio_sdk_ios_binary`, **exact version 7.0.0**.
 - Folder and target are still named `SensrCalm`; the app shows as **Even Keel** on the phone.
@@ -33,14 +35,17 @@ Read first: `SPEC/SPEC.md` (what the app is, screens, the stream, cut lines and 
 
 ## 2. Get the folder onto the Mac
 
-Copy the whole `app/ios/` folder (git, USB stick or AirDrop). Nothing else from the repository is needed.
+Copy the repository (git, USB stick or AirDrop): at least `app/ios/`, `features/` (agent B compares the Swift
+port with `features/js/`; the allowed sentences are in `features/RESULTS.md`) and `webapp/` (the relay server
+the phone talks to, for reading). `app/ios/` alone builds the app. A git clone has no `app/ios/SPEC/sdk/`:
+run `SPEC/FETCH_SDK_DOCS.md`.
 
 ## 3. Kit tests first (agent B, no device, no SDK)
 
 ```bash
 cd app/ios/EvenKeelKit
 swift build
-swift test 2>&1 | tail -40
+swift test 2>&1 | tee /tmp/ek-kit.log | tail -40
 ```
 
 Each parity test prints `function: n cases, max abs error e`. Fix order and the usual causes:
@@ -54,9 +59,12 @@ never edit them or loosen a tolerance. If `Bundle.module` is not found, the test
 
 ```bash
 cd app/ios
-xcodegen generate          # writes SensrCalm.xcodeproj
-open SensrCalm.xcodeproj
+xcodegen generate          # writes SensrCalm.xcodeproj (with a shared SensrCalm scheme)
 ```
+
+Put the Team ID into `project.yml` first (MAC_DAY step A3), then build and install from the command line
+(MAC_DAY steps A4 to A6: `xcodebuild -resolvePackageDependencies`, `xcodebuild ... -derivedDataPath ~/ek-phone
+-allowProvisioningUpdates build`, `xcrun devicectl device install app`).
 
 `project.yml`: iOS 18.0, Swift 5 language mode (`SWIFT_VERSION: "5"`), `GCC_PREPROCESSOR_DEFINITIONS =
 $(inherited) FX_PLATFORM_UNIX=1`, our `Info.plist`, SensorBioSDK from GitHub at `exactVersion: 7.0.0`,
@@ -98,8 +106,11 @@ open ExampleApp/ExampleApp.xcodeproj
    `PairDevice.swift` and `SDKTokenExchange.swift` contain copies of the example's code; leaving the
    originals causes "invalid redeclaration". Keep its `Info.plist` and `Assets.xcassets`.
 2. Drag in every `.swift` file and folder of `app/ios/SensrCalm/` **except** `CalmView.swift`,
-   `PaceView.swift` and `Stretch/`. Tick *Copy items if needed* and target *ExampleApp*.
-3. Drag in the folder `app/ios/EvenKeelKit/Sources/EvenKeelKit` the same way (the kit as plain sources).
+   `PaceView.swift`, `Info.plist` and `Assets.xcassets` (the example keeps its own; two of each fail the
+   build). **Untick** *Copy items if needed* (copies would cut this build off from the other agents' fixes in
+   `app/ios/`), target *ExampleApp*. (`Stretch/` does not exist yet.)
+3. Drag in the folder `app/ios/EvenKeelKit/Sources/EvenKeelKit` the same way (the kit as plain sources,
+   *Copy items if needed* unticked).
 4. Replace the contents of `ExampleApp/ExampleApp/Info.plist` with `app/ios/SensrCalm/Info.plist`.
 5. Target *Build Settings*: *Swift Language Version* = **5**; *Preprocessor Macros* keep
    **`FX_PLATFORM_UNIX=1`** (the example already sets it).
@@ -114,6 +125,10 @@ open ExampleApp/ExampleApp.xcodeproj
 3. Choose the iPhone as run destination, **Cmd+R**. "Untrusted Developer": *Settings > General >
    VPN & Device Management*, trust, launch again. Allow **Bluetooth** when asked.
 4. Free-team builds stop launching after 7 days; at most 3 such apps per phone.
+
+Without the GUI: MAC_DAY steps A5 and A6 (`xcodebuild ... -destination "platform=iOS,id=<UDID>"`, then
+`xcrun devicectl device install app` and `xcrun devicectl device process launch`). The Simulator: MAC_DAY
+steps C1 and C2; a Debug build launched with `-EKSkipSignIn YES` skips sign-in in the Simulator only.
 
 The Simulator builds too (the SDK has a simulator slice) but has no Bluetooth. Debug builds have
 *Settings > Simulated beats (testing)*, which feeds the whole app (Signal, Link, Breathe, Rhythm) without
@@ -131,15 +146,17 @@ Release builds.
 4. *Link > START STREAM* (or BREATHE, which starts it), then *Settings > Signal*. Within 20 s `bbi` should
    show about one event a second. Write down what WORK_PACKAGES **P1** steps 3 and 4 ask (events per
    second, the last three raw tuples, the unit guessed, the clock source, `ppg` rate) into
-   `SPEC/TEST_RESULTS.txt`. No `bbi` after 40 s: STOP, *Settings > Stream source > Coherence*, START;
+   `TEST_RESULTS.txt` (in `app/ios/`). No `bbi` after 40 s: STOP, *Settings > Stream source > Coherence*, START;
    then *Spot check* (RISKS R1).
 5. Laptop: `python3 Tools/fake_relay.py --port 8770 --token demo` on the Mac for the Simulator, then
-   the real laptop (`webapp\server.py --host 0.0.0.0`) over the phone's hotspot (SPEC section 5).
-   The first request triggers the Local Network prompt: answer Allow.
+   the real laptop over the phone's hotspot: the laptop joins the hotspot, marks it Private, runs
+   `powershell -ExecutionPolicy Bypass -File webapp\run_demo.ps1` and reads out the address and token it
+   prints. On the phone type the token first, then the address. The first request triggers the Local
+   Network prompt: answer Allow.
 6. Then TEST_PLAN section 2 (D1 to D18) in order.
 
-Stream controls (SPEC section 4): STOP discards the recording at once (`cancelCurrentRecording()`);
-"Stop and upload" saves it to Sensor Bio and takes up to about a minute. Never upload after 5 PM. If
+Stream controls (SPEC section 4): STOP discards the recording at once (`cancelCurrentRecording()`).
+This build has no "Stop and upload" button (an upload would take up to about a minute; never after 5 PM). If
 the app is killed while streaming, Home offers **Continue** or **Stop** for the recording that kept
 running. The screen stays awake while the stream is on.
 
@@ -155,7 +172,7 @@ running. The screen stays awake while the stream is on.
 | `Cannot find 'IssueSections'` / `'LiveBanners'` | They live in `SensrCalm/BandIssueViews.swift` now; make sure it is in the target. |
 | Concurrency errors ("captured var", "sending", "main actor-isolated") | Swift Language Version must be 5 for the app. In the kit, `Package.swift` must say `swift-tools-version: 5.9` and no `swiftLanguageModes: [.v6]`. For a single call: wrap in `Task { @MainActor in ... }`. |
 | `Value of type 'SB_SDK' has no member '$recordingState'` | Delete that subscription in `BandMonitor` (two lines, marked VERIFY); `RecordingController` polls `sensorBio.activeRecording` once a second and refreshes the label itself. |
-| A `switch` over an SDK enum is "not exhaustive" or has an unknown case | Replace the failing cases with `default:`. |
+| A `switch` over an SDK enum is "not exhaustive" or has an unknown case | Add `@unknown default:` reusing the nearest branch (`default:` if a case is simply missing). |
 | Closure "expects 1 argument, but 2 were used" on a stream `sink` | Take one parameter `sample` and use `sample.0`, `sample.1`. |
 | `Bundle.module` not found in kit tests | The test target needs `resources: [.copy("Vectors")]`. |
 | "Failed to register bundle identifier" | Change `PRODUCT_BUNDLE_IDENTIFIER` to something personal. |

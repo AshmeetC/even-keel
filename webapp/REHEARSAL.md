@@ -1,7 +1,8 @@
 # Ten-minute check before going on stage
 
-Run this on the pitch laptop, on the venue wifi, about 30 minutes before 6 PM. Commands are run from
-`C:\Users\DarkerCyan\sensorbio`. Projector at 1440x900, browser zoom 100%.
+Run this on the pitch laptop, on the venue wifi, at 5:15, after the last stage run, so it is done by 5:30 when the
+projector goes up (`SUBMISSION/checklist.md`, step 5). Commands are run from `C:\Users\DarkerCyan\sensorbio`.
+Projector at 1440x900, browser zoom 100%.
 
 ## 1. Start (1 min)
 
@@ -44,6 +45,12 @@ time, and the night card on `#/` (the pitch's Tab 1) shows the newest night. The
 stamp into the pitch's opening words (`SUBMISSION/pitch.md`, 0:00). After the sync, reload Tab 1 so the bar goes
 back to "Newest reading <date>": the sync message stays on every screen of that tab until a reload.
 
+**The paper receipt** (only if the wearer agreed to show their nights): now open
+`http://127.0.0.1:8770/proto/print/` and reload it, so it reads the synced data. The line under the buttons says what
+it read ("10 nights, two rhythm readings, three refusals..." before today's sync). Press PRINT: Margins None, Scale
+Default, Headers and footers off. On Letter it prints one 80 mm strip, cut along the dashed lines; `?paper=roll`
+(and `&width=58`) for a receipt printer. A print made earlier today is fine if its top lines (date range, recorded nights) match the screen.
+
 ## 4. Live stream with the stand-in phone (3 min)
 
 `-Rehearse` already started the stand-in phone: about 3 minutes of made-up beats, following a 6/min pacer.
@@ -83,6 +90,10 @@ the first screen of the pitch.
 - On Breathe in the presenter's browser, press **Clear the log**, always, before -1:00.
 - In the F11 rehearsal, check two moves the script relies on: `Ctrl+L` drops the address bar down in full screen
   (the Tab 4 `&tamper=1` fallback), and F5 on Tab 7 replays the "0 OF 14 TESTED" stamp.
+- **The backup deck**: open `webapp\proto\deck\index.html` from disk in its **own window** (Ctrl+N, drag the file
+  in; a double-click may land it as an extra tab in the pitch window and shift the tab numbers). Press 1 to 7 and see
+  each slide draw, then minimise it and leave it open. It needs no server: the pitch in still pictures, words in
+  `speaker-notes.md` beside it. When to switch: `SUBMISSION/pitch.md`, "If the app fails on stage".
 - Clicking the tab of the screen you are on now scrolls to its top and does not redraw it, so a running Breathe
   session survives a stray click. A sync while Breathe is running keeps the session too; the other screens pick up
   the new data on the next tab change.
@@ -100,7 +111,8 @@ the first screen of the pitch.
 - **Live stream dead on stage**: switch Breathe's source to RECORDING (a real recording from this band, replayed;
   the screen labels it) and carry on. Do not debug in front of the judges.
 - **Server will not start**: plain local server, no phone, no live view:
-  `E:\sensorbio\research\venv\Scripts\python.exe webapp\server.py`, then URL 1.
+  `E:\sensorbio\research\venv\Scripts\python.exe webapp\server.py`, then URL 1. If that fails too, pitch from the
+  backup deck (section 5).
 
 ## 7. Before walking on
 
@@ -112,9 +124,12 @@ powershell -ExecutionPolicy Bypass -File webapp\run_demo.ps1
 
 This clears the stand-in's session from memory and makes a fresh token: type it into the phone. **Reopen every pitch
 tab after the restart** (each while it is in front, by retyping its exact address from `pitch.md`, not F5; before
-the wearer presses BEGIN; then F11), or an open live page
-keeps a red "Stalled" chip from the old server. Leave the window
-open; Ctrl+C after the pitch stops the server. While it runs, anyone on the wifi can read the app (not change it):
+the wearer presses BEGIN), or an open live page
+keeps a red "Stalled" chip from the old server. Then, if the wearer agreed to show their nights, open the eighth
+tab, `http://127.0.0.1:8770/proto/attract/`: a silent loop of six posters from the app's data, for the projector
+from 5:30. F11 with it in front. Any plain key or a click on it opens the app in that tab (`Ctrl+number` and F11 do
+not); if that happens, `Ctrl+L`, retype the address, Enter. At -1:00, `Ctrl+2` to check Tab 2, then `Ctrl+1`. Leave
+the window open; Ctrl+C after the pitch stops the server. While it runs, anyone on the wifi can read the app (not change it):
 stop it when the pitch is over.
 
 ## 8. Another arc: the four stops from the judges' review
