@@ -1,0 +1,79 @@
+/* Even Keel pitch: the app's own look ("heat poster"): bone paper, heavy condensed capitals, flat heat-colour fields,
+   white till receipts in a typewriter face, rubber stamps at a slight angle. Five sizes: 340 / 150 / 110 / 36-44 / 26. */
+section { padding: 128px; background: #F2E8D3; color: #0C0A08; font-family: 'Atkinson Hyperlegible', Arial, sans-serif; font-size: 36px; line-height: 1.3; }
+.hasfoot { padding: 128px 128px 160px 128px; }
+.ink { background: #0C0A08; color: #FBF5E6; }
+.yellow { background: #FFD21F; color: #0C0A08; }
+.blue { background: #1F3FE0; color: #FBF5E6; }
+.red { background: #FF3D2E; color: #0C0A08; }
+
+h1, h2, h3, .num, .nummid, .stamp, .coin, .wlabel { font-family: 'Anton', 'Arial Narrow', Arial, sans-serif; font-weight: 400; text-transform: uppercase; }
+.kicker { font-family: 'Inconsolata', 'Courier New', monospace; font-weight: 700; font-size: 28px; letter-spacing: 4px; text-transform: uppercase; margin: 0 0 24px 0; }
+.giant { font-size: 340px; line-height: 0.95; margin: 0; }
+.statement { font-size: 150px; line-height: 1.04; margin: 0; }
+.title { font-size: 110px; line-height: 1.02; margin: 0 0 32px 0; }
+.lede { font-size: 44px; line-height: 1.25; margin: 0; }
+.body { font-size: 36px; line-height: 1.3; margin: 0; }
+.small { font-family: 'Inconsolata', 'Courier New', monospace; font-size: 26px; line-height: 1.3; margin: 0; }
+.hl { color: #FFD21F; }
+.foot { position: absolute; left: 128px; bottom: 64px; width: 1664px; font-family: 'Inconsolata', 'Courier New', monospace; font-size: 24px; line-height: 1.2; margin: 0; }
+
+.fill { display: flex; flex-direction: column; justify-content: space-between; height: 824px; }
+.edge { position: absolute; left: 0; top: 0; width: 56px; height: 1080px; background: #FF3D2E; }
+.split { display: flex; flex-direction: row; gap: 64px; align-items: flex-start; }
+.txt { width: 660px; }
+.wide { width: 940px; }
+.shot { width: 940px; height: 588px; object-fit: contain; border: 4px solid #0C0A08; background: #FBF5E6; }
+
+/* the fourteen coins */
+.coins { display: flex; flex-direction: row; gap: 12px; margin: 40px 0 44px 0; }
+.coin { width: 98px; height: 98px; margin: 0; font-size: 42px; line-height: 98px; text-align: center; border: 4px solid #0C0A08; }
+.habits { display: flex; flex-direction: row; gap: 16px; margin: 56px 0 0 0; }
+.habit { font-family: 'Inconsolata', 'Courier New', monospace; font-weight: 700; font-size: 26px; text-transform: uppercase; letter-spacing: 1px; margin: 0; padding: 12px 18px; border: 3px solid #0C0A08; background: #FBF5E6; }
+.numhuge { font-size: 400px; }
+.ledebig { font-size: 56px; }
+.on { background: #FF3D2E; }
+.off { background: #E6D9BE; }
+
+/* rubber stamps */
+.stamps { display: flex; flex-direction: row; gap: 40px; align-items: center; margin: 20px 0 0 0; }
+.stamp { font-size: 60px; line-height: 1; letter-spacing: 2px; margin: 0; padding: 16px 26px 12px 26px; border: 8px solid #0C0A08; transform: rotate(-4deg); }
+.held { color: #0B6B41; border-color: #0B6B41; }
+.weak { color: #8F5200; border-color: #8F5200; }
+.stopped { color: #C8170F; border-color: #C8170F; }
+.onred { color: #0C0A08; border-color: #0C0A08; background: #F2E8D3; }
+.void { color: #FF3D2E; border-color: #FF3D2E; }
+.thud { animation: thud 0.3s 0.5s both; }
+.thud2 { animation: thud 0.3s 0.75s both; }
+.thud3 { animation: thud 0.3s 1s both; }
+@keyframes thud { from { opacity: 0; transform: scale(1.8) rotate(-4deg); } }
+
+/* big figures */
+.num { font-size: 300px; line-height: 0.92; margin: 0; }
+.nummid { font-size: 200px; line-height: 0.95; margin: 0; }
+.chips { display: flex; flex-direction: row; gap: 20px; margin: 36px 0 0 0; }
+.chip { font-family: 'Inconsolata', 'Courier New', monospace; font-weight: 700; font-size: 28px; text-transform: uppercase; letter-spacing: 2px; margin: 0; padding: 12px 20px; border: 3px solid #FBF5E6; }
+
+/* the six breathing windows */
+.wins { display: flex; flex-direction: row; gap: 16px; margin: 8px 0 48px 0; }
+.win { width: 150px; height: 104px; border: 4px solid #FBF5E6; display: flex; flex-direction: column; justify-content: center; }
+.wlabel { font-size: 40px; line-height: 1; text-align: center; margin: 0; }
+.wsub { font-family: 'Inconsolata', 'Courier New', monospace; font-size: 24px; line-height: 1.2; text-align: center; margin: 4px 0 0 0; }
+.winlast { background: #FFD21F; color: #0C0A08; border-color: #FFD21F; }
+
+/* till receipts */
+.receipt { background: #FFFCF2; color: #0C0A08; border: 4px solid #0C0A08; padding: 36px 40px 40px 40px; font-family: 'Inconsolata', 'Courier New', monospace; }
+.rhead { font-weight: 700; font-size: 34px; line-height: 1.2; letter-spacing: 2px; text-transform: uppercase; margin: 0; }
+.rline { font-size: 30px; line-height: 1.35; margin: 0 0 10px 0; }
+.rnote { font-size: 24px; line-height: 1.3; margin: 0; color: #3B3328; }
+.rrule { border: none; border-top: 3px dashed #0C0A08; margin: 18px 0 18px 0; }
+.rnum { font-family: 'Anton', 'Arial Narrow', Arial, sans-serif; font-size: 150px; line-height: 1; margin: 0 0 8px 0; }
+.pair { display: flex; flex-direction: row; gap: 40px; margin: 8px 0 36px 0; }
+.half { width: 520px; }
+
+/* three columns */
+.cards { display: flex; flex-direction: row; gap: 32px; margin: 0 0 36px 0; }
+.card { flex: 1; border: 4px solid #0C0A08; background: #FBF5E6; padding: 32px 32px 36px 32px; }
+.ctitle { font-size: 60px; line-height: 1; margin: 0 0 14px 0; }
+.ctext { font-size: 30px; line-height: 1.3; margin: 0; }
+.quote { font-size: 44px; line-height: 1.25; font-style: italic; margin: 40px 0 0 0; }

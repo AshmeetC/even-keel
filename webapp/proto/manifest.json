@@ -19,6 +19,7 @@
       "url": "/proto/findrate/",
       "thumb": "/proto/bench/thumbs/findrate.jpg",
       "tone": "orange",
+      "opens_on": "Opens on a simulated heart",
       "jumps": [
         { "label": "12-second sweep", "url": "/proto/findrate/?source=sim&speed=30&state=running&at=0" },
         { "label": "From a real recording", "url": "/proto/findrate/?source=replay&state=done" }
@@ -98,6 +99,18 @@
       "jumps": []
     },
     {
+      "folder": "handout",
+      "group": "sharing",
+      "status": "FEATURE",
+      "stamp": "NEW",
+      "title": "A judge's copy, on paper",
+      "one_line": "Two half-page handouts on one Letter sheet, each with a QR code to the app. Print, cut down the middle, hand over.",
+      "url": "/proto/handout/",
+      "thumb": "/proto/bench/thumbs/handout.jpg",
+      "tone": "blue",
+      "jumps": []
+    },
+    {
       "folder": "twosensors",
       "group": "sensors",
       "status": "FEATURE",
@@ -121,7 +134,7 @@
       "title": "Pocket receipt",
       "one_line": "No band needed: a fingertip over the phone's back camera and a minute of breathing with the pacer give you a receipt. Nothing leaves the phone.",
       "url": "/proto/pocket/?synth=1&auto=1&speed=10",
-      "thumb": "/proto/pocket/thumb.jpg",
+      "thumb": "/proto/bench/thumbs/pocket.jpg",
       "tone": "red",
       "opens_on": "Opens on a simulated fingertip",
       "jumps": [

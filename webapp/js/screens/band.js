@@ -67,10 +67,10 @@ export default {
       kicker: "Read and scored in this browser; not uploaded",
       lede: "Drop your band's raw export here and the app runs on your own data. Nothing is sent anywhere, and once a file is chosen this page counts every request it makes, so you can check.",
     });
-    // the same stamp the Bench gives this feature: it has only met one real wearer
+    // what it has run on so far, and the other way in: reading the band by key
     head.querySelector("h1").after(h("div", { class: "bd-proto" },
-      h("span", { class: "stamp bd-proto__stamp" }, "Prototype"),
-      h("p", { class: "bd-proto__line" }, "Not yet tested on people it has never seen. Run so far on one wearer's files and a synthetic sample.")));
+      h("p", { class: "bd-proto__line" }, "Run so far on one wearer's files and a synthetic sample. No export at hand? ",
+        h("a", { href: "#/connect" }, "Connect your band"), " with its key instead.")));
     const side = head.querySelector(".screen__side");
     const proof = h("div", { class: "screen__stat bd-proof", dataset: { tone: "ink" }, hidden: true },
       h("span", { class: "num" }, stat, h("span", { class: "unit bd-proof__unit" }, "requests")),

@@ -1,5 +1,13 @@
-// PUBLIC MODE: the read-only copy of the app on a static HTTPS host (webapp/tools/build_public.py), opened by judges
-// from a QR code. There is no server behind it: no sync, no live relay, no phone link.
+// PUBLIC MODE: the copy of the app on the public site (webapp/tools/build_public.py), opened by anyone, judges included,
+// from a QR code. Signed out it shows the presenter's band as the demo wearer; a visitor can sign in (#/account) or
+// connect a band by key (#/connect) and see their own nights. There is no laptop server behind it: no sync, no live relay.
+//
+// WHOSE BAND (setWhose, at the end of this file) is the one place that says whose readings are on screen, in three states:
+//   (a) no band of the visitor's own in this tab: the presenter's band, tagged DEMO WEARER, linking to #/account
+//   (b) a band connected by key in this tab (js/visitor/hook.js): "your band", with DISCONNECT
+//   (c) signed in, the account's band synced into this tab (#/account): the handle, with a link to the account
+// js/visitor/hook.js reports the visitor state and js/account/chip.js the account. On the laptop (no public mode, no
+// connected band) there is no tag at all.
 //
 // How the app knows: build_public.py writes <meta name="evenkeel-public" content="wearer|guest"> into the copy's
 // index.html, so the copy never has to ask a server (a request to api/* on a static host would leave a 404 in the console).
@@ -50,7 +58,7 @@ export function noServer() {
 }
 
 let marked = false;
-/** The masthead tag and the stylesheet. Safe to call more than once. */
+/** The stylesheet and the whose-band tag. Safe to call more than once. */
 export function markPublic() {
   if (!PUBLIC.on || marked || typeof document === "undefined") return;
   marked = true;
@@ -60,15 +68,52 @@ export function markPublic() {
     l.rel = "stylesheet"; l.href = new URL("../../css/public.css", import.meta.url).href; l.dataset.publicCss = "";
     document.head.append(l);
   }
-  const bar = document.querySelector(".bar");
-  if (bar && !bar.querySelector(".pubtag")) {
-    const a = document.createElement("a");
-    a.className = "pubtag";
-    a.href = "#/judge";
-    a.setAttribute("aria-label", PUBLIC.guest ? "Public copy, read-only, with no personal readings. Open the judge's page." : "Public copy, read-only. Open the judge's page.");
-    a.innerHTML = `<b>Public copy</b><span>Read-only${PUBLIC.guest ? ", no readings" : ""}</span>`;
-    const brand = bar.querySelector(".brand");
-    if (brand) brand.after(a); else bar.prepend(a);
+  drawWhose();
+}
+
+/* ---------- WHOSE BAND ---------- */
+// visitor: the connected or synced state showing in this tab, or null. account: undefined until api/me answers,
+// null where this copy has no accounts, else {signed_in, handle, band}. disconnect: forgets a connected band.
+const whose = { visitor: null, account: undefined, disconnect: null };
+/** hook.js and chip.js report here; the tag redraws. */
+export function setWhose(patch) { Object.assign(whose, patch); drawWhose(); }
+
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
+function drawWhose() {
+  if (typeof document === "undefined" || !document.body) return;
+  document.querySelector(".wtag")?.remove();
+  const v = whose.visitor, acc = whose.account;
+  let tag;
+  if (v) {
+    // (b) or (c): the visitor's own band is on screen
+    const fromAccount = !!(v.meta && v.meta.account);
+    tag = el("div", "wtag wtag--own");
+    tag.setAttribute("role", "status");
+    const say = fromAccount
+      ? `Your band: ${v.meta.account.handle || "your account"}, from your account.`
+      : v.meta?.sources?.test_api ? "A test band from the local test API, this tab only." : "Your band, connected in this tab only.";
+    tag.append(el("span", "wtag__say", say));
+    if (fromAccount) {
+      const a = el("a", "wtag__act", "Account"); a.href = "#/account";
+      a.setAttribute("aria-label", "Open your account: sync again, unlink, or sign out");
+      tag.append(a);
+    } else {
+      const b = el("button", "wtag__act", "Disconnect"); b.type = "button";
+      b.setAttribute("aria-label", "Disconnect: forget this band's readings in this tab and show the demo wearer again");
+      b.addEventListener("click", () => whose.disconnect && whose.disconnect());
+      tag.append(b);
+    }
+  } else if (PUBLIC.on) {
+    // (a) the presenter's band is the demo wearer
+    const accounts = acc !== null && PUBLIC.accounts;
+    tag = el("a", "wtag wtag--demo");
+    tag.href = accounts ? "#/account" : "#/connect";
+    const first = PUBLIC.guest ? "No readings in this copy." : "Demo wearer: the presenter's band.";
+    const then = !accounts ? "Connect yours."
+      : acc && acc.signed_in ? (acc.band ? "Sync yours on your account." : "Link yours on your account.")
+      : "Sign in for yours.";
+    tag.append(el("span", "wtag__say", first + " "), el("b", "wtag__go", then));
   }
+  if (tag) document.body.append(tag);
 }
 if (PUBLIC.on) markPublic();

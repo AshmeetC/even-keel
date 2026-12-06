@@ -22,7 +22,7 @@ export function syncPanel(ctx) {
     const canRun = a.available || sim;
     const button = label => canRun
       ? h("button", { class: "btn syncpanel__btn", type: "button", onclick: () => a.run() }, ICON(), label)
-      : h("p", { class: "syncpanel__note" }, PUBLIC.on ? "This is a public copy, read-only, printed earlier from the band. Syncing happens on the presenter's laptop, not here." : "You're viewing a saved snapshot, so syncing is off here. Everything on file is still here to browse.");
+      : h("p", { class: "syncpanel__note" }, PUBLIC.on ? `These are the demo wearer's nights, printed earlier from the presenter's band. ${PUBLIC.accounts ? "Sign in" : "Connect your band"} to see your own.` : "You're viewing a saved snapshot, so syncing is off here. Everything on file is still here to browse.");
     let title, body, act;
     if (phase === "busy") {
       title = [h("span", {}, "Asking Sensor Bio "), h("span", { class: "syncpanel__secs", "data-sync-elapsed": "" }, `${secs()} s`)];

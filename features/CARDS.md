@@ -29,7 +29,7 @@ key that checks them. The app verifies in the browser with `features/js/cards.js
   the app must not show them beside a "signature matches" badge.
 - A card does not say how many candidates were compared. Per track, 6 to 14 candidates were scored on validation
   and the packaged ones were chosen from those, so validation numbers flatter; 2 to 5 per track were scored on
-  the final split (none yet for Personal baseline). Quote the final number where there is one.
+  the final split (for Personal baseline 2, on 6 Dec, with no card minted yet). Quote the final number where there is one.
 - The ledger records that an evaluation ran, not its numbers (it holds no digest of a result file). The cards
   were compared with the result files and with the registry database's own copy of the metrics; all agree, but
   all three are files the team keeps.

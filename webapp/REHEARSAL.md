@@ -1,7 +1,7 @@
 # Ten-minute check before going on stage
 
 Run this on the pitch laptop, joined to the phone's own hotspot (as in `app/ios/SPEC/MAC_DAY.md`, H7 and L2), at 5:15, after the last stage run, so it is done by 5:30 when the
-projector goes up (`SUBMISSION/checklist.md`, step 5). Commands are run from `C:\Users\DarkerCyan\sensorbio`.
+projector goes up (`SUBMISSION/checklist.md`, step 8). Commands are run from `C:\Users\DarkerCyan\sensorbio`.
 Projector at 1440x900, browser zoom 100%.
 
 ## 1. Start (1 min)
@@ -65,7 +65,7 @@ reads Start after 5 seconds.
 - Beats arrive about once a second and the six windows fill one by one; most should read IN STEP, and the verdict
   stamp should read FOLLOWING (the other verdicts are NOT PICKED UP and NOT ENOUGH SIGNAL). Between windows the black
   band reads LISTENING, IN STEP SO FAR, IN STEP AGAIN, DRIFTED OFF THE PACE or STILL SETTLING IN; rehearse the
-  pitch's line for each (`SUBMISSION/pitch.md`, about 0:31 and 1:58).
+  pitch's line for each (`SUBMISSION/pitch.md`, about 1:00 and 1:58).
 - The stand-in's beats are marked `"simulated":true` by the server. **The screen must say SIMULATED.** If it shows
   "Band, live" for the stand-in, that screen has not picked up the mark yet: never run the stand-in during the
   pitch, and say "simulated" out loud if it is ever on screen.
@@ -81,25 +81,42 @@ the band is off its charger (MAC_DAY: it charges 5:00 to 5:35, stream off): type
 `ek-rhythm-...` entry in `/api/live/sessions` and its file in `E:\sensorbio\out\live\` (each finished session is
 saved by itself after its stop, or 10 s of silence).
 
-## 5. Each screen once (3 min)
+## 5. Each screen once, then the pitch tabs (4 min)
 
-In the laptop browser, at 1440x900: **Now, Breathe, Rhythm, Nights, Your band, Lab, Bench**. On each: it draws
-without "This screen didn't open", the big type fits, and nothing reads as an error. Then put the browser back on
-the first screen of the pitch.
+In the laptop browser, at 1440x900, every entry in the tab bar: **Now, Breathe, Trials, Nights, Sleep (the sleep
+window, `#/schedule`), Twin, Rhythm, Ask, Your band, Lab, More**. On each: it draws without "This screen didn't open", the big
+type fits, and nothing reads as an error.
 
-- Open the seven pitch tabs listed at the top of `SUBMISSION/pitch.md`, each loaded while it is in front, then press
-  **F11** last. Full screen hides the tab strip and the bookmarks bar, so every move on stage is `Ctrl+1` to `Ctrl+7`;
-  without F11 the page is only about 760 px tall and the script's positions (the 0.58, the VOID stamp, the C
-  header's last lines) fall below the fold. Rehearse once in F11. On Stage mode (`/proto/stage/`), press **F**.
+- **Now:** the Today band sits on top. Read what it says; the pitch's first beat points at it. Tonight's coin shows
+  only from 5 PM and only if a trial is running on this laptop. If none is, the pitch uses the "where tonight's coin
+  lands" line.
+- **Trials:** find the fastest way from `#/trials` to the SAMPLE receipt (scroll, or `Ctrl+L`,
+  `http://127.0.0.1:8770/#/trials?section=sample`, Enter). Use that one way every time.
+- **Twin and Sleep window:** the pitch opens them part-way down, on `#/twin?section=whatif` and
+  `#/schedule?section=proposal`. In F11 the Twin slider's red knob sits at the very bottom edge of the screen;
+  rehearse dragging it once and check that CHANGE THIS moves. If the knob is off screen, press the down arrow once
+  before the pitch, not on stage.
+- **Ask:** tap the chip "Do I have sleep apnea?" once. It must print within about 9 seconds (it needs this server,
+  started by `run_demo.ps1`, which has `/api/ask`). If it says no model or nothing prints, use the saved answer on
+  stage: `http://127.0.0.1:8770/#/ask?cached=1&q=Do%20I%20have%20sleep%20apnea%3F`, labelled PRINTED EARLIER.
+- **Public account page:** open `https://even-keel-nine.vercel.app/#/account` once over the hotspot. If it does not
+  draw, the close is said over Tab 8 instead.
+- Then open the nine pitch tabs listed at the top of `SUBMISSION/pitch.md`, each loaded while it is in front, then
+  press **F11** last with Tab 1 in front. Full screen hides the tab strip, so every move on stage is `Ctrl+1` to
+  `Ctrl+8`, and `Ctrl+9` for the last tab. Without F11 the page is only about 760 px tall and the 0.58 and the VOID
+  stamp fall below the fold. Rehearse once in F11.
 - Reopen a pitch tab while it is in front by retyping its exact address (`Ctrl+L`, paste, Enter), not F5: a scrolled
   Lab tab rewrites its own address. Do not alt-tab away in its first seconds: the entrances run once.
 - On Breathe in the presenter's browser, press **Clear the log**, always, before -1:10 (when the wearer taps BEGIN).
-- In the F11 rehearsal, check two moves the script relies on: `Ctrl+L` drops the address bar down in full screen
-  (the Tab 4 `&tamper=1` fallback), and F5 on Tab 7 replays the "0 OF 14 TESTED" stamp.
+- In the F11 rehearsal, check that `Ctrl+L` drops the address bar down in full screen (the Trials, Ask and Breathe
+  fallbacks use it), and that Tab 8 opens with VOID stamped and **Restore the digit** clears it.
 - **The backup deck**: open `webapp\proto\deck\index.html` from disk in its **own window** (Ctrl+N, drag the file
   in; a double-click may land it as an extra tab in the pitch window and shift the tab numbers). Press 1 to 7 and see
-  each slide draw, then minimise it and leave it open. It needs no server: the pitch in still pictures, words in
-  `speaker-notes.md` beside it. When to switch: `SUBMISSION/pitch.md`, "If the app fails on stage".
+  each slide draw, then minimise it and leave it open. It needs no server. It still follows the earlier pitch order:
+  if it is needed, say the product sentences from `pitch.md` over it. When to switch: `SUBMISSION/pitch.md`, "If the
+  app fails on stage".
+- **More** (`#/bench`) is for the table afterwards, not the projector. Its pages that open on a replay, a sample or a
+  simulated fingertip say so on screen; say so too if a judge asks.
 - Clicking the tab of the screen you are on now scrolls to its top and does not redraw it, so a running Breathe
   session survives a stray click. A sync while Breathe is running keeps the session too; the other screens pick up
   the new data on the next tab change.
@@ -115,7 +132,8 @@ the first screen of the pitch.
 - **Judges wanting the app on their own phones**: the laptop is on the team phone's hotspot, not the venue wifi, so
   their phones cannot reach it unless they join that hotspot. Even then it is plain http from another device, so their
   browser cannot check the Ed25519 signatures (Lab, Signed receipts says "needs https or localhost") and the camera
-  in Two sensors is blocked. Do the signature and camera demos on the laptop at `127.0.0.1`; say so if asked.
+  in Two sensors is blocked. For the signature check, hand them the judge handout: its QR code opens `#/judge` on
+  the public site over https. Do camera demos on the laptop at `127.0.0.1`.
 - **No internet at all** (the phone's mobile data is down; the hotspot itself still carries the live link):
   everything but Sync works offline. Skip the sync and say the data is from the last sync
   (the header shows when).
@@ -136,29 +154,18 @@ powershell -ExecutionPolicy Bypass -File webapp\run_demo.ps1
 This clears the stand-in's session from memory and makes a fresh token: type it into the phone. **Reopen every pitch
 tab after the restart** (each while it is in front, by retyping its exact address from `pitch.md`, not F5; before
 the wearer presses BEGIN), or an open live page
-keeps a red "Stalled" chip from the old server. Then, if the wearer agreed to show their nights, open the eighth
-tab, `http://127.0.0.1:8770/proto/attract/`: a silent loop of six posters from the app's data, for the projector
-from 5:30. F11 with it in front. Any plain key or a click on it opens the app in that tab (`Ctrl+number` and F11 do
-not); if that happens, `Ctrl+L`, retype the address, Enter. At -1:10, when the wearer taps BEGIN, `Ctrl+2` to check Tab 2, then `Ctrl+1`. Leave
-the window open; Ctrl+C after the pitch stops the server. While it runs, anyone on the hotspot can read the app (not change it):
-stop it when the pitch is over.
+keeps a red "Stalled" chip from the old server. Then, if the wearer agreed to show their nights, open
+`http://127.0.0.1:8770/proto/attract/` in its **own window** (`Ctrl+N`), not as a tenth tab: `Ctrl+9` must still
+land on the public account page. It is a silent loop of posters from the app's data, for the projector from 5:30;
+F11 with it in front. Any plain key or a click on it opens the app in that window (`Ctrl+number` and F11 do not); if
+that happens, `Ctrl+L`, retype the address, Enter. Just before the pitch, `Alt+Tab` to the pitch window (F11, Tab 1).
+At -1:10, when the wearer taps BEGIN, `Ctrl+2` to check Tab 2, then `Ctrl+1`. Leave the window open; Ctrl+C after
+the pitch stops the server. While it runs, anyone on the hotspot can read the app (not change it): stop it when the
+pitch is over.
 
-## 8. Another arc: the four stops from the judges' review
+## 8. The judges' phones
 
-The script of record is `SUBMISSION/pitch.md` (night, live breathing, what failed, the void receipt, the verdict,
-the bench). This is the shorter arc a simulated judges' review suggested (`gemini/reviews/judges.md`); it adds Rhythm
-and drops the Bench. The team picks one by 3:00 PM and rehearses only that one. Either way, say a few anchor numbers
-out loud; let the receipts on screen carry the intervals, and keep the brackets for Q&A.
-
-1. **0:00 to 0:40, `#/?night=latest`, then `#/`.** The newest night and the line that says it is all the check is
-   allowed to say. Scroll to the map's hatched NO READINGS sea, then the heart-forecast refusal (skill 0.000).
-2. **0:40 to 1:35, Breathe or Stage.** Live only if real beats from the band have flowed in rehearsal. Otherwise the
-   replay of a real recording, which the screen labels. Never the stand-in phone, and never call it live.
-3. **1:35 to 2:10, `#/rhythm?reading=2033`.** 2 of 2,675 readings over the line, 75 hours apart; the HELD BACK slip
-   (23 beats where about 63 were due); the WEAK stamp.
-4. **2:10 to 2:50, `#/lab?section=cards`, then `section=failed`, then `section=signature`.** Change one digit: VOID.
-   The stopped breathing-events screen (0.58 against a 0.65 rule). Close on the spiral and one human sentence.
-
-With this arc, stay off Nights and Bench on stage; they are for the table afterwards, with Your band
-(`#/band?sample=1`: a synthetic sample, scored here, `0 REQUESTS` since it was loaded) for anyone carrying their own
-export file.
+Print the handout from `http://127.0.0.1:8770/proto/handout/?u=https://even-keel-nine.vercel.app/%23/judge` and put
+it on the judges' table. Scan its QR code once with a phone: `#/judge` on the public site must show 21 of 21 checked,
+VERIFY must pass on the three slips, and "Change one digit" must stamp VOID. The laptop app is not reachable from
+their phones (it is on the team hotspot, plain http), so every judge-phone demo goes through the public site.

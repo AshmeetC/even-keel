@@ -1,274 +1,148 @@
 {
   "base": "http://127.0.0.1:8791",
-  "viewport": [
-    1600,
-    900
-  ],
+  "viewport": [1600, 900],
   "scale": 1.2,
   "fps": 30,
   "crf": 18,
   "out": "SUBMISSION/media",
   "film": "evenkeel_demo.mp4",
-  "sound": {
-    "level": 0.16,
-    "pulse": 0.22,
-    "fadeOut": 3
-  },
+  "sound": { "level": 0.16, "pulse": 0.14, "fadeOut": 3 },
   "shots": [
     {
-      "id": "night",
+      "id": "now",
       "url": "/#/",
-      "record": 8.5,
-      "keep": [
-        [
-          0.35,
-          8.2
-        ]
+      "record": 7.5,
+      "keep": [[0.4, 6.6]],
+      "captions": [
+        { "at": 0.9, "to": 3.5, "text": "Your newest night, read back plainly.", "pos": "br" },
+        { "at": 3.7, "text": "The Today band holds your trial.", "pos": "br", "tone": "yellow" }
+      ]
+    },
+    {
+      "id": "trials",
+      "url": "/#/trials?demo=running&section=tonight",
+      "record": 14,
+      "keep": [[0.5, 6.0], [7.1, 12.6]],
+      "actions": [
+        { "at": 6.2, "do": "goto", "url": "/#/trials?section=sample" }
       ],
       "captions": [
-        {
-          "at": 1,
-          "to": 4.3,
-          "text": "One real night, read back plainly.",
-          "pos": "br"
-        },
-        {
-          "at": 4.5,
-          "text": "It only says what it can back up.",
-          "pos": "br"
-        }
+        { "at": 0.9, "to": 5.9, "text": "One habit. 14 nights. A coin each evening.", "pos": "tr", "size": 58 },
+        { "at": 7.6, "text": "Then a verdict, with its receipt.", "pos": "tr", "tone": "yellow", "size": 58 }
       ]
     },
     {
       "id": "breathe",
       "url": "/#/breathe?source=replay&rate=6&speed=10",
-      "record": 27,
-      "keep": [
-        [
-          1.62,
-          8.6
-        ],
-        [
-          14,
-          26.6
-        ]
-      ],
+      "record": 24,
+      "keep": [[1.62, 6.6], [14.3, 23.0]],
       "actions": [
-        {
-          "at": 1.4,
-          "do": "click",
-          "sel": ".br-go"
-        },
-        {
-          "at": 23,
-          "do": "jsclick",
-          "sel": ".br-verdict__words .receipt-tab"
-        }
+        { "at": 1.4, "do": "click", "sel": ".br-go" }
       ],
       "captions": [
-        {
-          "at": 1.7,
-          "to": 8.7,
-          "text": "Replay: a real recording, 10x.",
-          "style": "top: 86px; right: 28px; left: auto; bottom: auto; width: 912px;",
-          "size": 58,
-          "fill": true
-        },
-        {
-          "at": 13.7,
-          "to": 19.3,
-          "text": "Every 30 seconds, a window seals.",
-          "style": "top: 86px; right: 28px; left: auto; bottom: auto; width: 912px;",
-          "size": 58,
-          "fill": true
-        },
-        {
-          "at": 19.9,
-          "to": 22.8,
-          "text": "It is allowed to say no.",
-          "tone": "yellow",
-          "style": "top: 86px; right: 28px; left: auto; bottom: auto; width: 912px;",
-          "size": 58,
-          "fill": true
-        },
-        {
-          "at": 23.4,
-          "text": "Every claim opens its receipt.",
-          "style": "top: 86px; right: 28px; left: auto; bottom: auto; width: 520px;",
-          "size": 58,
-          "fill": true
-        }
+        { "at": 1.7, "to": 6.7, "text": "Replay: a real recording, 10x.", "style": "top: 86px; right: 28px; left: auto; bottom: auto; width: 912px;", "size": 58, "fill": true },
+        { "at": 14.2, "to": 19.3, "text": "Every 30 seconds, a window seals.", "style": "top: 86px; right: 28px; left: auto; bottom: auto; width: 912px;", "size": 58, "fill": true },
+        { "at": 19.9, "text": "It is allowed to say no.", "tone": "yellow", "style": "top: 86px; right: 28px; left: auto; bottom: auto; width: 912px;", "size": 58, "fill": true }
       ],
       "hits": [
-        {
-          "at": 19.5,
-          "sound": "thud"
-        },
-        {
-          "at": 20.45,
-          "sound": "print",
-          "count": 22,
-          "gain": 0.8
-        },
-        {
-          "at": 23.05,
-          "sound": "print"
-        }
+        { "at": 19.5, "sound": "thud" },
+        { "at": 20.45, "sound": "print", "count": 22, "gain": 0.8 }
+      ]
+    },
+    {
+      "id": "twin",
+      "url": "/#/twin?section=whatif",
+      "record": 10,
+      "keep": [[0.9, 9.6]],
+      "actions": [
+        { "at": 0.8, "do": "scroll", "y": 130, "smooth": false },
+        { "at": 1.9, "do": "eval", "js": "(() => { const s = document.querySelector('.tw-slider'); if (!s) return; const a = Number(s.value); const path = [[a, 6.25, 1500], [6.25, 6.25, 500], [6.25, 8.5, 2600]]; let i = 0, t0 = performance.now(); const tick = now => { const [f, to, d] = path[i]; const k = Math.min(1, (now - t0) / d); const e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; s.value = String(f + (to - f) * e); s.dispatchEvent(new Event('input', { bubbles: true })); if (k >= 1) { i++; t0 = now; if (i >= path.length) return; } requestAnimationFrame(tick); }; requestAnimationFrame(tick); })()" }
+      ],
+      "captions": [
+        { "at": 1.2, "to": 5.2, "text": "Twin: drag a habit to another level.", "pos": "br", "size": 54 },
+        { "at": 5.5, "text": "What studies of other people found.", "pos": "tr", "tone": "paper", "size": 54 }
+      ]
+    },
+    {
+      "id": "sleep",
+      "url": "/#/schedule?section=clock",
+      "record": 7.5,
+      "keep": [[0.7, 7.2]],
+      "captions": [
+        { "at": 1.2, "text": "Your sleep window, drawn from your nights.", "pos": "br", "size": 58 }
+      ]
+    },
+    {
+      "id": "ask",
+      "url": "/#/ask?cached=1",
+      "record": 11,
+      "keep": [[0.5, 2.6], [3.4, 9.8]],
+      "actions": [
+        { "at": 1.6, "do": "eval", "js": "(() => { const b = [...document.querySelectorAll('.ak-chip')].find(x => /sleep apnea/i.test(x.textContent)); if (b) b.click(); })()" }
+      ],
+      "captions": [
+        { "at": 0.8, "to": 2.6, "text": "Ask. Code checks every figure.", "pos": "bl", "size": 58 },
+        { "at": 4.4, "text": "It refuses what the band cannot know.", "pos": "bl", "tone": "red", "size": 58 }
       ]
     },
     {
       "id": "cards",
       "url": "/#/lab?section=cards",
-      "record": 10,
-      "keep": [
-        [
-          0.6,
-          9.6
-        ]
-      ],
+      "record": 9,
+      "keep": [[0.6, 8.4]],
       "actions": [
-        {
-          "at": 4.6,
-          "do": "click",
-          "sel": ".lc-edit"
-        }
+        { "at": 4.0, "do": "click", "sel": ".lc-edit" }
       ],
       "captions": [
-        {
-          "at": 1,
-          "to": 4.5,
-          "text": "21 results, signed with our key.",
-          "pos": "br"
-        },
-        {
-          "at": 5.1,
-          "text": "Change one digit. It voids itself.",
-          "pos": "br",
-          "tone": "red"
-        }
+        { "at": 1.0, "to": 3.9, "text": "Every result, signed with our key.", "pos": "br" },
+        { "at": 4.5, "text": "Change one digit. It voids itself.", "pos": "br", "tone": "red" }
       ],
       "hits": [
-        {
-          "at": 4.72,
-          "sound": "thud"
-        }
+        { "at": 4.12, "sound": "thud" }
       ]
     },
     {
       "id": "failed",
       "url": "/#/lab?section=failed",
-      "record": 10.5,
-      "keep": [
-        [
-          0.2,
-          10.2
-        ]
-      ],
+      "record": 9,
+      "keep": [[0.2, 8.0]],
       "actions": [
-        {
-          "at": 3.6,
-          "do": "scrollTo",
-          "sel": ".lab-lead__poster",
-          "offset": 90
-        }
+        { "at": 3.2, "do": "scrollTo", "sel": ".lab-lead__poster", "offset": 90 }
       ],
       "captions": [
-        {
-          "at": 4.3,
-          "text": "Rule written first. It missed. Stopped.",
-          "pos": "br",
-          "tone": "yellow"
-        }
+        { "at": 3.9, "text": "Rule written first. It missed. Stopped.", "pos": "br", "tone": "yellow" }
       ],
       "hits": [
-        {
-          "at": 0.62,
-          "sound": "thud"
-        }
+        { "at": 0.62, "sound": "thud" }
       ]
     },
     {
-      "id": "privacy",
-      "url": "/#/lab?section=privacy",
-      "record": 8,
-      "keep": [
-        [
-          0.3,
-          7.6
-        ]
+      "id": "account",
+      "url": "/#/account",
+      "record": 7,
+      "keep": [[0.6, 6.8]],
+      "routes": [
+        { "url": "**/api/me", "json": { "signed_in": false } }
       ],
       "actions": [
-        {
-          "at": 3.4,
-          "do": "scroll",
-          "y": 330
-        }
+        { "at": 1.6, "do": "type", "sel": "#ac-handle, .ac-handle", "text": "night-owl-18", "delay": 90 }
       ],
       "captions": [
-        {
-          "at": 1,
-          "text": "Could your nights give you away?",
-          "pos": "br"
-        }
-      ]
-    },
-    {
-      "id": "bench",
-      "url": "/#/bench",
-      "record": 7.5,
-      "keep": [
-        [
-          0.3,
-          7.2
-        ]
-      ],
-      "actions": [
-        {
-          "at": 2.4,
-          "do": "scrollTo",
-          "sel": ".bn-tile",
-          "offset": 230
-        }
-      ],
-      "captions": [
-        {
-          "at": 3.3,
-          "text": "Each idea opens on its own page.",
-          "pos": "tr"
-        }
+        { "at": 1.0, "text": "Sign in. Your own band, your nights.", "pos": "br", "size": 58 }
       ]
     },
     {
       "id": "end",
       "url": "/tools/film/endcard.html?stamp=1700",
       "record": 6.5,
-      "keep": [
-        [
-          0.2,
-          6.5
-        ]
-      ],
+      "keep": [[0.2, 6.5]],
       "hits": [
-        {
-          "at": 1.85,
-          "sound": "boom"
-        }
+        { "at": 1.85, "sound": "boom" }
       ]
     }
   ],
   "gifs": [
-    {
-      "name": "loop_1.gif",
-      "shot": "cards",
-      "from": 3.6,
-      "to": 8.2
-    },
-    {
-      "name": "loop_2.gif",
-      "shot": "breathe",
-      "from": 14,
-      "to": 22.6,
-      "fps": 10
-    }
+    { "name": "loop_1.gif", "shot": "twin", "from": 1.8, "to": 6.8, "fps": 12 },
+    { "name": "loop_2.gif", "shot": "cards", "from": 3.0, "to": 7.6 }
   ]
 }

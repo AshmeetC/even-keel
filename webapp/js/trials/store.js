@@ -1,11 +1,11 @@
-// TRIALS storage: the one place trials are read and written. localStorage now ("evenkeel.trials.v1", one JSON
-// document {v: 1, trials: [...]}). Nothing here leaves the browser.
+// TRIALS storage: the one place trials are read and written. localStorage ("evenkeel.trials.v1", one JSON
+// document {v: 1, trials: [...]}). This module never calls the API itself.
 //
-// THE SEAM for a signed-in account (js/account/, GET and PUT /api/me/saved): call setRemote(adapter) once, where
-//   adapter = { load: async () => doc | null,  save: async doc => void }
-// pullRemote() then replaces the local copy with the account's when the account's is newer (doc.t), and every save()
-// also calls adapter.save(doc) without waiting. The account module can instead copy the key above as one of its saved
-// items (account/client.js LOCAL_KEYS: add  trials: "evenkeel.trials.v1"). This module never calls the API itself.
+// Signed in (public site with accounts), js/account/client.js wires the seam: it reads the account's saved items
+// (GET /api/me/saved), merges them with this key per trial id (newer u wins, nothing kept here is dropped), writes both
+// sides, then calls reload() here; setRemote({save}) makes every save() send the change to the account shortly after.
+// Signed out, or on the laptop (no /api/me), the seam stays empty and localStorage is all.
+//   adapter = { load: async () => doc | null,  save: async doc => void }; pullRemote() is the older whole-document pull.
 export const KEY = "evenkeel.trials.v1";
 const EMPTY = () => ({ v: 1, t: 0, trials: [] });
 let memory = null, persistent = true, remote = null;
@@ -49,14 +49,17 @@ export const all = () => load().trials.slice();
 export const running = () => all().filter(t => !t.ended_ms && !t.abandoned_ms).pop() || null;
 /** finished trials, newest first */
 export const finished = () => all().filter(t => t.ended_ms && !t.abandoned_ms).sort((a, b) => b.ended_ms - a.ended_ms);
-export function add(trial) { const d = load(); d.trials.push(trial); return save(d); }
+// u: when this trial was last written here. A signed-in account merges trials per id and the newer u wins (account/client.js).
+export function add(trial) { const d = load(); trial.u = Date.now(); d.trials.push(trial); return save(d); }
 export function update(id, fn) {
   const d = load(), i = d.trials.findIndex(t => t.id === id);
   if (i < 0) return false;
   d.trials[i] = fn({ ...d.trials[i] }) || d.trials[i];
+  d.trials[i].u = Date.now();
   return save(d);
 }
-/** mark or unmark night k as "I did not follow it" (allowed until the verdict prints) */
+/** mark or unmark night k as "I did not follow it". The screen offers this for tonight only (from the reveal hour
+ *  until 5 AM), so a night cannot be dropped after the band's number for it is known. */
 export function toggleSkip(id, k) {
   return update(id, t => { const s = new Set(t.skipped || []); s.has(k) ? s.delete(k) : s.add(k); t.skipped = [...s].sort((a, b) => a - b); return t; });
 }

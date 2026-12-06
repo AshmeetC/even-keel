@@ -7,10 +7,11 @@ import { screenHead } from "../ui/screenhead.js";
 import * as acct from "../account/client.js";
 import { buildVisitorState } from "../visitor/build.js";
 import { loadVisitor, saveVisitor, clearVisitor } from "../visitor/store.js";
+import { PUBLIC } from "../ui/publicmode.js";
 
 const DAYS = 21;
 const NIGHTS_LINK = "#/nights?section=last";
-const VIA = { claim: "a claim code", key: "your own Sensor Bio key", sdk: "the phone app (prototype)" };
+const VIA = { claim: "a claim code", key: "your own Sensor Bio key", sdk: "the phone app" };
 
 function field(id, label, input, note) {
   return h("div", { class: "ac-field" }, h("label", { class: "ac-label", for: id }, label), input, note && h("p", { class: "micro ac-note" }, note));
@@ -33,16 +34,27 @@ export default {
       lede: "Sign in to see your own band here. Signed out, the app shows the presenter's band as the demo wearer." }), h("section", { class: "section ac" }, body));
 
     const redraw = async () => {
-      const who = await acct.me({ fresh: true });
+      // a built copy made without the account functions has no api/me: do not ask it (no 404 in the console)
+      const who = PUBLIC.accounts ? await acct.me({ fresh: true }) : null;
       if (!alive) return;
-      body.replaceChildren(...(!who ? off() : who.signed_in ? signedIn(who) : signedOut()));
+      body.replaceChildren(...(!who ? off() : who.signed_in ? signedIn(who) : signedOut()), more());
     };
     redraw();
 
-    /* ---------- no accounts on this copy (the laptop) ---------- */
+    /* ---------- no accounts on this copy (the laptop, or a copy built without them) ---------- */
     function off() {
       return [h("div", { class: "ac-panel" }, h("h2", {}, "Accounts are off here"),
-        h("p", {}, "This copy of Even Keel runs on the presenter's laptop and shows one band. Accounts live on the public site."))];
+        h("p", {}, PUBLIC.on
+          ? "This copy of Even Keel has no sign-in. You can still read your own nights: connect your band with your Sensor Bio key, in this browser."
+          : "This copy of Even Keel runs on the presenter's laptop and shows one band. Accounts live on the public site. You can still connect your own band with your Sensor Bio key, in this browser."),
+        h("p", {}, h("a", { class: "btn", href: "#/connect" }, "Connect your band")))];
+    }
+    /* ---------- what an account's nights lead to ---------- */
+    function more() {
+      return h("div", { class: "ac-more" }, h("h2", {}, "Share a fortnight"),
+        h("p", { class: "micro" }, "These two pages print the demo wearer's nights, not a band linked here."),
+        h("p", {}, h("a", { href: "proto/trustcard/" }, "A card for someone who worries about you")),
+        h("p", {}, h("a", { href: "proto/print/" }, "Two weeks, on paper")));
     }
 
     /* ---------- signed out ---------- */
@@ -112,8 +124,6 @@ export default {
           step("build", `${fmt.plural(state.nights.length, "night")} in ${secs < 1 ? "under 1" : fmt.num(secs, 0)} s`);
           if (!saveVisitor(state)) throw new Error("This browser would not keep the result for this tab (storage is blocked). Allow site data and try again.");
           step("keep", "this tab only");
-          const demo = document.querySelector(".ac-demo");      // still the presenter's readings on screen until the reload
-          if (demo) demo.textContent = "Demo wearer: the presenter's band until you open your nights.";
           foot.append(h("p", { class: "ac-stamp", role: "status" }, "Printed from your band"),
             h("button", { class: "btn ac-go", type: "button", onclick: () => { location.hash = NIGHTS_LINK; location.reload(); } }, "Open your nights"));
         } catch (x) { receipt.classList.add("is-failed"); showErr(err, x.message); }
@@ -126,7 +136,7 @@ export default {
       return h("div", { class: "ac-band" },
         h("h2", {}, "Your band"),
         h("p", {}, `Linked through ${VIA[who.band.via] || who.band.via}. Its Sensor Bio id ends in `, h("b", { class: "ac-mono" }, who.band.user_id_end), "."),
-        who.band.via === "sdk" && h("p", { class: "ac-proto" }, h("span", { class: "chip chip--sim" }, "Prototype"), " The phone app has not registered a band for this account yet, so Sync may find nothing."),
+        who.band.via === "sdk" && h("p", { class: "ac-proto" }, "The phone app has not registered a band for this account yet, so Sync may find nothing."),
         showing && h("p", { class: "micro" }, `This tab is showing ${fmt.plural ? fmt.plural(showing.nights.length, "night") : showing.nights.length + " nights"} from a band. Sync again to refresh it.`),
         h("div", { class: "ac-actions" }, syncBtn, showing && h("a", { class: "btn btn--quiet", href: NIGHTS_LINK }, "Open your nights")),
         err, receipt,
@@ -160,8 +170,9 @@ export default {
       const n = (v, f) => { try { const x = f(v); return Array.isArray(x) ? x.length : 0; } catch { return 0; } };
       const count = s => [
         fmt.plural(n(s, x => x.breathe_log) || n(s, x => x.breathe_sessions.d), "breathing check"),
-        fmt.plural(n(s, x => x.experiments.experiments), "night experiment"),
-        s.prefs ? "settings" : "no settings"].join(", ");
+        fmt.plural(n(s, x => x.trials.trials), "trial"),
+        n(s, x => x.experiments.experiments) ? fmt.plural(n(s, x => x.experiments.experiments), "night experiment") : null,
+        s.prefs ? "settings" : "no settings"].filter(Boolean).join(", ");
       const hereLine = h("p", { class: "micro" }, "In this browser now: " + count(acct.localSaved()) + ".");
       const save = h("button", { class: "btn ac-go", type: "button", onclick: () => busy(save, async () => {
         showErr(err, "");
@@ -174,7 +185,7 @@ export default {
         catch (x) { showErr(err, x.message); }
       }) }, "Restore here");
       return h("div", { class: "ac-saved" }, h("h2", {}, "Your saved items"),
-        h("p", {}, "Your breathing checks, night experiments and settings live in this browser. Save them to your account to keep them, or restore them on another device."),
+        h("p", {}, "Your breathing checks, trials and settings live in this browser. Save them to your account to keep them, or restore them on another device."),
         hereLine, err, h("div", { class: "ac-actions" }, save, restore), out);
     }
 

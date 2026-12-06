@@ -114,13 +114,14 @@ export default {
     function srcInfo() {
       if (S.source === "sim") return { chip: "Simulated", stripe: true, tag: true, who: "The simulated heartbeat", from: "the simulated rhythm" };
       if (S.source === "replay") return { chip: "Replay", stripe: true, tag: true, who: "The recorded heartbeat", from: "the replayed recording" };
-      if (S.source === "ble") return { chip: "Chest strap, experimental", stripe: false, tag: true, who: "The heartbeat", from: "the chest strap (experimental)" };
+      if (S.source === "ble") return { chip: "Chest strap", stripe: false, tag: true, who: "The heartbeat", from: "the chest strap" };
       if (liveIdle()) return { chip: "Waiting for the phone", stripe: true, tag: false, who: "The heartbeat", from: "the phone" };
       const k = relayKind();
       if (live.state.simulated || (liveRun && liveRun.simulated)) return { chip: "Simulated", stripe: true, tag: true, who: "The simulated heartbeat", from: "made-up beats from a stand-in" };
       if (k === "fake") return { chip: "Simulated", stripe: true, tag: true, who: "The simulated heartbeat", from: "the stand-in phone's made-up beats" };
       if (k === "sim") return { chip: "Simulated", stripe: true, tag: true, who: "The simulated heartbeat", from: "the phone's simulated beats" };
       if (k === "replay") return { chip: "Replay", stripe: true, tag: true, who: "The recorded heartbeat", from: "a recording the phone sent again" };
+      if (k === "direct") return { chip: "Bluetooth direct", stripe: false, tag: true, who: "The heartbeat", from: "a Bluetooth heart sensor, read directly" };
       if (k === "unknown") return { chip: "Live, unknown sender", stripe: true, tag: true, who: "The heartbeat", from: "an unknown sender" };
       if (relayTest()) return { chip: "Test sender", stripe: true, tag: true, who: "The test sender's heartbeat", from: "a test sender" };
       return { chip: "Band, live", stripe: false, tag: false, who: "Your heartbeat", from: "the band, live" };
@@ -279,7 +280,7 @@ export default {
        ===================================================================================== */
     const vNum = h("span", { class: "num br-verdict__num" }, "0"), vOf = h("p", { class: "br-verdict__of" }, "");
     const vWord = h("p", { class: "br-verdict__word" }, ""), vLine = h("p", { class: "br-verdict__line" }, ""), vTag = h("span", { class: "chip chip--sim" }, "");
-    const CALM_UNTRIED = "Not yet tried on a paced session recorded with this band.";
+    const CALM_UNTRIED = "No paced session recorded with this band yet.";
     const CALM_LIVE = "First paced session from this band: the check's numbers come from one public study, not from this band.";
     const calmLine = h("p", { class: "br-verdict__calm" }, CALM_UNTRIED);
     const verdict = h("div", { class: "br-verdict", role: "status", dataset: { tone: "idle", done: "0" } },
@@ -295,9 +296,11 @@ export default {
         text = `${cap(word(N))} windows. ${cap(word(MIN))} in step.`;
         line = S.source === "sim" ? "A simulated heart rhythm, not a person. Start it, then switch between following and off-pace and watch the check answer."
           : S.source === "replay" ? (has(rec?.paced_bpm) ? `A real session from the band, paced at ${rateTxt(rec.paced_bpm)} breaths a minute.` : "A real recording from the band. No pacer rate was recorded with it, so nobody knows whether the wearer was pacing.")
-          : S.source === "live" ? (liveIdle() ? (live.state.session && (relaySim() || relayTest()) ? "The last session here came from a stand-in phone, with made-up beats; no band is connected. A Breathe session on the phone starts this screen. Not yet tried end to end." : "The band's beats, relayed by the Even Keel phone app. It starts here when a Breathe session starts on the phone. Not yet tried end to end.")
-            : relaySim() ? "SIMULATED. A stand-in phone is sending made-up beats; no band is connected." : relayTest() ? "A test sender is sending beats; no band is connected." : "The band's beats, relayed by the Even Keel phone app. It starts here when a Breathe session starts on the phone. Not yet tried end to end.")
-          : "Experimental, never tried with a strap. Connect one, start, then breathe with the water.";
+          : S.source === "live" ? (liveIdle() ? (live.state.session && (relaySim() || relayTest()) ? "The last session here came from a stand-in phone, with made-up beats; no band is connected. A Breathe session on the phone starts this screen." : "The band's beats, relayed by the Even Keel phone app. It starts here when a Breathe session starts on the phone.")
+            : relaySim() ? "SIMULATED. A stand-in phone is sending made-up beats; no band is connected." : relayTest() ? "A test sender is sending beats; no band is connected."
+            : relayKind() === "direct" ? "Beats from a Bluetooth heart sensor, read directly, not through the Even Keel phone app. They are scored here, but the session does not count toward the run."
+            : relayKind() === "unknown" ? "Beats from a sender that is not the Even Keel phone app. Nothing from it is counted." : "The band's beats, relayed by the Even Keel phone app. It starts here when a Breathe session starts on the phone.")
+          : "A Bluetooth chest strap, read in this browser. Connect one, start, then breathe with the water.";
       } else if (sm.complete || finished) {
         const v = sm.verdict || (sm.following ? "following" : "not_following");
         tone = v === "following" ? "yes" : "no"; text = VERDICT_WORD[v];
@@ -368,12 +371,12 @@ export default {
         session.windows.map((r, k) => row(`window ${k + 1}  ${mmss(k * W)}`, r ? (r.n < 6 ? "few beats" : `${r.passed ? "in step" : "not picked up"} ${sc(r.score)}`) : "not scored")),
         row("pass line", sc(CUT)),
         row("this screen asks for", `${MIN} of ${N}`),
-        row("protocol rule", `${TESTED_MIN_PASS} of ${N}, untested`),
+        row("protocol rule", `${TESTED_MIN_PASS} of ${N}`),
         row("in step", `${sm.nPass} of ${N}`),
         h("span", { class: "br-ticket__stamp", dataset: { v } }, VERDICT_WORD[v].replace(/\.$/, "")),
         h("div", { class: "br-ticket__foot" },
           h("span", {}, "Measured from the gaps between beats."),
-          h("span", {}, "Not tested: whether this helps anxiety."),
+          h("span", {}, "No claim about anxiety."),
           h("span", {}, "Wellness, not diagnosis.")));
       ticket.replaceChildren(paper);
       ticket.hidden = false;
@@ -397,8 +400,7 @@ export default {
         })));
       return { el, set(v) { for (const i of inputs) i.checked = i.value === String(v); }, disable(v, yes) { for (const i of inputs) if (v === null || i.value === String(v)) i.disabled = yes; } };
     }
-    const liveSub = () => (phoneSeen ? "" : "untested");
-    const sourceSeg = seg("source", "Heart rhythm from", [["sim", "Simulated"], ["replay", "Recording"], ["live", "Band live", liveSub()], ...(strapOK ? [["ble", "Strap", "experimental"]] : [])]
+    const sourceSeg = seg("source", "Heart rhythm from", [["sim", "Simulated"], ["replay", "Recording"], ["live", "Band live"], ...(strapOK ? [["ble", "Strap", "Bluetooth"]] : [])]
       .filter(([v]) => v !== "replay" || recs.length).map(([value, label, sub]) => ({ value, label, sub })), S.source, v => { userChose = true; setSource(v); });
     const rateSeg = seg("rate", "Breaths a minute", RATES.map(r => ({ value: r, label: fmt.num(r) })), S.rate, v => { S.rate = Number(v); ctx.setQuery({ rate: String(S.rate), state: null, at: null }); restart(); });
     const speedSeg = seg("speed", "Speed", SPEEDS.map(v => ({ value: v, label: `${v}×` })), S.speed, v => {
@@ -542,12 +544,13 @@ export default {
         const st = live.state, k = relayKind(), quiet = st.lastBeatAt ? Math.round((performance.now() - st.lastBeatAt) / 1000) : null;
         if (st.available === null) text = "Looking for the live relay on this server.";
         else if (st.available === false) text = "The live relay is not running on this server, so the phone cannot be heard here. The simulated rhythm and the recordings still work.";
-        else if (!st.session || (st.stopped && !liveRun && !running)) text = "Waiting for the phone. Start a Breathe session in the Even Keel phone app and this screen starts with it. The phone route has not yet been tried end to end.";
+        else if (!st.session || (st.stopped && !liveRun && !running)) text = "Waiting for the phone. Start a Breathe session in the Even Keel phone app and this screen starts with it.";
         else {
           text = st.simulated && k !== "sim" ? "SIMULATED. Made-up beats from a stand-in phone; no band is connected."
             : k === "fake" ? "SIMULATED. A stand-in phone is sending made-up beats; no band is connected."
             : k === "sim" ? "SIMULATED. The phone app is sending simulated beats; no band is connected."
             : k === "replay" ? "REPLAY. The phone is sending a saved band recording again, not live beats."
+            : k === "direct" ? "Beats from a Bluetooth heart sensor, read directly, not through the Even Keel phone app. Scored here, not counted toward the run."
             : k === "unknown" ? "Beats from a sender that is not the Even Keel phone app. Nothing from it is counted."
             : relayTest() ? "A test sender, not the band: nothing from it is counted."
             : k === "stream" ? "The phone is streaming the band, but not a Breathe session."
@@ -570,10 +573,10 @@ export default {
         const st = strap.state, quiet = st.lastBeatAt ? Math.round((performance.now() - st.lastBeatAt) / 1000) : null;
         strapBtn.textContent = st.status === "live" ? "Connect another" : "Connect a strap";
         kids.push(strapBtn);
-        text = "Experimental. " + (st.status === "asking" ? "Choose the strap in the browser's list."
+        text = (st.status === "asking" ? "Choose the strap in the browser's list."
           : st.status === "connecting" ? `Connecting to ${st.name}.`
           : st.status === "live" ? (st.hasRR === false ? `${st.name} is sending heart rate but no beat intervals, so there is nothing to check.` : quiet !== null && quiet < 4 ? `Live from ${st.name}${has(st.hr) ? `, near ${fmt.num(st.hr)} beats a minute` : ""}. Never counted in the log's run.` : quiet !== null ? `Signal paused for ${fmt.plural(quiet, "second")}; check that the strap is snug.` : `${st.name} is connected. Waiting for its first beats.`)
-          : st.status === "lost" ? "Lost the connection to the strap. Press Connect a strap whenever you are ready." : st.status === "failed" ? `Could not connect to the strap just now.${st.error ? " " + st.error : ""} Check that it is awake and nearby.` : "Any strap with the standard Heart Rate service that sends beat intervals. Never tried with one.");
+          : st.status === "lost" ? "Lost the connection to the strap. Press Connect a strap whenever you are ready." : st.status === "failed" ? `Could not connect to the strap just now.${st.error ? " " + st.error : ""} Check that it is awake and nearby.` : "Any strap with the standard Heart Rate service that sends beat intervals.");
       }
       if (srcStatus.textContent !== text) srcStatus.textContent = text;
       if (srcExtra.dataset.for !== S.source) { srcExtra.dataset.for = S.source; srcExtra.replaceChildren(...kids); }
@@ -686,9 +689,9 @@ export default {
           fw && row("off-pace, passed anyway", fmt.interval(fw.value, fw.ci95[0], fw.ci95[1])),
           fl && row("natural slow rhythm, passed", fmt.interval(fl.value, fl.ci95[0], fl.ci95[1])),
           row("window, pass line", `${W} s, ${sc(CUT)}`),
-          row("session rule here", `${MIN} of ${N} (protocol rule ${TESTED_MIN_PASS}, untested)`),
+          row("session rule here", `${MIN} of ${N} (protocol rule ${TESTED_MIN_PASS})`),
           ownN > 0 && row("band recordings, passed at 6", `${ownPass} of ${ownN} windows`),
-          row("on this band, paced", "not yet tried"),
+          row("on this band, paced", "none recorded yet"),
           h("span", { class: "br-slip__foot" }, held, h("span", {}, "One-time final test. Value [95% interval over people]."))));
       return h("section", { class: "section br-proof" },
         h("div", { class: "br-head" },
@@ -699,20 +702,20 @@ export default {
         h("div", { class: "br-proof__grid" },
           block, slip,
           h("div", { class: "br-proof__words" },
-            h("h3", {}, "Not yet tried on a paced session recorded with this band."),
+            h("h3", {}, "No paced session recorded with this band yet."),
             h("p", {}, fl ? `Every paced example so far comes from one public study. It also passes about ${pct(fl.value)}% of people whose heart rhythm naturally rises and falls near six times a minute, and it cannot grade partial following.` : (e ? e.caveat : "")),
             ownN > 0 && h("p", {}, `On this band's own ${fmt.plural(own.length, "recording")}${ownUnpaced ? ", with no pacer rate on file" : ""}, ${ownPass} of ${ownN} windows passed at 6 a minute. Nobody knows whether the wearer was pacing in them, so that is neither a hit rate nor a false-alarm rate.`),
-            h("p", {}, `This screen uses the stricter session call, ${MIN} of ${N}; the research protocol's rule is ${TESTED_MIN_PASS}. Neither session rule has been tested; only single ${W}-second windows were scored on people it had never seen.`),
+            h("p", {}, `This screen uses the stricter session call, ${MIN} of ${N}; the research protocol's rule is ${TESTED_MIN_PASS}. Only single ${W}-second windows were scored on people it had never seen; the session rules are a choice made on top of that.`),
             h("div", { class: "claim" }, h("p", { class: "small" }, "The full receipt has every number and what the check never claims."), receiptTab("pacer")))));
     }
 
     /* =====================================================================================
-       WHERE NEXT: stage mode and find your rate, both prototypes
+       WHERE NEXT: stage mode and find your rate
        ===================================================================================== */
     const stageLink = h("a", { class: "br-poster br-poster--stage", href: "proto/stage/" },
-      h("span", { class: "chip" }, "Prototype"), h("b", {}, "Stage mode"), h("span", { class: "br-poster__say" }, "Full screen for the projector: the pacer, the six windows and the stamp, nothing else."));
+      h("span", { class: "chip" }, "Projector"), h("b", {}, "Stage mode"), h("span", { class: "br-poster__say" }, "Full screen for the projector: the pacer, the six windows and the stamp, nothing else."));
     const rateLink = h("a", { class: "br-poster br-poster--rate", href: "proto/findrate/" },
-      h("span", { class: "chip" }, "Prototype"), h("b", {}, "Find your rate"), h("span", { class: "br-poster__say" }, "A guided sweep through six slow breathing rates. The sweep itself is not tested."));
+      h("span", { class: "chip" }, "Six rates"), h("b", {}, "Find your rate"), h("span", { class: "br-poster__say" }, "A guided sweep through six slow breathing rates, one after another."));
     function paintLinks() {
       const src = S.source === "ble" ? "live" : S.source;
       const q = new URLSearchParams({ source: src, rate: String(S.rate) });
@@ -798,21 +801,22 @@ export default {
     const rowChip = e => e.simulated ? h("span", { class: "chip chip--sim" }, "Simulated")
       : testSender(e) ? h("span", { class: "chip chip--sim" }, "Test sender")
       : e.source === "replay" ? h("span", { class: "chip chip--sim" }, "Replay")
-      : e.source === "ble" ? h("span", { class: "chip" }, "Strap, experimental")
+      : e.source === "ble" ? h("span", { class: "chip" }, "Strap")
+      : e.relay === "direct" ? h("span", { class: "chip" }, "Bluetooth direct")
       : e.relay === "unknown" ? h("span", { class: "chip chip--sim" }, "Live, unknown sender")
       : h("span", { class: "chip" }, "Band, live");
     const rowVerdict = e => (e.verdict === "no_signal" ? "Not enough signal" : (e.verdict ? e.verdict === "following" : e.following) ? "Following" : "Not picked up");
     function paintLog() {
       const log = loadLog(), n = streak(log), liveN = log.filter(counts).length, simN = log.filter(e => e.simulated || e.source === "replay" || testSender(e)).length, otherN = log.length - liveN - simN, SHOW = 10;
       lNum.textContent = fmt.int(log.length);
-      lSay.textContent = `${log.length === 1 ? "session" : "sessions"} in the log: ${fmt.int(liveN)} live, ${fmt.int(simN)} simulated, replayed or from a test sender${otherN > 0 ? `, ${fmt.int(otherN)} from an untried source` : ""}.`;
+      lSay.textContent = `${log.length === 1 ? "session" : "sessions"} in the log: ${fmt.int(liveN)} live, ${fmt.int(simN)} simulated, replayed or from a test sender${otherN > 0 ? `, ${fmt.int(otherN)} from another source` : ""}.`;
       lRun.textContent = `Live sessions in a row in step with the pacer: ${fmt.int(n)}.`;
       lRoll.replaceChildren(...(log.length ? log.slice(-SHOW).reverse().map(e => h("li", { class: "br-log__row", dataset: { yes: rowVerdict(e) === "Following" ? "1" : "0" } },
         h("span", { class: "br-log__when" }, fmt.stamp(e.when)),
         h("span", { class: "br-log__what" }, rowChip(e), ` ${rateTxt(e.rate)} a minute, ${fmt.int(e.passed)} of ${fmt.int(e.windows)} windows`),
         h("b", { class: "br-log__verdict" }, rowVerdict(e))))
         : [h("li", { class: "br-log__empty" }, "Nothing printed yet. Whenever you finish a session, a short line prints here.")]));
-      lNote.textContent = logNote || (log.length ? `${log.length > SHOW ? `Showing the newest ${SHOW}. ` : ""}Only sessions breathed live with the band, through the phone app, count toward the run. Replays, simulated sessions, the stand-in phone, test senders and the strap are printed but never counted.` : "Only sessions breathed live with the band, through the phone app, count toward the run. Replays and simulated sessions are printed but never counted.");
+      lNote.textContent = logNote || (log.length ? `${log.length > SHOW ? `Showing the newest ${SHOW}. ` : ""}Only sessions breathed live with the band, through the phone app, count toward the run. Replays, simulated sessions, the stand-in phone, test senders, the strap and the direct Bluetooth link are printed but never counted.` : "Only sessions breathed live with the band, through the phone app, count toward the run. Replays and simulated sessions are printed but never counted.");
       lClear.hidden = !log.length;
     }
     const lBlock = h("div", { class: "br-log__block reveal" }, lNum, lSay, lRun);

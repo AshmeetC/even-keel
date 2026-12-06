@@ -74,8 +74,8 @@ export default {
             h("p", { class: "bn-tile__line" }, e.one_line),
             e.opens_on ? h("p", { class: "bn-tile__on" }, e.opens_on) : null,
             h("div", { class: "bn-tile__go" },
-              h("a", { class: "bn-open", href: url }, "Open", h("span", { "aria-hidden": "true" }, " →")),
-              jumps.length ? h("ul", { class: "bn-jumps", "aria-label": `More ways into ${e.title}` }, jumps.map(j => h("li", {}, h("a", { href: at(j.url) }, j.label)))) : null)));
+              jumps.length ? h("ul", { class: "bn-jumps", "aria-label": `More ways into ${e.title}` }, jumps.map(j => h("li", {}, h("a", { href: at(j.url) }, j.label)))) : null,
+              h("a", { class: "bn-open", href: url }, "Open", h("span", { "aria-hidden": "true" }, " →")))));
         el.addEventListener("click", ev => { if (!ev.target.closest("a")) select(e.folder, false); });
         tiles.set(e.folder, el);
         return el;

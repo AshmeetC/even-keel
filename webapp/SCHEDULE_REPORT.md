@@ -1,44 +1,73 @@
 # Sleep window (#/schedule): report
 
-## What was built
-- Route `#/schedule` (PROTOTYPE kicker). No nav entry, as asked.
-- `js/schedule/calc.js` holds pure functions. Each one returns its night count.
-  - `nightRows`: one row per night.
-  - `timing`: median, SD, earliest and latest for bedtime, wake and mid-sleep; hours asleep; the share of the window spent asleep; weekend minus weekday mid-sleep, printed only with 3 or more nights on each side.
-  - `regularity`: SD in minutes plus a word. The word rule is printed on the receipt.
-  - `lowPoints`: 45-second readings inside the session, as a running median of 5. Falls back to hourly `hr_grid`.
-  - `bestNights`: the band's lowest resting HR nights and highest HRV nights against the rest.
-  - `proposal`: the rules are in `RULES` and printed on screen.
-  - `alertness`: reuses `proto/alertness/model.js`, with the same mid-sleep shift assumption the Bench makes. It runs 8 days to a steady state for each window.
-- `js/schedule/ring.js` draws the 24 h ring. Each night is an arc colored by heat(resting HR). Arcs are dashed when the wake time is an estimate. A dot marks the low point. The usual window is a yellow wedge and the proposal a red outer arc.
-- `js/screens/schedule.js` lays out the screen in this order: ring, readout (arrow keys or tap), four figures with DESCRIPTIVE receipts, the low-point strip, best nights plus the warning, THE PROPOSAL (slider 6 to 9 h, rules receipt, HYPOTHESIS stamp, button), the model chart, and a line linking to the Twin.
-- `css/screens/schedule.css` is loaded through the module's `css`, so index.html was not edited.
-- `js/schedule/test.html` is a review harness only (`?case=visitor|few|nobed`).
+Built by one agent, then tested and fixed by a second. Everything below was checked on 6 Dec against `data/state.json`.
 
-URL states: `?hours=7.5`, `?night=YYYY-MM-DD`, `?section=clock|low|best|proposal|model`.
+## What is on screen
+- Route `#/schedule`, kicker PROTOTYPE. There is no nav entry.
+- A 24 h ring. Each night is an arc from asleep to awake, oldest in the middle, coloured on the app's heart-rate scale. A dot marks each night's heart-rate low point. The usual window is a yellow wedge and the proposal a red outer arc. Midnight is at the top and noon at the bottom.
+- Four figures: usual bedtime, usual wake, regularity and hours asleep. Each one has a receipt stamped DESCRIPTIVE: YOUR NIGHTS, NOT A TEST.
+- When the heart rate read lowest. If no heart rate is on file, a short panel says so.
+- Best nights so far, with the warning.
+- THE PROPOSAL: a 6 to 9 h slider, the printed rules and the HYPOTHESIS UNTIL YOUR TRIAL PRINTS stamp, then TEST THIS WINDOW FOR 14 NIGHTS.
+- The published alertness model run on both windows, stamped MODEL FROM PUBLISHED PARAMETERS, NOT FITTED TO YOU.
+- One line linking to the Twin screen.
 
-## Checked against state.json (independent Python)
-- Bedtime 06:04 (03:36 to 08:08), SD 78.5 min.
-- Wake 12:30 (08:04 to 15:01), SD 128.3 min.
-- Hours asleep 5.7 h; window 6 h 24 min; asleep share 90%.
-- Mid-sleep 08:40, equal to `nightly.summary`.
-- Weekend minus weekday: -2.149 h, 4 against 6 nights. Summary gives -2.15.
-- Lowest-HR nights: Nov 27, 24, 21. Bed 05:46 against 06:25; asleep 6.97 against 4.73 h.
-- Highest-HRV nights: Nov 21, 27, 28. Wake 11:08 against 13:36; asleep 4.8 against 6.6 h.
-- Proposal at 7 h: 04:45 to 12:30, bedtime 79 min earlier.
-- Nov 29 low point: 50.7 bpm at 06:30 from 125 readings.
-- Model shift: 5 h 40 min.
+## Files
+- `js/schedule/calc.js`: pure functions. Each returns its night count.
+- `js/schedule/ring.js`: draws the ring.
+- `js/screens/schedule.js`: the screen.
+- `css/screens/schedule.css`: loaded through the module's `css`, so index.html was not edited.
+- `js/schedule/test.html`: a review harness, not part of the app. It takes `?case=visitor|few|nobed|nogrid|hourly|midnight`.
+- `js/app.js`: one ROUTES line.
 
-## Not verified
-- The early, middle and late counts (2, 3, 5) were checked by hand on only one night.
-- Receipts opening was not clicked in a screenshot.
-- The visitor case was rendered through the harness, not with a real connected account.
+## Hand-off to Trials (works end to end today)
+The button goes to:
 
-## Orchestrator to wire
-- The button calls `#/trials?habit=window&bed=HH:MM&wake=HH:MM&section=start`.
-- `screens/trials.js` (line 104) falls back to `breathe` for an unknown habit and does not read `text`. Map `habit=window` to `habit: "own"` with `text: "In bed by <bed>, up at <wake>"`, or add a `window` habit to `trials/engine.js` HABITS (verify: "bedtime").
-- Add links to `#/schedule` from the Nights ledger section and the Trials start form.
+`#/trials?habit=own&text=In bed by H:MM AM, up at H:MM PM&bed=HH:MM&wake=HH:MM&from=schedule&section=start`
 
-## Files touched
-- New: js/schedule/calc.js, js/schedule/ring.js, js/schedule/test.html, js/screens/schedule.js, css/screens/schedule.css, this report.
-- Edited: js/app.js, one ROUTES line.
+- Trials opens its start form with "Your own habit" selected.
+- `screens/trials.js` does not read `text` yet. Until it does, schedule.js types the text into Trials' own-habit box (`input.tr-own`), and only if that box is empty.
+- Each evening the ON night then reads "Do it tonight: In bed by 4:45 AM, up at 12:30 PM."
+- Tested at 7.5 h. Trials landed with habit `own` checked and the box holding "In bed by 4:15 AM, up at 12:30 PM".
+- Clean fix for the Trials owner, in trials.js line 104: `text: typeof q.text === "string" ? q.text.slice(0, 60) : ""`.
+
+## Checked against state.json (separate Python, not the app's code)
+- Time zone: UTC-6 on all 10 nights. bedtime_h agrees with start_ms on every night.
+- Bedtime: median 6:04 AM, spread 78.5 min, earliest 3:36 AM, latest 8:08 AM, span 4 h 32 min.
+- Wake: median 12:30 PM, spread 128.3 min, earliest 8:04 AM, latest 3:01 PM.
+- Mid-sleep: median 8:40 AM. It matches `mid_sleep_clock` on all 10 nights.
+- Asleep: 5.7 h. Window: 6 h 24 min. Share of the window asleep: 89.75%, shown as 90%.
+- Weekend against weekday mid-sleep: 2 h 09 min earlier, from 4 weekend and 6 weekday nights.
+- Proposal: 6 h gives 5:45 AM, 7 h gives 4:45 AM, 7.5 h gives 4:15 AM, 9 h gives 2:30 AM, all to 12:30 PM. The bedtime moves 19, 79, 109 and 214 min. All 8 slider stops on screen matched.
+- Low points, from the 45-second readings: the times on all 10 nights matched, and so did the counts: early 2, middle 3, late 5.
+- Low points, hourly fallback (case `hourly`): early 3, middle 3, late 4, which matches.
+- Best nights: k is 3 because JS rounds 2.5 up. The dates, values and table medians all matched.
+- Model: the constants match Ingre et al. 2014, PLoS ONE 9(10): e108679 (ha 14.3, la 2.4, d -0.0353, g -0.3813, Ca 2.5, p 16.8, Ua 0.5, Um -0.5, Wc -5.72, Wd -1.51). I did not confirm the phase term of U, because that equation is an image on the article page.
+- Model difference over the shared waking hours: 0.18. A separate Python port gives 0.176.
+- Every receipt opened and closed. Their lines matched the figures above.
+
+## Defects found and fixed
+1. The trial button landed on Trials with breathing selected, because `habit=window` was unknown there.
+2. The model compared waking days of different lengths. The shorter proposed day dropped its own late, low hours, so the figure read 0.45. It now compares only the hours both days are awake, and reads 0.18.
+3. The early, middle and late labels above the low-point strip did not line up with the thirds on desktop.
+4. The HYPOTHESIS stamp clipped its own text at 390 px. The DESCRIPTIVE stamp was grey and small.
+5. Copy:
+   - "most people cannot move their wake time" was an unbacked claim. It now reads "Only the bedtime moves."
+   - "can look better" is now "can read lower".
+   - "0 h 08 min" is now "8 min", and "0 h 00 min more sleep" is now "The same hours asleep."
+   - "on this device" was removed.
+   - The ring legend now says what the colour scale is and its range.
+6. With no heart rate on file, the low-point section disappeared without a word. It now shows a panel saying what is missing.
+7. When wake times are estimated, the rules receipt now says how many.
+
+## Thin states (no script errors in any)
+- 3 nights: "Not enough nights yet. 3 nights on file; this needs 5".
+- No bedtimes: "0 of 10 nights have a bedtime; this needs 5".
+- Nights only: wakes are estimated and dashed, and the panel says the low points are missing.
+- No readings and no hr_grid: the panel says the low points are missing.
+- Bedtimes on both sides of midnight: median 12:00 AM, range 11:10 PM to 12:50 AM. Nothing averages to noon.
+
+## Still open
+- With these 10 nights, the hourly map and the 45-second readings put the low point in a different third on several nights. The headline "late on 5 of 10" depends on which source is used.
+- Not tried with a real connected visitor account.
+- Links to `#/schedule` belong in the Nights ledger section and on the Trials start form. Those files belong to other agents.

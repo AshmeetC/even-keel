@@ -35,7 +35,9 @@ Add a shot: add an object to "shots" in shots.json, in film order:
     "keep": [[0.3, 7.5]],                 which seconds of the recording go in the film (several ranges = jump cuts)
     "actions": [ { "at": 3.0, "do": "click", "sel": ".some-button" } ],
          do: click (sel, nth or "last"), jsclick (sel; clicks without scrolling), key (key), scroll (y),
-             scrollTo (sel, offset), eval (js), goto (url)
+             scrollTo (sel, offset), eval (js), goto (url), type (sel, text, delay)
+    "routes": [ { "url": "**/api/me", "json": { "signed_in": false } } ]   answer a request in this shot only
+         (the account shot uses it to show the public site's signed-out sign-in screen; the laptop has no api/me)
     "captions": [ { "at": 1.0, "to": 4.0, "text": "At most eight words.", "pos": "br" } ],
          pos: bl (default), br, tl, tr; or "style": any CSS for the caption box; "tone": ink, yellow, red, paper;
          "size": font px; "fill": true for a full-width block; "silent": true for no tick

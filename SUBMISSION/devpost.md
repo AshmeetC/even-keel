@@ -28,7 +28,7 @@ Each screen in one line:
 - **Trials** (`#/trials`): pick one of five habits (paced breathing before bed, in bed 45 minutes earlier, no caffeine
   after 2 PM, no screens in the last hour, or your own) and one of four measures. The rules show before you start,
   the coin order is hashed, and nothing is computed before the last night.
-- **Twin** (`#/twin`): "if you keep this up". Your hours asleep, bedtime, regularity and steps sit on dose-response
+- **Twin** (`#/twin`): "if you keep this up". Your hours asleep, the time you fall asleep, regularity and steps sit on dose-response
   curves from published studies of other people, with a what-if slider. Your personal twin stays locked until about
   60 nights and must beat your own average.
 - **Your sleep window** (`#/schedule`): your own sleep timing on a 24-hour ring, a proposed window by rules printed on
@@ -67,7 +67,8 @@ Each screen in one line:
 **The research harness.** About 70 AI worker agents wrote 54 candidate methods across six tracks under one harness.
 Every method was frozen before it met sealed data, and splits were by person. There were 49 sealed validation runs
 and 13 one-time final tests, with stop rules written first. On demo day the personal baseline had its own final test,
-on nights that did not exist when it was frozen. A separate verifier agent tried to break each finalist. The winners
+on nights that did not exist when it was frozen. A separate verifier agent tried to break each finalist before its
+final test; for the personal baseline we found no record of that check. The winners
 are packaged in Python and plain JavaScript with parity tests, and their numbers sit on 21 cards signed with the
 team's Ed25519 key, which the browser checks.
 
@@ -98,18 +99,20 @@ Final test where one was run, on people the method had never seen, with 95% inte
   says it can flag candidate moments when your heart rate stepped up while you were still.
 - **Personal baseline**: on its one-time final test, 6 people with one new night each, skill over their own plain
   average was 0.247 [0.226, 0.271] (validation 0.235 [0.188, 0.275], 8 people, 68 nights). All of it is sleep score,
-  given the hours slept. For resting heart rate and HRV it was 0.000, no better than the plain average. The final
-  test is small, so its interval is likely too narrow.
+  given the hours slept. For resting heart rate and HRV it was 0.000, no better than the plain average. The scored
+  night was new for all six, but four of them had earlier nights the developers could see. The test is small, so
+  its interval is likely too narrow.
 - **Privacy**: sharing each night only as its change from your own average cut re-identification from 7 of 8 people
   to 1 of 8 (chance is 1 of 8). With so few people the true rate could still be about one in two, so it means harder
   to pick out, not anonymous.
-- **Trials engine**, on simulated trials only: over 8,000 simulated trials where the habit did nothing, it stamped
-  MOVED IT on 1.6% (1.2% to 2.1% across scenarios). It catches an effect of 2.44 of the wearer's own spreads 80% of
-  the time, and about 13% of trials end NOT ENOUGH NIGHTS. No real trial has finished yet. The one we started on real
-  past nights printed NOT ENOUGH NIGHTS, as the rules say it should.
+- **Trials engine**, on simulated trials only: over 16,000 simulated trials where the habit did nothing, it stamped
+  MOVED IT on 1.4%. The hardest case, ON nights dropped on bad days, reached 3.5%, under the 5% the rule allows. It
+  catches a change of 2.47 of the wearer's own night-to-night spreads 4 times in 5, and about 13% of trials end NOT
+  ENOUGH NIGHTS. No real trial has finished yet.
 - **Accounts**: 86 automated checks pass against a stand-in Sensor Bio API, including attacks on other people's band
-  ids, forged sessions and races. Two holes found in review were fixed, and the phone-app door was closed.
-- **Ask the receipts**: the figure checker passes 21 of 21 tests. It proves a figure is in the source it cites, not
+  ids, forged sessions and races. The review fixed a sign-up race, a crash on bad cookies and a way to block someone
+  else's claim, and closed the phone-app door. Not yet run against the real API with a real key.
+- **Ask the receipts**: the figure checker passes 21 of 21 tests. It checks that a figure is in the source it cites, not
   that it is attached to the right measure.
 - **Stopped by our own rules**: the night breathing-events screen we came to build reached 0.58 [0.35, 0.81] on
   open development data against the 0.65 it needed (30 people). Forecasting heart measures had no skill beyond your
@@ -176,8 +179,9 @@ Functions, Vercel Blob, AES-256-GCM, Claude Haiku (Ask the receipts), server-sen
 | 4 | `04_signed_cards.png` | Change one digit and the signed card prints VOID. |
 | 5 | `05_stopped.png` | Ideas that failed stay on screen, stamped STOPPED. |
 | 6 | `06_privacy.png` | Harder to pick out, not anonymous. |
-| 7 | `07_bench.png` | Untested ideas sit on the Bench, stamped PROTOTYPE or STUDY. |
-| 8 | `08_research_path.png` | 54 methods, 49 sealed validation runs, 13 final tests. |
+| 7 | `08_research_path.png` | 54 methods, 49 sealed validation runs, 13 final tests. |
 
 Image 2 shows simulated beats (labelled SIMULATED on screen) beside a replay of a real band recording (labelled
-REPLAY). Image 7 was captured before the Bench became More; re-render it or leave it out (see `checklist.md`).
+REPLAY). Leave `07_bench.png` out: it was captured before the More page existed and shows the old page.
+If it is re-rendered from the new More page before 4 PM, upload it last with the caption "Ten more features, each on
+its own page."

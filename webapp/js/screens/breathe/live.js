@@ -6,7 +6,8 @@
 //    On a plain static host (or an older server) the endpoint is absent: available becomes false and nothing else happens.
 //    Who is sending is read from the session id (app\ios\SPEC\CONTRACTS.md 2): "ek-breathe-..." a Breathe session in the phone app,
 //    "ek-sim-..." simulated beats from a debug build, "ek-replay-..." a saved recording sent again, "ek-link-" / "ek-rhythm-" the
-//    stream with no pacer, "fake-..." tools\fake_phone.py (made-up beats). Anything else is an unknown sender.
+//    stream with no pacer, "fake-..." tools\fake_phone.py (made-up beats), "bt-direct-..." the Direct link (a Bluetooth heart
+//    sensor read directly, proto\directlink and tools\ble_bridge.py). Anything else is an unknown sender.
 //  - createStrap: experimental. A Bluetooth chest strap through the standard Heart Rate service (0x180D), which carries RR intervals.
 import { RR_MIN, RR_MAX } from "./engine.js";
 import { PUBLIC } from "../../ui/publicmode.js";
@@ -15,7 +16,7 @@ const STATUS_URL = "api/live/status", STREAM_URL = "api/live/stream", BEATS_URL 
 const parse = text => { try { return JSON.parse(text); } catch { return null; } };
 const numOf = v => (typeof v === "number" ? v : typeof v === "string" && v.trim() !== "" ? Number(v) : NaN);
 
-/** "ek-breathe-mxc5cg00" -> "breathe"; also sim | replay | stream | fake | unknown; null for no session */
+/** "ek-breathe-mxc5cg00" -> "breathe"; also sim | replay | stream | fake | direct | unknown; null for no session */
 export function sessionKind(id) {
   const s = typeof id === "string" ? id : "";
   if (!s) return null;
@@ -24,6 +25,7 @@ export function sessionKind(id) {
   if (s.startsWith("ek-replay-")) return "replay";
   if (/^ek-(link|rhythm)-/.test(s)) return "stream";
   if (s.startsWith("fake-")) return "fake";
+  if (s.startsWith("bt-direct-")) return "direct";      // the Direct link: a Bluetooth heart sensor read directly, not the phone app
   return "unknown";
 }
 

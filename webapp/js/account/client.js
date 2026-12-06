@@ -1,6 +1,7 @@
 // ACCOUNTS, browser side: calls to the account functions (webapp/vercel/api), the 21-day pull through /api/band/get,
 // and saved items. The session is an HttpOnly cookie, so nothing secret is ever held in this file or in storage.
 // On the presenter's laptop there is no /api/me, so me() answers null and nothing else here is used.
+import * as trialStore from "../trials/store.js";
 
 const J = { "Content-Type": "application/json" };
 async function call(method, url, body) {
@@ -16,17 +17,20 @@ async function call(method, url, body) {
 let meOnce = null;
 /** Who is signed in: {signed_in, handle, band} or null when this copy of the app has no accounts (the laptop). */
 export function me({ fresh = false } = {}) {
-  if (!meOnce || fresh) meOnce = (async () => {
-    try {
-      const r = await fetch("api/me", { credentials: "same-origin", cache: "no-store" });
-      if (!r.ok || !/json/.test(r.headers.get("content-type") || "")) return null;
-      const j = await r.json();
-      return j && typeof j.signed_in === "boolean" ? j : null;
-    } catch { return null; }
-  })();
+  if (!meOnce || fresh) {
+    meOnce = (async () => {
+      try {
+        const r = await fetch("api/me", { credentials: "same-origin", cache: "no-store" });
+        if (!r.ok || !/json/.test(r.headers.get("content-type") || "")) return null;
+        const j = await r.json();
+        return j && typeof j.signed_in === "boolean" ? j : null;
+      } catch { return null; }
+    })();
+    meOnce.then(follow);
+  }
   return meOnce;
 }
-const changed = v => { meOnce = Promise.resolve(v); document.dispatchEvent(new CustomEvent("account:change", { detail: v })); return v; };
+const changed = v => { meOnce = Promise.resolve(v); follow(v); document.dispatchEvent(new CustomEvent("account:change", { detail: v })); return v; };
 
 export const signup = async (handle, password) => changed((await call("POST", "api/auth/signup", { handle, password })).json);
 export const signin = async (handle, password) => changed((await call("POST", "api/auth/signin", { handle, password })).json);
@@ -109,9 +113,106 @@ export function localSaved() {
 /** Forget the saved items in this browser (sign out on a shared computer). The account copy is untouched. */
 export function clearLocal() {
   for (const key of Object.values(LOCAL_KEYS)) { try { localStorage.removeItem(key); } catch { /* storage blocked */ } }
+  trialStore.reload();
 }
+/** Put the account's items in this browser. Trials and the breathing-check log are merged, so nothing kept here is lost. */
 export function restoreLocal(saved) {
   let n = 0;
-  for (const [name, key] of Object.entries(LOCAL_KEYS)) if (saved && saved[name] !== undefined) { try { localStorage.setItem(key, JSON.stringify(saved[name])); n++; } catch { /* storage refused */ } }
+  const merged = saved ? mergeSaved(localSaved(), saved) : null;
+  for (const [name, key] of Object.entries(LOCAL_KEYS)) if (merged && saved[name] !== undefined && merged[name] !== undefined) { try { localStorage.setItem(key, JSON.stringify(merged[name])); n++; } catch { /* storage refused */ } }
+  trialStore.reload();
   return n;
+}
+
+/* ---------- signed in: trials and the breathing-check log follow the account by themselves ----------
+   On sign-in (and on every page load while signed in) the account's copy is read, merged with this browser's and the
+   result is written to both. Trials merge per trial id, the newer edit wins, and a trial kept only here is never
+   dropped; breathing checks merge per session. A change here (a trial started, a night marked, a check finished) is
+   sent within a few seconds. Signed out, or on the laptop (no /api/me), nothing here runs and localStorage is all. */
+const LOG_KEEP = 200;
+const trialTime = t => Math.max(Number(t.u) || 0, Number(t.ended_ms) || 0, Number(t.abandoned_ms) || 0, Number(t.created_ms) || 0);
+export function mergeTrials(here, there) {
+  const ok = d => (d && Array.isArray(d.trials) ? d : null), a = ok(here), b = ok(there);
+  if (!a && !b) return undefined;
+  const byId = new Map();
+  for (const d of [a, b]) if (d) for (const t of d.trials) {
+    if (!t || typeof t.id !== "string") continue;
+    const had = byId.get(t.id);
+    if (!had || trialTime(t) > trialTime(had)) byId.set(t.id, t);     // a tie keeps this browser's copy
+  }
+  const trials = [...byId.values()].sort((x, y) => (Number(x.created_ms) || 0) - (Number(y.created_ms) || 0));
+  return { v: 1, t: Math.max(Number(a?.t) || 0, Number(b?.t) || 0), trials };
+}
+const logId = e => e.session || `${e.when}|${e.source}|${e.rate}`;
+export function mergeLog(here, there) {
+  const A = Array.isArray(here) ? here : null, B = Array.isArray(there) ? there : null;
+  if (!A && !B) return undefined;
+  const seen = new Set(), out = [];
+  for (const e of [...(A || []), ...(B || [])]) {
+    if (!e || typeof e !== "object" || !Number.isFinite(e.when)) continue;
+    const id = logId(e);
+    if (seen.has(id)) continue;
+    seen.add(id); out.push(e);
+  }
+  out.sort((x, y) => x.when - y.when);
+  return out.slice(-LOG_KEEP);
+}
+/** This browser's items and the account's, as one set: trials and the log merged, anything else this browser's if it has one. */
+export function mergeSaved(here, there) {
+  const H = here || {}, T = there || {}, out = {};
+  for (const name of Object.keys(LOCAL_KEYS)) {
+    const v = name === "trials" ? mergeTrials(H.trials, T.trials) : name === "breathe_log" ? mergeLog(H.breathe_log, T.breathe_log) : (H[name] !== undefined ? H[name] : T[name]);
+    if (v !== undefined) out[name] = v;
+  }
+  return out;
+}
+
+let who = null, lastSent = "", lastSeen = "", busy = null, again = false, poll = 0, soon = 0, hideHooked = false;
+function writeLocal(items) {
+  let changedTrials = false;
+  for (const [name, key] of Object.entries(LOCAL_KEYS)) {
+    if (items[name] === undefined) continue;
+    const text = JSON.stringify(items[name]);
+    try { if (localStorage.getItem(key) !== text) { localStorage.setItem(key, text); if (name === "trials") changedTrials = true; } } catch { /* storage refused */ }
+  }
+  if (changedTrials) trialStore.reload();
+  return changedTrials;
+}
+/** Read the account, merge, write both sides. One at a time; a change during a run triggers one more run. */
+async function syncNow() {
+  if (!who || !who.signed_in) return;
+  if (busy) { again = true; return busy; }
+  busy = (async () => {
+    try {
+      const there = await getSaved();
+      const merged = mergeSaved(localSaved(), there);
+      const trialsMoved = writeLocal(merged);
+      lastSeen = JSON.stringify(localSaved());
+      const text = JSON.stringify(merged);
+      if (text !== lastSent && Object.keys(merged).length) { await putSaved(merged); lastSent = text; }
+      // a screen that shows trials was drawn before the account's trials arrived: draw it again
+      if (trialsMoved && /^#\/(trials|now)?(\?|$)/.test(location.hash || "#/")) window.dispatchEvent(new HashChangeEvent("hashchange"));
+      document.dispatchEvent(new CustomEvent("account:saved", { detail: { ok: true } }));
+    } catch (e) {
+      document.dispatchEvent(new CustomEvent("account:saved", { detail: { ok: false, status: e.status || 0 } }));
+    }
+  })();
+  try { await busy; } finally { busy = null; if (again) { again = false; syncNow(); } }
+}
+const later = (ms = 1500) => { clearTimeout(soon); soon = setTimeout(syncNow, ms); };
+/** Called with every answer about who is signed in. */
+function follow(v) {
+  const was = !!(who && who.signed_in);
+  who = v || null;
+  if (who && who.signed_in) {
+    trialStore.setRemote({ save: () => later() });                   // a trial saved here goes to the account shortly after
+    if (!poll) {
+      poll = setInterval(() => { const now = JSON.stringify(localSaved()); if (now !== lastSeen) later(200); }, 5000);   // the breathing-check log and the rest
+    }
+    if (!hideHooked) { hideHooked = true; addEventListener("pagehide", () => { if (who && who.signed_in && JSON.stringify(localSaved()) !== lastSeen) syncNow(); }); }
+    if (!was) { lastSent = ""; syncNow(); }
+  } else {
+    trialStore.setRemote(null);
+    clearInterval(poll); poll = 0; clearTimeout(soon); lastSent = ""; lastSeen = "";
+  }
 }

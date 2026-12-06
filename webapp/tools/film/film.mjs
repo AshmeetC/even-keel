@@ -83,6 +83,7 @@ async function act(page, a) {
         break;
       }
       case "key": await page.keyboard.press(a.key); break;
+      case "type": await page.locator(a.sel).first().pressSequentially(a.text, { delay: a.delay || 70, timeout: 5000 }); break;
       case "jsclick": await page.evaluate(sel => { const e = document.querySelector(sel); if (!e) throw new Error("no " + sel); e.click(); }, a.sel); break;
       case "scroll": await page.evaluate(([y, smooth]) => window.scrollBy({ top: y, behavior: smooth ? "smooth" : "instant" }), [a.y, a.smooth !== false]); break;
       case "scrollTo": await page.evaluate(([sel, off, smooth]) => { const e = document.querySelector(sel); if (e) window.scrollTo({ top: e.getBoundingClientRect().top + scrollY - (off || 0), behavior: smooth ? "smooth" : "instant" }); }, [a.sel, a.offset || 0, a.smooth !== false]); break;
@@ -99,6 +100,8 @@ async function capture(browser, shot) {
   fs.rmSync(dir, { recursive: true, force: true });
   fs.mkdirSync(dir, { recursive: true });
   const ctx = await browser.newContext({ viewport: { width: VW, height: VH }, deviceScaleFactor: SCALE, reducedMotion: "no-preference" });
+  // "routes": answer a request in this shot's browser only (e.g. api/me signed out, as on the public site)
+  for (const r of shot.routes || []) await ctx.route(r.url, route => route.fulfill({ status: r.status || 200, contentType: "application/json", body: JSON.stringify(r.json) }));
   const page = await ctx.newPage();
   const errors = [];
   page.on("pageerror", e => errors.push(e.message));
@@ -227,7 +230,7 @@ const wavRaw = path.join(WORK, "sound_raw.wav");
 synth({ duration: total, hits, bed: board.sound || {}, out: wavRaw, cuts: placed.map(p => p.start) });
 const wav = path.join(WORK, "sound.wav");
 // EQ before loudness: cut the sub rumble laptop speakers cannot play (it only ate headroom), lift the clicks a little
-const EQ = "highpass=f=40:poles=2,equalizer=f=60:t=q:w=1.2:g=-3,equalizer=f=2600:t=q:w=1:g=3";
+const EQ = "highpass=f=80:poles=2,equalizer=f=110:t=q:w=1:g=-3,equalizer=f=2600:t=q:w=1:g=3";
 let ln = null;
 {
   const r = stderrOf(["-hide_banner", "-i", wavRaw, "-af", `${EQ},loudnorm=I=-16:TP=-2:LRA=11:print_format=json`, "-f", "null", "-"]);

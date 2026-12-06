@@ -150,7 +150,7 @@ function lastNight(ctx, rows, night, files, openProof, off) {
   const win = h("figure", { class: "ni-win reveal" },
     h("figcaption", { class: "ni-win__cap" },
       h("b", {}, "The same stretch of every night"),
-      h("span", {}, has(W0) ? `Across: hours after falling asleep. Yellow: ${fmt.num(W0, 1)} to ${fmt.num(W1, 1)} hours after falling asleep, the fixed window, with its median heart rate. Paper: the whole sleep session.` : "")),
+      h("span", {}, has(W0) ? `Across: hours after falling asleep. Yellow: ${fmt.num(W0, 1)} to ${fmt.num(W1, 1)} hours after falling asleep, the fixed window, with its median heart rate. Paper: the whole sleep session.` : `Paper: the whole sleep session, in hours after falling asleep. No fixed-window heart rate here${nn.matched_reason ? `: ${nn.matched_reason}` : ""}.`)),
     field, h("div", { class: "ni-win__axis micro", "aria-hidden": "true" }, ticks));
   off.push(reveal(win, { threshold: 0.15 }));
 
@@ -529,7 +529,8 @@ function yourTest(ctx, rows, off) {
     h("div", { class: "ni-head" },
       h("h2", {}, "Run your own test"),
       h("p", { class: "section__lede" }, "Pick one habit and one outcome. The app writes the rule down before any result exists, then reads every new night against it.",
-        " ", q.experiment !== "example" && h("a", { class: "ni-link", href: `#${ctx.path}?section=test&experiment=example`, onclick: e => { e.preventDefault(); go("example"); } }, "See a finished example"))),
+        " ", q.experiment !== "example" && h("a", { class: "ni-link", href: `#${ctx.path}?section=test&experiment=example`, onclick: e => { e.preventDefault(); go("example"); } }, "See a finished example"),
+        " ", h("a", { class: "ni-link", href: "#/trials" }, "For a fairer test, let a coin pick the nights in Trials"), " ", h("a", { class: "ni-link", href: "#/schedule" }, "Find a sleep window to test"))),
     box);
   return { el };
 }

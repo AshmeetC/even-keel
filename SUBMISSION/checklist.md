@@ -1,100 +1,95 @@
-# What the team does by hand
+# What only the owner can do, in order
 
-Commands run from `C:\Users\DarkerCyan\sensorbio` unless stated. Detail for each step is further down.
+Commands run from `C:\Users\DarkerCyan\sensorbio` unless stated. Devpost closes at **4:00 PM**; the pitch is at
+**6:00 PM**.
 
-## The five things only the team can do, in order
+## Before 4:00 PM
 
-1. **Now, before 1 PM: sync the band.** The wearer opens the official Sensor Bio app with the band nearby and lets it
-   sync: data stays on the band until that app uploads it. Do it **before** the band is paired with the Even Keel
-   phone app at 1 PM; a band synced to two phones leaves partial data on each.
-2. **Before 1 PM: decide.** (a) Does a team member have a true personal story to open with? If yes, it replaces the
-   pitch's first sentence (at most 15 words, told as it happened). Never invent one. (b) Do the wearer's real nights go
-   on the projector? That one answer also covers the paper receipt, the 5:30 loop and slide 1 of the backup deck,
-   which all show those nights. If not, use "If the wearer does not agree" in `pitch.md`. Also decide who speaks, who
-   wears the band and holds the phone, and who drives the laptop (the wearer should not also speak).
-3. **By 4 PM: make the repository visible to the judges and paste `SUBMISSION\devpost.md` into Devpost, team number
-   18.** Can run alongside step 4. Press Submit before 4:00.
-4. **1 PM: the Mac build,** following `app\ios\SPEC\MAC_DAY.md` and its cut lines. By 3 PM choose the pitch version.
-5. **4:00 to 5:30: the rehearsal.** Three full runs 4:00 to 5:15, then the ten-minute check (`webapp\REHEARSAL.md`)
-   from 5:15, then the projector is set at 5:30.
+1. **Set the public site's secrets** (PowerShell 7). First create a Vercel Blob store with **Private** access and
+   connect it to project even-keel (production), if that is not done yet. Then:
+   ```
+   pwsh -File webapp/vercel/set_env.ps1
+   ```
+   It sets `SENSORBIO_API_KEY`, `EK_SESSION_SECRET`, `EK_DATA_KEY` and `EK_CLAIM_SECRET`, prints names only, and saves
+   the claim secret to `C:/Users/DarkerCyan/.evenkeel_keys/claim_secret.txt`. Never change `EK_DATA_KEY` once accounts
+   exist. Do not set `SENSORBIO_SDK_KEY`.
+2. **Tell the orchestrator to redeploy** the public site. At 14:30 it already answered `/api/me`, so the account
+   functions are up, but new secrets only take effect after a redeploy (the build is `webapp/tools/build_public.py --accounts` plus
+   the files in `webapp/vercel/`; see `webapp/ACCOUNTS_REPORT.md`, "The orchestrator must deploy and wire").
+3. **One real pass on the public site** (accounts were tested only against a stand-in API until now):
+   - Make a claim code for your own band id:
+     ```
+     python webapp/tools/claim_codes.py --secret-file C:/Users/DarkerCyan/.evenkeel_keys/claim_secret.txt <your band user id>
+     ```
+   - Open https://even-keel-nine.vercel.app/#/account, sign up with a throwaway handle, link the band with the code,
+     press Sync, and open your nights. Check they match the laptop's Nights.
+   - Optional: https://even-keel-nine.vercel.app/#/connect with your own key; pick your id; compare Nights.
+   - Delete the throwaway account (press twice) and check the handle can no longer sign in.
+   - If any step fails, tell the orchestrator. Then remove the account sentence from the pitch close (Tab 9) and say
+     it on Tab 8 instead.
+4. **The film.** Upload `SUBMISSION/media/evenkeel_demo.mp4` to YouTube (Unlisted or Public), and paste the link into
+   `SUBMISSION/devpost.md` at `[PASTE YOUTUBE LINK HERE ...]`. The film was rendered at 14:11 and shows the More page
+   as "More from your band". If the app changed after that, the orchestrator can re-render with
+   `cd webapp/tools/film && npm run film` (about 3 minutes) before you upload.
+5. **Devpost.** Make the repository visible to the judges (https://github.com/AshmeetC/even-keel). Then paste
+   `SUBMISSION/devpost.md` from "Inspiration" down into the description, and fill the fields from its last block:
+   name Even Keel, team number **18**, tagline, Try it out links, video link, and the images from
+   `SUBMISSION/gallery/` in the listed order with their captions (thumbnail `cover.png`; leave `07_bench.png` out).
+   If the phone app streamed live beats before 4 PM, you may change the one sentence "Its first build on a Mac is on
+   demo day" to what was seen. Press **Submit** before 4:00, reopen the page and check every link.
 
-## Step 3 in detail: the submission (before 4:00 PM)
+## After 4:00 PM
 
-### Repository, ready to be made visible
+6. **Sync the band.** The wearer opens the official Sensor Bio app with the band nearby and lets it upload. Do it
+   before the band streams to the Even Keel phone app.
+7. **The Mac phone-app build**, following `app/ios/SPEC/MAC_DAY.md` and its cut lines. By 5:00 decide: the main pitch
+   if Link held LIVE for 5 minutes, otherwise "Version for when the phone link is not working" in `pitch.md`.
+8. **Start the demo and run the ten-minute check:**
+   ```
+   powershell -ExecutionPolicy Bypass -File webapp\run_demo.ps1 -Rehearse
+   ```
+   then `webapp/REHEARSAL.md` sections 1 to 7 (section 7 restarts without `-Rehearse`). Rehearse the full pitch at
+   least twice in F11, once with the no-phone version.
+9. **Print the judge handout.** Open
+   `http://127.0.0.1:8770/proto/handout/?u=https://even-keel-nine.vercel.app/%23/judge`, print it, and scan its QR
+   code with a phone once: it must open `#/judge` and show 21 of 21 checked, then VOID when a digit changes.
+10. **Listen once** to the film (`SUBMISSION/media/evenkeel_demo.mp4`) and the short
+    (`SUBMISSION/media/short/evenkeel_short_vertical.mp4`, `evenkeel_open_16x9.mp4`) on real speakers. Nobody has
+    heard them on speakers yet.
+11. Have `SUBMISSION/qa.md` on paper. Question 30 has a blank for what the phone app actually did today.
+12. After the pitch: Ctrl+C stops the server (while it runs, anyone on the hotspot can read the app).
 
-- [ ] **The SDK vendor's documents are still in git.** `.gitignore` now lists `app/ios/SPEC/sdk/`, but the folder was
-      committed earlier and pushed, so it is in the history of `origin/main`. Stop tracking it:
-      `git rm -r --cached app/ios/SPEC/sdk` (the files stay on disk; `app/ios/SPEC/FETCH_SDK_DOCS.md` fetches them again).
-- [ ] Clean the history **before** anything is made public. The simplest route, no force-push: commit, then
-      `git checkout --orphan submission`, `git commit -m "Even Keel, Team 18"`, create a **new empty** GitHub
-      repository, run `git push <new repository URL> submission:main`, and make only that new one public. Making the
-      current repository public as it stands would publish the vendor's documents in its history.
-- [ ] Check what would be published: `git ls-files | findstr /i /l ".env .csv .pem key"` should show only
-      `.env.example`, synthetic samples (`exportlab_sample.csv` and `*.csv.txt` copies, user id `synthetic-sample`),
-      `KeychainStore.swift` and the three `cards_public_key.json` files. `.env` and `webapp/data/state.json` must not
-      appear.
-- [ ] Commit the new and changed files: `README.md`, `ARCHITECTURE.md`, `requirements.txt`, `.gitignore`,
-      `docs/SENSORBIO_NOTES.md`, `SUBMISSION/`, `app/ios/SPEC/FETCH_SDK_DOCS.md`. Other uncommitted edits under
-      `webapp/` (including the new `webapp/proto/print/`, `deck/` and `attract/`): commit them only if their owner
-      says they are done.
-- [ ] Know this limit before a judge finds it: a fresh clone does not run the app, because `webapp/data/state.json`
-      (the wearer's data) is git-ignored and the app shows "The data did not load" without it. The README says so.
-      The live demo on the laptop is the working demo.
-- [ ] Make it visible: GitHub, the repository, Settings, General, Danger Zone, Change visibility, Public. Or, if the
-      rules allow a private repository, add the judges' accounts under Settings, Collaborators. Then open the link in
-      a private browser window to check.
+## Stage failures: notice, one action, fallback
 
-### Devpost fields
+Ordered by likelihood times damage. Never debug on stage. Never call REPLAY or SIMULATED beats live. Tab numbers are
+the ones in `pitch.md` (Tab 2 Breathe, Tab 6 Ask, Tab 7 Lab failed, Tab 8 signed cards, Tab 9 the public account page).
 
-- [ ] Project name: **Even Keel**. Tagline: **The health app that shows its receipts.** Team number: **18**.
-- [ ] Description: paste `SUBMISSION/devpost.md` from "What it is" down. If the phone app streamed live beats before
-      4 PM, you may change the one sentence "It is being built and run for the first time on demo day" to what was
-      actually seen. Change only that sentence.
-- [ ] "Built with" tags: as listed in `devpost.md`. Repository link: the public one (`git remote get-url origin`, or
-      the new one).
-- [ ] Images (optional), from `webapp\shots\` (git-ignored, so upload by hand): `sub_failed.png`, `sub_cards.png`,
-      `sub_bench.png`, `sub_breathe_sim.png` (labelled SIMULATED), and `sub_night.png` only if the wearer agreed.
-- [ ] Press Submit before 4:00 PM, then reopen the page and check the link works.
+| Failure | Notice (under 5 s) | One action | Fallback page or sentence |
+|---|---|---|---|
+| Phone app not streaming | Tab 2's chip is not BAND, LIVE, or the button still reads Start 5 s after the phone's pacer | RECORDING, 10x, Start on Tab 2 | `http://127.0.0.1:8770/#/breathe?source=replay&rate=6&speed=10` "The phone link dropped, so here is a real recording from this band, replayed ten times faster through the same check." |
+| Phone cannot reach the laptop | Safari fails `http://172.20.10.x:8770/api/health`; Link shows RETRYING or BLOCKED; red PUBLIC warning | Pre-stage: hotspot network Private, iOS Local Network on, restart `run_demo.ps1`. On stage: the replay | as above |
+| Live check says no | Tab 2 stamps NOT PICKED UP or NOT ENOUGH SIGNAL | Keep it on screen and read it | "[N] of six. Not picked up, and it is allowed to say no." |
+| Beats stop mid-session | SIGNAL PAUSED on Tab 2 | Stay put | "The beats stopped arriving, and the screen says so instead of filling them in." |
+| Ask does not print | Nothing by 1:52 on Tab 6 | `Ctrl+L`, `http://127.0.0.1:8770/#/ask?cached=1&q=Do%20I%20have%20sleep%20apnea%3F`, Enter | It prints PRINTED EARLIER: do not call it live |
+| Public account page will not draw | Tab 9 blank or an error (no mobile data, or not redeployed) | `Ctrl+8` and stay there | Say the close over the void receipt |
+| Server not running | Connection refused, "This screen didn't open", "The data did not load" | `Alt+Tab` to the backup deck window, F11 | `webapp\proto\deck\index.html` (keys 1 to 7; never say "right now") |
+| Token wrong | Phone Link shows REFUSED; Tab 2 stays "Waiting for the phone" | On stage: the replay. Pre-stage: type the banner's new token first | `#/breathe?source=replay&rate=6&speed=10`; at 1:58 `#/breathe?source=sim&rate=6&speed=10&follow=1`, "These beats are made up, and the screen says SIMULATED." |
+| Stale tab | Tab 2 shows an old Stalled chip; Tab 7 scrolled; Tab 1 shows the sync bar | `Ctrl+L`, paste the exact address, Enter (never F5; never reload Tab 2 after BEGIN) | the addresses in `pitch.md` |
+| Signature cannot be checked | Tab 8 says the browser cannot verify | Move on | "This browser cannot check the signature, so it refuses to show a tick." |
+| Wrong projector resolution | Tab strip visible, 0.58 or VOID below the fold | F11; if still clipped, `Ctrl+-` once | the backup deck scales to any screen |
+| Browser zoomed | Headlines wrap, receipts clip | `Ctrl+0` | stay on the same tab |
+| Laptop asleep | Projector black or lock screen | Tap Shift, unlock, `Ctrl+2` to check BAND, LIVE | else the replay |
+| No internet | Sync band prints a red line | Never press Sync on stage; the laptop app runs offline | "Everything runs locally from our last sync." Tab 9 falls back to Tab 8 |
+| A judge asks whether a More feature is tested | Q&A | Open its page from `#/bench` and read its receipt: what it is built on, and any SIMULATED or REPLAY tag | "Each one says what it is built on. The sealed results are the ones in the Lab." |
 
-## Step 4 in detail: the phone app (Mac build)
+## Sixty seconds before walking on
 
-- [ ] Keep `MAC_DAY.md`'s cut lines: 1:50 switch to Path B if XcodeGen will not build; 2:15 no beats on the phone
-      means no live link; 3:00 Link LIVE on the hotspot for 5 minutes or the phone-only demo; 4:00 stop adding; 5:00
-      no rebuilds unless broken.
-- [ ] **By 3:00 PM choose the pitch version:** the main script if Link held LIVE for 5 minutes, otherwise "Complete
-      version for when the phone link is not working" in `pitch.md`. `webapp/REHEARSAL.md` section 8 holds a third,
-      shorter arc (Rhythm in, Bench out). Tell the presenter which one and rehearse only that.
-- [ ] On stage the phone app's "Simulated beats" setting is **off**. Simulated beats are never called live.
-
-## Step 5 in detail: rehearsal, props and the projector
-
-- [ ] **4:00 to 5:15:** the full pitch three times with the timings in `pitch.md`, including the wearer pressing BEGIN
-      one minute before the pitch clock. Once with the no-phone version. Rehearse the receipt moment (tap a digit, VOID,
-      Restore the digit), holding up the paper receipt, and switching to the backup deck once.
-- [ ] **5:15, the band charges** (MAC_DAY); back on the wrist 10 minutes before the pitch.
-- [ ] **5:15, the ten-minute check:** `powershell -ExecutionPolicy Bypass -File webapp\run_demo.ps1 -Rehearse`, then
-      `webapp/REHEARSAL.md` sections 1 to 7. Section 3 is the one laptop **SYNC BAND** of the evening (never on stage):
-      then open `http://127.0.0.1:8770/#/` and note the night card's date, hours asleep and stamp; the pitch's first
-      line reads those words. Without a sync the header reads "Newest reading Fri Dec 4", the card "7 NIGHTS AGO"
-      (Sun Nov 29, 4 h 06 min).
-- [ ] **The paper receipt** (only if the wearer agreed). After that sync, open
-      `http://127.0.0.1:8770/proto/print/` and reload it so it reads the new data. It prints the wearer's last two
-      weeks as a till receipt: nights against a 7 h line, the hours short over the last 7 days, the rhythm readings
-      held back and the things the app refused to say. Press PRINT; in Chrome's print dialog: Margins None, Scale
-      Default, Headers and footers off. Letter paper (default) prints one 80 mm strip down the page, shrunk to fit:
-      cut along the dashed lines. A receipt printer: `?paper=roll` (add `&width=58` for a 58 mm roll). No printer
-      there: Save as PDF and print it elsewhere. If a later sync brings a newer night, reprint or leave it out.
-- [ ] **The backup deck:** `C:\Users\DarkerCyan\sensorbio\webapp\proto\deck\index.html`, the pitch beat for beat in
-      7 slides of still pictures; it opens from disk with no server and no network. Its words are in
-      `speaker-notes.md` beside it. Before walking on, open it in its **own window** (Ctrl+N, then drag the file in;
-      double-clicking it may add an eighth tab to the pitch window and shift the tab numbers), then minimise it.
-      Switch to it only if the app fails on stage (see `pitch.md`, "If the app fails on stage"). Optional: Ctrl+P, Save
-      as PDF (7 pages) onto a USB stick, in case the laptop itself fails.
-- [ ] **5:30, the projector:** the server running **without** `-Rehearse` (REHEARSAL section 7), the seven pitch tabs
-      open in order (top of `pitch.md`), then an eighth tab, `http://127.0.0.1:8770/proto/attract/`: a silent loop of
-      six posters drawn from the app's data (the wearer's heart-rate map first). F11 with it in front. Do not press
-      plain keys or click on it: that turns the tab into the app (`Ctrl+number` and F11 are safe). If the wearer did
-      not agree, skip the loop: projector on Tab 1 or off until the pitch. Do Not Disturb on laptop and phone.
-- [ ] **At -1:00:** `Ctrl+2`, check Tab 2 has joined the phone's session (button reads Stop), `Ctrl+1`. The pitch starts.
-- [ ] Have `SUBMISSION/qa.md` on paper. Question 13 has a blank to fill in with what the phone app actually did today.
-- [ ] After the pitch: Ctrl+C stops the server (while it runs, anyone on that wifi can read the app).
+1. AC power in, Windows sleep off, Do Not Disturb on laptop and phone, official Sensor Bio app force-quit.
+2. Laptop on the phone's hotspot, network Private, `run_demo.ps1` running without `-Rehearse`, no red PUBLIC warning.
+3. Phone Link LIVE with the new token; Simulated beats off.
+4. Band snug, two fingers above the wrist bone, worn 10 minutes; wearer's arm still on the table.
+5. Tabs 1 to 9 freshly typed in order (`pitch.md`), Clear the log on Tab 2, F11 with Tab 1 in front. Deck and loop
+   minimised in their own windows.
+6. Read Tab 1's night and Today band once, so the opening words match.
+7. At -1:10 the wearer taps BREATHE > BEGIN; `Ctrl+2` to see BAND, LIVE and Stop; then `Ctrl+1`.
+8. Judge handouts on the table.

@@ -10,7 +10,7 @@ export const GRADES = {
   "breath-learned":      { grade: "held",    why: "Its overall error on the final test was no larger than on validation. It runs only in our research code, so this app does not use it." },
   "arousal":             { grade: "weak",    why: "On the final test its range reached down to a coin flip, so the app only points to candidate heart-rate steps and never calls them stress." },
   "rhythm":              { grade: "weak",    why: "It flagged most irregular-rhythm bursts on validation and fewer on the final test, with a wide interval. On steady rhythms its mistaken flags ran above the budget it was set to. It has never been shown a real episode on the band." },
-  "baseline":            { grade: "held",    pending: true, why: "Validated only: the final test is pending. The sleep-score part held up on sealed validation. For heart measures it adds nothing to your own average." },
+  "baseline":            { grade: "held",    why: "Tested once on nights that had not happened when it was frozen, on only a handful of people with one night each. Given the hours slept, the sleep-score part held up again. For heart measures it adds nothing to your own average." },
   "bursts":              { grade: "none",    why: "A fixed rule for cutting the data stream into readings. Nothing to test." },
   "neg-heart-whatif":    { grade: "stopped", why: "Nothing beat a person's own average, so the app does not forecast heart measures." },
   "neg-night-breathing": { grade: "stopped", why: "Stopped by its own rule, written down before the results existed. The app has no such screen." },

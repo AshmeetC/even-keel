@@ -1,142 +1,214 @@
-# Even Keel: the twenty hardest questions
+# Even Keel: the hardest questions
 
-Two sentences each, true as written. **Rests on** gives the number and where it is written down. Final-test numbers
-lead; validation numbers are the selection split, where 6 to 14 candidates were compared. Never say "detects",
-"diagnoses", "anonymous", "audited" or "validated on the band".
+Each spoken answer is at most 45 words and concedes what is true first. **Rests on** gives the number and where it
+is written down. Final-test numbers lead; validation numbers are the selection split. Never say "detects",
+"diagnoses", "treats", "proves", "optimal", "anonymous", "audited" or "validated on the band".
 
 ---
 
-**1. Has any of this been shown to work on the Sensor Bio band itself?**
-No positive case has been recorded on the band: the paced breathing, the reference breathing rates and the AF
-episodes all come from public recordings, and every receipt says so. What band wearers did set is the irregular-rhythm
-threshold (one flagged reading in 2,000), from people the model had never seen.
-*Rests on:* 6 band wearers on validation and 4 on the final test set the threshold, and there are 0 band AF cases
-(`features/RESULTS.md`, Irregular rhythm).
+## The product
 
-**2. Your irregular-rhythm number fell from 0.815 to 0.619. Why lead with the worse one?**
-The final test is a one-time run on people the method had never seen, so it is the number to expect. Its interval
-reaches down to about a third, and fewer than 5 band wearers set its threshold. We do not know which of those
-explains the drop, and that is why we show both.
-*Rests on:* final 0.619 [0.319, 0.903] on 62 subjects and validation 0.815 [0.701, 0.921] on 57 (`features/RESULTS.md`).
+**1. What is the health outcome?**
+We have not run an outcome study, so we claim none. What changes is behaviour: a wearer tests one sleep or breathing
+habit at a time on their own nights, keeps what moved their band's readings, and drops what did not.
+*Rests on:* the trial rules on `#/trials` (`webapp/js/trials/engine.js`, `RULES`); no real 14-night trial has
+finished yet (`webapp/TRIALS_REPORT.md`).
 
-**3. If the Rhythm screen is quiet, am I fine?**
-No. A low score is never reassurance, and the screen says it is not an all-clear. The screen flags
-candidate episodes worth a second look, and one reading on its own is never an alert.
-*Rests on:* it flagged 0.619 [0.319, 0.903] of AF-like bursts on the final test, so it misses some, and it has never
-seen a real band AF case (`features/RESULTS.md`).
+**2. Is this medical advice?**
+No. It is a wellness tool for everyday habits. It never diagnoses or treats, and Ask refuses medication questions. At
+most it flags a candidate episode worth a second look, and for a health worry it points to a clinician.
+*Rests on:* `README.md`, Data rules; the Ask refusal on "What should I take to sleep better?"
+(`webapp/LASTPUSH_REPORTS.md`).
 
-**4. You signed the cards with your own key. What does that prove?**
-It shows each card is exactly what our key signed from our research record, our receipt that nothing changed since.
-It does not prove that a result is right, and with no trusted clock it does not date anything. The same team ran the research and holds the key, so it is not an outside audit, and the
-key is an unencrypted file on this laptop.
-*Rests on:* 21 cards, key `00435a6f8c8f74bb`, checked in this browser (`webapp/data/SCHEMA.md`, section 3).
+## Trials
 
-**5. Couldn't someone pass the pacer check without trying?**
-Yes. It also accepts about a quarter of people whose heart rhythm naturally swings near six a minute, so FOLLOWING
-means the rhythm swung at the pacer's rate, not that the person tried. We do not claim it tells pacing from that
-natural rhythm.
-*Rests on:* slow-rhythm flag fraction 0.263 [0.120, 0.423] for people with a natural 0.1 Hz rhythm on the final test (`features/RESULTS.md`).
+**3. One person and 14 nights is tiny. What can that show?**
+Only large changes, and only for you. On simulated trials it catches a change of 2.47 of your own night-to-night
+spreads 4 times in 5; smaller ones usually come back NO CLEAR CHANGE. It never says the habit works for anyone else.
+*Rests on:* 16,000 no-effect simulated trials plus 1,500 per effect size, everyday case (`webapp/TRIALS_REPORT.md`, Calibration;
+`webapp/data/trials_calibration.json`, labelled SIMULATION).
 
-**6. The research rule is 3 windows of 6. Why does your screen ask for 4?**
-The screen makes a stricter call than the research protocol and prints both numbers under the windows. Only single
-30-second windows were scored on people the method had never seen, so the session rule itself is untested.
-*Rests on:* window pass line 0.187, 3 of 6 in the protocol, 4 of 6 on the screen (`features/RESULTS.md`, `webapp/data/SCHEMA.md` 2.2).
+**4. People will not follow the coin.**
+Many will not, and we cannot force them. Each evening has an "I did not follow it" switch. Those nights are dropped
+and listed on the receipt. Below 5 usable nights in either arm it says NOT ENOUGH NIGHTS instead of guessing.
+*Rests on:* `analyse()` and the 5-night rule (`webapp/TRIALS_REPORT.md`). The simulation assumed 5% not followed and
+10% missing; about 13% of trials ended NOT ENOUGH NIGHTS.
 
-**7. Is the arousal score a stress detector?**
-No. On the final test it barely separated stress from rest, on data from a different wrist device. The app only says
-it can flag candidate moments when your heart rate stepped up while you were still.
-*Rests on:* AUROC 0.573 [0.482, 0.665] on 18 subjects, down from 0.694 on validation (`features/RESULTS.md`).
+**5. Why not just compare a week before and a week after?**
+Because weeks drift: work, travel, a cold, the season. A calmer second week would look like a win. Mixing ON and OFF
+nights by a coin, in blocks of four, spreads that drift over both arms, and the hashed order stops anyone choosing
+good nights.
+*Rests on:* blocks of 4 (2 ON, 2 OFF), SHA-256 over the order at START, checked on every receipt
+(`webapp/TRIALS_REPORT.md`).
 
-**8. Why stop the night breathing-events screen instead of tuning it until it worked?**
-The go/no-go rule was written before any result existed, and tuning after seeing the result is exactly what the rule
-prevents. Stopped by rule is not the same as shown never to work, so with more labelled nights it can be tried
-again under a new rule written first.
-*Rests on:* 0.58 [0.35, 0.81] against a required 0.65, 21 people with a high breathing-events index and 9 with a low
-one (30 people, one value each) (`features/RESULTS.md`; signed card `night-breathing-events-screen`).
+**6. The band's measures are noisy. Won't you get false wins?**
+Noise is real, and it mostly pushes results toward NO CLEAR CHANGE. On simulated trials where the habit did nothing,
+it stamped MOVED IT 1.4% of the time. We use a fixed window each night because the band's own resting heart rate
+shifts with night length.
+*Rests on:* 1.4% over 16,000 no-effect simulated trials, 3.5% in the hardest case (ON nights dropped on bad days)
+(`webapp/data/trials_calibration.json`; `webapp/TRIALS_REPORT.md`);
+short nights p 0.0005 against matched window p 0.3943 (`features/RESULTS.md`).
+
+**7. Couldn't you just keep looking until it says MOVED IT?**
+That is the classic trap, so the engine computes nothing until the last night. The rules and the coin order are fixed
+before START, and the p value comes from all 432 orders the coin could have made.
+*Rests on:* "no peeking: effect stays null" and the exact block permutation (`webapp/TRIALS_REPORT.md`).
+
+## Twin and sleep window
+
+**8. The twin's curves come from studies of other people. Why show them to me?**
+They are other people, on other devices, and association, not cause. Every tile says so. They are a starting point
+for what to test; only your own trial says whether a change moved your nights.
+*Rests on:* the stamp FROM STUDIES OF OTHER PEOPLE. ASSOCIATION, NOT CAUSE. NOT A PREDICTION FOR YOU
+(`webapp/TWIN_REPORT.md`; `longview.json`).
 
 **9. Does the personal baseline predict anything?**
-No. Its skill over a plain own average comes almost entirely from sleep score, which is mostly the band's own formula
-applied to hours asleep. For resting heart rate it adds nothing, and its final test is still pending. The app uses it
-only to show your usual range.
-*Rests on:* validation skill 0.235 [0.188, 0.275], resting-HR skill 0.000, 8 people and 68 nights, final pending
+Not for your heart. Its skill over your own plain average is almost all sleep score, and only once told the hours you
+slept. For resting heart rate and HRV it adds nothing. Its one-time final test (6 people, one new night each) agreed
+with validation.
+*Rests on:* final 0.247 [0.226, 0.271], 6 people, one new night each; validation 0.235 [0.188, 0.275], 8 people, 68
+nights; resting HR and HRV 0.000 on both (`features/RESULTS.md`; `appdata/twin_final.json`).
+
+**10. Six people with one night each. Why call that a final test?**
+Because it was frozen first and run once on nights that did not exist yet. But it is small, and the interval is
+likely too narrow. That is why the personal twin stays locked until about 60 nights.
+*Rests on:* frozen 5 Dec, pulled 13:24 on 6 Dec, evaluations 125 and 126 (`appdata/twin_final_REPORT.md`). 60 nights
+is the team's plan, not a measured figure (`webapp/TWIN_REPORT.md`).
+
+**11. Your sleep window. Is that the best schedule for me?**
+No, and we never say best. It is a proposal from your own timing by rules printed on screen, stamped HYPOTHESIS. The
+button turns it into a 14-night trial, so your band decides.
+*Rests on:* `webapp/SCHEDULE_REPORT.md` (rules in `js/schedule/calc.js`, `RULES`).
+
+## Accounts and Connect
+
+**12. What do you store about me?**
+A handle, a password hash, which band you linked, and the items you choose to save. No email and no name. Every file
+is sealed with AES-256-GCM in a private store, and Delete means the handle cannot sign in again.
+*Rests on:* `webapp/ACCOUNTS_REPORT.md` (store, `/api/me`, Delete).
+
+**13. Who can read a band?**
+Only the account that linked it. Linking needs a claim code we hand the wearer in person, or your own Sensor Bio key.
+The server reads with your session's own id. We tried passing another user's id many ways; every read stayed yours.
+*Rests on:* 86 checks against a stand-in API with fake keys (`features/tests/test_accounts.mjs`;
+`webapp/ACCOUNTS_REPORT.md`, attack table). One real pass on the public site is on the checklist.
+
+**14. Why is the phone-app door switched off?**
+Because it was a hole. Sensor Bio's SDK token is not bound to one user, so giving one to every signed-in account would
+let any visitor sign in as anyone in our organisation. We removed the code until a token can be bound.
+*Rests on:* `webapp/ACCOUNTS_REPORT.md`, "What is switched off"; `app/ios/SPEC/ACCOUNTS.md`.
+
+**15. If I type my key into Connect, where does it go?**
+Only to Sensor Bio, in the Authorization header, from your own browser. We run no server in that path and keep
+nothing. Your nights sit in this tab until you close it or press DISCONNECT.
+*Rests on:* `webapp/CONNECT_REPORT.md` (key audit; sessionStorage only). Checked with a mock API and a dummy key, not
+yet with a real visitor's key.
+
+## Ask the receipts
+
+**16. The checker verifies figures. The model can still be wrong in words.**
+Yes. It can attach a true figure to the wrong measure, or word a limit badly. Code withholds any line with an
+untraced figure or a claim the app never makes, and every line links to its card. It is a floor.
+*Rests on:* the known limit in `webapp/ASK_REPORT.md`: the check shows a figure is in the cited source, not that it is
+attached to the right measure there; 21 of 21 verifier tests (`features/tests/test_ask_verifier.py`).
+
+## The evidence
+
+**17. Has any of this been shown to work on the Sensor Bio band itself?**
+Not the positive cases: paced breathing, reference breathing rates and AF episodes all come from public recordings,
+and every receipt says so. Band wearers did set the irregular-rhythm threshold, one flag in 2,000 readings.
+*Rests on:* 6 band wearers on validation and 4 on the final test set the threshold; 0 band AF cases
+(`features/RESULTS.md`, Irregular rhythm).
+
+**18. Your irregular-rhythm number fell from 0.815 to 0.619. Why lead with the worse one?**
+The final test is the one-time run on people it had never seen, so it is the number to expect. Its interval reaches
+down to about a third, and fewer than 5 band wearers set its threshold.
+*Rests on:* final 0.619 [0.319, 0.903] on 62 subjects; validation 0.815 [0.701, 0.921] on 57 (`features/RESULTS.md`).
+
+**19. If the Rhythm screen is quiet, am I fine?**
+No. A low score is never reassurance, and the screen says it is not an all-clear. It flags candidate episodes worth a
+second look, and one reading is never an alert.
+*Rests on:* 0.619 [0.319, 0.903] of AF-like bursts flagged on the final test, so it misses some; no real band AF case
 (`features/RESULTS.md`).
 
-**10. Does your privacy study make shared data anonymous?**
+**20. You signed the cards with your own key. What does that show?**
+Only that each card is exactly what our key signed from our research record. Not that a result is right, and with no
+trusted clock it dates nothing. We hold the key, so it is not an outside audit.
+*Rests on:* 21 cards, key `00435a6f8c8f74bb`, checked in the browser (`webapp/data/SCHEMA.md`, section 3).
+
+**21. Couldn't someone pass the pacer check without trying?**
+Yes. It also passes about a quarter of people whose heart rhythm naturally swings near six a minute. FOLLOWING means
+the rhythm swung at the pacer's rate, not that the person tried.
+*Rests on:* slow-rhythm flag fraction 0.263 [0.120, 0.423] on the final test (`features/RESULTS.md`).
+
+**22. The research rule is 3 windows of 6. Why does your screen ask for 4?**
+The screen makes a stricter call and prints both numbers. Only single 30-second windows were scored on unseen
+people, so the session rule itself has no sealed test.
+*Rests on:* window pass line 0.187; 3 of 6 in the protocol, 4 of 6 on screen (`features/RESULTS.md`,
+`webapp/data/SCHEMA.md` 2.2).
+
+**23. The pacer card says its primary result is 0.753. Why did you say 0.863?**
+0.753 [0.544, 0.918] is the pre-registered primary, for 20-second windows. Breathe scores 30-second windows, so
+0.863 [0.728, 0.987] is the number for what the screen does. Same 8 people, same signed card.
+*Rests on:* `sensitivity_w20` (primary) and `sensitivity_w30`, final (`features/RESULTS.md`, Pacer check).
+
+**24. Does the arousal score measure stress?**
+No. On the final test it barely separated stress from rest, on data from a different wrist device. The app only says
+it can flag candidate moments when your heart rate stepped up while you were still.
+*Rests on:* AUROC 0.573 [0.482, 0.665], 18 subjects, down from 0.694 on validation (`features/RESULTS.md`).
+
+**25. Why stop the night breathing-events screen instead of tuning it?**
+The rule was written before any result, and tuning after seeing one is exactly what it prevents. Stopped by rule is
+not shown never to work; with more labelled nights it can be tried again under a new rule.
+*Rests on:* 0.58 [0.35, 0.81] against a required 0.65, 30 people (21 high, 9 low) (`features/RESULTS.md`; signed card
+`night-breathing-events-screen`).
+
+**26. The stopped card says the ledger has no freeze for it.**
+True. Its rule is in the protocol file, written before any data for that track was downloaded, and the card checks
+the file's hash. It was run on open development data only, never sealed.
+*Rests on:* `research/protocol/nightbreath.json`; card provenance `matches_file_now: true`, `in_ledger: false`, split
+`development` (`webapp/data/cards.json`).
+
+**27. Does your privacy study make shared data anonymous?**
 No. Sharing each night only as its change from your own average made people much harder to pick out, but with 8
-people the rate afterwards could still be about one in two. It was tested over about 2.5 weeks, and on invented
-data with a drifting baseline it failed completely.
-*Rests on:* the best of three attackers picked the right person 7 of 8 times before and 1 of 8 after (exact interval 0.00
-to 0.53, chance 1 of 8); flags agreed 96% (`appdata/privacy.json`, confirmed once on the reserved half).
+people the rate afterwards could still be about one in two.
+*Rests on:* 7 of 8 picked before, 1 of 8 after (exact interval 0.00 to 0.53, chance 1 of 8)
+(`appdata/privacy.json`, confirmed once on the reserved half).
 
-**11. Your Nights screen shows a different night heart rate from the band's. Are you saying the band is wrong?**
-No. We do not say the band's figure is wrong or why it moves, and the fixed-window figure is a different quantity,
-not a corrected one. Among 9 band wearers, the band's resting heart rate read about 0.5 bpm lower for each extra
-hour of night, while a heart rate taken over the same fixed window each night did not fall the same way. That is a
-descriptive check, not a sealed test.
-*Rests on:* difference 0.78 bpm per hour, 95% interval 0.29 to 1.29, 9 wearers, 91 nights of 4 h or more (`webapp/data/SCHEMA.md` 2.4).
+**28. How accurate is the breathing rate?**
+At slow rates, within about one breath a minute on held-out public recordings. Overall about three a minute off,
+every estimator fails above 20 a minute, and it was never checked against a reference on the band.
+*Rests on:* slow 0.873 [0.485, 1.378] (23 slow breathers); overall 3.182 [2.507, 3.911] (`features/RESULTS.md`).
 
-**12. Did you learn anything about our band's data that we could use?**
-While awake, the intervals the band reports cover about 0.28 of a reading on average, and 27% of awake readings have
-none (0.69 to 0.75 asleep). The export stamps beat times in packets of five rows. Undoing that brings the beat times
-to within about 1.4 ms (asleep) and 2.0 ms (awake) of the pulse onsets in the band's own optical signal, against
-about 35 ms as delivered. This describes the export, measured on open-half readings, and is not a claim that the
-firmware is faulty.
-*Rests on:* `appdata/beats_stopped.json` (450 of 764 open-half readings for the timing result).
+**29. AI agents wrote the methods. How do you know they did not peek?**
+We cannot rule out every leak, so we built walls. Each candidate was frozen before sealed data, ran at low integrity
+so it could not read sealed folders, and labels were decrypted only after all runs ended. Every step is in a ledger.
+*Rests on:* 54 candidates, 49 sealed validation runs, 13 one-time final runs (`webapp/data/program.json`; harness in
+`research/README.md`). For the personal baseline no verifier reproduction record was found
+(`appdata/twin_final_REPORT.md`).
 
-**13. Is the SDK actually used, or is the phone app vapourware?**
-The phone app is written in Swift against SensorBioSDK 7.0.0 and specified screen by screen, and today is the first
-day it is compiled and run on a Mac. [Then say exactly what happened today, for example "it streamed live beats to
-this laptop during the pitch" or "it did not pair in time".] Beats shown tonight were called live only if they came
-through it. Anything else on screen was labelled REPLAY or SIMULATED.
-*Rests on:* SDK tag 7.0.0, one push a second (`app/ios/SPEC/SPEC.md`, `app/ios/SPEC/MAC_DAY.md`).
+**30. Is the SDK actually used, or is the phone app vapourware?**
+It is written in Swift against SensorBioSDK 7.0.0, and today is its first build on a Mac. [Say exactly what happened:
+"it streamed live beats during the pitch" or "it did not pair in time".] Anything not from it was labelled REPLAY or
+SIMULATED.
+*Rests on:* `app/ios/SPEC/SPEC.md`, `app/ios/SPEC/MAC_DAY.md`.
 
-**14. How accurate is the breathing rate?**
-At slow rates it is within about one breath a minute on held-out public recordings. Overall it is about three a
-minute off, every estimator fails above 20 a minute, and it has never been checked against a reference on the band.
-*Rests on:* slow-rate error 0.873 [0.485, 1.378] (23 slow breathers) and overall 3.182 [2.507, 3.911] breaths a minute on
-the final test (`features/RESULTS.md`).
+**31. Did you learn anything about our band's data that we could use?**
+The export stamps beat times in packets of five. Undoing that brings them to within about 1.4 ms asleep of the band's
+own optical pulse, from about 35 ms. That describes the export, not a firmware fault.
+*Rests on:* `appdata/beats_stopped.json` (450 of 764 open-half readings); 2.0 ms awake.
 
-**15. AI agents wrote the methods. How do you know they did not peek at the test data?**
-Every candidate was frozen before it met sealed data, and ran at Windows low integrity so that it could not read the
-sealed folders. Labels were decrypted only after all candidate runs had ended. Every step went into a ledger. A separate verifier
-agent, which did not build the method, tried to break every finalist before its final test.
-*Rests on:* 54 candidates, 49 sealed validation runs, 13 one-time final runs, 965 ledger entries, about 70 worker
-agents (`webapp/data/program.json`; harness in `research/README.md`).
+## Only if asked about the screen on stage
 
-**16. The pacer card says its primary result is 0.753. Why did you say 0.863?**
-The primary result written down before the test was for 20-second windows: 0.753 [0.544, 0.918] on the final test.
-Breathe scores 30-second windows, so 0.863 [0.728, 0.987] is the number for what the screen does. Both come from
-the same 8 people, and both are printed on the same signed card.
-*Rests on:* `sensitivity_w20` (marked primary) and `sensitivity_w30`, final test (`features/RESULTS.md`, Pacer check;
-`webapp/data/cards.json`).
+These depend on the night on screen; check them against the card after the pre-show sync.
 
-**17. The night says NO NIGHT FLAG, but further down your own band's resting heart rate is out of range. Why ignore it?**
-The night flag reads heart rate and beat-to-beat variation over the same fixed 0.5 to 4 h stretch of every night, plus
-breathing, skin temperature and blood oxygen, against 8 to 9 earlier nights; none moved 1.5 spreads or more past the usual, and a
-flag needs 2 to move together. The band's own resting heart rate and HRV are a different quantity, shown below against their own
-narrower range, where 2 of 3 sit outside it: worth a second look, and we say what moved, not why.
-*Rests on:* the morning of Sun Nov 29 on `#/`: resting heart rate 50.1 bpm above 44.1 to 49.6, HRV 79 ms below 83 to
-113, sleep score 55 as expected for 4 h 06 min; night check 0 of 5 moved (the wearer's `state.json`, not a signed card).
+**32. The night says NO NIGHT FLAG, but your band's resting heart rate is out of range. Why ignore it?**
+The night flag needs 2 of its 5 night measures to move 1.5 spreads or more past your usual. The band's own resting heart
+rate is a different quantity, shown against its narrower 8-in-10 range: worth a second look, and we say what moved,
+not why.
+*Rests on:* the Now card's own lines (`webapp/js/screens/now.js`; the wearer's `state.json`).
 
-**18. The newest night is a week old. Has the app stalled?**
-No: the map shows no readings from Nov 30, 3 AM to Dec 3, 4 PM (band off or not synced), and the screen letters that gap
-instead of filling it. Readings start again on Dec 3, but no newer night has come back from the Sensor Bio API yet;
-a sync brings newer nights, and the card would then lead with the newest one. (Only if the card still shows Nov 29.)
-*Rests on:* the Now map, "NOV 30, 3 AM TO DEC 3, 4 PM / NO READINGS"; header "Newest reading Fri Dec 4, 8 PM"; newest night on
-file Sun Nov 29 (the wearer's `state.json`).
-
-**19. You say the stopping rule came before any result, but the stopped card says the ledger has no freeze for it.**
-The rule is in the protocol file, written before any data for that track was downloaded, and the card checks its hash
-against the file as it is now (they match). Unlike the other tracks it has no separate freeze line in the ledger, and
-it was run on open development data only, never sealed.
-*Rests on:* `research/protocol/nightbreath.json` ("registered 2026-12-05, before any data for this track was
-downloaded"); the card's provenance: `matches_file_now: true`, `in_ledger: false`, split `development`
-(`webapp/data/cards.json`).
-
-**20. Why is there a deep-blue spot at the end of the map, and why does LATEST say Thursday when the map runs to Friday?**
-The deep-blue spot at Fri Dec 4, 8 PM is the median of the band's 5-minute REST heart rate for that hour, 37.6 bpm
-(38 on screen), a heart-rate-only reading; the app shows it as the band gave it. The LATEST pin is the latest full
-reading, Thu Dec 3, 7:05 PM, 78 bpm, and the line under the big 78 says the heart-rate-only readings follow to Fri
-Dec 4, 8 PM.
-*Rests on:* `hr_grid` (Dec 4, hour 20: 37.6) and `latest` (78.125 bpm, not partial) in the wearer's `state.json`;
-`webapp/data/SCHEMA.md` (`hr_grid` is the median of the band's 5-minute REST heart rate per hour).
+**33. The newest night is old. Has the app stalled?**
+No. The map stripes the days with no readings instead of filling them, and a sync brings newer nights. The header
+says when the newest reading came.
+*Rests on:* the Now map's NO READINGS band and the header's "Newest reading" (the wearer's `state.json`).

@@ -1,4 +1,4 @@
-// YOUR SLEEP WINDOW (PROTOTYPE): from your nights, to a proposal, to a test on yourself.
+// YOUR SLEEP WINDOW: from your nights, to a proposal, to a test on yourself.
 //   clock     every night on a 24-hour ring, with four figures: usual bedtime, usual wake, regularity, hours asleep
 //   low       when the band's heart rate read lowest inside each sleep (a description of readings only)
 //   best      your lowest-heart-rate and highest-HRV nights, and what their timing had in common (with the warning)
@@ -62,7 +62,7 @@ export default {
     off.push(() => sheet && sheet.close(true));
 
     if (!S.ok) {
-      root.append(screenHead({ title: "Sleep window", kicker: "Prototype", lede: "When you fall asleep and wake, read back from the band, then one window to try on yourself." }),
+      root.append(screenHead({ title: "Sleep window", kicker: "From your nights", lede: "When you fall asleep and wake, read back from the band, then one window to try on yourself." }),
         h("section", { class: "empty sc-empty" }, h("h2", {}, "Not enough nights yet"),
           h("p", {}, `This screen reads your sleep timing from the band and needs at least ${MIN_NIGHTS} nights with a bedtime.`),
           h("ul", { class: "sc-list" }, S.missing.map(m => h("li", {}, m))),
@@ -73,7 +73,7 @@ export default {
     const span = `${day(rows[0].date)} to ${day(rows[rows.length - 1].date)}`;
 
     root.append(screenHead({
-      title: "Sleep window", kicker: "Prototype",
+      title: "Sleep window", kicker: "From your nights",
       stat: { value: String(S.n), unit: "nights", label: "is all this reads. Enough to describe, not to prove.", tone: "blue" },
       lede: "When you fall asleep and wake, read back from the band. Then one window to try, and a fair way to test it on yourself.",
     }));
@@ -176,10 +176,9 @@ export default {
           h("p", { class: "micro" }, `From ${src}. A description of the band's readings. What the timing means for you is not something this app can say.`)),
         h("div", { class: "sc-low__strip" }, h("p", { class: "sc-strip__axis micro", "aria-hidden": "true" }, h("span", {}, ""), h("span", { class: "sc-strip__thirds" }, h("span", {}, "early"), h("span", {}, "middle"), h("span", {}, "late")), h("span", {}, "lowest at")), strip)));
     } else {
-      const why = low.nights.find(x => !x.source)?.reason;
       root.append(h("section", { class: "section sc-lowmiss", id: "low" },
         h("h2", { class: "sc-h2" }, "When your heart rate read lowest"),
-        h("p", {}, `Not available yet. This needs the band's heart-rate readings from inside each sleep, either the 45-second readings or the hourly heart-rate map, and none are on file${why ? ` (${why})` : ""}. Sync with the band worn overnight and this part fills in.`)));
+        h("p", {}, "Not available yet. This needs the band's heart-rate readings from inside each sleep, either the 45-second readings or the hourly heart-rate map, and none are on file for these nights. Sync with the band worn overnight and this part fills in.")));
     }
 
     /* ---------- 3. best nights ---------- */
@@ -200,7 +199,7 @@ export default {
     };
     const sayDiff = (tS, rS) => {
       const dh = has(tS.hours) && has(rS.hours) ? Math.round((tS.hours - rS.hours) * 60) : null;
-      return `Middle values, against the other nights. Bedtime ${shiftWords(Math.round((tS.bed - rS.bed) * 60))}. ${dh === null ? "Sleep not compared." : dh === 0 ? "The same sleep." : `${mins(dh)} ${dh > 0 ? "more" : "less"} sleep.`}`;
+      return `Middle values, against the other nights. Bedtime ${shiftWords(Math.round((tS.bed - rS.bed) * 60))}. ${dh === null ? "Sleep not compared." : dh === 0 ? "The same hours asleep." : `${mins(dh)} ${dh > 0 ? "more" : "less"} sleep.`}`;
     };
     root.append(h("section", { class: "section sc-best", id: "best" },
       h("h2", { class: "sc-h2" }, "Your best nights so far"),
@@ -254,7 +253,7 @@ export default {
       stopModel = autosize(modelOut, w => drawModel(w, M));
       const dir = Math.abs(M.diff) < 0.05 ? "about level with" : M.diff > 0 ? "higher than" : "lower than";
       const by = Math.abs(M.diff) < 0.05 ? "" : `, on average by ${fmt.num(Math.abs(M.diff), 2)} on the model's own scale`;
-      modelSay.textContent = `In the model, from ${clockAt(M.from)} to ${clockAt(M.to)}, the hours both days are awake, the day after the proposed window sits ${dir} the day after your usual one${by}. The model's body clock is set ${fmt.hours(Math.abs(M.shift))} ${M.shift >= 0 ? "later" : "earlier"} than its textbook one to match your middle of sleep, ${clockAt(t.mid.median)}, and is held the same for both windows. That is an assumption, the same one the Bench makes.`;
+      modelSay.textContent = `In the model, from ${clockAt(M.from)} to ${clockAt(M.to)}, the hours both days are awake, the day after the proposed window sits ${dir} the day after your usual one${by}. The model's body clock is set ${fmt.hours(Math.abs(M.shift))} ${M.shift >= 0 ? "later" : "earlier"} than its textbook one to match your middle of sleep, ${clockAt(t.mid.median)}, and is held the same for both windows. That is an assumption, the same one the page Your day, from your nights makes.`;
     };
     off.push(() => stopModel && stopModel());
     slider.addEventListener("input", () => {
@@ -307,6 +306,7 @@ export default {
         h("p", {}, stampEl("Model from published parameters, not fitted to you", "sc-stamp--model")),
         modelSay,
         h("p", { class: "micro" }, "The three-process model of alertness (Akerstedt and Folkard), constants as listed in Ingre et al. 2014, PLoS ONE 9(10): e108679. Each window is run for eight days in a row so the line is its steady day. Higher means more alert in the model, for an average person with these sleep times."),
+        ctx.state?.meta?.visitor ? null : h("p", {}, h("a", { href: "proto/alertness/" }, "Your day, from your nights: alertness hour by hour")),   // that page reads the laptop's band only
         h("ul", { class: "sc-legend sc-legend--model" },
           h("li", {}, h("i", { class: "sc-key sc-key--line" }), "After your usual window"),
           h("li", {}, h("i", { class: "sc-key sc-key--line-prop" }), "After the proposed window"))),

@@ -1,4 +1,4 @@
-// TWIN (PROTOTYPE): "if you keep this up, this is what we expect", said honestly.
+// TWIN: "if you keep this up, this is what we expect", said honestly.
 //   keep    IF YOU KEEP THIS UP: the wearer's habits, each placed in the published group of every study that measured it
 //   whatif  WHAT IF: a slider moves a second mark along the same published curve; KEEP THIS UP beside CHANGE THIS
 //   locked  YOUR OWN TWIN, LOCKED: the personal day-ahead twin, the nights it still needs, and the test it failed
@@ -11,7 +11,7 @@ import { screenHead } from "../ui/screenhead.js";
 import { has, isRef, groupFor, spanOf, sayRatio, sayInterval, groupName, sayValue, SLIDERS, drawWhatIf, chartPads, headcount } from "./twin/curves.js";
 import { figureReceipt, twinReceipt, openPaper, wordStamp, NOT_YOU, studyLines } from "./twin/receipts.js";
 
-const FILES = { longview: new URL("../../data/longview.json", import.meta.url), twin: new URL("./twin/twin_final.json", import.meta.url) };
+const FILES = { longview: new URL("../../data/longview.json", import.meta.url), twin: new URL("../../data/twin_final.json", import.meta.url) };
 let filesP = null;
 const loadFiles = () => (filesP ||= Promise.all(Object.values(FILES).map(u => fetch(u, { cache: "no-store" }).then(r => (r.ok ? r.json() : null)).catch(() => null)))
   .then(([longview, twin]) => ({ longview, twin })));
@@ -51,14 +51,17 @@ export default {
 
     root.append(screenHead({
       title: "Twin",
-      kicker: h("span", { class: "stamp stamp--sm", dataset: { grade: "none" } }, "Prototype"),
+      kicker: "If you keep this up",
       lede: "If you keep this up, here is what studies of other people found. Your own twin stays locked until it passes its own test.",
       stat: { value: String(nights.length), unit: `of ${TWIN_NIGHTS}`, label: "nights on file toward your own twin", tone: "yellow" },
     }));
     const secKeep = h("section", { class: "section tw-keep", id: "tw-keep", dataset: { part: "keep" } }, h("p", { class: "micro" }, "Loading the published studies."));
     const secWhat = h("section", { class: "section tw-what", id: "tw-whatif", dataset: { part: "whatif" } });
     const secLock = h("section", { class: "section tw-lock", id: "tw-locked", dataset: { part: "locked" } });
-    root.append(secKeep, secWhat, secLock);
+    // studies of other people cannot say what a habit does for this person; a trial on themselves can
+    const secNext = h("section", { class: "section tw-next" },
+      h("p", { class: "section__lede" }, "Studies of other people cannot say what a habit does for you. ", h("a", { href: "#/trials?section=start" }, "Test one on yourself in Trials"), ": 14 nights, a coin each evening, a verdict receipt."));
+    root.append(secKeep, secWhat, secNext, secLock);
 
     let alive = true;
     loadFiles().then(files => {

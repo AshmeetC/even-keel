@@ -58,10 +58,13 @@ export default {
         h("h2", { class: "jg-h2" }, "What a signature proves."),
         h("p", {}, "That a card's numbers are exactly what the team's key signed from the research record. It is the team's own receipt that nothing was edited after signing. It is not an outside audit, and it does not show that a result is right."),
         h("p", { class: "jg-fine" }, "A wellness tool, not a medical one. At most it flags a candidate episode worth a second look. It never diagnoses.")),
-      h("nav", { class: "jg-more", "aria-label": "More" },
+      h("nav", { class: "jg-more", "aria-label": "Into the app" },
+        h("a", { class: "jg-more__a jg-more__a--yellow", href: "#/trials" }, h("b", {}, "Trials"), h("span", {}, "One habit, 14 nights, a coin each evening, then a verdict receipt")),
+        h("a", { class: "jg-more__a jg-more__a--paper", href: "#/breathe" }, h("b", {}, "Breathe"), h("span", {}, "A pacer, and a check of whether the heart followed it")),
         h("a", { class: "jg-more__a jg-more__a--ink", href: "#/lab?section=cards" }, h("b", {}, "Every card"), h("span", {}, "The Lab: each signed card, checked here")),
         h("a", { class: "jg-more__a jg-more__a--red", href: "#/lab?section=failed" }, h("b", {}, "What failed"), h("span", {}, "The ideas we stopped, and why")),
-        h("a", { class: "jg-more__a jg-more__a--yellow", href: "#/bench" }, h("b", {}, "The Bench"), h("span", {}, "Built, not yet tested: stamped PROTOTYPE"))));
+        h("a", { class: "jg-more__a jg-more__a--blue", href: PUBLIC.on && PUBLIC.accounts ? "#/account" : "#/connect" }, h("b", {}, "Your own band"), h("span", {}, PUBLIC.on && PUBLIC.accounts ? "Sign in, or connect it with your Sensor Bio key" : "Connect it with your Sensor Bio key, in this browser")),
+        h("a", { class: "jg-more__a jg-more__a--paper", href: "#/bench" }, h("b", {}, "More"), h("span", {}, "Every other feature, each on its own page"))));
 
     (async () => {
       const [chk, keyDoc] = await Promise.all([loadCardCheck(ctx.state || pin), fetch(KEY_URL, { cache: "no-store" }).then(r => (r.ok ? r.json() : null)).catch(() => null)]);

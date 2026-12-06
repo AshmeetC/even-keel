@@ -1,5 +1,5 @@
 // The film's sound, synthesised from scratch (no samples, so nothing to license):
-// a low drone that swells at six breaths a minute, a quiet heartbeat pulse, and hits placed by the storyboard:
+// a low-mid drone (an octave above the first render, less bass) that swells at six breaths a minute, a quiet heartbeat pulse, and hits placed by the storyboard:
 //   thud  a rubber stamp landing        tick  a short till-printer burst (every caption)
 //   print a longer till-printer run     boom  the last stamp
 import fs from "node:fs";
@@ -17,7 +17,8 @@ export function synth({ duration, hits, bed = {}, out }) {
   const level = bed.level ?? 0.16;
   const fadeIn = 1.2, fadeOut = bed.fadeOut ?? 2.8;
   const pulseUntil = bed.pulseUntil ?? duration - 5;
-  const tones = [[55, 0.2], [110, 0.6], [164.81, 0.4], [220, 0.32], [329.63, 0.18], [440, 0.09], [659.26, 0.05]];
+  // second render: no 55 Hz root and a lighter 110 Hz, so the bed sits in the low mids rather than the bass
+  const tones = bed.tones || [[164.81, 0.16], [220, 0.34], [329.63, 0.32], [440, 0.22], [659.26, 0.12], [880, 0.05]];
   let brownL = 0, brownR = 0;
   for (let i = 0; i < N; i++) {
     const t = i / SR;
@@ -29,8 +30,8 @@ export function synth({ duration, hits, bed = {}, out }) {
       r += a * Math.sin(2 * Math.PI * (f * 1.004) * t + 0.7);
     }
     brownL = 0.995 * brownL + 0.02 * noise(); brownR = 0.995 * brownR + 0.02 * noise();
-    L[i] += level * env * breath * (l * 0.5 + brownL * 0.9);
-    R[i] += level * env * breath * (r * 0.5 + brownR * 0.9);
+    L[i] += level * env * breath * (l * 0.5 + brownL * 0.25);
+    R[i] += level * env * breath * (r * 0.5 + brownR * 0.25);
   }
 
   /* ---- heartbeat pulse: lub-dub at 60 a minute, very low ---- */

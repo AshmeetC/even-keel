@@ -3,6 +3,7 @@
     python webapp/tools/build_public.py                 # both variants
     python webapp/tools/build_public.py --variant guest
     python webapp/tools/build_public.py --accounts      # only if the account functions (webapp/vercel/api) are deployed with it
+    python webapp/tools/build_public.py --deploy        # THE FOLDER TO DEPLOY: public_build/deploy/even-keel/ (see public_build/DEPLOY.md)
 
 Writes public_build/<variant>/ at the repository root:
   wearer  the app with data/state.json (the presenter's own readings; publishing them is the presenter's choice)
@@ -40,6 +41,7 @@ PERSONAL = {
     "data/state.json": "the wearer's readings, nights, days, heart-rate map and recordings (SCHEMA.md section 2)",
     "data/optical_recordings.json": "the wearer's own raw green optical signal and beat intervals (its own 'what' line)",
     "data/dutycycle.json": "a simulation run on one wearer's own interval export (its 'source.wearer' line)",
+    "data/ask_cache.json": "saved Ask answers that quote the wearer's own figures (ASK_REPORT.md, wire-up 3)",
 }
 # a prototype folder that fetches any of these is replaced by a poster in the guest copy
 PERSONAL_REFS = re.compile(r"(state|optical_recordings|dutycycle)\.json[\"'`]|\"state\", \"evidence\"|\[\"state")
@@ -61,7 +63,9 @@ def strip_paths(text: str) -> str:
 
 
 def want(rel: Path) -> bool:
-    if any(p in SKIP_DIRS for p in rel.parts):
+    if any(p in SKIP_DIRS or p.startswith(".") for p in rel.parts):     # also .env, .vercel, .git and any other dotfile
+        return False
+    if re.search(r"\.(env|pem|key)$|secret|credential", rel.name, re.I):
         return False
     if rel.name in SKIP_FILES or rel.suffix.lower() in SKIP_SUFFIX or SKIP_NAME_RE.search(rel.name):
         return False
@@ -108,7 +112,7 @@ def scan(root: Path):
     words = private_words()
     problems = []
     for f in sorted(root.rglob("*")):
-        if not f.is_file() or f.suffix.lower() not in TEXT_SUFFIX:
+        if not f.is_file() or f.suffix.lower() not in TEXT_SUFFIX or ".vercel" in f.relative_to(root).parts:
             continue
         text = f.read_text(encoding="utf-8", errors="replace")
         rel = f.relative_to(root).as_posix()
@@ -136,10 +140,10 @@ h1{{font-family:Archivo,system-ui;font-stretch:62%;font-weight:900;text-transfor
 .tag{{display:inline-block;border:3px solid #FF3D2E;color:#FF3D2E;font:800 14px/1 system-ui;letter-spacing:.12em;text-transform:uppercase;padding:8px 10px;transform:rotate(-2deg);margin-bottom:28px}}
 a{{color:#0C0A08;font-weight:700}}p{{max-width:36rem}}
 </style></head><body>
-<p class="tag">Public copy, read-only</p>
+<p class="tag">Public site</p>
 <h1>No readings in this copy</h1>
-<p>This prototype runs on one wearer's own band readings. This public copy carries no one's personal readings, so the page stays on the presenter's laptop.</p>
-<p><a href="{up}index.html#/bench">Back to the Bench</a> &nbsp; <a href="{up}index.html#/judge">Check a signed receipt</a></p>
+<p>This page runs on one wearer's own band readings. This public copy carries no one's personal readings for it, so the page stays on the presenter's laptop.</p>
+<p><a href="{up}index.html#/bench">Back to More</a> &nbsp; <a href="{up}index.html#/judge">Check a signed receipt</a></p>
 </body></html>
 """
 
@@ -171,8 +175,8 @@ def no_readings_picture(path: Path) -> bool:
     # top left only: the Bench lays its number (bottom left) and its stamp (right) over the picture
     big, tag = font(int(64 * s)), font(int(22 * s))
     x, y = int(40 * s), int(36 * s)
-    dr.rectangle([x, y, x + int(292 * s), y + int(42 * s)], outline=(255, 61, 46), width=max(3, int(4 * s)))
-    dr.text((x + int(12 * s), y + int(8 * s)), "PUBLIC COPY, READ-ONLY", font=tag, fill=(255, 61, 46))
+    dr.rectangle([x, y, x + int(170 * s), y + int(42 * s)], outline=(255, 61, 46), width=max(3, int(4 * s)))
+    dr.text((x + int(12 * s), y + int(8 * s)), "PUBLIC SITE", font=tag, fill=(255, 61, 46))
     y += int(66 * s)
     for line in ("NO READINGS", "IN THIS COPY"):
         dr.text((x, y), line, font=big, fill=(12, 10, 8))
@@ -182,10 +186,13 @@ def no_readings_picture(path: Path) -> bool:
     return True
 
 
-def build(variant: str, accounts: bool = False) -> Path:
-    dest = OUT / variant
+def build(variant: str, accounts: bool = False, dest: Path = None, extra=None) -> Path:
+    dest = dest or OUT / variant
+    label = variant if dest == OUT / variant else dest.relative_to(OUT).as_posix()
     dest.mkdir(parents=True, exist_ok=True)
     for old in dest.iterdir():                     # empty it, but keep the folder (a test server may be serving from it)
+        if old.name == ".vercel":                  # and keep a Vercel project link, so a rebuild deploys to the same project
+            continue
         shutil.rmtree(old) if old.is_dir() else old.unlink()
     left_out, sanitized = [], []
     state =json.loads((WEBAPP / "data" / "state.json").read_text(encoding="utf-8"))
@@ -279,31 +286,88 @@ def build(variant: str, accounts: bool = False) -> Path:
         sys.exit("index.html: could not place the public marker")
     idx.write_text(html, encoding="utf-8")
 
-    (dest / "vercel.json").write_text(json.dumps({
+    cfg = {
         "cleanUrls": False,
         "headers": [
             {"source": "/data/(.*)", "headers": [{"key": "Cache-Control", "value": "no-cache"}]},
             {"source": "/(.*)", "headers": [{"key": "X-Content-Type-Options", "value": "nosniff"},
                                             {"key": "Referrer-Policy", "value": "no-referrer"}]},
         ],
-    }, indent=2), encoding="utf-8")
+    }
+    if extra:                                      # the deploy folder: the account functions and their settings join in
+        cfg = extra(dest, cfg, left_out)
+    (dest / "vercel.json").write_text(json.dumps(cfg, indent=2), encoding="utf-8")
     (dest / "robots.txt").write_text("User-agent: *\nDisallow: /\n", encoding="utf-8")
 
     problems = scan(dest)
-    files = [p for p in dest.rglob("*") if p.is_file()]
+    files = [p for p in dest.rglob("*") if p.is_file() and ".vercel" not in p.relative_to(dest).parts]
     size = sum(p.stat().st_size for p in files)
-    print(f"[{variant}] {len(files)} files, {size / 1e6:.1f} MB -> public_build/{variant}/")
+    print(f"[{label}] {len(files)} files, {size / 1e6:.1f} MB -> public_build/{label}/")
     for name, why in left_out:
-        print(f"[{variant}]   left out {name}: {why}")
+        print(f"[{label}]   left out {name}: {why}")
     for name in sanitized:
-        print(f"[{variant}]   local file paths in provenance lines shortened: {name}")
+        print(f"[{label}]   local file paths in provenance lines shortened: {name}")
     if problems:
         for p in problems:
-            print(f"[{variant}] FAIL {p}")
+            print(f"[{label}] FAIL {p}")
         for old in dest.iterdir():
-            shutil.rmtree(old) if old.is_dir() else old.unlink()
-        sys.exit(f"[{variant}] build refused: {len(problems)} finding(s); output removed")
-    print(f"[{variant}] scan clean: no name, email, token, key or C:/Users or E: path")
+            if old.name != ".vercel":
+                shutil.rmtree(old) if old.is_dir() else old.unlink()
+        sys.exit(f"[{label}] build refused: {len(problems)} finding(s); output removed")
+    print(f"[{label}] scan clean: no name, email, token, key or C:/Users or E: path")
+    return dest
+
+
+DEPLOY = OUT / "deploy" / "even-keel"
+FUNCS = WEBAPP / "vercel"
+# what may go from webapp/vercel into the deploy folder: the functions, their shared code and the package file. Never
+# ENV.md, set_env.ps1, a .env, a key file, tests or anything else in that folder.
+FUNC_DIRS = ("api", "lib")
+
+
+def add_functions(dest: Path, cfg: dict, left_out: list) -> dict:
+    """api/, lib/ and package.json beside the static app, and one vercel.json: the static settings plus the functions' own."""
+    for sub in FUNC_DIRS:
+        if (dest / sub).exists():
+            sys.exit(f"deploy: the static app already has a {sub}/ folder; refusing to mix it with the functions")
+        for f in sorted((FUNCS / sub).rglob("*")):
+            if not f.is_file():
+                continue
+            rel = f.relative_to(FUNCS)
+            if f.suffix != ".js" or any(p.startswith(".") for p in rel.parts):
+                left_out.append((f"vercel/{rel.as_posix()}", "not a function or shared module"))
+                continue
+            out = dest / rel
+            out.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(f, out)
+    if (dest / "package.json").exists():
+        sys.exit("deploy: the static app already has a package.json")
+    shutil.copy2(FUNCS / "package.json", dest / "package.json")
+    fn = json.loads((FUNCS / "vercel.json").read_text(encoding="utf-8"))
+    out = dict(cfg)
+    out["functions"] = fn.get("functions") or {}
+    out["headers"] = list(cfg.get("headers") or []) + list(fn.get("headers") or [])
+    for k, v in fn.items():                        # anything else the functions' file sets, unless the static side set it
+        if k not in ("functions", "headers") and k not in out:
+            out[k] = v
+    for name in ("ENV.md", "set_env.ps1"):
+        if (FUNCS / name).exists():
+            left_out.append((f"vercel/{name}", "set-up notes and the owner's key script stay on this laptop"))
+    return out
+
+
+def build_deploy() -> Path:
+    """public_build/deploy/even-keel/: the wearer copy with accounts on, plus the account functions. Deploy this folder."""
+    dest = build("wearer", accounts=True, dest=DEPLOY, extra=add_functions)
+    # the functions must be able to find their shared code where they import it from (../../lib/...)
+    missing = []
+    for f in (dest / "api").rglob("*.js"):
+        for m in re.finditer(r"from\s+[\"'](\.\.?/[^\"']+)[\"']", f.read_text(encoding="utf-8")):
+            if not (f.parent / m.group(1)).resolve().exists():
+                missing.append(f"{f.relative_to(dest).as_posix()} -> {m.group(1)}")
+    if missing:
+        sys.exit("deploy: imports that point nowhere: " + "; ".join(missing))
+    print(f"[deploy] functions: {len(list((dest / 'api').rglob('*.js')))} in api/, {len(list((dest / 'lib').rglob('*.js')))} in lib/; every import resolves")
     return dest
 
 
@@ -311,7 +375,12 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--variant", choices=["wearer", "guest", "both"], default="both")
     ap.add_argument("--accounts", action="store_true", help="the copy is deployed with the account functions: let it ask api/me")
+    ap.add_argument("--deploy", action="store_true", help="build public_build/deploy/even-keel/ only: the wearer copy with accounts "
+                    "on, plus api/, lib/, package.json and one merged vercel.json. This is the folder to deploy.")
     a = ap.parse_args()
+    if a.deploy:
+        build_deploy()
+        return
     for v in (["wearer", "guest"] if a.variant == "both" else [a.variant]):
         build(v, accounts=a.accounts)
 

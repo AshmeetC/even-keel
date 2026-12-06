@@ -3,5 +3,6 @@
   "one_line": "A six-minute sweep through slow breathing paces finds the one your heart follows best, and prints it as your pace.",
   "status": "FEATURE",
   "group": "breathing",
-  "url": "/proto/findrate/"
+  "url": "/proto/findrate/",
+  "opens_on": "Opens on a simulated heart"
 }

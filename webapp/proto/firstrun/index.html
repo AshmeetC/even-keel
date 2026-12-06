@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="en" data-motion="full">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F2E8D3">
+<meta name="color-scheme" content="light">
+<title>First five minutes | Even Keel</title>
+<meta name="description" content="Even Keel first-run walk-through: test one habit at a time on your own band, with receipts.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230C0A08'/%3E%3Cpath d='M6 13h20' stroke='%23F2E8D3' stroke-width='2.5' stroke-linecap='round'/%3E%3Cpath d='M9 18c2 5 12 5 14 0' fill='none' stroke='%23FF3D2E' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preload" href="../../fonts/archivo-var-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../fonts/atkinson-hyperlegible-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../fonts/inconsolata-var-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../css/tokens.css">
+<link rel="stylesheet" href="./firstrun.css">
+</head>
+<body>
+<a class="fr-skip" href="#main">Skip to step</a>
+
+<div class="fr-shell">
+  <header class="fr-top">
+    <a class="fr-brand" href="../../#/" aria-label="Even Keel, open main app">
+      <svg class="fr-brand__mark" viewBox="0 0 32 32" width="30" height="30" aria-hidden="true">
+        <rect width="32" height="32" fill="currentColor"/>
+        <path d="M6 13h20" stroke="var(--paper)" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M9 18c2 5 12 5 14 0" fill="none" stroke="var(--heat-red)" stroke-width="2.5" stroke-linecap="round"/>
+      </svg>
+      <span class="fr-brand__name">Even Keel</span>
+    </a>
+
+    <nav class="fr-steps" aria-label="Walk-through steps">
+      <button type="button" class="fr-tab" data-go="1" aria-current="step" aria-label="Step 1: What this is">
+        <span class="fr-tab__n">1</span><span class="fr-tab__label">What it is</span>
+      </button>
+      <button type="button" class="fr-tab" data-go="2" aria-label="Step 2: Make an account">
+        <span class="fr-tab__n">2</span><span class="fr-tab__label">Account</span>
+      </button>
+      <button type="button" class="fr-tab" data-go="3" aria-label="Step 3: Link your band">
+        <span class="fr-tab__n">3</span><span class="fr-tab__label">Band</span>
+      </button>
+      <button type="button" class="fr-tab" data-go="4" aria-label="Step 4: Pick your first trial">
+        <span class="fr-tab__n">4</span><span class="fr-tab__label">First trial</span>
+      </button>
+      <button type="button" class="fr-tab" data-go="5" aria-label="Step 5: Tonight">
+        <span class="fr-tab__n">5</span><span class="fr-tab__label">Tonight</span>
+      </button>
+    </nav>
+
+    <span class="fr-chip">Walk-through</span>
+  </header>
+
+  <p id="fr-live" class="sr-only" aria-live="polite" aria-atomic="true"></p>
+
+  <main id="main" class="fr-stage" tabindex="-1">
+
+    <!-- STEP 1: WHAT THIS IS -->
+    <section class="fr-slide fr-slide--1" data-step="1" aria-labelledby="fr-h-1">
+      <div class="fr-wrap fr-s1">
+        <div class="fr-s1__lead">
+          <h1 id="fr-h-1" class="fr-mega" tabindex="-1">Even Keel</h1>
+
+          <div class="fr-block fr-block--yellow fr-s1__box">
+            <div class="fr-s1__stat">
+              <span class="fr-num">14</span>
+              <span class="fr-unit">nights per trial</span>
+            </div>
+            <p class="fr-s1__sentence">Test one habit at a time on your own band, with receipts.</p>
+          </div>
+
+          <p class="fr-show-line">Five-step walk-through of the first five minutes. Nothing here is sent or stored.</p>
+        </div>
+
+        <aside class="fr-receipt" aria-label="Sample trial receipt">
+          <p class="fr-receipt__sample">Sample</p>
+          <div class="fr-receipt__head">
+            <b>Even Keel</b>
+            <span>Trial receipt</span>
+          </div>
+          <p class="fr-receipt__title">No screens in the last hour</p>
+          <p class="fr-receipt__meta">Measure: sleeping heart rate (fixed window)</p>
+          <hr class="fr-receipt__cut">
+          <p class="fr-receipt__row"><span>Length</span><span>14 nights</span></p>
+          <p class="fr-receipt__row"><span>Assignment</span><span>Coin each evening</span></p>
+          <p class="fr-receipt__row"><span>Blocks</span><span>4 · 4 · 4 · 2</span></p>
+          <p class="fr-receipt__row"><span>Before night 14</span><span>Difference hidden</span></p>
+          <p class="fr-receipt__row"><span>Order seal</span><span>SHA-256 at start</span></p>
+          <hr class="fr-receipt__cut">
+          <div class="fr-receipt__stamp-wrap">
+            <span class="fr-stamp" data-grade="held">Moved it for you</span>
+          </div>
+          <div class="fr-receipt__barcode" aria-hidden="true"></div>
+          <p class="fr-receipt__foot">Wellness record. Not a medical test.</p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- STEP 2: MAKE AN ACCOUNT -->
+    <section class="fr-slide fr-slide--2" data-step="2" aria-labelledby="fr-h-2" hidden>
+      <div class="fr-wrap fr-s2">
+        <div class="fr-s2__form-col">
+          <h2 id="fr-h-2" class="fr-title" tabindex="-1">Make an account</h2>
+
+          <form class="fr-form" id="fr-account-form" autocomplete="off" novalidate>
+            <div class="fr-field">
+              <label class="fr-label" for="fr-handle">Handle</label>
+              <input class="fr-input" id="fr-handle" type="text" maxlength="20" placeholder="still-water-9"
+                     autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off"
+                     aria-describedby="fr-handle-note">
+              <p class="fr-field__note" id="fr-handle-note">3 to 20 letters, digits or dashes. Not your real name.</p>
+            </div>
+
+            <div class="fr-field">
+              <label class="fr-label" for="fr-pw">Password</label>
+              <input class="fr-input" id="fr-pw" type="password" maxlength="200" placeholder="at least 10 characters"
+                     autocomplete="off" data-1p-ignore="true" data-lpignore="true"
+                     aria-describedby="fr-pw-note">
+              <p class="fr-field__note" id="fr-pw-note">At least 10 characters. Kept only as a salted hash on the real account.</p>
+            </div>
+
+            <p class="fr-show-line">Fields are for show. Nothing you type here is sent or stored.</p>
+          </form>
+        </div>
+
+        <aside class="fr-block fr-block--ink fr-s2__why" aria-label="Why no email and no name">
+          <div class="fr-s2__zero">
+            <span class="fr-num">0</span>
+            <span class="fr-unit">emails or names</span>
+          </div>
+          <h3 class="fr-s2__why-head">No email. No name.</h3>
+          <p>Your band readings already identify you. On our sealed test of 8 people, nightly physiology alone picked out the right person 94% of the time (interval 81% to 100%, versus 1 in 8 by chance).</p>
+          <p>Because the data is a fingerprint, we never attach your real name or email to it. Pick any handle you like.</p>
+          <p class="fr-s2__proof">Sealed test · 8 people · top-1 0.94 [0.81, 1.00] · chance 0.125 · p 0.0001</p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- STEP 3: LINK YOUR BAND -->
+    <section class="fr-slide fr-slide--3" data-step="3" aria-labelledby="fr-h-3" hidden>
+      <div class="fr-wrap fr-s3">
+        <div class="fr-s3__lead">
+          <h2 id="fr-h-3" class="fr-title" tabindex="-1">Link your band</h2>
+
+          <div class="fr-block fr-block--blue fr-s3__poster">
+            <div class="fr-s3__numrow">
+              <span class="fr-num" id="fr-door-num">A</span>
+              <span class="fr-unit" id="fr-door-unit">in-person code</span>
+            </div>
+            <p class="fr-s3__explain" id="fr-door-explain">For a band handed to you in person from our group. Type the 12-letter claim code and your Sensor Bio user id.</p>
+            <p class="fr-s3__meta">One band per account. Readings are pulled when you sync and never stored on our side.</p>
+          </div>
+        </div>
+
+        <div class="fr-s3__doors">
+          <div class="fr-door-switch" role="group" aria-label="Choose how to link your band">
+            <button type="button" class="fr-door-btn is-on" data-door="claim" aria-pressed="true">
+              <span class="fr-door-btn__title">A. Claim code</span>
+              <span class="fr-door-btn__sub">12-letter code handed to you in person</span>
+            </button>
+            <button type="button" class="fr-door-btn" data-door="key" aria-pressed="false">
+              <span class="fr-door-btn__title">B. Sensor Bio key</span>
+              <span class="fr-door-btn__sub">Your own organisation API key</span>
+            </button>
+          </div>
+
+          <form class="fr-door-panel" id="fr-band-form" autocomplete="off" novalidate>
+            <div class="fr-door-fields" data-door-panel="claim">
+              <div class="fr-field">
+                <label class="fr-label" for="fr-code">12-letter claim code</label>
+                <input class="fr-input" id="fr-code" type="text" maxlength="20" placeholder="KTRM-WPNX-QDLV"
+                       autocapitalize="characters" autocorrect="off" spellcheck="false" autocomplete="off">
+              </div>
+              <div class="fr-field">
+                <label class="fr-label" for="fr-uid-a">Sensor Bio user id</label>
+                <input class="fr-input" id="fr-uid-a" type="text" maxlength="80" placeholder="wearer-0000"
+                       autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off">
+              </div>
+            </div>
+
+            <div class="fr-door-fields" data-door-panel="key" hidden>
+              <div class="fr-field">
+                <label class="fr-label" for="fr-apikey">Organisation API key</label>
+                <input class="fr-input" id="fr-apikey" type="password" maxlength="200" placeholder="paste your Sensor Bio key"
+                       autocomplete="off" data-1p-ignore="true" data-lpignore="true">
+              </div>
+              <div class="fr-field">
+                <label class="fr-label" for="fr-uid-b">Sensor Bio user id</label>
+                <input class="fr-input" id="fr-uid-b" type="text" maxlength="80" placeholder="wearer-0000"
+                       autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off">
+              </div>
+            </div>
+
+            <p class="fr-show-line">Fields are for show. Nothing you type here is sent or stored.</p>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 4: PICK YOUR FIRST TRIAL -->
+    <section class="fr-slide fr-slide--4" data-step="4" aria-labelledby="fr-h-4" hidden>
+      <div class="fr-wrap fr-s4">
+        <div class="fr-s4__pick">
+          <h2 id="fr-h-4" class="fr-title" tabindex="-1">Pick your first trial</h2>
+
+          <div class="fr-s4__group" role="group" aria-labelledby="fr-hab-legend">
+            <p class="fr-kicker" id="fr-hab-legend">One habit, for 14 nights</p>
+            <div class="fr-tiles">
+              <button type="button" class="fr-tile is-on" data-habit="breathe" aria-pressed="true">
+                <span class="fr-tile__title">Paced breathing before bed</span>
+                <span class="fr-tile__sub">Five minutes with the pacer. Confirmed by heartbeat timing.</span>
+              </button>
+              <button type="button" class="fr-tile" data-habit="earlier" aria-pressed="false">
+                <span class="fr-tile__title">In bed 45 minutes earlier</span>
+                <span class="fr-tile__sub">Earlier than your usual bedtime. Band logs when sleep starts.</span>
+              </button>
+              <button type="button" class="fr-tile" data-habit="caffeine" aria-pressed="false">
+                <span class="fr-tile__title">No caffeine after 2 PM</span>
+                <span class="fr-tile__sub">No coffee, tea, cola or energy drinks after 2 PM.</span>
+              </button>
+              <button type="button" class="fr-tile" data-habit="screens" aria-pressed="false">
+                <span class="fr-tile__title">No screens in the last hour</span>
+                <span class="fr-tile__sub">No phone, laptop or TV in the hour before bed.</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="fr-s4__group" role="group" aria-labelledby="fr-meas-legend">
+            <p class="fr-kicker" id="fr-meas-legend">One measure, chosen before night 1</p>
+            <div class="fr-measures">
+              <button type="button" class="fr-mbtn is-on" data-measure="fixed_hr" aria-pressed="true">
+                <span class="fr-mbtn__name">Sleeping heart rate</span>
+                <span class="fr-mbtn__meta">0.5 to 4 h fixed window · expect lower</span>
+              </button>
+              <button type="button" class="fr-mbtn" data-measure="fixed_rmssd" aria-pressed="false">
+                <span class="fr-mbtn__name">Beat-to-beat variation</span>
+                <span class="fr-mbtn__meta">Fixed window RMSSD · expect higher</span>
+              </button>
+              <button type="button" class="fr-mbtn" data-measure="hours" aria-pressed="false">
+                <span class="fr-mbtn__name">Hours asleep</span>
+                <span class="fr-mbtn__meta">Light, deep and REM · expect higher</span>
+              </button>
+              <button type="button" class="fr-mbtn" data-measure="sleep_score" aria-pressed="false">
+                <span class="fr-mbtn__name">Sleep score</span>
+                <span class="fr-mbtn__meta">Band nightly score · expect higher</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <aside class="fr-s4__side" aria-label="Trial rules before starting">
+          <div class="fr-rules-slip">
+            <p class="fr-rules-slip__head">The rules, fixed before start</p>
+            <ol class="fr-rules-slip__list">
+              <li>14 nights in balanced blocks of four (two ON, two OFF). Order sealed with SHA-256 at START.</li>
+              <li><b>Moved it for you:</b> at least 5 usable nights each side, 90% interval clear of zero on the named side, and coin-flip check p at most 0.05.</li>
+              <li><b>No clear change:</b> anything else with enough nights. Under 5 a side prints <b>Not enough nights</b>.</li>
+              <li>Every skipped or missing night stays listed on the receipt.</li>
+            </ol>
+          </div>
+
+          <div class="fr-nopeek">
+            <p class="fr-nopeek__head">No peeking</p>
+            <p class="fr-nopeek__line">The app will not show a difference before the last night.</p>
+            <p class="fr-nopeek__why">Looking early and stopping when it looks good turns chance into a false answer.</p>
+          </div>
+
+          <div class="fr-s4__start">
+            <button type="button" class="fr-btn fr-btn--start" id="fr-start-trial">Start trial. Flip tonight's coin</button>
+            <p class="fr-show-line">Choices are for show. Nothing here is sent or stored.</p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- STEP 5: TONIGHT -->
+    <section class="fr-slide fr-slide--5" data-step="5" aria-labelledby="fr-h-5" hidden>
+      <div class="fr-wrap fr-s5">
+        <div class="fr-s5__hero">
+          <h2 id="fr-h-5" class="sr-only" tabindex="-1">Tonight: flip the coin</h2>
+
+          <div class="fr-coin-block" id="fr-coin-block" data-state="ready">
+            <p class="fr-coin-block__meta">
+              <span>Tonight · Night 1 of 14</span>
+              <span id="fr-s5-habit">Paced breathing before bed</span>
+            </p>
+
+            <p class="fr-coin-word" id="fr-coin-word" aria-live="assertive" aria-atomic="true">?</p>
+
+            <p class="fr-coin-do" id="fr-coin-do">Press the button to flip tonight's coin. It decides ON or OFF for night 1.</p>
+
+            <div class="fr-coin-actions">
+              <button type="button" class="fr-btn fr-btn--coin" id="fr-flip-btn">Flip tonight's coin</button>
+              <p class="fr-coin-note">Walk-through coin only. Nothing here is sent or stored.</p>
+            </div>
+          </div>
+        </div>
+
+        <aside class="fr-s5__side" aria-label="Fortnight seal and links to the live app">
+          <div class="fr-fortnight">
+            <p class="fr-kicker">Your 14-night seal</p>
+            <ol class="fr-cells" id="fr-cells" aria-label="14 trial nights, night 1 ready, nights 2 to 14 sealed">
+              <li class="fr-cell is-tonight" data-night="1" data-arm="ready"><span>1</span><b>?</b></li>
+              <li class="fr-cell" data-night="2"><span>2</span><b>?</b></li>
+              <li class="fr-cell" data-night="3"><span>3</span><b>?</b></li>
+              <li class="fr-cell" data-night="4"><span>4</span><b>?</b></li>
+              <li class="fr-cell" data-night="5"><span>5</span><b>?</b></li>
+              <li class="fr-cell" data-night="6"><span>6</span><b>?</b></li>
+              <li class="fr-cell" data-night="7"><span>7</span><b>?</b></li>
+              <li class="fr-cell" data-night="8"><span>8</span><b>?</b></li>
+              <li class="fr-cell" data-night="9"><span>9</span><b>?</b></li>
+              <li class="fr-cell" data-night="10"><span>10</span><b>?</b></li>
+              <li class="fr-cell" data-night="11"><span>11</span><b>?</b></li>
+              <li class="fr-cell" data-night="12"><span>12</span><b>?</b></li>
+              <li class="fr-cell" data-night="13"><span>13</span><b>?</b></li>
+              <li class="fr-cell" data-night="14"><span>14</span><b>?</b></li>
+            </ol>
+            <p class="fr-fortnight__meta" id="fr-s5-measure">Measure: sleeping heart rate (fixed window). Difference stays hidden until night 14.</p>
+          </div>
+
+          <div class="fr-real">
+            <h3 class="fr-real__head">Ready for the real app</h3>
+            <p class="fr-real__sub">This walk-through kept nothing. Open the live screens to make an account or start a real 14-night trial.</p>
+            <div class="fr-real__links">
+              <a class="fr-btn fr-btn--primary" href="../../#/account">Open real account</a>
+              <a class="fr-btn fr-btn--quiet" href="../../#/trials">Open real trials</a>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="fr-foot">
+    <button type="button" class="fr-btn fr-btn--quiet fr-nav-btn" id="fr-prev" disabled>Back</button>
+    <div class="fr-foot__mid">
+      <span class="fr-foot__count" id="fr-count">1 of 5</span>
+      <span class="fr-foot__hint">Arrow keys or swipe</span>
+    </div>
+    <button type="button" class="fr-btn fr-btn--primary fr-nav-btn" id="fr-next">Next: Account</button>
+  </footer>
+</div>
+
+<script type="module" src="./firstrun.js"></script>
+</body>
+</html>

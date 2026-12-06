@@ -230,7 +230,7 @@ function renderSend(ctx) {
     catch { const ta = h("textarea", {}, txt); document.body.append(ta); ta.select(); document.execCommand("copy"); ta.remove(); said.textContent = "Copied. Nothing was sent: paste it where you choose."; }
   });
   picBtn.addEventListener("click", async () => { await savePicture(card); said.textContent = "Saved a picture to your downloads. Nothing was sent."; });
-  const reflow = () => setQ({ to: toIn.value.trim() || "Mum", from: fromIn.value.trim() || "Alex", note: noteIn.value.trim() || null });
+  const reflow = () => setQ({ to: toIn.value.trim() || "Mum", from: fromIn.value.trim() || "me", note: noteIn.value.trim() || null });
   for (const el of [toIn, fromIn, noteIn]) el.addEventListener("change", reflow);
 
   page.append(h("section", { class: "tc-hero" },
@@ -352,7 +352,7 @@ async function boot() {
       if (sim) {   // SIMULATED: two nights where heart rate went up and variation went down together. Labelled on screen and on the card.
         week = week.map((w, k) => (k === 3 || k === 6 ? { ...w, status: "o", moved: "hv" } : w));
       }
-      card = { week, sum: summarise(week), to: P.get("to") || "Mum", from: P.get("from") || "Alex", note: P.get("note") || "", sim };
+      card = { week, sum: summarise(week), to: P.get("to") || "Mum", from: P.get("from") || "me", note: P.get("note") || "", sim };
     }
     const setQ = patch => {
       const U = new URLSearchParams(location.search);

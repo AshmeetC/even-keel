@@ -1,4 +1,4 @@
-// Direct link (PROTOTYPE): Web Bluetooth Heart Rate service -> beats on screen -> optionally the live relay (webapp/API.md).
+// Direct link: Web Bluetooth Heart Rate service -> beats on screen -> optionally the live relay (webapp/API.md).
 // Never tried with the band. ?sample=1 plays hand-made packets through the same parser (labelled SAMPLE, never relayed);
 // ?sample=norr plays packets with heart rate but no intervals.
 import { parseHRM, createBeatClock, newSessionId, payload } from "./hrm.js";

@@ -492,7 +492,7 @@
     {
      "metric": "skill vs own average (all three)",
      "candidate": "twin-r1-simplest-2b9e4c3b",
-     "people": "8 people, 68 nights",
+     "people": "val 8 people, 68 nights; final 6 people, 1 new night each",
      "val": {
       "value": 0.2353108185447911,
       "ci95": [
@@ -504,12 +504,22 @@
       "n_target_nights": 204,
       "n_people_split": 8
      },
-     "final": "final pending"
+     "final": {
+      "value": 0.24694456843771573,
+      "ci95": [
+       0.22622511218071129,
+       0.2713669085375749
+      ],
+      "n_nights": 6,
+      "n_subjects": 6,
+      "n_target_nights": 18,
+      "n_people_split": 6
+     }
     },
     {
      "metric": "skill_sleep_score",
      "candidate": "twin-r1-simplest-2b9e4c3b",
-     "people": "8 people, 68 nights",
+     "people": "val 8 people, 68 nights; final 6 people, 1 new night each",
      "val": {
       "value": 0.7059324556343732,
       "ci95": [
@@ -521,12 +531,22 @@
       "n_target_nights": 68,
       "n_people_split": 8
      },
-     "final": "final pending"
+     "final": {
+      "value": 0.7408337053131472,
+      "ci95": [
+       0.6786753365421339,
+       0.8141007256127247
+      ],
+      "n_nights": 6,
+      "n_subjects": 6,
+      "n_target_nights": 6,
+      "n_people_split": 6
+     }
     },
     {
      "metric": "skill_resting_hr",
      "candidate": "twin-r1-simplest-2b9e4c3b",
-     "people": "8 people, 68 nights",
+     "people": "val 8 people, 68 nights; final 6 people, 1 new night each",
      "val": {
       "value": 0.0,
       "ci95": [
@@ -538,12 +558,22 @@
       "n_target_nights": 68,
       "n_people_split": 8
      },
-     "final": "final pending"
+     "final": {
+      "value": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "n_nights": 6,
+      "n_subjects": 6,
+      "n_target_nights": 6,
+      "n_people_split": 6
+     }
     },
     {
      "metric": "share inside the 80% range",
      "candidate": "twin-r1-simplest-2b9e4c3b",
-     "people": "8 people, 68 nights",
+     "people": "val 8 people, 68 nights; final 6 people, 1 new night each",
      "val": {
       "value": 0.7743425555925556,
       "ci95": [
@@ -555,10 +585,20 @@
       "n_target_nights": 204,
       "n_people_split": 8
      },
-     "final": "final pending"
+     "final": {
+      "value": 0.8333333333333334,
+      "ci95": [
+       0.611111111111111,
+       1.0
+      ],
+      "n_nights": 6,
+      "n_subjects": 6,
+      "n_target_nights": 18,
+      "n_people_split": 6
+     }
     }
    ],
-   "caveat": "All the skill is sleep score, which is mostly the band's own formula applied to hours asleep; resting HR and HRV are no better than the plain own average. Association, not cause.",
+   "caveat": "All the skill is sleep score, which is mostly the band's own formula applied to hours asleep; resting HR and HRV are no better than the plain own average. Association, not cause. The prospective final is 6 people with one new night each (pulled 6 Dec after the 5 Dec freeze): its intervals are a bootstrap over 6 people and likely too narrow.",
    "slide": "Your usual range for resting heart rate, HRV and sleep score, from your own recent nights.",
    "do_not_claim": "That it predicts tomorrow's heart measures; that sleeping longer causes a better score or a healthier heart."
   },

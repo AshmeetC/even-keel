@@ -20,14 +20,17 @@ GAL = HERE.parent
 ROOT = GAL.parent.parent
 POSTERS = [  # (page, out, w, h)
     ("cover.html", GAL / "cover.png", 1500, 1000),
-    ("g1_night.html", GAL / "01_night_card.png", 1500, 1000),
+    # upload order: the product first (Trials, Breathe, Sleep window, Twin, Ask), then the receipts behind it
+    ("g0_trials.html", GAL / "01_trials.png", 1500, 1000),
     ("g2_breathe.html", GAL / "02_breathing_check.png", 1500, 1000),
-    ("g3_receipt.html", GAL / "03_receipt.png", 1500, 1000),
-    ("g4_cards.html", GAL / "04_signed_cards.png", 1500, 1000),
-    ("g5_stopped.html", GAL / "05_stopped.png", 1500, 1000),
-    ("g6_privacy.html", GAL / "06_privacy.png", 1500, 1000),
-    ("g7_bench.html", GAL / "07_bench.png", 1500, 1000),
-    ("g8_research.html", GAL / "08_research_path.png", 1500, 1000),
+    ("g2s_sleep.html", GAL / "03_sleep_window.png", 1500, 1000),
+    ("g2t_twin.html", GAL / "04_twin.png", 1500, 1000),
+    ("g2a_ask.html", GAL / "05_ask.png", 1500, 1000),
+    ("g1_night.html", GAL / "06_night_card.png", 1500, 1000),
+    ("g3_receipt.html", GAL / "07_receipt.png", 1500, 1000),
+    ("g4_cards.html", GAL / "08_signed_cards.png", 1500, 1000),
+    ("g5_stopped.html", GAL / "09_stopped.png", 1500, 1000),
+    ("g8_research.html", GAL / "10_research_path.png", 1500, 1000),
     ("hero.html", ROOT / "docs" / "img" / "hero.png", 1600, 800),
     ("screens.html", ROOT / "docs" / "img" / "screens.png", 1600, 720),
 ]

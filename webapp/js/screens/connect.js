@@ -9,6 +9,7 @@ import { screenHead } from "../ui/screenhead.js";
 import { apiBase, API_BASE, listUserIds, pullBand, PullError, SAY } from "../visitor/client.js";
 import { buildVisitorState } from "../visitor/build.js";
 import { loadVisitor, saveVisitor, clearVisitor } from "../visitor/store.js";
+import { PUBLIC } from "../ui/publicmode.js";
 
 const DAYS = 30, READING_DAYS = 7;
 const NIGHTS_LINK = "#/nights?section=last";
@@ -26,7 +27,7 @@ export default {
     let ctl = null;
 
     root.append(screenHead({ title: "Connect your band", kicker: "Your own nights, in this browser",
-      lede: "Type your Sensor Bio API key and Even Keel reads your last 30 nights straight from Sensor Bio. The Nights screen then shows your nights, scored the same way as the presenter's." }));
+      lede: "Type your Sensor Bio API key and Even Keel reads your last 30 nights straight from Sensor Bio. The Nights screen then shows your nights, scored the same way as the demo wearer's." }));
 
     /* ---------- the form ---------- */
     const status = h("p", { class: "cn-error", role: "alert", hidden: true });
@@ -60,7 +61,12 @@ export default {
     const notIn = h("div", { class: "cn-not" },
       h("h3", {}, "What a key cannot bring"),
       h("p", {}, "Sensor Bio's API sends nights and 5-minute readings, not the beat-to-beat intervals. So these stay out: the rhythm check, the breathing check history, the fixed-window heart rate and skin temperature. The night check reads the two measures the band reports for a night, breathing and blood oxygen, not all five."),
-      h("p", {}, "Have the raw export from the Sensor Bio dashboard? ", h("a", { href: "#/band" }, "Your band"), " scores a dropped export in this browser too."));
+      h("p", {}, "Have the raw export from the Sensor Bio dashboard? ", h("a", { href: "#/band" }, "Your band"), " scores a dropped export in this browser too."),
+      PUBLIC.on && PUBLIC.accounts ? h("p", {}, "Rather keep your band linked? ", h("a", { href: "#/account" }, "Sign in"), " and your account reads it through Even Keel.") : null,
+      h("h3", {}, "Other ways in"),
+      h("p", {}, h("a", { href: "proto/directlink/" }, "Direct sensor link: a Bluetooth heart-rate sensor straight to this laptop")),
+      h("p", {}, h("a", { href: "proto/twosensors/?cam=camera&band=live" }, "Two sensors, one heart: camera pulse beside the band")),
+      h("p", {}, h("a", { href: "proto/pocket/" }, "Pocket receipt: your pulse from the phone camera")));
 
     /* ---------- the progress receipt ---------- */
     const lines = h("div", { class: "cn-lines", "aria-live": "polite" });

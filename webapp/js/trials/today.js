@@ -46,10 +46,10 @@ export function todayBand(ctx) {
     const n = tonight(t), H = n.habit;
     const what = t.habit === "own" && t.habit_text ? t.habit_text : H.short;
     if (n.revealed) cells.push(h("a", { class: "tr-today__main", href: "#/trials?section=tonight", dataset: { word: n.word } },
-      h("span", { class: "tr-today__word" }, n.word), h("span", { class: "tr-today__what" }, `Tonight: ${n.word === "ON" ? H.on : H.off}`)));
+      h("span", { class: "tr-today__word" }, n.word), h("span", { class: "tr-today__what" }, t.habit === "own" && t.habit_text ? `${n.word === "ON" ? "Do it tonight" : "Skip it tonight"}: ${t.habit_text}.` : n.word === "ON" ? H.on : H.off)));
     else cells.push(h("a", { class: "tr-today__main", href: "#/trials?section=tonight", dataset: { word: "wait" } },
       h("span", { class: "tr-today__word" }, "?"), h("span", { class: "tr-today__what" }, n.inTrial ? `${what}: tonight's coin shows at ${n.revealAt}.` : `${what}: the trial has ended. Open it for the verdict.`)));
-    cells.push(h("span", { class: "tr-today__cell" }, h("b", {}, n.inTrial ? `Night ${n.k + 1} of ${t.nights}` : "Trial over"), `. Verdict prints ${fmt.day(verdictDate(t))}`));
+    cells.push(h("span", { class: "tr-today__cell" }, h("b", {}, n.inTrial ? `Night ${n.k + 1} of ${t.nights},` : n.k < 0 ? "Starts tonight," : "Trial over,"), ` verdict prints ${fmt.day(verdictDate(t))}`));
   } else {
     cells.push(h("a", { class: "tr-today__main", href: "#/trials?section=start", dataset: { word: "start" } },
       h("span", { class: "tr-today__word" }, "14"), h("span", { class: "tr-today__what" }, done ? "Start your next trial: one habit, 14 nights, a coin each evening." : "Start your first trial: one habit, 14 nights, a coin each evening.")));
@@ -63,6 +63,10 @@ export function todayBand(ctx) {
 export function mountToday(root, ctx) {
   const el = todayBand(ctx);
   if (!document.querySelector('link[href="css/screens/trials.css"]')) document.head.append(h("link", { rel: "stylesheet", href: "css/screens/trials.css" }));
+  const y0 = window.scrollY;
   root.prepend(el);
+  // arriving from a scrolled screen, the browser's scroll anchoring can push the page down by the band's height and
+  // hide it; when the page was at the top, keep it at the top
+  if (y0 < 8) { const fix = () => { if (window.scrollY > 0 && window.scrollY <= el.offsetHeight + 24) window.scrollTo({ top: 0, left: 0, behavior: "instant" }); }; requestAnimationFrame(fix); setTimeout(fix, 120); }
   return el;
 }

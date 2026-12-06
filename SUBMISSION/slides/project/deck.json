@@ -1,0 +1,20 @@
+{
+  "v": 5,
+  "createdOnFiles": { "v": 1, "at": "2026-12-06T20:47:54Z" },
+  "lists": "css",
+  "format": { "v": 1, "shared": ["project/deck.css"] },
+  "title": "Even Keel pitch",
+  "cover": "cover",
+  "order": ["cover", "problem", "trials", "verdict", "breathe", "twin", "window", "ask", "killed", "signed", "platform", "close"],
+  "sections": {
+    "product": { "description": "The problem every wearer has, and the product: fourteen-night trials on your own body, with the breathing check, the twin and the sleep window around it.", "start": "cover" },
+    "trust": { "description": "Why to believe it: a question box that cannot print an untraced figure, the feature we stopped, and receipts that void when a digit changes.", "start": "ask" },
+    "platform": { "description": "What it is built on, who can use it today, and the close.", "start": "platform" }
+  },
+  "faces": {
+    "anton": { "family": "Anton", "href": "https://fonts.googleapis.com/css2?family=Anton&display=swap" },
+    "atkinson-hyperlegible": { "family": "Atkinson Hyperlegible", "href": "https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" },
+    "inconsolata": { "family": "Inconsolata", "href": "https://fonts.googleapis.com/css2?family=Inconsolata:wght@400;700&display=swap" }
+  },
+  "designSystems": []
+}

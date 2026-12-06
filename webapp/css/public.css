@@ -1,15 +1,15 @@
-/* PUBLIC COPY: the masthead tag, the guest poster (js/ui/public/guest.js) and the judge's page (js/screens/judge.js).
+/* PUBLIC SITE: the masthead's account chip, the guest poster (js/ui/public/guest.js) and the judge's page (js/screens/judge.js).
+   The whose-band tag is in components.css (it also shows on the laptop while a band is connected).
    HEAT POSTER rules: bone paper, condensed black type, flat heat blocks, till slips, rubber stamps. Phone first (390 px). */
 
-/* ---------- the masthead tag ---------- */
-.pubtag { display: inline-flex; flex-direction: column; justify-content: center; gap: 1px; flex: none; min-height: 40px; padding: 4px 9px 3px;
-  border: 2px solid var(--heat-red); color: var(--heat-red); text-decoration: none; transform: rotate(-2deg);
-  font: 800 0.6875rem/1.05 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; background: var(--paper); }
-.pubtag b { font-weight: 900; }
-.pubtag span { font-weight: 700; color: var(--ink); }
-.pubtag:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+/* ---------- the masthead: no sync here; the account chip takes the right end ---------- */
 html[data-public="guest"] .syncbox { display: none; }
-@media (max-width: 520px) { .pubtag { font-size: 0.625rem; padding: 3px 6px 2px; min-height: 34px; } }
+.bar > .ac-chip { margin-left: var(--s3); }
+@media (max-width: 1439px) {
+  .bar:has(> .ac-chip) .syncbox { display: none; }          /* the bar keeps one line: the newest reading is on Now */
+  .bar > .ac-chip { margin-left: auto; }
+}
+html[data-public="guest"] .bar > .ac-chip { margin-left: auto; }
 
 /* ---------- shared: the big link blocks ---------- */
 .jg-more { display: grid; gap: 10px; margin: var(--s6) var(--gutter) var(--s8); }

@@ -155,15 +155,12 @@ html[data-motion="reduce"] .reveal { opacity: 1; transform: none; transition: no
 .nav__item { min-width: 0; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
 .nav__item span { white-space: nowrap; }
 
-/* phone: brand, two short lines, a square sync button. Six tabs fit at 390 (65 px each). */
+/* phone: brand, two short lines, a square sync button. The bottom bar is five tabs (78 px each at 390). */
 @media (max-width: 719px) {
   .brand__name { font-size: 1.25rem; }
   .syncbox__label { display: none; }
   .syncbox__btn { width: 44px; padding: 0; }
   .syncbox__btn svg { flex: none; width: 24px; height: 24px; min-width: 24px; }
-  .nav:has(> :nth-child(5)) .nav__item { font-size: 0.75rem; letter-spacing: 0.04em; }
-  .nav:has(> :nth-child(6)) .nav__item { font-size: 0.6875rem; letter-spacing: 0.03em; }
-  .nav:has(> :nth-child(6)) .nav__item svg { width: 20px; height: 20px; }
 }
 /* tablet, 720 to 1023: still thumb navigation at the foot, but set as one line of poster type per tab with its icon beside it */
 @media (min-width: 720px) and (max-width: 1023px) {
@@ -173,14 +170,12 @@ html[data-motion="reduce"] .reveal { opacity: 1; transform: none; transition: no
   .syncbox__when b { flex-direction: row; gap: 6px; justify-content: flex-end; }
   .nav__item { flex-direction: row; gap: 10px; font-size: 1.0625rem; letter-spacing: 0.06em; border-left: 2px solid rgba(251, 245, 230, 0.22); }
   .nav__item:first-child { border-left: 0; }
-  .nav:has(> :nth-child(6)) .nav__item { font-size: 0.9375rem; gap: 8px; }
 }
-/* laptop: the bar is the navigation. With five or six destinations the strapline and the long sync line give way first. */
+/* laptop: the bar is the navigation. With eleven destinations the strapline gives way. */
 @media (min-width: 1024px) {
   .syncbox__when b { flex-direction: row; gap: 6px; justify-content: flex-end; }
   .nav__item { padding: 0 18px; }
-  .bar:has(.nav > :nth-child(5)) .brand__line { display: none; }
-  .bar:has(.nav > :nth-child(6)) .nav__item { padding: 0 14px; }
+  .brand__line { display: none; }
 }
 @media (min-width: 1024px) and (max-width: 1279px) {
   .brand__line { display: none; }
@@ -188,34 +183,74 @@ html[data-motion="reduce"] .reveal { opacity: 1; transform: none; transition: no
   .nav__item { padding: 0 14px; }
 }
 
-/* ---------- SEVEN DESTINATIONS, IN TWO GROUPS ----------
-   The wearer's screens (Now, Breathe, Rhythm, Nights), then the proof (Your band, Lab, Bench). .nav__item--proof starts
-   the second group with a printed rule, so seven tabs read as four and three. "Your band" says "Band" where room is short. */
+/* ---------- ONE MENU ----------
+   Laptop (1024 and up): every destination in the bar, in two groups: the wearer's screens (Now, Breathe, Trials, Nights,
+   Sleep, Twin, Rhythm, Ask), a printed rule (.nav__item--proof), then Your band, Lab and More (the feature hub, #/bench).
+   Phone and tablet: a bottom bar of five, Now, Breathe, Trials, Nights and the More button; the .nav__item--wide tabs leave
+   the bar and the More sheet (#navsheet, a modal dialog) lists them. More is current while one of them is open. */
 .nav__short { display: none; }
+.nav__more { appearance: none; border: 0; border-radius: 0; margin: 0; padding: 0; background: none; color: inherit; cursor: pointer; }
+.nav__item:focus-visible { outline: 3px solid var(--heat-yellow); outline-offset: -3px; }
 @media (max-width: 1023px) {
-  .nav__item--proof { box-shadow: inset 2px 0 0 var(--heat-yellow); }
-  .nav__item--proof[aria-current="page"] { box-shadow: inset 2px 0 0 var(--ink); }
+  .nav > .nav__item--wide { display: none; }
+  .nav__more { box-shadow: inset 2px 0 0 var(--heat-yellow); }
+  .nav__more.is-current { background: var(--heat-yellow); color: var(--ink); box-shadow: none; }
 }
 @media (max-width: 719px) {
-  .nav__long { display: none; }
-  .nav__short { display: inline; }
-  .nav:has(> :nth-child(7)) .nav__item { gap: 4px; font-size: 0.6875rem; letter-spacing: 0.02em; }
-  .nav:has(> :nth-child(7)) .nav__item svg { width: 19px; height: 19px; }
+  .nav > .nav__item { gap: 5px; font-size: 0.75rem; letter-spacing: 0.06em; }
 }
 @media (min-width: 720px) and (max-width: 1023px) {
-  .nav:has(> :nth-child(7)) .nav__item { flex-direction: column; gap: 4px; font-size: 0.8125rem; letter-spacing: 0.05em; }
-  .nav:has(> :nth-child(7)) .nav__item--proof { border-left: 0; }
+  .nav__more { border-left: 0; }
 }
 @media (min-width: 1024px) {
+  .nav > .nav__more { display: none; }
+  .nav__item:focus-visible { outline-color: var(--ink); outline-offset: -4px; }
+  .nav__item[aria-current="page"]:focus-visible { outline-color: var(--heat-yellow); }
   .nav__item--proof { margin-left: 14px; }
   .nav__item--proof::before { content: ""; position: absolute; left: -9px; top: 14px; bottom: 14px; border-left: 3px solid var(--ink); }
-  .bar:has(.nav > :nth-child(7)) .nav__item { padding: 0 12px; }
+  .nav > .nav__item { padding: 0 11px; font-size: 1rem; letter-spacing: 0.03em; }
+  .syncbox__label { display: none; }
+  .syncbox__btn { width: 44px; padding: 0; }
+  .syncbox__btn svg { flex: none; width: 24px; height: 24px; min-width: 24px; }
+  .syncbox__more { display: none; }                                   /* the full outcome is on Now's sync band */
+}
+@media (min-width: 1024px) and (max-width: 1439px) {
+  .syncbox__when b { flex-direction: column; gap: 0; align-items: flex-end; }   /* "Newest reading" over its date */
+  .syncbox__sim { display: none; }                                              /* the head already says "Simulated sync" */
 }
 @media (min-width: 1024px) and (max-width: 1279px) {
-  .bar:has(.nav > :nth-child(7)) .nav__item { padding: 0 9px; font-size: 0.9375rem; letter-spacing: 0.03em; }
-  .bar:has(.nav > :nth-child(7)) .syncbox__label { display: none; }
-  .bar:has(.nav > :nth-child(7)) .syncbox__btn { width: 44px; padding: 0; }
+  .nav > .nav__item { padding: 0 7px; font-size: 0.875rem; letter-spacing: 0.02em; }
+  .nav__long { display: none; }
+  .nav__short { display: inline; }
 }
+
+/* the More sheet: a black slip that rises from the foot, one destination per row */
+.navsheet {
+  position: fixed; inset: auto 0 0 0; margin: 0; width: 100%; max-width: none; max-height: min(86svh, 720px); overflow: auto;
+  padding: 0 0 env(safe-area-inset-bottom, 0px); border: 0; border-top: 3px solid var(--heat-yellow); background: var(--ink); color: var(--on-ink);
+  overscroll-behavior: contain;
+}
+.navsheet::backdrop { background: rgba(12, 10, 8, 0.55); }
+.navsheet[open] { animation: navsheet-in 220ms var(--ease-out); }
+@keyframes navsheet-in { from { transform: translateY(24px); opacity: 0; } }
+html[data-motion="reduce"] .navsheet[open] { animation: none; }
+.navsheet__head { position: sticky; top: 0; display: flex; align-items: center; justify-content: space-between; gap: var(--s4); padding: var(--s4) var(--gutter); background: var(--ink); border-bottom: 2px solid rgba(251, 245, 230, 0.22); }
+.navsheet__head h2 { font: 900 1.75rem/1 var(--font-display); font-stretch: 66%; text-transform: uppercase; letter-spacing: 0.01em; color: var(--on-ink); }
+.navsheet__close { min-height: 44px; padding: 0 var(--s4); border: 2px solid var(--on-ink); background: none; color: var(--on-ink); cursor: pointer;
+  font: 800 0.875rem/1 var(--font-display); font-stretch: 75%; text-transform: uppercase; letter-spacing: 0.06em; }
+.navsheet__close:focus-visible, .navsheet__item:focus-visible { outline: 3px solid var(--heat-yellow); outline-offset: -3px; }
+.navsheet__list { list-style: none; margin: 0; padding: 0 0 var(--s4); }
+.navsheet__list > li + li { border-top: 1px solid rgba(251, 245, 230, 0.16); }
+.navsheet__list > li.navsheet__rule { border-top: 3px solid var(--heat-yellow); }
+.navsheet__item { display: grid; gap: 4px; min-height: 56px; padding: var(--s3) var(--gutter); text-decoration: none; color: var(--on-ink); }
+.navsheet__item b { font: 800 1.25rem/1 var(--font-display); font-stretch: 75%; text-transform: uppercase; letter-spacing: 0.03em; }
+.navsheet__item span { font: 600 var(--fs-5)/1.35 var(--font-mono); color: var(--on-ink-2); }
+.navsheet__item[aria-current="page"] { background: var(--heat-yellow); color: var(--ink); }
+.navsheet__item[aria-current="page"] span { color: var(--ink); }
+@media (hover: hover) and (pointer: fine) { .navsheet__item:not([aria-current="page"]):hover { background: rgba(251, 245, 230, 0.1); } }
+html:not([data-accounts]) .navsheet__account { display: none; }
+html:not([data-accounts]) .navsheet__connect { border-top: 3px solid var(--heat-yellow); }
+@media (min-width: 720px) { .navsheet { left: auto; right: var(--gutter); bottom: calc(var(--tab-h) + env(safe-area-inset-bottom, 0px) + var(--s3)); width: min(440px, calc(100% - 2 * var(--gutter))); border: 3px solid var(--heat-yellow); } }
 
 /* ---------- POSTER SCREEN HEAD: header.screen__head.screen__head--poster (js/ui/screenhead.js builds it) ----------
    One enormous title, the lede set beside its last line, and optionally the screen's one number in a block of heat color. */

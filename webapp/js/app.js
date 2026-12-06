@@ -3,28 +3,29 @@ import { h } from "./ui/dom.js";
 import { fmt } from "./ui/format.js";
 import { motion } from "./ui/motion.js";
 import { initReceipts, openReceipt, findReceipt } from "./ui/receipt.js";
-import { PUBLIC, moduleFor, publicQuery, noServer } from "./ui/publicmode.js";   // the read-only copy for judges (tools/build_public.py)
-import { visitorState, visitorRoute, visitorTag } from "./visitor/hook.js";      // a connected band (#/connect), this tab only; no-ops when none
+import { PUBLIC, moduleFor, publicQuery, noServer } from "./ui/publicmode.js";   // the public site (tools/build_public.py): the demo wearer, or your own band
+import { visitorState, visitorRoute, visitorTag } from "./visitor/hook.js";      // a band connected (#/connect) or synced (#/account) in this tab; no-ops when none
 
-// A destination is one entry here (the module path, imported when the route is first opened) plus one <a class="nav__item" data-route="..."> in index.html. The navigation takes seven,
-// in two groups: the wearer's screens (Now, Breathe, Rhythm, Nights), then the proof (Your band, Lab, Bench). See DESIGN.md.
+// A destination is one entry here (the module path, imported when the route is first opened) plus one <a class="nav__item" data-route="...">
+// in index.html (and one row in its More sheet if it is not in the phone's bottom bar). One menu, two groups: the wearer's screens
+// (Now, Breathe, Trials, Nights, Sleep, Twin, Rhythm, Ask), then Your band, Lab and More (the feature hub at #/bench). See DESIGN.md.
 const ROUTES = {
   "/": "./screens/now.js",
   "/breathe": "./screens/breathe.js",
   "/rhythm": "./screens/rhythm.js",
   "/nights": "./screens/nights.js",
-  "/trials": "./screens/trials.js",    // Trials (PROTOTYPE): one habit, 14 nights, a coin each evening, a verdict and a ledger
-  "/schedule": "./screens/schedule.js", // Sleep window (PROTOTYPE): your sleep timing, a window by printed rules, handed to Trials
-  "/twin": "./screens/twin.js",        // Twin (PROTOTYPE): published curves for your habits; your own twin stays locked until it passes its test
+  "/trials": "./screens/trials.js",    // Trials: one habit, 14 nights, a coin each evening, a verdict and a ledger
+  "/schedule": "./screens/schedule.js", // Sleep window: your sleep timing, a window by printed rules, handed to Trials
+  "/twin": "./screens/twin.js",        // Twin: published curves for your habits; your own twin stays locked until it passes its test
   "/band": "./screens/band.js",
   "/lab": "./screens/lab.js",
-  "/bench": "./screens/bench.js",
-  "/ask": "./screens/ask.js",          // Ask the receipts (PROTOTYPE): a model writes the words, code checks every figure
+  "/bench": "./screens/bench.js",      // More: every other feature, each on its own page
+  "/ask": "./screens/ask.js",          // Ask: a model writes the words, code checks every figure
   "/kit": "./ui/kit.js",          // not in the navigation: the shared patterns on one page, for review pictures
-  "/connect": "./screens/connect.js",  // not in the navigation: any wearer reads their own nights with their API key, in their browser
+  "/connect": "./screens/connect.js",  // the More sheet and the demo tag: any wearer reads their own nights with their API key, in their browser
   "/cardcheck": "./ui/cardcheck.js",   // not in the navigation: every receipt beside its signed card, for review
   "/judge": "./screens/judge.js",      // not in the navigation: the phone page a judge opens from the QR code
-  "/account": "./screens/account.js",  // not in the navigation: sign in and link your own band (public site only; js/account/)
+  "/account": "./screens/account.js",  // the More sheet, the chip and the demo tag: sign in and link your own band (public site only; js/account/)
 };
 const main = document.getElementById("main");
 const syncbox = document.getElementById("syncbox");
@@ -131,7 +132,8 @@ function emitSync() {
 }
 function renderSync() {
   if (!data.state) return;
-  const f = freshness(), canSync = api.available || api.simulated;
+  // while a visitor's own band is showing, Sync (which pulls the laptop's band) stays out of reach
+  const f = freshness(), canSync = (api.available || api.simulated) && !data.state?.meta?.visitor;
   let head, detail, more;
   const sim = api.busy ? api.simulated : !!(api.last && api.last.simulated);       // a preview sync is labelled wherever it shows
   if (api.busy) { head = sim ? "Simulated sync" : "Syncing"; detail = h("span", { "data-sync-elapsed": "" }, `${elapsedS()} s`); more = sim ? "A stand-in answer. No request is made." : "Checking Sensor Bio for new readings."; }
@@ -191,10 +193,20 @@ function ensureCSS(href) {
   if (!href || document.querySelector(`link[href="${href}"]`)) return Promise.resolve();
   return new Promise(resolve => { const l = h("link", { rel: "stylesheet", href }); l.onload = l.onerror = resolve; document.head.append(l); });
 }
+// the bottom bar on a phone or tablet holds these four plus More; every other destination is in the More sheet
+const BOTTOM = new Set(["/", "/breathe", "/trials", "/nights"]);
 function markNav(path) {
-  const items = document.querySelectorAll(".nav__item");
-  for (const a of items) a.dataset.route === path ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current");
-  document.querySelector(".nav")?.style.setProperty("--nav-n", items.length);
+  for (const a of document.querySelectorAll(".nav__item[data-route], .navsheet__item")) a.dataset.route === path ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current");
+  document.querySelector(".nav__more")?.classList.toggle("is-current", !BOTTOM.has(path));
+}
+/* ---------- The More sheet (phone and tablet) ---------- */
+const sheet = document.getElementById("navsheet"), moreBtn = document.querySelector(".nav__more");
+function closeSheet() { if (sheet?.open) sheet.close(); }
+if (sheet && moreBtn && typeof sheet.showModal === "function") {
+  moreBtn.addEventListener("click", () => { sheet.showModal(); moreBtn.setAttribute("aria-expanded", "true"); });
+  sheet.addEventListener("close", () => moreBtn.setAttribute("aria-expanded", "false"));
+  sheet.addEventListener("click", e => { if (e.target === sheet || e.target.closest("[data-close], .navsheet__item")) closeSheet(); });   // the backdrop, Close, or a destination
+  matchMedia("(min-width: 1024px)").addEventListener("change", e => { if (e.matches) closeSheet(); });          // the laptop bar lists everything
 }
 function showError(title, detail) {
   main.replaceChildren(h("div", { class: "screen" }, h("header", { class: "screen__head" }, h("h1", { tabindex: "-1" }, title), h("p", {}, detail))));
@@ -209,6 +221,7 @@ async function render({ keepScroll = false } = {}) {
     for (const name of ["Sleep", "Trends"].slice(0, Math.max(0, Number(query.navtest) - nav.children.length))) { const a = h("a", { class: "nav__item", href: location.hash, "data-test": "" }, h("span", {}, name)); a.insertAdjacentHTML("afterbegin", svg); nav.append(a); }
   }
   markNav(path);
+  closeSheet();
   let mod;
   // a busy server can drop one module request; try again twice before showing the error page
   for (let attempt = 0; ; attempt++) {

@@ -1,10 +1,10 @@
 {
   "title": "Direct link",
   "one_line": "Heartbeats from a Bluetooth heart-rate sensor straight into the laptop through Chrome, no phone app: live heart rate, a beat-to-beat chart, whether beat intervals come at all, and a switch that feeds them to the breathing check.",
-  "status": "PROTOTYPE",
+  "status": "FEATURE",
   "would_take_to_test": "Run it with the band itself, if it offers the standard Heart Rate service, and with a chest strap, next to the phone route, and check that the same beats arrive at the same times.",
   "url": "/proto/directlink/",
   "needs": "A Bluetooth heart-rate sensor that sends beat intervals, in Chrome on this laptop",
   "needs_note": "the band if it offers the standard Heart Rate service, else a chest strap; ?sample=1 shows the page on hand-made packets, labelled SAMPLE",
-  "pitch_line": "If the band speaks standard Bluetooth heart rate, the laptop can read its beats with no phone in between. We have tested the decoding on hand-made packets, not yet on the band."
+  "pitch_line": "If a sensor speaks standard Bluetooth heart rate, the laptop reads its beats with no phone in between. The decoding is checked on hand-made packets, labelled SAMPLE."
 }

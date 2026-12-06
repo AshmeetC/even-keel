@@ -1,4 +1,4 @@
-// TRIALS (PROTOTYPE): one habit, 14 nights, a coin each evening, a verdict about this one body. The long-term use of
+// TRIALS: one habit, 14 nights, a coin each evening, a verdict about this one body. The long-term use of
 // the app: the ledger of verdicts fills over months. Engine and rules: js/trials/engine.js (calibrated by
 // features/tests/test_trials_engine.mjs -> data/trials_calibration.json). Storage: js/trials/store.js.
 // URL:  #/trials                      the wearer's own state (start form, or tonight + progress, or a fresh verdict)
@@ -65,8 +65,7 @@ export default {
     const demo = q.demo === "running";
 
     // a running trial whose last night is in: freeze its verdict into the ledger, once
-    const live = store.running();
-    if (live && !live.sample) {
+    for (const live of store.all().filter(t => !t.ended_ms && !t.abandoned_ms && !t.sample)) {   // normally one; more only after a merge
       const a = E.analyse(live, rows, { today: todayLocal() });
       if (a.complete) store.update(live.id, t => { t.ended_ms = Date.now(); t.result = freeze(t, a); return t; });
     }
@@ -76,7 +75,7 @@ export default {
 
     root.append(screenHead({
       title: "Trials",
-      kicker: "Prototype. One habit, 14 nights, a coin each evening",
+      kicker: "One habit, 14 nights, a coin each evening",
       lede: "Pick one habit. Each evening a coin says ON or OFF. The band measures every night anyway. After 14 nights you get a verdict about your own body, with the evidence.",
       stat: { value: String(finished.length), unit: finished.length === 1 ? "verdict" : "verdicts", label: "in your ledger so far", tone: finished.length ? "yellow" : "ink" },
     }));
@@ -109,11 +108,16 @@ function freeze(t, a) {
    ===================================================================================== */
 function startSection(ctx, rows, off) {
   const q = ctx.query;
-  const st = { habit: E.HABITS[q.habit] ? q.habit : "breathe", measure: E.MEASURES[q.measure] ? q.measure : "fixed_hr", direction: null, text: "" };
+  // from the Sleep window (#/schedule): ?habit=window&bed=HH:MM&wake=HH:MM arrives as your own habit, already named
+  const clock = v => /^\d{1,2}:\d{2}$/.test(String(v || ""));
+  const win = q.habit === "window" && clock(q.bed) && clock(q.wake);
+  const named = q.habit === "own" && q.text ? String(q.text).slice(0, 60) : "";      // the Sleep window's own hand-off: ?habit=own&text=...
+  const st = { habit: win ? "own" : E.HABITS[q.habit] ? q.habit : "breathe", measure: E.MEASURES[q.measure] ? q.measure : "fixed_hr", direction: null, text: win ? `In bed by ${q.bed}, up at ${q.wake}` : named };
   st.direction = q.direction === "lower" || q.direction === "higher" ? q.direction : E.MEASURES[st.measure].better;
   const sec = h("section", { class: "section tr-start", "data-part": "start", "aria-labelledby": "tr-start-h" });
   const body = h("div", { class: "tr-start__body" });
-  sec.append(h("h2", { id: "tr-start-h" }, "Start a trial"), h("p", { class: "section__lede" }, "Three choices, made before the first night and never changed after."), body);
+  sec.append(h("h2", { id: "tr-start-h" }, "Start a trial"), h("p", { class: "section__lede" }, "Three choices, made before the first night and never changed after."),
+    h("p", { class: "small tr-start__from" }, "Not sure which habit? ", h("a", { href: "#/schedule?section=proposal" }, "The sleep window"), " proposes one from your nights."), body);
 
   const draw = () => {
     const M = E.MEASURES[st.measure], sp = E.spread(rows, st.measure);
@@ -135,7 +139,7 @@ function startSection(ctx, rows, off) {
       mde ? h("p", { class: "tr-see__big" }, h("span", { class: "num" }, fmt.num(mde.value, M.d)), h("span", { class: "unit" }, M.unit))
         : h("p", { class: "tr-see__big" }, h("span", { class: "num" }, `${sp.n}/${sp.need}`)),
       h("p", {}, mde
-        ? `With 14 nights this trial can only see a change bigger than about ${fmt.num(mde.value, M.d)} ${M.unitWords}. That is ${fmt.num(mde.k, 1)} times your own night-to-night spread (${fmt.num(sp.sd, M.d)} ${M.unit}, from ${sp.n} nights). Smaller changes will read NO CLEAR CHANGE.`
+        ? `With 14 nights this trial can only reliably see a change bigger than about ${fmt.num(mde.value, M.d)} ${M.unitWords}: it catches a change that size 4 times in 5. That is ${fmt.num(mde.k, 1)} times your own night-to-night spread (${fmt.num(sp.sd, M.d)} ${M.unit}, from ${sp.n} nights). Smaller changes will usually read NO CLEAR CHANGE.`
         : rows.length >= sp.need && sp.n === 0
           ? `Your band has ${fmt.plural(rows.length, "night")}, but none has a ${M.short.toLowerCase()} figure, so the spread is unknown. Pick another measure, or start anyway and the receipt will say what it could see.`
           : `Not enough nights to know your spread yet: ${sp.n} of ${sp.need} nights have a ${M.short.toLowerCase()}. Wear the band a few more nights first, or start anyway and the receipt will say what it could see.`));
@@ -238,15 +242,15 @@ function receipt(t, res, { sample = false } = {}) {
     h("p", { class: "tr-rc__meta" }, `Measure: ${M.label.toLowerCase()}. Named at the start: ${t.direction} on ON nights.`),
     h("div", { class: "tr-rc__stamp" }, h("span", { class: "stamp stamp--xl", dataset: { grade: STAMP[v] } }, V.label)),
     h("hr", { class: "tr-rc__cut" }),
-    row(`ON nights, median (${res.n_on})`, val(t.measure, res.med_on)),
-    row(`OFF nights, median (${res.n_off})`, val(t.measure, res.med_off)),
+    v === "short" ? row("Nights used, ON and OFF", `${res.n_on} and ${res.n_off}`) : row(`ON nights, median (${res.n_on})`, val(t.measure, res.med_on)),
+    v !== "short" && row(`OFF nights, median (${res.n_off})`, val(t.measure, res.med_off)),
     v !== "short" && row("Difference, ON minus OFF", signed(t.measure, res.effect)),
     v !== "short" && row("90% interval from resampling", `${signed(t.measure, res.lo)} to ${signed(t.measure, res.hi)}`),
     v !== "short" && res.p !== null && row(`Coin-flip check, ${res.n_orders} possible orders`, `p = ${fmt.num(res.p, 3)}`),
-    mde && row("Smallest change it could see", `about ${fmt.num(mde, M.d)} ${M.unit}`),
+    mde && row("Change it catches 4 times in 5", `about ${fmt.num(mde, M.d)} ${M.unit}`),
     h("p", { class: "tr-rc__say" }, v === "moved" ? `Your ${M.short.toLowerCase()} ran ${t.direction} on ON nights than on OFF nights, by more than the coin's shuffling explains. For you, this fortnight, the habit, or something that comes with doing it, moved it.`
       : v === "short" ? `Only ${res.n_on} ON and ${res.n_off} OFF nights could be used, under the ${E.MIN_PER_ARM} each the rules ask for. No verdict either way.`
-      : `No change clear enough to call. That does not mean the habit does nothing: this trial could only see a change bigger than about ${mde ? fmt.num(mde, M.d) + " " + M.unit : "its noise"}.${split(t, res)}${res.otherWay ? " The nights leaned the other way from the one you named. That was not the question asked, so it is not stamped." : ""}`),
+      : `No change clear enough to call. That does not mean the habit does nothing: this trial could only reliably see a change bigger than about ${mde ? fmt.num(mde, M.d) + " " + M.unit : "its noise"}.${split(t, res)}${res.otherWay ? " The nights leaned the other way from the one you named. That was not the question asked, so it is not stamped." : ""}`),
     h("hr", { class: "tr-rc__cut" }),
     h("p", { class: "tr-rc__h" }, `Nights dropped (${dropped.length})`),
     dropped.length ? h("ul", { class: "tr-rc__list" }, ...dropped.map(x => h("li", {}, `Night ${x.k + 1} (${x.arm}, ${fmt.day(x.date)}): ${x.reason}`))) : h("p", {}, "None."),
@@ -343,7 +347,7 @@ function engineSection(ctx, rows) {
             h("span", { class: "tr-bars__bar" }, h("span", { style: `--w:${Math.round(x.moved * 100)}%` })),
             h("span", { class: "tr-bars__pct" }, `${Math.round(x.moved * 100)}%`)))),
           h("p", { class: "micro" }, `${sp.sd ? `Sizes in sleeping heart rate for your own night-to-night spread (${fmt.num(sp.sd, 1)} bpm, ${sp.n} nights).` : `Sizes in units of a wearer's own night-to-night spread. Yours needs at least ${sp.need} nights with a sleeping heart rate; ${sp.n} so far.`}${c.not_enough_rate ? ` About ${Math.round(c.not_enough_rate * 100)} trials in 100 end NOT ENOUGH NIGHTS when the band misses 1 night in 10.` : ""}`))),
-      c.false_moved.worst_case !== undefined && h("p", { class: "small" }, `The hardest case tried: ${c.false_moved.worst_case_name.charAt(0).toLowerCase() + c.false_moved.worst_case_name.slice(1)}. Wrongly stamped MOVED IT ${fmt.num(c.false_moved.worst_case * 100, 1)}% of the time.`),
+      c.false_moved.worst_case !== undefined && h("p", { class: "small" }, `The hardest case we tried. ${c.false_moved.worst_case_name.replace(/\s*\(.*\)$/, "")}: wrongly stamped MOVED IT ${fmt.num(c.false_moved.worst_case * 100, 1)}% of the time.`),
       h("p", { class: "micro" }, `${c.script}, ${c.made_local}. Simulated nights that lean on the night before, drift, have weekends, go missing, and are sometimes not followed; shapes from a normal curve and from one wearer's real nights. Not checked: ${c.not_checked.join(" ")}`));
   });
   return sec;

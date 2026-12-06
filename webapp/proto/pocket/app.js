@@ -1,4 +1,4 @@
-// POCKET RECEIPT (prototype). A fingertip over the phone's back camera -> pulse -> beat intervals -> the Breathe screen's
+// POCKET RECEIPT. A fingertip over the phone's back camera -> pulse -> beat intervals -> the Breathe screen's
 // own session engine and pacer check (read-only imports) while the person breathes 4 s in, 6 s out -> a stamped receipt.
 // Nothing leaves the phone: no request is made after the page loads, and nothing is stored.
 // URL: ?synth=1 (SIMULATED fingertip, no camera) &speed=1..20 (synth only) &follow=0 (synth heart ignores the pacer)
@@ -186,7 +186,7 @@ const VIEWS = {
     return h("section", { class: "pk-intro" },
       h("h1", { class: "pk-h1" }, "Your own", h("br"), "receipt"),
       h("p", { class: "pk-lede" }, "One fingertip on the back camera. One minute of slow breathing. Then the same breathing check the band uses, printed as a receipt."),
-      h("div", { class: "pk-stamps" }, h("span", { class: "pk-stamp" }, "Prototype"), h("span", { class: "pk-stamp pk-stamp--red" }, "Camera, not the band")),
+      h("div", { class: "pk-stamps" }, h("span", { class: "pk-stamp pk-stamp--red" }, "Camera, not the band")),
       SYN && h("p", { class: "pk-simnote" }, h("span", { class: "chip chip--sim" }, "Simulated"), " No camera here: a made-up fingertip whose beats are known, ", FOLLOW ? "breathing with the pacer." : "not breathing with the pacer.", SPEED > 1 ? ` Running ${SPEED} times faster.` : ""),
       h("ol", { class: "pk-steps" },
         h("li", {}, h("span", {}, h("b", {}, "Cover"), " the back camera and its light with a fingertip. Press lightly.")),
@@ -386,13 +386,12 @@ function receipt() {
     h("article", { class: "pk-r", "aria-label": "Receipt" },
       h("header", { class: "pk-r__head" }, h("b", {}, "EVEN KEEL"), h("span", {}, "POCKET RECEIPT")),
       h("div", { class: "pk-r__stamps" },
-        h("span", { class: "pk-stamp" }, "Prototype"),
         h("span", { class: "pk-stamp pk-stamp--red" }, "Camera, not the band"),
         SYN && h("span", { class: "pk-stamp pk-stamp--sim" }, "Simulated")),
       h("div", { class: `pk-r__verdict pk-r__verdict--${verdictTone}` }, h("span", { class: "pk-r__big" }, verdict), h("span", { class: "pk-r__vsub" }, verdict === "Not scored" ? "" : "windows in step")),
       h("p", { class: "pk-r__line" }, line),
       h("div", { class: "pk-r__rows" }, ...rows),
-      h("p", { class: "pk-r__fine" }, `The pacer check is the same code the band's Breathe screen runs, with its 30-second pass line unchanged. On the band only single 30-second windows were tested. ${S.len === "short" ? "The short version and the camera are both untested" : "The camera is untested"}: this makes no accuracy claim.`),
+      h("p", { class: "pk-r__fine" }, `The pacer check is the same code the band's Breathe screen runs, with its 30-second pass line unchanged. On the band it was checked on single 30-second windows. This receipt makes no accuracy claim for the camera${S.len === "short" ? " or the short version" : ""}.`),
       h("p", { class: "pk-r__fine" }, "A wellness check, not a medical test. It looks at whether your heart rhythm rose and fell with the pacer, nothing else."),
       h("p", { class: "pk-r__fine" }, h("b", {}, "Nothing left this phone."), " This receipt is only on this screen; it is gone when you close the page.")),
     h("div", { class: "pk-actions" },

@@ -347,7 +347,7 @@ function gaps(manifest) {
   return h("section", { class: "lc-roll__gaps" },
     h("h3", {}, "Not signed"),
     h("ul", {}, [
-      ...pend.map(p => h("li", {}, h("b", {}, `${p.name}, ${SPLIT_SHORT[p.split] || p.split}`), h("span", {}, p.reason))),
+      ...pend.map(p => h("li", {}, h("b", {}, `${p.name}, ${SPLIT_SHORT[p.split] || p.split}`), h("span", {}, `As signed: ${p.reason}.`))),
       ...none.map(p => h("li", {}, h("b", {}, p.name), h("span", {}, p.reason))),
     ]));
 }

@@ -1,8 +1,10 @@
-// ASK THE RECEIPTS (PROTOTYPE): type a question about the wearer's data, get the answer printed as a till receipt.
+// ASK THE RECEIPTS: type a question about the wearer's data, get the answer printed as a till receipt.
 // A language model on this laptop writes the words (webapp/ask_backend.py, POST api/ask); plain code then checks that every
 // figure is in the source the line cites, that every cited source exists, and that no forbidden word or claim is present.
 // A line that fails is never printed: it reads "WITHHELD" and the receipt is stamped to match. No answer is written here.
-// Without the server (a public read-only copy) only the six answers in data/ask_cache.json are offered, each PRINTED EARLIER.
+// Without the server (the public site) only the six answers in data/ask_cache.json are offered, each PRINTED EARLIER.
+// While a visitor's own band is showing (js/visitor), nothing that rests on the demo wearer's readings is offered: no live
+// model (it reads the laptop's band) and no saved answer marked personal.
 // URL: #/ask?q=<question> (prints it, live when the server answers, else the cached copy)  &cached=1 (force the cached copy)
 import { h } from "../ui/dom.js";
 import { fmt } from "../ui/format.js";
@@ -19,8 +21,8 @@ const VERDICT = {
 const LLM_LINE = "A language model wrote these words. Code checked every figure against the cited source before printing.";
 const at = u => new URL(u, new URL("../../", import.meta.url)).href;
 
-async function probe() {
-  if (PUBLIC.on || !PUBLIC.askApi) return null;       // a public read-only copy has no server: never ask it (no 404 in the console)
+async function probe(visitor) {
+  if (PUBLIC.on || !PUBLIC.askApi || visitor) return null;   // the public site has no server: never ask it (no 404 in the console)
   try {
     const r = await fetch(at("api/ask"), { method: "POST", headers: { "Content-Type": "application/json" }, body: '{"probe":true}', cache: "no-store" });
     if (!r.ok) return null;
@@ -28,12 +30,13 @@ async function probe() {
     return j && j.ok && j.ask ? j : null;
   } catch { return null; }
 }
-async function loadCache() {
+async function loadCache(visitor) {
   try {
     const r = await fetch(at("data/ask_cache.json"), { cache: "no-store" });
     const j = r.ok ? await r.json() : null;
-    // the guest copy carries no one's readings: an answer that rests on the wearer's own state is left out
-    if (j && PUBLIC.guest) j.answers = (j.answers || []).filter(a => a.personal === false);
+    // the guest copy carries no one's readings, and a visitor's band is not the demo wearer's: an answer that rests on
+    // the demo wearer's own state is left out
+    if (j && (PUBLIC.guest || visitor)) j.answers = (j.answers || []).filter(a => a.personal === false);
     return j;
   } catch { return null; }
 }
@@ -58,7 +61,7 @@ export default {
     root.append(
       h("header", { class: "screen__head screen__head--poster ak-head" },
         h("h1", { tabindex: "-1" }, "Ask"),
-        h("p", { class: "screen__kicker" }, h("span", { class: "stamp stamp--sm", dataset: { grade: "none" } }, "Prototype")),
+        h("p", { class: "screen__kicker" }, "Every figure checked"),
         h("div", { class: "screen__side" },
           h("p", { class: "screen__lede" }, "Every health app has a chatbot now. This one cannot print a number it cannot trace. Each figure must match a signed evidence card or your own readings, or the line is withheld."))),
       h("section", { class: "section ak-ask" }, form, chips),
@@ -150,7 +153,8 @@ export default {
     }
 
     (async () => {
-      [live, cache] = await Promise.all([probe(), loadCache()]);
+      const visitor = !!ctx.state?.meta?.visitor;
+      [live, cache] = await Promise.all([probe(visitor), loadCache(visitor)]);
       if (!alive) return;
       const qs = (cache?.answers || []).map(a => a.question);
       const forced = ctx.query.cached === "1";
@@ -160,10 +164,12 @@ export default {
       } else {
         live = null;
         input.disabled = true; go.disabled = true;
-        input.placeholder = forced ? "Showing answers printed earlier" : "Typing a new question needs the laptop's server";
+        input.placeholder = forced ? "Showing answers printed earlier" : visitor ? "New questions read the demo wearer's band, so they are off while yours is showing" : "Typing a new question needs the laptop's server";
         const made = Date.parse(String(cache?.made_local).replace(" ", "T"));
+        const these = qs.length === 1 ? "This answer" : `These ${fmt.plural(qs.length, "answer")}`;
         mode.textContent = !cache ? "No model on this copy, and no answers printed earlier."
-          : `${forced ? "Showing only answers printed earlier, as the public copy does." : "No model on this copy."} These ${fmt.plural(qs.length, "answer")} went through the same check on ${Number.isNaN(made) ? cache.made_local : fmt.stamp(made)}. None of them is fresh.${PUBLIC.guest ? " Answers that rest on the wearer's own readings are left out of this copy." : ""}`;
+          : !qs.length ? "No answer printed earlier fits this band. Every saved answer rests on the demo wearer's readings."
+          : `${forced ? "Showing only answers printed earlier, as the public site does." : visitor ? "Your band is showing, so only answers about the evidence are offered." : "No model on this copy."} ${these} went through the same check on ${Number.isNaN(made) ? cache.made_local : fmt.stamp(made)}. ${qs.length === 1 ? "It is not fresh." : "None of them is fresh."}${PUBLIC.guest && !visitor ? " Answers that rest on the wearer's own readings are left out of this copy." : visitor ? " Answers that rest on the demo wearer's readings are left out." : ""}`;
         chipList(qs);
       }
       if (ctx.query.q) { input.value = ctx.query.q; run(ctx.query.q); }

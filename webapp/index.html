@@ -29,6 +29,9 @@
       <span class="brand__name">Even Keel</span>
       <span class="brand__line">Shows its receipts.</span>
     </a>
+    <!-- One menu. Laptop: every destination in the bar, the wearer's screens, a printed rule, then Your band, Lab, More.
+         Phone and tablet: a bottom bar of five (Now, Breathe, Trials, Nights, More); .nav__item--wide items stay in the bar
+         on a laptop only, and the More button opens the sheet below, which lists them. -->
     <nav class="nav" aria-label="Sections">
       <a class="nav__item" href="#/" data-route="/">
         <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M3 15c3-7 6-9 9-9s6 2 9 9"/><path d="M7 16c1.6-3.6 3.2-5 5-5s3.4 1.4 5 5"/><path d="M11 17.5c.3-.8.6-1.2 1-1.2s.7.4 1 1.2"/></svg>
@@ -38,35 +41,47 @@
         <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="12" r="2.5"/><circle cx="12" cy="12" r="6"/><path d="M12 2.5a9.5 9.5 0 0 1 9.5 9.5M12 21.5A9.5 9.5 0 0 1 2.5 12"/></svg>
         <span>Breathe</span>
       </a>
-      <a class="nav__item" href="#/rhythm" data-route="/rhythm">
-        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M2.5 12h4l2-6 3.5 12 2.5-8 1.5 2h5.5"/></svg>
-        <span>Rhythm</span>
+      <a class="nav__item" href="#/trials" data-route="/trials">
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17"/><path d="M7 9.5h2.5M14.5 14.5H17"/></svg>
+        <span>Trials</span>
       </a>
       <a class="nav__item" href="#/nights" data-route="/nights">
         <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/><path d="M15 4.5h4l-4 4h4"/></svg>
         <span>Nights</span>
       </a>
-      <a class="nav__item" href="#/trials" data-route="/trials">
-        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17"/><path d="M7 9.5h2.5M14.5 14.5H17"/></svg>
-        <span>Trials</span>
+      <a class="nav__item nav__item--wide" href="#/schedule" data-route="/schedule" aria-label="Sleep window">
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/></svg>
+        <span aria-hidden="true">Sleep</span>
       </a>
-      <a class="nav__item" href="#/twin" data-route="/twin">
+      <a class="nav__item nav__item--wide" href="#/twin" data-route="/twin">
         <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="8" cy="8" r="3.5"/><circle cx="16" cy="8" r="3.5" stroke-dasharray="2 2.2"/><path d="M2.5 20c.8-4 3-6 5.5-6s4.7 2 5.5 6"/><path d="M10.5 20c.8-4 3-6 5.5-6s4.7 2 5.5 6" stroke-dasharray="2 2.2"/></svg>
         <span>Twin</span>
       </a>
-      <!-- second group: the proof (your own file, the tests, the bench). .nav__item--proof starts it with a printed rule. -->
-      <a class="nav__item nav__item--proof" href="#/band" data-route="/band" aria-label="Your band">
+      <a class="nav__item nav__item--wide" href="#/rhythm" data-route="/rhythm">
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M2.5 12h4l2-6 3.5 12 2.5-8 1.5 2h5.5"/></svg>
+        <span>Rhythm</span>
+      </a>
+      <a class="nav__item nav__item--wide" href="#/ask" data-route="/ask">
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 4h16v12H9l-5 4z"/><path d="M10 9a2 2 0 1 1 3 1.7c-.6.4-1 .8-1 1.5"/></svg>
+        <span>Ask</span>
+      </a>
+      <!-- second group: your own file, the tests, every other feature. .nav__item--proof starts it with a printed rule. -->
+      <a class="nav__item nav__item--wide nav__item--proof" href="#/band" data-route="/band" aria-label="Your band">
         <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><rect x="7" y="3" width="10" height="18"/><path d="M10 9h4M10 13h4"/></svg>
         <span class="nav__long" aria-hidden="true">Your band</span><span class="nav__short" aria-hidden="true">Band</span>
       </a>
-      <a class="nav__item" href="#/lab" data-route="/lab">
+      <a class="nav__item nav__item--wide" href="#/lab" data-route="/lab">
         <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M6 3h12v18l-2-1.5-2 1.5-2-1.5-2 1.5-2-1.5L6 21z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>
         <span>Lab</span>
       </a>
-      <a class="nav__item" href="#/bench" data-route="/bench">
+      <a class="nav__item nav__item--wide" href="#/bench" data-route="/bench" aria-label="More features">
         <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M2.5 11h19M5 11v9M19 11v9M8 11V5h8v6"/><path d="M11 8h2"/></svg>
-        <span>Bench</span>
+        <span aria-hidden="true">More</span>
       </a>
+      <button class="nav__item nav__more" type="button" aria-haspopup="dialog" aria-controls="navsheet" aria-expanded="false">
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7"/><rect x="13.5" y="3.5" width="7" height="7"/><rect x="3.5" y="13.5" width="7" height="7"/><rect x="13.5" y="13.5" width="7" height="7"/></svg>
+        <span>More</span>
+      </button>
     </nav>
     <div class="syncbox" id="syncbox" aria-live="polite"></div>
   </header>
@@ -74,6 +89,24 @@
     <p class="boot">Loading your readings.</p>
   </main>
 </div>
+<!-- the More sheet (phone and tablet): every destination that is not in the bottom bar. app.js opens it from .nav__more. -->
+<dialog id="navsheet" class="navsheet" aria-labelledby="navsheet-title">
+  <div class="navsheet__head">
+    <h2 id="navsheet-title">More</h2>
+    <button class="navsheet__close" type="button" data-close>Close</button>
+  </div>
+  <ul class="navsheet__list">
+    <li><a class="navsheet__item" href="#/schedule" data-route="/schedule"><b>Sleep window</b><span>Your sleep timing, and a window to try next.</span></a></li>
+    <li><a class="navsheet__item" href="#/twin" data-route="/twin"><b>Twin</b><span>What studies of other people say about habits like yours.</span></a></li>
+    <li><a class="navsheet__item" href="#/rhythm" data-route="/rhythm"><b>Rhythm</b><span>Every beat-to-beat reading, set against a line.</span></a></li>
+    <li><a class="navsheet__item" href="#/ask" data-route="/ask"><b>Ask</b><span>Ask a question. Code checks every figure in the answer.</span></a></li>
+    <li class="navsheet__rule"><a class="navsheet__item" href="#/band" data-route="/band"><b>Your band</b><span>Your own raw export, scored in this browser.</span></a></li>
+    <li><a class="navsheet__item" href="#/lab" data-route="/lab"><b>Lab</b><span>What was tested, and what failed.</span></a></li>
+    <li><a class="navsheet__item" href="#/bench" data-route="/bench"><b>More features</b><span>Every other feature, each on its own page.</span></a></li>
+    <li class="navsheet__rule navsheet__account"><a class="navsheet__item" href="#/account" data-route="/account"><b>Account</b><span>Sign in, and link your own band.</span></a></li>
+    <li class="navsheet__connect"><a class="navsheet__item" href="#/connect" data-route="/connect"><b>Connect your band</b><span>Read your own nights with your Sensor Bio key, in this browser.</span></a></li>
+  </ul>
+</dialog>
 <div id="tip" class="tip" hidden></div>
 <noscript><p style="padding:24px;font:17px/1.5 system-ui">Even Keel needs JavaScript turned on in this browser to read your band's data.</p></noscript>
 <script type="module" src="js/app.js"></script>

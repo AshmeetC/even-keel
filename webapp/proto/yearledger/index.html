@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en" data-motion="full">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#F2E8D3">
+<meta name="color-scheme" content="light">
+<title>One year, 26 fortnights | Even Keel</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230C0A08'/%3E%3Cpath d='M6 13h20' stroke='%23F2E8D3' stroke-width='2.5' stroke-linecap='round'/%3E%3Cpath d='M9 18c2 5 12 5 14 0' fill='none' stroke='%23FF3D2E' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preload" href="../../fonts/archivo-var-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../fonts/atkinson-hyperlegible-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../fonts/inconsolata-var-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../css/tokens.css">
+<link rel="stylesheet" href="./yearledger.css">
+</head>
+<body>
+<a class="skip" href="#wall">Skip to the 26 slips</a>
+
+<div class="yl-sample" aria-label="Sample page: made-up trials">
+  <span class="yl-sample__word">SAMPLE</span>
+</div>
+
+<div class="yl-page">
+  <header class="yl-head">
+    <div class="yl-head__title">
+      <div class="yl-brand">
+        <svg class="yl-brand__mark" viewBox="0 0 32 32" width="24" height="24" aria-hidden="true">
+          <rect width="32" height="32" fill="currentColor"/>
+          <path d="M6 13h20" stroke="var(--paper)" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M9 18c2 5 12 5 14 0" fill="none" stroke="var(--heat-red)" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
+        <span class="yl-brand__name">Even Keel</span>
+      </div>
+      <h1>One year, 26 fortnights.</h1>
+      <p class="yl-lede">These are made-up trials with round figures that show where a year leads.</p>
+    </div>
+
+    <div class="yl-head__meta">
+      <div class="yl-tally" id="tally" role="group" aria-label="Filter slips by verdict"></div>
+      <div class="yl-key" aria-label="Key to the 14 night marks on each slip">
+        <span class="yl-key__item"><i class="yl-swatch yl-swatch--on" aria-hidden="true"></i>ON night</span>
+        <span class="yl-key__item"><i class="yl-swatch yl-swatch--off" aria-hidden="true"></i>OFF night</span>
+        <span class="yl-key__item"><i class="yl-swatch yl-swatch--miss" aria-hidden="true"></i>Missing or not kept</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="yl-main" id="wall">
+    <ol class="yl-wall" id="slips" aria-label="26 made-up fortnight trials across one year"></ol>
+  </main>
+</div>
+
+<dialog class="yl-sheet" id="sheet" aria-labelledby="rc-habit">
+  <div class="yl-sheet__scrim" data-close></div>
+  <div class="yl-sheet__feed" data-close>
+    <article class="yl-rc" id="rc" tabindex="-1" aria-live="polite"></article>
+  </div>
+</dialog>
+
+<script type="module" src="./yearledger.js"></script>
+</body>
+</html>

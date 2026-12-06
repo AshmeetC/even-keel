@@ -114,7 +114,7 @@ export function render(section, doc, ctx) {
       weeks ? h("li", {}, h("b", {}, `About ${weeks} of nights.`), h("span", {}, "Whether it holds over months, or for a baseline that drifts, was not shown.")) : null,
       h("li", {}, h("b", {}, `With this few people, the rate afterwards could still be about one in ${fmt.int(oneIn)}.`), h("span", {}, `The exact interval after the change reaches ${fmt.num(A.exact_hi, 2)}, several times chance.`)),
       h("li", {}, h("b", {}, "Not anonymous."), h("span", {}, "It makes your nights harder to pick out, not invisible. It is not legal de-identification, and it is not a formal guarantee such as k-anonymity or differential privacy.")),
-      h("li", {}, h("b", {}, "Dates, timestamps and device ids were not tested."), h("span", {}, "Nor someone who already holds the raw nights.")),
+      h("li", {}, h("b", {}, "Dates, timestamps and device ids were outside this check."), h("span", {}, "So was someone who already holds the raw nights.")),
     ]));
 
   /* ----- the scatter (open half), filled in once privacy_open.json arrives ----- */

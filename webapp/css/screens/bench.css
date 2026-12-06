@@ -205,6 +205,8 @@ html[data-motion="reduce"] .bn-stamp { animation: none; }
 .bn-stamp { --stamp-bg: var(--heat-yellow); background: var(--heat-yellow); color: var(--ink); }
 .bn-tile[data-tone="yellow"] .bn-stamp { --stamp-bg: var(--receipt); background: var(--receipt); }
 .bn-tile__nopic { padding: 12px; text-align: center; font: 900 clamp(1.5rem, 1rem + 2vw, 2.5rem)/0.95 var(--font-display); font-stretch: 62%; }
+/* the way in: the quick jumps sit above OPEN, so every OPEN on a row lands on the same line at the foot of its tile */
+.bn-tile__go { display: grid; justify-items: start; gap: 14px; padding-top: var(--s4); border-top: 2px dashed var(--ink); }
 .bn-tile__on { justify-self: start; align-self: flex-start; padding: 4px 8px 3px; font: 800 0.75rem/1.25 var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; background: var(--ink); color: var(--receipt); max-width: none; }
 .bn-wall { padding-block: var(--s6) var(--s7); }
 .bn-wall:nth-of-type(even) { background: var(--paper-lo); }

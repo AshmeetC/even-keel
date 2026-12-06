@@ -67,6 +67,7 @@ async def live_shot(prof):
                             return msg.get("result", {})
 
                 await call("Emulation.setDeviceMetricsOverride", width=a.w, height=a.h, deviceScaleFactor=a.scale, mobile=a.w < 520)
+                await call("Page.enable")   # without this the error catcher below is not installed on some runs
                 await call("Page.addScriptToEvaluateOnNewDocument", source="window.__errs=[];addEventListener('error',e=>__errs.push(String(e.message||e)));addEventListener('unhandledrejection',e=>__errs.push('rejection: '+String(e.reason)));const ce=console.error;console.error=(...x)=>{__errs.push(x.map(String).join(' '));ce(...x)};")
                 await call("Page.navigate", url=a.url)
                 await asyncio.sleep(a.wait / 1000)
@@ -91,8 +92,12 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as prof:
     else:
         cmd = [exe, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--no-first-run", "--no-default-browser-check",
                f"--user-data-dir={prof}", f"--window-size={a.w},{a.h}", f"--force-device-scale-factor={a.scale}",
-               f"--virtual-time-budget={a.wait}", f"--screenshot={out}", a.url]
-        p = subprocess.run(cmd, capture_output=True, text=True, timeout=90)
+               f"--virtual-time-budget={a.wait}", "--enable-logging=stderr", "--v=0", f"--screenshot={out}", a.url]
+        p = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=90)
+        # Chrome writes the page's console to stderr: report uncaught errors and console.error lines
+        errs = [ln.split("] ", 1)[-1].strip() for ln in (p.stderr or "").splitlines()
+                if "CONSOLE" in ln and ("Uncaught" in ln or "ERROR:CONSOLE" in ln)]
+        print("script errors: " + ("none" if not errs else "; ".join(errs)))
         if a.dom:   # also save the rendered page (after scripts ran) so its text can be checked
             d = subprocess.run([exe, "--headless=new", "--disable-gpu", "--no-first-run", f"--user-data-dir={prof}",
                                 f"--window-size={a.w},{a.h}", f"--virtual-time-budget={a.wait}", "--dump-dom", a.url],
