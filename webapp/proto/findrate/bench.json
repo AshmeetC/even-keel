@@ -1,9 +1,7 @@
 {
-  "title": "Find your rate",
-  "one_line": "A guided six-minute sweep: the pacer steps through 4.5 to 7 breaths a minute, each stage is scored with the tested pacer check and the size of the heart-rate swing, and the rate with the biggest swing that still followed is printed as your rate.",
-  "status": "PROTOTYPE",
-  "would_take_to_test": "Twenty or more people each sweep twice on different days with the band and once with a lab chest strap; the picked rate must agree with itself across days and with the lab's resonance-breathing result.",
-  "url": "/proto/findrate/",
-  "needs": "nothing",
-  "pitch_line": "Six a minute is the usual advice; this sweep finds the rate where your own heart swings most, using the pacer check from Breathe, and here the simulated heart peaks at five and the sweep finds it without being told."
+  "title": "Find your pace",
+  "one_line": "A six-minute sweep through slow breathing paces finds the one your heart follows best, and prints it as your pace.",
+  "status": "FEATURE",
+  "group": "breathing",
+  "url": "/proto/findrate/"
 }

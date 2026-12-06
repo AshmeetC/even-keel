@@ -1,0 +1,27 @@
+The monitor is armed; I'll continue when the render finishes.
+
+Both deliverables were done by 14:02, ahead of the 15:00 deadline. They're in `C:\Users\DarkerCyan\sensorbio\SUBMISSION\media\short\`:
+
+- **`evenkeel_short_vertical.mp4`**: 30.4 s, 1080x1920, 30 fps, H.264 + AAC, -16.5 LUFS. It follows the seven rows of the table in order:
+  - a generic watch reading STRESS 72, with SAYS WHO? slammed across it;
+  - an EVEN KEEL receipt printing line by line;
+  - three receipts stamped HELD UP (0.86, 8 people it had never seen), WEAK (0.57 vs coin flip 0.50) and STOPPED (needed 0.65, got 0.58, title struck through);
+  - a signed card where one digit changes and VOID lands;
+  - the end card, with the last 1.5 s silent.
+
+  Each stamp lands on its spoken word with a thud. Captions are two or three words at a time in the app's display font.
+- **`evenkeel_open_16x9.mp4`**: 10.5 s, 1920x1080, -16.4 LUFS. Just the watch opening and the end card, ending on a hard cut.
+- **`REPORT.md`**: what was made, the checks, the voice cost and every difference from the direction.
+
+**Checks:** I looked at a frame every 2 s in both films, plus frames mid-print. Every number on screen comes from the direction file, and nothing is clipped. The film contains no names or file paths, and the captions sit inside the safe area. The file details (length, size, frame rate, audio track) are confirmed. A transcription of the final audio matches the script word for word.
+
+**Voice:** I made the free voice first, then used the one allowed paid take: the Mark voice, 481 characters, no retakes. It's logged in COSTS.md, and the account went from 46,782 to 46,569 characters left, well above the 20,000 floor.
+
+**Differences from the direction (all in REPORT.md):**
+- **Timing:** Mark reads slower than the free voice, so I sped him up 1.12× (pitch kept) and let each scene run as long as its line. Scene starts drift by up to about 0.9 s from the table; the order and pictures are the same.
+- **Signed card:** it's drawn, not a screen capture. The tamper shows 0.86 turning into 0.96.
+- **Added on-screen words:** section headings and a few receipt lines, none adding new facts.
+- **Sound:** I generated the sound in code. The listening tool wasn't permitted this session, so I measured the loudness but nobody has listened to the mix yet. Please play it once before the pitch.
+
+I added three lines to NIGHT-STATE.md about this piece. Everything else there is still stopped, and I didn't touch any other part of the sensorbio folder.
+exit 0

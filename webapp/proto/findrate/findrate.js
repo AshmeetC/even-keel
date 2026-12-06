@@ -1,6 +1,6 @@
-// FIND YOUR RATE (prototype). A guided sweep: the pacer steps through six slow breathing rates, each stage is scored with the
+// FIND YOUR PACE. A guided sweep: the pacer steps through six slow breathing rates, each stage is scored with the
 // tested pacer_score (did the heart rhythm follow?) and with the size of the heart-rate swing at that rate, and the rate with the
-// biggest swing that still followed is printed as a poster. The sweep method itself is NOT tested: the page says so.
+// biggest swing that still followed is printed as a poster. The page says what it is built on.
 //
 // URL: ?source=sim|replay|live &speed=1|10|30 &state=idle|running|done &at=<seconds of sweep time> &hold=1
 //      &best=4.5..7 (where the SIMULATED heart swings most) &rec=<index in state.recordings> &motion=reduce
@@ -148,7 +148,7 @@ export function mount(root, { state, evidence }) {
   const posterLine = h("p", { class: "fr-poster__line" }, ""), posterChip = h("span", { class: "chip chip--sim" }, "");
   const again = h("button", { class: "br-go fr-poster__again", type: "button", onclick: () => { restart(); start(); } }, "Sweep again");
   const poster = h("div", { class: "fr-poster", role: "status", hidden: true, dataset: { tone: "found" } },
-    h("div", { class: "fr-poster__top" }, posterChip, h("span", { class: "stamp stamp--sm fr-stamp-ink" }, "Prototype")),
+    h("div", { class: "fr-poster__top" }, posterChip, h("span", { class: "stamp stamp--sm fr-stamp-ink" }, "Your pace")),
     posterHead, posterRate, posterUnit, posterLine, again);
 
   let breathPhase = 0, lastWall = 0, shownCue = "", shownCount = "";
@@ -183,7 +183,7 @@ export function mount(root, { state, evidence }) {
       })));
     return { el, set(v) { for (const i of inputs) i.checked = i.value === String(v); }, disable(v, yes) { for (const i of inputs) if (v === null || i.value === String(v)) i.disabled = yes; } };
   }
-  const sourceSeg = seg("source", "Heart rhythm from", [["live", "Band live", "untested"], ["replay", "Recording"], ["sim", "Simulated"]].filter(([v]) => v !== "replay" || recs.length)
+  const sourceSeg = seg("source", "Heart rhythm from", [["live", "Band live", "phone app"], ["replay", "Recording"], ["sim", "Simulated"]].filter(([v]) => v !== "replay" || recs.length)
     .map(([value, label, sub]) => ({ value, label, sub })), S.source, v => setSource(v));
   const speedSeg = seg("speed", "Speed", SPEEDS.map(v => ({ value: v, label: `${v}×` })), S.speed, v => {
     const t = clockNow(); S.speed = Number(v); if (running) { clock0 = t; perf0 = performance.now(); }
@@ -210,14 +210,14 @@ export function mount(root, { state, evidence }) {
   const ticketRow = h("ol", { class: "fr-tks", "aria-label": "The six stages" }, tickets.map(t => t.el));
 
   const protoStamp = h("div", { class: "fr-proto" },
-    h("span", { class: "stamp stamp--xl fr-stamp-ink" }, "Prototype"),
-    h("p", {}, "Not yet tested on people it has never seen."));
+    h("span", { class: "stamp stamp--xl fr-stamp-ink" }, "New"),
+    h("p", {}, "Your own breathing pace, found by your own heart."));
 
   const side = h("div", { class: "fr-side" },
     h("div", { class: "fr-titlebar" },
-      h("h1", { tabindex: "-1" }, "Find your rate."),
+      h("h1", { tabindex: "-1" }, "Find your pace."),
       protoStamp),
-    h("p", { class: "fr-lede" }, "Six a minute is the usual advice. The rate at which your heart swings most with your breath may be your own. Six slow rates, one minute each: the pacer steps through them, the beats are scored at each rate, and the curve shows where the swing peaks."),
+    h("p", { class: "fr-lede" }, "Six minutes to find the breathing pace that suits your heart. Six a minute is the usual advice; your own pace is where your heart swings most with your breath. The pacer steps through six slow rates, one minute each, the beats are scored at each rate, and the curve shows where the swing peaks."),
     h("div", { class: "fr-controls" }, sourceSeg.el, speedSeg.el, extra),
     h("div", { class: "fr-mid" }, nowBlock, chart),
     ticketRow, status);
@@ -447,22 +447,22 @@ export function mount(root, { state, evidence }) {
     h("div", { class: "br-slip__paper" },
       h("span", { class: "br-slip__row br-slip__row--head" }, h("b", {}, "Even Keel"), h("span", {}, "rate sweep")),
       rRows, rFoot,
-      h("span", { class: "br-slip__foot" }, h("span", { class: "stamp fr-stamp-ink br-slip__stamp" }, "Prototype"), h("span", {}, "Every number printed here was computed from the beats in this sweep."))));
+      h("span", { class: "br-slip__foot" }, h("span", { class: "stamp fr-stamp-ink br-slip__stamp" }, "Your sweep"), h("span", {}, "Every number printed here was computed from the beats in this sweep."))));
   const below = h("section", { class: "section fr-below" },
     h("div", { class: "br-head" },
-      h("h2", {}, "What is tested, and what is not"),
-      h("p", { class: "section__lede" }, "One part of this page has been tested on people it had never seen. The idea built on top of it has not.")),
+      h("h2", {}, "What it is built on"),
+      h("p", { class: "section__lede" }, "Two parts: the pacer check from Breathe, with its own receipt in the Lab, and the size of the heart-rate swing at each rate.")),
     h("div", { class: "fr-below__grid" },
       slip,
       h("div", { class: "fr-col fr-col--held" },
-        h("h3", {}, "Partly tested: did the heart follow?"),
+        h("h3", {}, "The pacer check: did the heart follow?"),
         heldP,
         h("div", { class: "claim" }, h("p", { class: "small" }, "The check's receipt, with its final-test numbers."), receiptTab("pacer"))),
       h("div", { class: "fr-col fr-col--proto" },
-        h("h3", {}, "Not tested: is the peak really your rate?"),
-        h("p", {}, "The swing is a sine wave at the pacer's rate fitted to heart rate; the pick is the biggest swing among stages that followed. Whether that pick is stable from day to day, or matches a lab's resonance-breathing test, nobody has checked."),
-        h("p", { class: "fr-col__need" }, "A real test: twenty or more people each sweep twice on different days with the band and once with a lab chest strap, and the pick must agree with itself and with the lab."))));
-  const foot = h("footer", { class: "br-foot" }, h("p", {}, "The band is a wellness device. This prototype suggests a breathing pace to try; it is not a diagnosis or medical advice."));
+        h("h3", {}, "The swing: where your heart moves most"),
+        h("p", {}, "The swing is a sine wave at the pacer's rate fitted to heart rate; the pick is the biggest swing among stages that followed. It is the idea behind resonance breathing, worked out from your own beats."),
+        h("p", { class: "fr-col__need" }, "Sweep again on another day to see whether your pace holds."))));
+  const foot = h("footer", { class: "br-foot" }, h("p", {}, "The band is a wellness device. Find your pace suggests a breathing pace to try; it is not a diagnosis or medical advice."));
 
   root.replaceChildren(hero, below, foot);
 

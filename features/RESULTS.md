@@ -54,11 +54,11 @@ AF-likeness of one 45 s burst. No-fit: entropy of successive differences (fallba
 
 ## Personal baseline - `personal_baseline` (twin-r1-simplest-2b9e4c3b)
 Own running average with an 80% range for nightly resting HR, HRV and sleep score; sleep score adjusted by 15.3 points per hour asleep up to 7 h.
-- skill vs own average (all three): val 0.235 [0.188, 0.275]; final pending (8 people, 68 nights)
-- skill_sleep_score: val 0.706 [0.564, 0.824]; final pending (8 people, 68 nights)
-- skill_resting_hr: val 0.000 [0.000, 0.000]; final pending (8 people, 68 nights)
-- share inside the 80% range: val 0.774 [0.751, 0.797]; final pending (8 people, 68 nights)
-- Caveat: All the skill is sleep score, which is mostly the band's own formula applied to hours asleep; resting HR and HRV are no better than the plain own average. Association, not cause.
+- skill vs own average (all three): val 0.235 [0.188, 0.275]; final 0.247 [0.226, 0.271] (val 8 people, 68 nights; final 6 people, 1 new night each)
+- skill_sleep_score: val 0.706 [0.564, 0.824]; final 0.741 [0.679, 0.814] (val 8 people, 68 nights; final 6 people, 1 new night each)
+- skill_resting_hr: val 0.000 [0.000, 0.000]; final 0.000 [0.000, 0.000] (val 8 people, 68 nights; final 6 people, 1 new night each)
+- share inside the 80% range: val 0.774 [0.751, 0.797]; final 0.833 [0.611, 1.000] (val 8 people, 68 nights; final 6 people, 1 new night each)
+- Caveat: All the skill is sleep score, which is mostly the band's own formula applied to hours asleep; resting HR and HRV are no better than the plain own average. Association, not cause. The prospective final is 6 people with one new night each (pulled 6 Dec after the 5 Dec freeze): its intervals are a bootstrap over 6 people and likely too narrow.
 - Safe on a slide: "Your usual range for resting heart rate, HRV and sleep score, from your own recent nights."
 - Do not claim: That it predicts tomorrow's heart measures; that sleeping longer causes a better score or a healthier heart.
 

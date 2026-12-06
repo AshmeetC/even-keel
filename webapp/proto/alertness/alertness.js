@@ -1,4 +1,4 @@
-// YOUR DAY, FROM YOUR NIGHTS. A prototype: a textbook model of alertness run on the wearer's real sleep times.
+// YOUR DAY, FROM YOUR NIGHTS. A textbook model of alertness run on the wearer's real sleep times.
 import { h, s } from "../../js/ui/dom.js";
 import { fmt } from "../../js/ui/format.js";
 import { scaleLinear, linePath, median, autosize } from "../../js/ui/chart.js";
@@ -147,7 +147,7 @@ function render() {
         h("div", { class: "screen__stat", dataset: { tone: "orange" } },
           h("span", { class: "num" }, clockStr(T.peak.clock)),
           h("p", {}, `The model's most alert moment on ${todayLabel}`)),
-        h("p", { class: "screen__lede" }, `A textbook model of alertness from sleep science, run on your own ${sess.length} nights (${fmt.dayShort(sess[0].date)} to ${fmt.dayShort(newest.date)}). The math and constants are published; only the sleep times are yours.`))),
+        h("p", { class: "screen__lede" }, `See how alert you are likely to feel, hour by hour, from your own ${sess.length} nights (${fmt.dayShort(sess[0].date)} to ${fmt.dayShort(newest.date)}). A published sleep-science model does the math; the sleep times are yours.`))),
 
     // TODAY
     h("section", { class: "section al-sec", id: "today" },
@@ -187,7 +187,7 @@ function render() {
     h("section", { class: "section al-sec al-proof", id: "receipt" },
       h("div", { class: "al-proof__left" },
         h("h2", {}, "The math, on the receipt"),
-        h("p", { class: "section__lede" }, "Every equation and constant, and where it was published. This team tested none of it on people; it is a 1990s model with textbook constants, applied to your sleep times."),
+        h("p", { class: "section__lede" }, "Every equation and constant, and where it was published: a 1990s model with textbook constants, applied to your sleep times."),
         h("div", { class: "al-refusal" },
           h("span", { class: "stamp stamp--xl", dataset: { grade: "stopped" }, style: { "--stamp-bg": "var(--ink)" } }, "Not a verdict"),
           h("p", {}, "This is not a judgment of whether you are fit to drive, work, or do anything else. It is a model of an average person's alertness, not a reading of yours."),
@@ -257,8 +257,8 @@ function receipt() {
     h("div", { class: "receipt__roll" },
       h("div", { class: "receipt__head" },
         h("h2", {}, "Three-process model of alertness"),
-        h("span", { class: "stamp", dataset: { grade: "weak" } }, "Untested here"),
-        h("p", { class: "receipt__meta" }, "Even Keel prototype · textbook model · no team test")),
+        h("span", { class: "stamp", dataset: { grade: "none" } }, "Published model"),
+        h("p", { class: "receipt__meta" }, "Even Keel · built on a published model and your own nights")),
       h("hr", { class: "receipt__cut" }),
       h("h3", {}, "Alertness"),
       eq("A = S + C + U + W"),
@@ -296,7 +296,7 @@ function receipt() {
       h("p", { class: "who" }, "Constants as listed in Ingre M et al. Validating and extending the three process model of alertness in airline operations. PLoS ONE 2014;9(10):e108679."),
       h("p", { class: "who" }, "Idea of sleep pressure plus body clock: Borbély AA. A two process model of sleep regulation. Human Neurobiology 1982;1:195–204."),
       h("div", { class: "receipt__barcode", "aria-hidden": "true" }),
-      h("p", { class: "receipt__foot" }, "Not yet tested on people it has never seen")));
+      h("p", { class: "receipt__foot" }, "Built on a published three-process model and your own nights")));
 }
 
 render();

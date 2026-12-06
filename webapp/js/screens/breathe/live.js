@@ -9,6 +9,7 @@
 //    stream with no pacer, "fake-..." tools\fake_phone.py (made-up beats). Anything else is an unknown sender.
 //  - createStrap: experimental. A Bluetooth chest strap through the standard Heart Rate service (0x180D), which carries RR intervals.
 import { RR_MIN, RR_MAX } from "./engine.js";
+import { PUBLIC } from "../../ui/publicmode.js";
 
 const STATUS_URL = "api/live/status", STREAM_URL = "api/live/stream", BEATS_URL = "api/live/beats";
 const parse = text => { try { return JSON.parse(text); } catch { return null; } };
@@ -142,6 +143,7 @@ export function createLive({ onBeats, onChange, onEvent, backfill = false }) {
   }
   async function probe() {
     if (stopped) return;
+    if (PUBLIC.on) { state.available = false; changed(); return; }                 // a public copy has no relay: never ask, never retry
     let ok = false, j = null;
     try { const r = await fetch(STATUS_URL, { cache: "no-store" }); ok = r.ok; if (ok) j = await r.json().catch(() => null); } catch { ok = false; }
     if (stopped) return;

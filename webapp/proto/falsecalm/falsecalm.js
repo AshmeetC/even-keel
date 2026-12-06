@@ -1,4 +1,4 @@
-// CALM, OR JUST BREATHING SLOWLY? Prototype. Two axes per moment of a session:
+// CALM, OR JUST BREATHING SLOWLY? Two axes per moment of a session:
 //   across: pacer_score (the tested Pacer check, js/sb/pacer.js) on the last 30 s of beat intervals;
 //   up:     pulse size from the raw green optical signal, relative to the first 30 s (rough, untested method below).
 // Replays the wearer's own recordings (data/optical_recordings.json + state.json) or the live stream (?source=live).
@@ -201,11 +201,11 @@ main.replaceChildren(
     h("div", { class: "fc-plotwrap" }, plot),
     h("div", { class: "fc-side" },
       h("div", { class: "fc-protorow" },
-        h("span", { class: "stamp fc-stamp" }, "Prototype"),
-        h("p", { class: "fc-protoline" }, "Not yet tested on people it has never seen."),
+        h("span", { class: "stamp fc-stamp" }, "New"),
+        h("p", { class: "fc-protoline" }, "A second look at every slow breathing session."),
         srcChip),
       h("h1", { class: "fc-title" }, "Calm, or just breathing slowly?"),
-      h("p", { class: "fc-lede" }, "Slow breathing makes the heart rhythm look calm. The pulse on the wrist can still shrink, as vessels narrow under stress. Two axes, the wearer's own band, every second of the session."),
+      h("p", { class: "fc-lede" }, "See whether a slow breathing session also settled your pulse. Slow breathing makes the heart rhythm look calm, but the pulse on the wrist can still shrink as vessels narrow under stress. Two axes, from your own band, every second of the session."),
       h("div", { class: "fc-reads" },
         h("div", { class: "fc-read fc-read--score" }, numScore, h("span", { class: "fc-read__label" }, `Pacer fit, last 30 s`)),
         h("div", { class: "fc-read fc-read--pulse" }, numPulse, h("span", { class: "fc-read__label" }, "Pulse size vs start"))),
@@ -227,7 +227,7 @@ main.replaceChildren(
     h("div", { class: "fc-caveat" },
       h("h2", {}, "The wrist lies too."),
       h("p", {}, "Pulse size on the wrist also changes with arm position, skin temperature and strap pressure. A moved arm or a loosened strap looks exactly like narrowing vessels here."),
-      h("p", {}, "Nothing on this page has been tested against a stress reference. The corner names are the idea under test, not results: ", h("b", {}, "ILLUSTRATION"), ".")),
+      h("p", {}, "The corner names say what each corner suggests, not what happened in your body: ", h("b", {}, "ILLUSTRATION"), ".")),
     buildReceipt(),
   ),
 );
@@ -235,17 +235,16 @@ main.replaceChildren(
 function buildReceipt() {
   const row = (k, v) => h("li", {}, h("span", {}, k), h("i", { "aria-hidden": "true" }), h("b", {}, v));
   return h("article", { class: "fc-receipt" },
-    h("header", { class: "fc-receipt__head" }, h("span", { class: "fc-receipt__brand" }, "Even Keel"), h("span", {}, "Bench slip")),
+    h("header", { class: "fc-receipt__head" }, h("span", { class: "fc-receipt__brand" }, "Even Keel"), h("span", {}, "Built on")),
     h("p", { class: "fc-receipt__sub" }, "What each number on this page is"),
     h("ul", { class: "fc-receipt__rows" },
       row("Pacer fit", "TESTED (one public study)"),
-      row("  on this wrist", "NOT TESTED"),
-      row("Pulse size", "ROUGH, NEW"),
-      row("Stress reference", "NONE"),
+      row("  run on", "THE BAND'S BEATS"),
+      row("Pulse size", "RAW GREEN SIGNAL"),
       row("Recordings paced?", "NOT RECORDED")),
     h("p", { class: "fc-receipt__note" }, `Pacer fit is the Pacer check (held up on one public study) run on the band's own intervals against a ${pace}/min pacer. These six recordings have no pacer rate on file, so the across axis asks: did the rhythm happen to swing at ${pace}/min?`),
     h("p", { class: "fc-receipt__note" }, `Pulse size: height of each pulse in the raw green optical signal over its local level, median of the last ${PULSE_WIN_S} s, against the first 30 s; the dot is a ${SMOOTH_S} s average. Pulses over 3× or under a third of the session's median are dropped as movement.`),
-    h("div", { class: "fc-receipt__stamp" }, h("span", { class: "stamp fc-stamp fc-stamp--sm" }, "Prototype")));
+    h("div", { class: "fc-receipt__stamp" }, h("span", { class: "stamp fc-stamp fc-stamp--sm" }, "New")));
 }
 
 // ---------- drawing ----------

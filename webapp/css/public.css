@@ -1,0 +1,109 @@
+/* PUBLIC COPY: the masthead tag, the guest poster (js/ui/public/guest.js) and the judge's page (js/screens/judge.js).
+   HEAT POSTER rules: bone paper, condensed black type, flat heat blocks, till slips, rubber stamps. Phone first (390 px). */
+
+/* ---------- the masthead tag ---------- */
+.pubtag { display: inline-flex; flex-direction: column; justify-content: center; gap: 1px; flex: none; min-height: 40px; padding: 4px 9px 3px;
+  border: 2px solid var(--heat-red); color: var(--heat-red); text-decoration: none; transform: rotate(-2deg);
+  font: 800 0.6875rem/1.05 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; background: var(--paper); }
+.pubtag b { font-weight: 900; }
+.pubtag span { font-weight: 700; color: var(--ink); }
+.pubtag:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+html[data-public="guest"] .syncbox { display: none; }
+@media (max-width: 520px) { .pubtag { font-size: 0.625rem; padding: 3px 6px 2px; min-height: 34px; } }
+
+/* ---------- shared: the big link blocks ---------- */
+.jg-more { display: grid; gap: 10px; margin: var(--s6) var(--gutter) var(--s8); }
+.jg-more__a { display: grid; gap: 4px; padding: 18px 18px 16px; text-decoration: none; color: var(--ink); box-shadow: var(--e-print); transition: transform var(--t-press) var(--ease-out); }
+.jg-more__a:active { transform: translate(3px, 3px); box-shadow: 2px 2px 0 var(--ink); }
+.jg-more__a b { font: 900 clamp(2rem, 1.4rem + 3vw, 3.25rem)/0.9 var(--font-display); font-stretch: 62%; text-transform: uppercase; word-spacing: var(--ws-display); }
+.jg-more__a span { font: 700 var(--fs-4)/1.3 var(--font-text); }
+.jg-more__a--ink { background: var(--ink); color: var(--on-ink); box-shadow: 5px 5px 0 var(--heat-red); }
+.jg-more__a--red { background: var(--heat-red); }
+.jg-more__a--yellow { background: var(--heat-yellow); }
+.jg-more__a--blue { background: var(--heat-blue); color: var(--on-ink); }
+.jg-more__a--paper { background: var(--receipt); outline: 3px solid var(--ink); outline-offset: -3px; }
+@media (min-width: 760px) { .jg-more { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); max-width: 1100px; } }
+
+/* ---------- guest poster ---------- */
+.pg-poster { margin: var(--s5) var(--gutter) 0; padding: var(--s6) var(--s5) var(--s7); background: var(--ink); color: var(--on-ink); max-width: 1100px; position: relative; overflow: hidden; }
+.pg-poster::after { content: ""; position: absolute; right: -40px; top: -40px; width: 180px; height: 180px; background: var(--heat-red); border-radius: 50%; mix-blend-mode: normal; opacity: 0.95; }
+.pg-kicker { position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: 6px 14px; font: 800 var(--fs-5)/1 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--heat-yellow); margin: 0 0 var(--s5); }
+.pg-kicker span { color: var(--on-ink-2); }
+.pg-title { position: relative; z-index: 1; margin: 0 0 var(--s5); display: grid; font: 900 clamp(3.5rem, 2rem + 9vw, 9rem)/0.84 var(--font-display); font-stretch: 62%; text-transform: uppercase; word-spacing: var(--ws-display); letter-spacing: -0.01em; }
+.pg-title span:last-child { color: var(--heat-yellow); }
+.pg-lede { position: relative; z-index: 1; max-width: 40rem; font: 400 var(--fs-3)/1.5 var(--font-text); color: var(--on-ink); margin: 0 0 var(--s3); }
+.pg-lede--b { color: var(--on-ink-2); }
+
+/* ---------- the judge's page ---------- */
+.jg { padding-bottom: var(--s6); }
+.jg-hero { margin: 0; padding: var(--s6) var(--gutter) var(--s6); max-width: 1100px; }
+.jg-kicker { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 14px; margin: 0 0 var(--s4); padding-bottom: 8px; border-bottom: 3px solid var(--ink);
+  font: 900 var(--fs-5)/1 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; }
+.jg-kicker span { font-weight: 700; color: var(--ink-3); }
+.jg-title { display: grid; margin: 0 0 var(--s5); font: 900 clamp(3.6rem, 1.6rem + 11vw, 10rem)/0.82 var(--font-display); font-stretch: 62%; text-transform: uppercase; word-spacing: var(--ws-display); letter-spacing: -0.015em; }
+.jg-title__hot { color: var(--paper); background: var(--heat-red); justify-self: start; padding: 0.06em 0.12em 0; margin-top: 0.06em; box-shadow: var(--e-print); }
+.jg-lede { max-width: 36rem; margin: 0 0 var(--s3); font: 400 var(--fs-3)/1.5 var(--font-text); }
+.jg-lede--b { font-weight: 700; }
+
+.jg-tally { margin: 0 var(--gutter); padding: var(--s5) var(--s5) var(--s5); background: var(--ink); color: var(--on-ink); max-width: 1100px; }
+.jg-tally__n { margin: 0; font: 900 clamp(5.5rem, 3rem + 14vw, 12rem)/0.8 var(--font-display); font-stretch: 62%; color: var(--heat-yellow); font-variant-numeric: tabular-nums; }
+.jg-tally__of { font-size: 0.42em; color: var(--on-ink); letter-spacing: 0; }
+.jg-tally__say { margin: var(--s3) 0 var(--s2); font: 700 var(--fs-3)/1.35 var(--font-text); }
+.jg-tally__fine { margin: 0; font: 600 var(--fs-5)/1.4 var(--font-mono); color: var(--on-ink-2); overflow-wrap: anywhere; }
+
+.jg-sec { padding: var(--s7) var(--gutter) 0; max-width: 1100px; }
+.jg-h2 { margin: 0 0 var(--s3); font: 900 clamp(2.25rem, 1.5rem + 4vw, 4.5rem)/0.88 var(--font-display); font-stretch: 62%; text-transform: uppercase; word-spacing: var(--ws-display); }
+.jg-sub { margin: 0 0 var(--s5); max-width: 34rem; font: 400 var(--fs-3)/1.45 var(--font-text); }
+
+.jg-slips { display: grid; gap: var(--s6); }
+@media (min-width: 1024px) { .jg-slips { grid-template-columns: repeat(3, 1fr); align-items: start; gap: var(--s5); } }
+.jg-slip { position: relative; overflow: hidden; background: var(--receipt); color: var(--ink); padding: 14px 18px 18px; box-shadow: var(--e-paper);
+  --edge: 8px; -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / calc(var(--edge) * 2) 100%;
+  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / calc(var(--edge) * 2) 100%; padding-bottom: 30px; }
+.jg-slip { scroll-margin-top: 76px; }      /* ?run= scrolls a slip to the top: keep its title clear of the sticky masthead */
+.jg-slip__head { display: flex; justify-content: space-between; font: 800 var(--fs-5)/1 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; padding-bottom: 8px; border-bottom: 2px dashed var(--rule); margin-bottom: 12px; }
+.jg-slip__title { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 8px 10px; }
+.jg-slip__title h3 { flex: 1 1 8.5rem; min-width: 0; margin: 0; font: 900 clamp(1.75rem, 1.3rem + 2vw, 2.4rem)/0.92 var(--font-display); font-stretch: 68%; text-transform: uppercase; }
+.jg-slip__title .stamp { flex: none; margin: 2px 6px 0 0; }   /* the tilt needs a few pixels inside the slip's edge */
+@media (min-width: 1024px) { .jg-slip__title h3 { flex-basis: 100%; } }   /* three narrow slips: the stamp goes under a long name */
+.jg-slip__metric { margin: 14px 0 0; font: 700 var(--fs-4)/1.3 var(--font-mono); color: var(--ink-2); }
+.jg-slip__num { margin: 0; line-height: 1; }
+.jg-slip__v { display: inline-block; font: 900 clamp(5rem, 3.4rem + 8vw, 7.5rem)/0.86 var(--font-display); font-stretch: 62%; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+.jg-slip[data-grade="held"] .jg-slip__v { color: var(--stamp-held); }
+.jg-slip[data-grade="weak"] .jg-slip__v { color: var(--stamp-weak); }
+.jg-slip[data-grade="stopped"] .jg-slip__v { color: var(--stamp-stopped); }
+.jg-digit { display: inline-block; line-height: 0.74; padding: 0.06em 0.04em 0; background: var(--heat-yellow); color: var(--ink); box-shadow: 0 0 0 3px var(--heat-red); }
+.jg-slip__meta { display: grid; gap: 2px; margin: 8px 0 10px; font: 600 var(--fs-5)/1.35 var(--font-mono); color: var(--ink-2); }
+.jg-slip__why { margin: 0 0 12px; font: 400 var(--fs-4)/1.45 var(--font-text); }
+.jg-slip__id { margin: 0 0 12px; font: 600 0.75rem/1.3 var(--font-mono); color: var(--ink-3); overflow-wrap: anywhere; }
+.jg-slip__ctl { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.jg-btn { min-height: 52px; min-width: 0; justify-content: center; font-size: var(--fs-4); text-align: center; white-space: normal; padding-inline: 10px; line-height: 1.1; }
+.jg-btn[disabled] { opacity: 0.6; }
+.jg-log { list-style: none; margin: 12px 0 0; padding: 0; font: 600 var(--fs-5)/1.35 var(--font-mono); }
+.jg-log:empty { display: none; }
+.jg-log li { display: flex; justify-content: space-between; gap: 12px; padding: 5px 0; border-bottom: 1px dotted var(--rule); animation: jg-print 260ms var(--ease-out) both; }
+.jg-log li b { font-weight: 800; text-align: right; overflow-wrap: anywhere; }
+.jg-log li.is-time b { background: var(--ink); color: var(--heat-yellow); padding: 1px 6px; }
+@keyframes jg-print { from { opacity: 0; transform: translateY(-6px); clip-path: inset(0 0 100% 0); } to { opacity: 1; transform: none; clip-path: inset(0); } }
+.jg-seal { display: grid; gap: 8px; margin-top: 12px; }
+.jg-seal:empty { display: none; }
+.jg-chip { justify-self: start; background: var(--heat-yellow); color: var(--ink); }
+.jg-slip__open { margin-top: 14px; padding: 10px 0; background: none; border: 0; border-top: 2px solid var(--ink); width: 100%; text-align: left; cursor: pointer;
+  font: 800 var(--fs-4)/1 var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink); min-height: 44px; }
+
+/* the rubber stamp that lands on the slip */
+.jg-bigstamp { position: absolute; left: 50%; top: 38%; pointer-events: none; opacity: 0; transform: translate(-50%, -50%) rotate(-14deg) scale(2.4);
+  padding: 0.08em 0.24em 0; border: 7px solid currentColor; border-radius: 10px; box-shadow: inset 0 0 0 4px var(--receipt), inset 0 0 0 7px currentColor;
+  font: 900 clamp(3.4rem, 2.4rem + 6vw, 5.5rem)/0.95 var(--font-display); font-stretch: 62%; text-transform: uppercase; white-space: nowrap; mix-blend-mode: multiply; }
+.jg-bigstamp.is-on { animation: jg-slam 420ms var(--ease-out) forwards; }
+.jg-slip[data-state="valid"] .jg-bigstamp { color: var(--stamp-held); }
+.jg-slip[data-state="invalid"] .jg-bigstamp { color: var(--stamp-stopped); font-size: clamp(5rem, 3.5rem + 9vw, 8rem); }
+.jg-slip[data-state="unsupported"] .jg-bigstamp { color: var(--ink-3); }
+.jg-slip[data-state="invalid"] { outline: 4px solid var(--stamp-stopped); outline-offset: -4px; }
+@keyframes jg-slam { 0% { opacity: 0; transform: translate(-50%, -50%) rotate(-14deg) scale(2.4); } 60% { opacity: 0.9; transform: translate(-50%, -50%) rotate(-14deg) scale(0.94); } 100% { opacity: 0.82; transform: translate(-50%, -50%) rotate(-14deg) scale(1); } }
+html[data-motion="reduce"] .jg-bigstamp.is-on, html[data-motion="reduce"] .jg-log li { animation-duration: 1ms; }
+@media (prefers-reduced-motion: reduce) { .jg-bigstamp.is-on, .jg-log li { animation-duration: 1ms; } }
+
+.jg-proves { margin: var(--s8) var(--gutter) 0; padding: var(--s5); border: 3px solid var(--ink); max-width: 1100px; }
+.jg-proves p { margin: 0 0 var(--s3); max-width: 40rem; font: 400 var(--fs-3)/1.5 var(--font-text); }
+.jg-fine { font-size: var(--fs-4) !important; color: var(--ink-2); }

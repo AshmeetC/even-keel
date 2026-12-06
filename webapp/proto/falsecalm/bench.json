@@ -1,9 +1,8 @@
 {
-  "title": "Calm, or just breathing slowly?",
-  "one_line": "A two-axis view of a breathing session: across, how well the heart rhythm follows the pacer (the tested Pacer check on the band's intervals); up, the size of each pulse in the band's raw optical signal against the start of the session. The red corner is slow, paced-looking breathing while the pulse got smaller: worth a second look.",
-  "status": "PROTOTYPE",
-  "would_take_to_test": "Paced-breathing sessions from people the method has never seen, recorded with the band alongside a stress reference (for example a cold-pressor or mental-arithmetic task with finger blood-pressure or skin-conductance), with arm position and strap pressure held still, to see whether the red corner separates stressed from relaxed sessions better than the heart rhythm alone.",
+  "title": "Calm, or just slow?",
+  "one_line": "Slow breathing can make your heart line look calm. A second reading, the size of each pulse, shows when a session was only slow.",
+  "status": "FEATURE",
+  "group": "breathing",
   "url": "/proto/falsecalm/?t=red",
-  "needs": "recording",
-  "pitch_line": "Slow breathing makes your heart rhythm look calm, so we added a second axis from the band's raw optical signal, the size of each pulse, to flag sessions where you breathed slowly but the pulse still shrank; it's a prototype, never tested against a stress reference, and the wrist's pulse also moves with arm, temperature and strap."
+  "opens_on": "Opens on a real band recording"
 }

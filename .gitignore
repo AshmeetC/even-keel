@@ -43,3 +43,11 @@ app/ios/SPEC/sdk/
 
 # workflow report; its text quotes the safety-scan patterns, so the scan flags it
 webapp/proto/AUTOPILOT_REPORT.json
+
+# last push (6 Dec afternoon)
+public_build/
+webapp/tools/film/node_modules/
+SUBMISSION/media/frames/
+webapp/data/ask_cache.json
+**/REPORT.md.bak
+

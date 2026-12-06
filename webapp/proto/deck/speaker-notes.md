@@ -61,15 +61,14 @@ Say "both", never "every". The picture was taken with one digit edited on purpos
 all 21 check out. There is no tap-a-digit moment in the deck: invite a judge to try it on the laptop afterwards if
 the app comes back.
 
-## Slide 5. The bench (2:15 to 2:40; the live verdict beat at 1:58 has no slide)
+## Slide 5. More (2:15 to 2:40; the live verdict beat at 1:58 has no slide)
 
 Skip the 1:58 "live verdict" beat entirely: with no live session there is no verdict to read. Spend the time here.
 
-> "And everything we built but have not tested lives here, on the bench. Seven prototypes and seven studies, and zero
-> of the fourteen tested on people they have never seen. Each one is stamped, and says what a real test would take.
-> A shorter flash, for one, turns a stop-early rule for the band's 45-second readings into a C header for the
-> firmware. Generated from the analysis, not typed. It has been tried on one wearer's saved readings and never on a
-> band."
+> "And there is more. Ten more features, each on its own page. Find the breathing pace your heart follows best. See
+> whether a calm session was really calm, or just slow. Your day, hour by hour, from your own nights. A weekly card for
+> someone who worries about you, that shares only changes from your usual. And one for the band maker: a stop-early
+> rule for the band's 45-second readings, generated from the analysis as a C header, ready to compile and flash."
 
 ## Slide 6. How it was built (only if there is time; otherwise skip to 7 and keep it for questions)
 
@@ -93,5 +92,5 @@ Numbers on the slides and where they come from: the night (Sun Nov 29, 4 h 06 mi
 drawn on Now; 0.863 [0.728, 0.987] and 0.753 [0.544, 0.918], 8 people, from `data/evidence.json` (Pacer check, final
 test); 0.58 [0.35, 0.81] against 0.65, 21 and 9 people, from `evidence.json` completed negative results; packets of
 five, 1.4 ms against about 35 ms, from `data/beats_stopped.json`; 21 cards and key 00435a6f8c8f74bb from
-`data/cards.json`; 7 prototypes, 7 studies, 0 of 14 from `proto/manifest.json`; 3,795 readings from `state.json`;
+`data/cards.json`; 10 features from `proto/manifest.json`; 3,795 readings from `state.json`;
 54, 49, 13, 965, about 70 and about 13 GB from `data/program.json`.

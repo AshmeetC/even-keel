@@ -1,4 +1,4 @@
-// THE TILL ROLL: the wearer's last two weeks as a paper receipt to hold up at the pitch.
+// THE TILL ROLL: the wearer's last two weeks as a paper receipt to hold, hand over or pin up.
 // Every number is read from data/state.json and data/evidence.json, or computed from them with the app's own code:
 //   nights and the 7-day window  -> js/screens/nights/model.js (buildNights, debtWindow), the same rule as the Nights ledger
 //   the total short of the line  -> state.nightly.summary.regularity.sleep_debt, exactly what the Nights ledger prints

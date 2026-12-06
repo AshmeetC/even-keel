@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Even Keel cover</title>
+<link rel="stylesheet" href="poster.css">
+<style>
+  .blue { position: absolute; right: 0; top: 0; bottom: 0; width: 640px; background: var(--blue); border-left: 6px solid var(--ink); }
+  .name { position: absolute; left: 60px; top: 70px; font-size: 330px; line-height: .8; }
+  .line { position: absolute; left: 60px; top: 640px; width: 760px; background: var(--ink); color: var(--on-ink); padding: 26px 32px 30px;
+          box-shadow: 12px 12px 0 var(--red); font-size: 84px; line-height: .9; }
+  .team { position: absolute; left: 64px; bottom: 50px; font-size: 22px; }
+  .slip { position: absolute; right: 64px; top: 64px; width: 520px; height: 860px; overflow: hidden; transform: rotate(2.5deg); }
+  .slip img { position: absolute; width: 588px; left: -14px; top: -46px; max-width: none; }
+  .wrap { position: absolute; inset: 0; filter: drop-shadow(14px 14px 0 var(--ink)); }
+</style></head>
+<body>
+  <div class="blue"></div>
+  <div class="name display">Even<br>Keel</div>
+  <div class="line display">The health app that shows its receipts</div>
+  <div class="team mono">Team 18 &middot; Hack the Waveform &middot; Sensor Bio band</div>
+  <div class="wrap"><div class="slip"><img src="raw/receipt_el.png" alt=""></div></div>
+<script>
+  // torn edges, top and bottom, as a clip-path polygon (teeth 26px wide, 12px deep)
+  const el = document.querySelector('.slip'), w = 520, h = 860, t = 26, d = 12, pts = [];
+  for (let x = 0; x <= w; x += t) pts.push(`${x}px ${d}px`, `${Math.min(x + t / 2, w)}px 0px`);
+  pts.push(`${w}px ${d}px`, `${w}px ${h - d}px`);
+  for (let x = w; x >= 0; x -= t) pts.push(`${x}px ${h - d}px`, `${Math.max(x - t / 2, 0)}px ${h}px`);
+  pts.push(`0px ${h - d}px`);
+  el.style.clipPath = `polygon(${pts.join(',')})`;
+</script>
+</body></html>

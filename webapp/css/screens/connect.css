@@ -1,0 +1,84 @@
+/* CONNECT YOUR BAND (js/screens/connect.js) and the connected-band shell pieces (js/visitor/hook.js, now.js, needsraw.js) */
+.cn-body { display: grid; gap: var(--s7); grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 900px) { .cn-body { grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); align-items: start; } }
+.cn-left, .cn-right { display: grid; gap: var(--s6); align-content: start; min-width: 0; }
+/* on a phone the receipt prints right under the key, where the eye already is; the privacy and the limits follow */
+@media (max-width: 899px) {
+  .cn-body { gap: var(--s6); }
+  .cn-left, .cn-right { display: contents; }
+  .cn-now { order: 0; } .cn-form { order: 1; } .cn-receipt { order: 2; } .cn-privacy { order: 3; } .cn-not { order: 4; }
+}
+
+.cn-form { display: grid; gap: var(--s3); }
+.cn-form fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+.cn-mode { display: flex; flex-wrap: wrap; gap: var(--s2); align-items: center; }
+.cn-mode legend { margin-bottom: var(--s2); }
+.cn-mode label, .cn-id { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; background: var(--paper-hi); box-shadow: inset 0 0 0 2px var(--ink); cursor: pointer;
+  font: 800 1rem/1 var(--font-display); font-stretch: 75%; letter-spacing: 0.04em; word-spacing: var(--ws-display); text-transform: uppercase; }
+.cn-mode label:has(input:checked), .cn-id:has(input:checked) { background: var(--heat-yellow); }
+.cn-mode input, .cn-id input { accent-color: var(--ink); width: 18px; height: 18px; margin: 0; }
+.cn-label { margin-top: var(--s3); font: 900 clamp(1.75rem, 1.2rem + 2vw, 2.75rem)/0.9 var(--font-display); font-stretch: 66%; text-transform: uppercase; letter-spacing: -0.01em; word-spacing: var(--ws-display); }
+.cn-key { width: 100%; min-height: 56px; padding: 0 16px; font: 700 1.125rem/1 var(--font-mono); letter-spacing: 0.06em; color: var(--ink); background: var(--paper-hi); border: 0; border-radius: 0; box-shadow: inset 0 0 0 3px var(--ink); }
+.cn-key:focus-visible { outline: 3px solid var(--heat-blue); outline-offset: 2px; }
+.cn-key::placeholder { color: var(--ink-3); letter-spacing: 0.02em; }
+.cn-key:disabled { color: var(--ink-3); background: var(--paper-lo); box-shadow: inset 0 0 0 3px var(--ink-3); }
+.cn-actions { display: flex; flex-wrap: wrap; gap: var(--s3); align-items: center; margin-top: var(--s2); }
+.cn-go { min-height: 52px; padding: 0 26px; font-size: 1.125rem; }
+.cn-error { padding: 12px 14px; background: var(--heat-red); color: var(--ink); font-weight: 700; max-width: 56ch; }
+.cn-pick { display: grid; gap: var(--s3); margin-top: var(--s3) !important; padding: var(--s4) !important; background: var(--paper-lo); }
+.cn-ids { display: grid; gap: var(--s2); }
+.cn-id { font: 700 0.9375rem/1.2 var(--font-mono); text-transform: none; letter-spacing: 0.02em; overflow-wrap: anywhere; padding: 8px 14px; }
+
+.cn-privacy { padding: var(--s5); background: var(--ink); color: var(--on-ink); box-shadow: var(--e-print); }
+.cn-privacy h2 { font-size: clamp(2rem, 1.4rem + 2.4vw, 3.25rem); line-height: 0.9; color: var(--heat-yellow); }
+.cn-privacy ul { margin: var(--s4) 0 0; padding: 0; list-style: none; display: grid; gap: var(--s3); }
+.cn-privacy li { padding-left: 22px; position: relative; color: var(--on-ink); max-width: 52ch; }
+.cn-privacy li::before { content: ""; position: absolute; left: 0; top: 0.55em; width: 10px; height: 10px; background: var(--heat-yellow); }
+
+.cn-receipt { position: relative; padding: 22px 20px 26px; background: var(--receipt); font: 500 0.9375rem/1.42 var(--font-mono); font-variant-numeric: tabular-nums;
+  filter: drop-shadow(0 0 1px rgba(12, 10, 8, 0.35)) drop-shadow(4px 4px 0 var(--ink));
+  --zz: 7px;
+  -webkit-mask: conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / calc(2 * var(--zz)) 51% repeat-x, conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / calc(2 * var(--zz)) 51% repeat-x;
+          mask: conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / calc(2 * var(--zz)) 51% repeat-x, conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / calc(2 * var(--zz)) 51% repeat-x; }
+@media (min-width: 900px) { .cn-receipt { transform: rotate(-1deg); } }
+.cn-receipt__head { display: flex; justify-content: space-between; align-items: baseline; padding-top: 6px; border-bottom: 2px dashed var(--ink); padding-bottom: 10px; }
+.cn-receipt__head b { font: 900 1.375rem/1 var(--font-display); font-stretch: 66%; text-transform: uppercase; word-spacing: var(--ws-display); }
+.cn-receipt__head span { font-weight: 800; text-transform: uppercase; letter-spacing: 0.1em; font-size: 0.8125rem; }
+.cn-receipt__sub { margin: 10px 0 6px; font-size: 0.8125rem; color: var(--ink-3); overflow-wrap: anywhere; }
+.cn-lines { display: grid; }
+.cn-row { display: flex; align-items: baseline; gap: 6px; padding: 5px 0; animation: cn-print 260ms steps(6, end) both; }
+.cn-row::before { content: ""; order: 1; flex: 1 1 auto; min-width: 12px; border-bottom: 2px dotted var(--ink-3); transform: translateY(-3px); opacity: 0.7; }
+.cn-row > span:first-child { order: 0; color: var(--ink-2); text-transform: uppercase; letter-spacing: 0.04em; }
+.cn-row > span:last-child { order: 2; text-align: right; font-weight: 800; }
+@keyframes cn-print { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+.cn-foot { display: grid; justify-items: start; gap: var(--s4); }
+.cn-foot:not(:empty) { margin-top: var(--s4); padding-top: var(--s4); border-top: 2px dashed var(--ink); }
+.cn-stamp { display: inline-block; padding: 0.16em 0.32em 0.06em; font: 900 clamp(1.6rem, 1.1rem + 2.2vw, 2.4rem)/1 var(--font-display); font-stretch: 66%; text-transform: uppercase; word-spacing: var(--ws-display);
+  color: var(--stamp-held); border: 4px solid currentColor; border-radius: 6px; transform: rotate(-4deg); animation: stamp-in-cn 280ms var(--ease-overshoot) 120ms both; }
+@keyframes stamp-in-cn { from { opacity: 0; transform: rotate(-7deg) scale(1.8); } to { opacity: 1; transform: rotate(-4deg) scale(1); } }
+.cn-receipt.is-failed .cn-lines .cn-row:last-child > span:last-child { color: var(--stamp-stopped); }
+.cn.is-busy .cn-receipt__head span::after { content: " ..."; }
+
+.cn-not { padding: var(--s5); background: var(--paper-lo); box-shadow: inset 0 0 0 3px var(--ink); }
+.cn-not h3 { font-size: clamp(1.6rem, 1.2rem + 1.6vw, 2.4rem); line-height: 0.92; }
+.cn-not p { margin-top: var(--s3); max-width: 56ch; }
+.cn-not a { font-weight: 800; color: var(--ink); text-decoration-thickness: 2px; }
+
+.cn-now { padding: var(--s5); background: var(--heat-blue); color: var(--on-ink); box-shadow: var(--e-print); display: grid; gap: var(--s3); }
+.cn-now__tag { font: 800 var(--fs-5)/1 var(--font-mono); letter-spacing: 0.12em; text-transform: uppercase; }
+.cn-now__num { font-size: var(--fs-num); line-height: 0.85; }
+.cn-now .btn--quiet { color: var(--ink); }
+
+/* the fixed tag on every screen while a connected band is showing (js/visitor/hook.js) */
+.vtag { position: fixed; z-index: 60; left: 10px; right: 10px; bottom: calc(var(--nav-h, 64px) + 10px + env(safe-area-inset-bottom, 0px));
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 8px 8px 12px; background: var(--heat-yellow); color: var(--ink);
+  box-shadow: inset 0 0 0 2px var(--ink), 4px 4px 0 var(--ink); font: 800 0.75rem/1.2 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; }
+.vtag button { min-height: 32px; padding: 0 10px; background: var(--ink); color: var(--heat-yellow); font: inherit; letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer; border: 0; }
+@media (min-width: 900px) { .vtag { left: auto; right: 18px; bottom: 18px; } }
+body:has(> .vtag) #main::after { content: ""; display: block; height: 72px; }   /* the end of every screen scrolls clear of the tag */
+@media (prefers-reduced-motion: reduce) { .cn-row, .cn-stamp { animation: none; } }
+
+/* a screen that needs the raw export, while a connected band is showing (js/visitor/needsraw.js) */
+.vraw__panel { max-width: 60ch; padding: var(--s6); background: var(--paper-lo); box-shadow: inset 0 0 0 3px var(--ink); display: grid; gap: var(--s4); }
+.vraw__panel h2 { font-size: clamp(2rem, 1.4rem + 2.4vw, 3.25rem); line-height: 0.9; }
+.vnow__note { margin: var(--s6) var(--gutter); }

@@ -33,6 +33,8 @@ export default {
     root.classList.add("now");
     const card = nightCard(ctx, off);
     if (card) root.append(card);
+    // TODAY band (js/trials/today.js): loaded on its own and guarded, so Now never breaks because of it
+    try { import("../trials/today.js").then(m => { if (root.isConnected) m.mountToday(root, ctx); }).catch(() => {}); } catch { /* ignore */ }
     root.append(hero(ctx, off, slipHome, !!card), panel.el, morning(ctx, off, bus), usual(ctx, off), ...tonight(ctx, off, bus), breathing(ctx, off), sources(ctx, slipHome));
     return () => { off.forEach(fn => fn()); tip.hide(); };
   },

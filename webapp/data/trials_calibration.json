@@ -1,0 +1,169 @@
+{
+  "what": "Calibration of the Trials engine on simulated 14-night trials. SIMULATION: no real person did these trials.",
+  "engine": "trials-engine-1",
+  "made_local": "2026-12-06, 14:16:09",
+  "script": "features/tests/test_trials_engine.mjs",
+  "design": {
+    "nights": 14,
+    "block": 4,
+    "min_per_arm": 5,
+    "alpha": 0.05,
+    "resamples": 2000,
+    "rule": "MOVED IT FOR YOU: at least 5 usable nights on each side, the 90% interval stays clear of zero on the side you named, and the coin-flip check agrees (p at most 0.05)."
+  },
+  "everyday_case": {
+    "leaning": 0.5,
+    "drift_in_sd": 1,
+    "weekend_in_sd": 0.5,
+    "missing_night_rate": 0.1,
+    "not_followed_rate": 0.05,
+    "words": "each night leans on the last, a slow drift, a weekend effect, 1 night in 10 with no reading, 1 in 20 not followed"
+  },
+  "false_moved": {
+    "rate": 0.0143,
+    "worst_case": 0.0347,
+    "worst_case_name": "ON nights dropped on bad days (the worst kind of not following)",
+    "trials": 16000,
+    "cases": [
+      {
+        "case": "Nights from a normal curve, all recorded, all followed",
+        "trials": 1500,
+        "moved": 0.0207,
+        "no_clear_change": 0.9793,
+        "not_enough": 0
+      },
+      {
+        "case": "Each night leans on the last (0.6)",
+        "trials": 1500,
+        "moved": 0.012,
+        "no_clear_change": 0.988,
+        "not_enough": 0
+      },
+      {
+        "case": "Leaning nights, plus a drift of 2 spreads across the fortnight and a weekend effect",
+        "trials": 1500,
+        "moved": 0.0087,
+        "no_clear_change": 0.9913,
+        "not_enough": 0
+      },
+      {
+        "case": "The everyday case: leaning nights, drift, weekend, 1 night in 10 missing, 1 in 20 not followed",
+        "trials": 1500,
+        "moved": 0.0167,
+        "no_clear_change": 0.8593,
+        "not_enough": 0.124
+      },
+      {
+        "case": "Everyday case, plus a 3-night gap in the band in 3 trials of 10",
+        "trials": 1500,
+        "moved": 0.01,
+        "no_clear_change": 0.7147,
+        "not_enough": 0.2753
+      },
+      {
+        "case": "Strongly leaning nights (0.8) and a step of 1.5 spreads halfway",
+        "trials": 1500,
+        "moved": 0.0053,
+        "no_clear_change": 0.9947,
+        "not_enough": 0
+      },
+      {
+        "case": "Heavy tails, and a 3-night illness in 1 trial in 5",
+        "trials": 1500,
+        "moved": 0.0093,
+        "no_clear_change": 0.9907,
+        "not_enough": 0
+      },
+      {
+        "case": "ON nights dropped on bad days (the worst kind of not following)",
+        "trials": 1500,
+        "moved": 0.0347,
+        "no_clear_change": 0.662,
+        "not_enough": 0.3033
+      },
+      {
+        "case": "Nights resampled from the presenter's sleeping heart rate (9 nights), everyday missing and not followed",
+        "trials": 1000,
+        "moved": 0.015,
+        "no_clear_change": 0.85,
+        "not_enough": 0.135
+      },
+      {
+        "case": "Nights resampled from the presenter's beat-to-beat variation (9 nights), everyday missing and not followed",
+        "trials": 1000,
+        "moved": 0.009,
+        "no_clear_change": 0.849,
+        "not_enough": 0.142
+      },
+      {
+        "case": "Nights resampled from the presenter's hours asleep (10 nights), everyday missing and not followed",
+        "trials": 1000,
+        "moved": 0.012,
+        "no_clear_change": 0.847,
+        "not_enough": 0.141
+      },
+      {
+        "case": "Nights resampled from the presenter's sleep score (10 nights), everyday missing and not followed",
+        "trials": 1000,
+        "moved": 0.017,
+        "no_clear_change": 0.854,
+        "not_enough": 0.129
+      }
+    ]
+  },
+  "catch_rate": [
+    {
+      "effect_in_sd": 0.5,
+      "moved": 0.084,
+      "moved_when_enough": 0.0957,
+      "not_enough": 0.1227,
+      "trials": 1500
+    },
+    {
+      "effect_in_sd": 1,
+      "moved": 0.2767,
+      "moved_when_enough": 0.3142,
+      "not_enough": 0.1193,
+      "trials": 1500
+    },
+    {
+      "effect_in_sd": 1.5,
+      "moved": 0.542,
+      "moved_when_enough": 0.6307,
+      "not_enough": 0.1407,
+      "trials": 1500
+    },
+    {
+      "effect_in_sd": 2,
+      "moved": 0.7373,
+      "moved_when_enough": 0.8366,
+      "not_enough": 0.1187,
+      "trials": 1500
+    },
+    {
+      "effect_in_sd": 2.5,
+      "moved": 0.804,
+      "moved_when_enough": 0.9407,
+      "not_enough": 0.1453,
+      "trials": 1500
+    },
+    {
+      "effect_in_sd": 3,
+      "moved": 0.86,
+      "moved_when_enough": 0.9847,
+      "not_enough": 0.1267,
+      "trials": 1500
+    }
+  ],
+  "not_enough_rate": 0.1289,
+  "detectable_80_in_sd": 2.47,
+  "detectable_80_basis": "the change stamped MOVED IT in 4 trials of 5 in the everyday case, counting trials that end NOT ENOUGH NIGHTS as misses",
+  "detectable_80_in_sd_when_enough": 1.91,
+  "spread_source": "the presenter's own nights, used only for the shape of night-to-night variation; no values are stored here",
+  "not_checked": [
+    "Habits whose effect lasts into the next night: an ON night can then lift the OFF night after it, which hides the effect.",
+    "A wearer who marks nights as not followed after seeing the band's numbers. The screen only lets tonight be marked.",
+    "Real trials: none has finished yet."
+  ],
+  "passed": true
+}

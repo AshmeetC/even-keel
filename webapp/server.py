@@ -42,6 +42,9 @@ from pathlib import Path
 from types import SimpleNamespace
 from urllib.parse import parse_qs, unquote, urlsplit
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import ask_backend  # noqa: E402  POST /api/ask: Ask the receipts (a model writes the words, code checks every figure)
+
 HERE = Path(__file__).resolve().parent
 DATA = HERE / "data"
 STATE = DATA / "state.json"
@@ -899,6 +902,8 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         if urlsplit(self.path).path.startswith("/api/live/"):
             return self._live_post(urlsplit(self.path).path)
+        if urlsplit(self.path).path == "/api/ask":
+            return self._json(*ask_backend.handle(self.headers, self.rfile, self._same_origin()))
         try:
             length = int(self.headers.get("Content-Length") or 0)
         except ValueError:

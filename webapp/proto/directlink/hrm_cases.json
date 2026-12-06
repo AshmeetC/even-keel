@@ -1,0 +1,11 @@
+[
+  {"name": "8-bit hr, no RR", "bytes": [0, 72], "hr": 72, "rr_present": false, "rr_ms": [], "contact": null},
+  {"name": "16-bit hr, no RR", "bytes": [1, 44, 1], "hr": 300, "rr_present": false, "rr_ms": []},
+  {"name": "8-bit hr, one RR (1024 = 1000 ms)", "bytes": [16, 60, 0, 4], "hr": 60, "rr_present": true, "rr_ms": [1000.0]},
+  {"name": "16-bit hr, one RR (512 = 500 ms)", "bytes": [17, 120, 0, 0, 2], "hr": 120, "rr_present": true, "rr_ms": [500.0]},
+  {"name": "8-bit hr, three RR in one packet", "bytes": [16, 70, 0, 4, 0, 3, 154, 3], "hr": 70, "rr_present": true, "rr_ms": [1000.0, 750.0, 900.391]},
+  {"name": "contact detected, energy, two RR", "bytes": [30, 65, 16, 39, 0, 4, 0, 4], "hr": 65, "rr_present": true, "rr_ms": [1000.0, 1000.0], "contact": true, "energy": 10000},
+  {"name": "contact supported, not detected", "bytes": [4, 0], "hr": 0, "rr_present": false, "rr_ms": [], "contact": false},
+  {"name": "RR flag set but no RR bytes", "bytes": [16, 58], "hr": 58, "rr_present": true, "rr_ms": []},
+  {"name": "odd trailing byte ignored", "bytes": [16, 58, 0, 4, 7], "hr": 58, "rr_present": true, "rr_ms": [1000.0]}
+]

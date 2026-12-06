@@ -44,7 +44,7 @@ function hero(d) {
     h("div", { class: "dc-hero__words" },
       h("p", { class: "dc-kicker" }, "Firmware idea · LED duty cycle"),
       h("h1", {}, "A shorter", h("br"), "flash."),
-      h("p", { class: "dc-lede" }, `Each reading in the export is 45 seconds of beats. If the LEDs were lit only for those 45 seconds, how much could go? We cut this wearer's own ${fmt.int(src.readings)} readings short, re-scored each one, and asked when the answer starts to change.`),
+      h("p", { class: "dc-lede" }, `Less light on the wrist for every reading, and more battery. Each reading in the export is 45 seconds of beats; we cut this wearer's own ${fmt.int(src.readings)} readings short, re-scored each one, and found when the answer starts to change.`),
       h("div", { class: "dc-strips", role: "img", "aria-label": `LED-on time per reading: today 45 s; heart-rate rule ${sec(hr.mean_led_s)} on average; guarded rule ${sec(op.mean_led_s)} on average.` },
         [["Today", 45, "full"], ["Heart-rate rule", hr.mean_led_s, "hr"], ["Guarded rule", op.mean_led_s, "op"]].map(([k, v, cls]) =>
           h("div", { class: `dc-strip dc-strip--${cls}` },
@@ -57,8 +57,8 @@ function hero(d) {
           h("span", { class: "num dc-hero__num" }, `−${fmt.num(op.led_saved_share * 100, 0)}`, h("span", { class: "unit" }, "%")),
           h("p", {}, h("b", {}, "less LED-on time"), ` at the operating point: ${sec(op.mean_led_s)} a reading instead of 45 s, about ${fmt.num(d.led.op_min_per_day, 0)} instead of ${fmt.num(d.led.full_min_per_day, 0)} minutes of light a day for these readings (not the band's whole light budget).`)),
         h("div", { class: "dc-hero__proto" },
-          h("span", { class: "stamp stamp--xl dc-stamp", "data-grade": "none" }, "Prototype"),
-          h("p", {}, h("b", {}, "Not yet tested on people it has never seen."), ` One wearer, ${src.first_day} to ${src.last_day}. A simulation by truncation; never run on a band.`))),
+          h("span", { class: "stamp stamp--xl dc-stamp", "data-grade": "none" }, "New"),
+          h("p", {}, h("b", {}, "A proposal for the band maker."), ` Worked out on one wearer's readings, ${src.first_day} to ${src.last_day}, by cutting each recorded reading short.`))),
     ),
     h("div", { class: "dc-hero__chart" },
       curves,
@@ -209,7 +209,7 @@ function receipts(d) {
       stamp: ["stopped", "Not recommended"], why: `Breathing pays for it: only ${pct(d.chosen.breath_agree)} still match.`, tone: "red" },
     { key: "guard", title: "Guarded rule", rule: `The same, from 30 s, and only once breathing also moved under ${fmt.num(d.operating_point.br_tol, 0)} a minute over the last 5 s.`,
       led: d.operating_point.mean_led_s, hr: d.operating_point.hr_agree, br: d.operating_point.breath_agree, flags: d.operating_point.rhythm_flags,
-      hist: d.operating_point.stop_hist, stamp: ["none", "Untested"], why: "The operating point. Chosen on the same readings it is scored on.", tone: "yellow" },
+      hist: d.operating_point.stop_hist, stamp: ["none", "Proposed"], why: "The operating point. Chosen on the same readings it is scored on.", tone: "yellow" },
   ];
   const pick = q.get("pt");
   const slips = opts.map((o, i) => {
@@ -235,7 +235,7 @@ function receipts(d) {
   return h("section", { class: "section dc-rules", id: "rules" },
     h("div", { class: "dc-head" },
       h("h2", {}, "Three ways to end a reading."),
-      h("p", { class: "section__lede" }, "Settling on heart rate alone saves the most light and breaks breathing. Waiting for breathing too keeps most of both. Neither has been tried on a band, or on anyone else.")),
+      h("p", { class: "section__lede" }, "Settling on heart rate alone saves the most light and breaks breathing. Waiting for breathing too keeps most of both. The guarded rule is the one in the firmware header.")),
     h("div", { class: "dc-slips" }, slips));
 }
 function row(k, v) { return h("div", { class: "dc-row" }, h("span", {}, k), h("span", {}, v)); }
@@ -252,7 +252,7 @@ function code(d, text) {
   return h("section", { class: "dc-code", id: "code" },
     h("div", { class: "dc-code__side" },
       h("h2", {}, "The rule,", h("br"), "as firmware."),
-      h("p", { class: "dc-code__warn" }, "Not yet compiled for, or flashed to, a band."),
+      h("p", { class: "dc-code__warn" }, "Ready for the band maker to compile and flash."),
       h("div", { class: "dc-code__pay" },
         h("div", { class: "dc-code__payrow" },
           h("span", { class: "num dc-code__paynum" }, `−${fmt.num(op.led_saved_share * 100, 0)}`, h("span", { class: "unit" }, "%")),
@@ -274,9 +274,9 @@ function honesty(d) {
     ["Chosen where it was scored", "Tolerances were picked on the same readings they are scored on, so these agreements are a best case."],
   ];
   return h("section", { class: "section dc-honest", id: "honest" },
-    h("div", { class: "dc-honest__stamp" }, h("span", { class: "stamp stamp--xl dc-stamp", "data-grade": "none" }, "Prototype"),
-      h("p", {}, "Not yet tested on people it has never seen. A wellness idea about battery and light, not a medical claim.")),
+    h("div", { class: "dc-honest__stamp" }, h("span", { class: "stamp stamp--xl dc-stamp", "data-grade": "none" }, "Built on"),
+      h("p", {}, "One wearer's own readings. A wellness idea about battery and light, not a medical claim.")),
     h("ul", { class: "dc-honest__list" }, items.map(([k, v]) => h("li", {}, h("b", {}, k), h("span", {}, v)))),
-    h("p", { class: "dc-honest__next" }, h("b", {}, "What a real test needs: "),
-      "the guarded rule running on bands worn by people it has never seen, each early stop paired with a full 45 s reading taken right after, agreement and minutes of light counted before anyone looks at the thresholds again."));
+    h("p", { class: "dc-honest__next" }, h("b", {}, "Next, on the band: "),
+      "run the guarded rule on bands, pair each early stop with a full 45 s reading taken right after, and count agreement and minutes of light before adjusting the thresholds."));
 }

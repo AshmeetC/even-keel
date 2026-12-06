@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en" data-motion="full">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Everything below resolves from the webapp root, so the live relay's relative URLs (api/live/...) reach the server. -->
+<base href="../../">
+<meta name="theme-color" content="#F2E8D3">
+<meta name="color-scheme" content="light">
+<title>Direct link | Even Keel</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230C0A08'/%3E%3Cpath d='M6 13h20' stroke='%23F2E8D3' stroke-width='2.5' stroke-linecap='round'/%3E%3Cpath d='M9 18c2 5 12 5 14 0' fill='none' stroke='%23FF3D2E' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/archivo-var-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/inconsolata-var-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="proto/directlink/directlink.css">
+</head>
+<body class="dl">
+<header class="dl-top">
+  <a class="dl-back" href="./#/bench">Even Keel bench</a>
+  <span class="stamp stamp--sm dl-proto">Prototype</span>
+</header>
+<main class="dl-main">
+  <section class="dl-mast">
+    <h1 class="dl-title">Direct link</h1>
+    <p class="dl-lede">Heartbeats from a Bluetooth sensor, straight into this laptop. No phone app in between.
+      Not yet tried with the Sensor Bio band: it works only if the band offers the standard Heart Rate service with beat intervals.</p>
+    <p class="dl-sample" id="sample" hidden><span class="chip chip--sim">Sample</span> Hand-made packets through the same parser. No sensor is connected, and nothing here is relayed.</p>
+  </section>
+
+  <section class="dl-connect">
+    <button class="dl-go" id="go" type="button">Connect</button>
+    <div class="dl-status" id="status" role="status" aria-live="polite">Press Connect, then choose the sensor in Chrome's list.</div>
+    <div class="dl-more" id="more"></div>
+  </section>
+
+  <section class="dl-grid">
+    <div class="dl-bpm" id="bpmBlock">
+      <span class="chip chip--sim dl-tag" id="bpmTag" hidden>Sample</span>
+      <span class="dl-bpm__n" id="bpm">--</span>
+      <span class="dl-bpm__u">beats a minute, as the sensor reports it</span>
+    </div>
+    <div class="dl-slip" aria-label="What has come in">
+      <div class="dl-slip__head">Direct link <span id="slipWhen"></span></div>
+      <div class="dl-row"><span>Sensor</span><b id="dev">none</b></div>
+      <div class="dl-row"><span>Beat intervals</span><b id="rr">waiting</b></div>
+      <div class="dl-row"><span>Beats received</span><b id="beats">0</b></div>
+      <div class="dl-row"><span>Newest interval</span><b id="last">-</b></div>
+      <div class="dl-row"><span>Notifications</span><b id="packets">0</b></div>
+      <div class="dl-row"><span>Sensor contact</span><b id="contact">-</b></div>
+      <hr class="receipt__cut">
+      <div class="dl-row"><span>Relay</span><b id="relayState">off</b></div>
+      <div class="dl-row"><span>Session</span><b id="relaySession">-</b></div>
+      <div class="dl-row"><span>Pushes sent</span><b id="pushes">0</b></div>
+    </div>
+  </section>
+
+  <section class="dl-tacho">
+    <div class="dl-tacho__head"><h2>Beat to beat</h2><span class="chip chip--sim" id="tachoTag" hidden>Sample</span><span>each dot is one interval between two heartbeats, last 60 seconds</span></div>
+    <canvas id="tacho" height="220" aria-label="Beat-to-beat intervals over the last minute"></canvas>
+  </section>
+
+  <section class="dl-relay">
+    <label class="dl-switch">
+      <input type="checkbox" id="relay" disabled>
+      <span class="dl-switch__track" aria-hidden="true"><span class="dl-switch__knob"></span></span>
+      <span class="dl-switch__text"><b>Send to the breathing check</b>
+        <small id="relayNote">Needs beat intervals from a connected sensor first.</small></span>
+    </label>
+    <div class="dl-token" id="tokenBox" hidden>
+      <label for="token">The server asks for its live token</label>
+      <input id="token" type="text" autocomplete="off" spellcheck="false" placeholder="token printed by run_demo.ps1">
+    </div>
+    <p class="dl-relay__how">With the switch on, the beats go to this laptop's live relay as a session of their own, marked as a Bluetooth sensor, never as the phone app and never as simulated.
+      Open <a href="./#/breathe?source=live" target="_blank" rel="noopener">the breathing check, live</a> and press Start there.
+      Sessions from this link are shown but never counted toward the run.</p>
+  </section>
+</main>
+<script type="module" src="proto/directlink/directlink.js"></script>
+</body>
+</html>

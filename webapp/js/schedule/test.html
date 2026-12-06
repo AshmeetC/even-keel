@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sleep window: thin-state check</title>
+<link rel="stylesheet" href="../../css/tokens.css"><link rel="stylesheet" href="../../css/base.css"><link rel="stylesheet" href="../../css/components.css"><link rel="stylesheet" href="../../css/screens/schedule.css">
+</head><body><main id="main"></main>
+<script type="module">
+// Review harness, not part of the app: renders the Sleep window screen from a thinned copy of state.json.
+//   ?case=visitor  nights only (no nightly, readings, hr_grid or habits)
+//   ?case=few      three nights          ?case=nobed  ten nights without bedtimes
+//   ?case=nogrid   full nights and night metrics, no readings and no hr_grid (no heart-rate low points)
+//   ?case=hourly   no 45-second readings: low points from the hourly map only
+//   ?case=midnight synthetic bedtimes either side of midnight (23:10 to 00:50), nights only
+import screen from "../screens/schedule.js";
+const kind = new URLSearchParams(location.search).get("case") || "visitor";
+const full = await (await fetch("../../data/state.json", { cache: "no-store" })).json();
+const nights = full.nights.map(({ nightly, expected, ...n }) => n);
+const midnight = nights.map((n, i) => ({ ...n, bedtime_h: [23.17, 24.83, 23.5, 24.5, 23.75, 24.25, 23.9, 24.1, 23.33, 24.67][i % 10], hours_asleep: 7 }));
+const { hr_grid, readings, ...noRaw } = full;
+const { readings: _r, ...noReadings } = full;
+const state = kind === "few" ? { nights: nights.slice(0, 3) } : kind === "nobed" ? { nights: nights.map(n => ({ ...n, bedtime_h: null })) }
+  : kind === "nogrid" ? noRaw : kind === "hourly" ? noReadings : kind === "midnight" ? { nights: midnight } : { nights };
+const root = document.createElement("div"); root.className = "screen"; document.getElementById("main").append(root);
+screen.render(root, { state, query: {}, setQuery() {}, navigate() {}, path: "/schedule" });
+document.documentElement.dataset.ok = "1";
+</script></body></html>

@@ -93,11 +93,11 @@ html.is-idle, html.is-idle * { cursor: none !important; }
 .ap.is-in .ap-rc { animation: ap-print 2600ms steps(26, end) 650ms backwards; }
 @keyframes ap-print { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 -20px 0); } }
 
-/* ---------- 5. the bench ---------- */
+/* ---------- 5. more ---------- */
 .ap--bench .ap__in { display: grid; grid-template-rows: auto auto minmax(0, 1fr); }
-.ap-h--bench { font-size: 14rem; }
-.ap-bench__why { margin-top: 18px; font-size: 5.4rem; color: var(--heat-yellow); }
-.ap-bench__wall { align-self: center; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 26px 20px; margin: 0; padding: 0; list-style: none; }
+.ap-h--bench { font-size: 10.5rem; }
+.ap-bench__why { margin-top: 18px; font-size: 4.2rem; color: var(--heat-yellow); }
+.ap-bench__wall { align-self: center; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 26px 20px; margin: 0; padding: 0; list-style: none; }
 .ap-bench__tile { position: relative; display: grid; gap: 8px; align-content: start; }
 .ap-bench__tile img, .ap-bench__blank { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; background: var(--paper-lo); box-shadow: 0 0 0 3px var(--ink), 6px 6px 0 3px var(--ink); }
 .ap-bench__title { font: 700 0.9375rem/1.25 var(--font-mono); color: var(--on-ink); text-wrap: balance; }

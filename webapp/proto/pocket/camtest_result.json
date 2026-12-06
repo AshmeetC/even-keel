@@ -1,0 +1,10 @@
+{
+ "found": 77,
+ "matched": 77,
+ "interval_pairs": 76,
+ "mean_abs_ms": 5.4,
+ "p95_abs_ms": 10.4,
+ "max_abs_ms": 64.1,
+ "stage": "receipt",
+ "script_errors": []
+}

@@ -1,0 +1,17 @@
+Even Keel demo film: credits
+
+Picture
+  Screen captures of the Even Keel web app (webapp/), recorded in headless Chrome by webapp/tools/film/film.mjs.
+  The night card and heart-rate map are the presenter's own band readings, as the team intended.
+  The breathing check runs on a real band recording, replayed at 10x through the same check, and is labelled REPLAY on screen.
+  Captions and the end card are set in the app's own fonts:
+    Archivo, Inconsolata, Atkinson Hyperlegible (SIL Open Font License 1.1; see webapp/fonts/OFL-LICENSE.txt).
+
+Sound
+  Every sound in the film is synthesised from scratch by webapp/tools/film/sound.mjs (no samples, no recordings):
+    a low drone that swells at six breaths a minute, a quiet heartbeat pulse,
+    a rubber-stamp thud, and till-printer ticks.
+  Made by Team 18 for this film. Dedicated to the public domain (CC0 1.0).
+
+Tools
+  playwright-core (Apache-2.0) driving the installed Google Chrome; FFmpeg (LGPL/GPL) for assembly, encoding and loudness.

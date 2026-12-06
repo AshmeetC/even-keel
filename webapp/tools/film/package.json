@@ -1,0 +1,14 @@
+{
+  "name": "evenkeel-film",
+  "version": "1.0.0",
+  "scripts": {
+    "film": "node film.mjs",
+    "reuse": "node film.mjs --reuse"
+  },
+  "license": "UNLICENSED",
+  "description": "Renders the Even Keel demo film from shots.json",
+  "dependencies": {
+    "playwright-core": "^1.65.2"
+  },
+  "private": true
+}

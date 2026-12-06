@@ -1,0 +1,36 @@
+{
+ "note": "Research track 'twin' (personal baseline): the pre-registered prospective final test. The two finalists' code was frozen at 18:53 and 18:57 local on 5 Dec 2026 (protocol frozen at 19:20, finalists promoted at 19:28). The data was pulled afterwards, at 13:24 local on 6 Dec, and each finalist was run once on the nights that did not exist when they were frozen. By then 6 people had a new night that could be scored (the night of 5 to 6 Dec, one each), all from the 18 people of the benchmark, each with 12 to 14 earlier nights. People are counted here, never named.",
+ "status": "FINAL",
+ "title": "Personal baseline, tested on a night that had not happened yet",
+ "plain": "We froze the model first and waited for a night nobody had seen. Six wearers had a new night we could score. Once told how long each of them slept, the model came much closer to their sleep score than their plain average did, as it did on validation. For resting heart rate and HRV it was no better than the plain average, as before. Six people with one night each is a small test, so this agrees with validation but does not prove much on its own.",
+ "rule": "Written before any candidate ran (protocol twin.json): forecasts are frozen first and the data is pulled afterwards; every person with a usable new night from their 4th usable night on is included; each finalist runs once. Skill is 1 minus the model's mean absolute error over that of the person's own plain average of earlier nights, averaged over the three measures, then over people; 95% interval by bootstrap over people. Zero means no better than the plain average.",
+ "results": [
+  {"what": "skill against your own plain average, all three measures (twin-r1-simplest-2b9e4c3b, the one the app uses)", "value": 0.247, "lo": 0.226, "hi": 0.271, "n": "6 people, 1 new night each (18 forecasts)"},
+  {"what": "skill on sleep score", "value": 0.741, "lo": 0.679, "hi": 0.814, "n": "6 people, 6 nights"},
+  {"what": "skill on resting heart rate", "value": 0.0, "lo": 0.0, "hi": 0.0, "n": "6 people, 6 nights"},
+  {"what": "skill on resting HRV", "value": 0.0, "lo": 0.0, "hi": 0.0, "n": "6 people, 6 nights"},
+  {"what": "share of new readings inside the 80% range (all three measures)", "value": 0.833, "lo": 0.611, "hi": 1.0, "n": "18 readings from 6 people"},
+  {"what": "mean error, sleep score (points)", "value": 4.59, "lo": 2.18, "hi": 7.91, "n": "6 people"},
+  {"what": "mean error, resting heart rate (bpm; the same as the plain average)", "value": 2.87, "lo": 1.29, "hi": 4.55, "n": "6 people"},
+  {"what": "mean error, resting HRV (ms; the same as the plain average)", "value": 10.19, "lo": 5.45, "hi": 15.35, "n": "6 people"},
+  {"what": "second finalist (twin-r1-state-space-b439918d): skill, all three measures", "value": 0.247, "lo": 0.225, "hi": 0.27, "n": "6 people, 6 nights"},
+  {"what": "second finalist: share inside the 80% range (12 of 18, under the 0.70 the protocol asked of a promoted model)", "value": 0.667, "lo": 0.444, "hi": 0.889, "n": "18 readings from 6 people"},
+  {"what": "for comparison, sealed validation of the app's model: skill, all three measures", "value": 0.235, "lo": 0.188, "hi": 0.275, "n": "8 people, 68 nights"}
+ ],
+ "honest_reading": [
+  "Six people with one night each. The 95% intervals are a bootstrap over only 6 people and are likely narrower than the real uncertainty; the skill interval looks tight mainly because the heart-measure part is exactly zero for everyone.",
+  "4 of the 6 people are from the open half, whose earlier nights the developers could see; the scored night itself was new for all 6.",
+  "All the skill is sleep score, which is mostly the band's own formula applied to hours asleep, and the forecast is told the hours actually slept that night (the protocol's decision input). Association, not cause.",
+  "8 people had synced any sleep after the freeze, 7 had a usable night (at least 3 hours with a resting heart rate), and 6 of those had enough earlier nights to be scored."
+ ],
+ "safe_to_show": "Tested once on a night that had not happened when the model was frozen: 6 wearers, one night each. Given the hours each person slept, it beat their plain average on sleep score (skill 0.74, where 0 means no better), much as on validation; for resting heart rate and HRV it was no better than the plain average. A small test that agrees with validation.",
+ "must_not_claim": [
+  "That it forecasts or predicts tomorrow's resting heart rate or HRV: skill was 0.000 again for both.",
+  "That it knows your sleep score before the night: the forecast is given the hours actually slept that night.",
+  "That 6 people with one night each establish its accuracy, or that the narrow interval is the real uncertainty.",
+  "That sleeping longer causes a better score or a healthier heart: the sleep score is mostly the band's own formula applied to hours asleep.",
+  "That it was tested on everyone in the group: only 6 of the 18 benchmark people had a usable new night when the data was pulled.",
+  "That the second finalist's lower share inside the range, or the 0.001 gap between the two, means anything on 6 nights."
+ ],
+ "source": "E:\\sensorbio\\research\\results\\twin-r1-simplest-2b9e4c3b\\final.json (evaluation 125) and E:\\sensorbio\\research\\results\\twin-r1-state-space-b439918d\\final.json (evaluation 126), benchmark twin/v1-final (cutoff 2026-12-05, built from E:\\sensorbio\\data\\org_final_2026-12-06); driver log E:\\sensorbio\\research\\logs\\batch_twin_final.log"
+}

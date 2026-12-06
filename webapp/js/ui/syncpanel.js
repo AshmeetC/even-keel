@@ -4,6 +4,7 @@
 // Pictures: #/?sync=preview-busy | preview-ok | preview-new | preview-fail (a stand-in answer, labelled SIMULATED; no request is made).
 import { h } from "./dom.js";
 import { fmt } from "./format.js";
+import { PUBLIC } from "./publicmode.js";
 
 const ICON = () => { const t = document.createElement("template"); t.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 0 1-13.7 5.6M4 12a8 8 0 0 1 13.7-5.6"/><path d="M18 2.5v4h-4M6 21.5v-4h4"/></svg>'; return t.content.firstChild; };
 
@@ -21,7 +22,7 @@ export function syncPanel(ctx) {
     const canRun = a.available || sim;
     const button = label => canRun
       ? h("button", { class: "btn syncpanel__btn", type: "button", onclick: () => a.run() }, ICON(), label)
-      : h("p", { class: "syncpanel__note" }, "You're viewing a saved snapshot, so syncing is off here. Everything on file is still here to browse.");
+      : h("p", { class: "syncpanel__note" }, PUBLIC.on ? "This is a public copy, read-only, printed earlier from the band. Syncing happens on the presenter's laptop, not here." : "You're viewing a saved snapshot, so syncing is off here. Everything on file is still here to browse.");
     let title, body, act;
     if (phase === "busy") {
       title = [h("span", {}, "Asking Sensor Bio "), h("span", { class: "syncpanel__secs", "data-sync-elapsed": "" }, `${secs()} s`)];

@@ -1,9 +1,7 @@
 {
   "title": "A shorter flash",
-  "one_line": "Each reading in the band's export is 45 seconds of beats: how much of it is needed? We cut one wearer's own 2,680 readings short, re-scored heart rate, breathing and the rhythm flag, and turned the best stop-early rule into a C header.",
-  "status": "PROTOTYPE",
-  "would_take_to_test": "Run the guarded rule on bands worn by people it has never seen, pair each early stop with a full 45 s reading taken right after, and count agreement and minutes of light before touching the thresholds again.",
-  "url": "/proto/dutycycle/",
-  "needs": "nothing",
-  "pitch_line": "Stopping when heart rate settles saves 42% of the reading time but breaks breathing; waiting for breathing too still saves 22% and keeps about 9 in 10 heart rates (89.7%) and 93% of breathing rates within tolerance on this one wearer, and here it is as firmware, untested on a band."
+  "one_line": "A stop-early rule for the band's 45-second reading, worked out on one wearer's 2,680 readings: the battery and light it saves, what it costs, and a C header ready for firmware.",
+  "status": "FEATURE",
+  "group": "maker",
+  "url": "/proto/dutycycle/"
 }

@@ -4,7 +4,7 @@
 //   2 the irregular-rhythm field: how many readings crossed the line, and that the app raised nothing
 //   3 the night breathing-events screen, stopped by its own rule (data/evidence.json)
 //   4 a till receipt printing the counts behind the app (data/state.json, data/cards.json)
-//   5 the bench: N of M tested (proto/manifest.json)
+//   5 more: the features on their own pages (proto/manifest.json)
 //   6 the name
 // Any key (not a modifier, a shortcut or F1 to F12) or any click opens the app's first screen (#/). The cursor hides
 // after 3 s still. Off-screen posters are display:none, so their CSS loops stop; the map is destroyed when it leaves
@@ -222,22 +222,19 @@ function receiptPoster(state, cards) {
   return p;
 }
 
-/* ---------- 5. the bench: 0 of N tested ---------- */
+/* ---------- 5. more: the features on their own pages ---------- */
 function benchPoster(manifest) {
-  const items = ((manifest && manifest.items) || []).filter(e => e && e.title && e.url);
-  const UNTESTED = new Set(["PROTOTYPE", "STUDY"]);                                 // the bench's two stamps: both mean "not yet tested"
-  const bench = items.filter(e => UNTESTED.has(e.status));
-  if (!bench.length) return null;
-  const tested = bench.filter(e => !UNTESTED.has(e.status)).length;
-  const tiles = bench.map((e, i) => h("li", { class: "ap-bench__tile", dataset: { status: e.status }, style: { "--i": i } },
+  const items = ((manifest && manifest.items) || []).filter(e => e && e.title && e.url && e.status === "FEATURE");
+  if (!items.length) return null;
+  const tiles = items.map((e, i) => h("li", { class: "ap-bench__tile", style: { "--i": i } },
     e.thumb ? h("img", { src: e.thumb, alt: "", decoding: "async", loading: "eager" }) : h("span", { class: "ap-bench__blank" }),
     h("span", { class: "ap-bench__title" }, e.title),
-    h("span", { class: "stamp ap-bench__stamp" }, e.status)));
-  const p = poster("bench", "blue", `${tested} of ${bench.length} tested. That is why they are on the bench.`, [
-    h("h1", { class: "ap-h ap-h--bench" }, line(`${fmt.int(tested)} of ${fmt.int(bench.length)} tested.`, "", 0)),
-    h("p", { class: "ap-h ap-bench__why" }, line("That is why they are on the bench.", "", 1)),
+    e.stamp ? h("span", { class: "stamp ap-bench__stamp" }, e.stamp) : null));
+  const p = poster("bench", "blue", `${items.length} more things it does. Breathing, sleep, sharing and sensors.`, [
+    h("h1", { class: "ap-h ap-h--bench" }, line(`${fmt.int(items.length)} more things.`, "", 0)),
+    h("p", { class: "ap-h ap-bench__why" }, line("Breathing, sleep, sharing and sensors.", "", 1)),
     h("ol", { class: "ap-bench__wall", "aria-hidden": "true" }, tiles),
-  ], "From the Bench: built and working, each stamped until it is tested on people it has never seen.");
+  ], "From More: each one opens on its own page.");
   return p;
 }
 

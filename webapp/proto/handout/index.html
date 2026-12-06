@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#F2E8D3">
+<meta name="color-scheme" content="light">
+<title>Judge Copy — Even Keel</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230C0A08'/%3E%3Cpath d='M6 13h20' stroke='%23F2E8D3' stroke-width='2.5' stroke-linecap='round'/%3E%3Cpath d='M9 18c2 5 12 5 14 0' fill='none' stroke='%23FF3D2E' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preload" href="../../fonts/archivo-var-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../fonts/atkinson-hyperlegible-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../fonts/atkinson-hyperlegible-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../fonts/inconsolata-var-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../css/tokens.css">
+<link rel="stylesheet" href="./handout.css">
+</head>
+<body>
+<header class="toolbar" aria-label="Handout print controls">
+  <div class="toolbar__id">
+    <span class="toolbar__kicker">Even Keel · Judge handout</span>
+    <h1 class="toolbar__title">Two per Letter page</h1>
+  </div>
+
+  <form class="toolbar__form" id="url-form" autocomplete="off">
+    <label class="toolbar__label" for="url-input">Public app URL (<code>?u=</code>)</label>
+    <div class="toolbar__row">
+      <input class="toolbar__input" id="url-input" name="u" type="url" placeholder="https://..." spellcheck="false" aria-describedby="toolbar-status">
+      <button class="toolbar__btn toolbar__btn--quiet" type="submit">Set QR</button>
+    </div>
+  </form>
+
+  <div class="toolbar__actions">
+    <button class="toolbar__btn toolbar__btn--quiet" type="button" id="bw-toggle" aria-pressed="false">B&amp;W preview</button>
+    <button class="toolbar__btn toolbar__btn--print" type="button" id="print-btn">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8"/><path d="M6 14h12v7H6z"/></svg>
+      Print Letter
+    </button>
+  </div>
+
+  <p class="toolbar__status" id="toolbar-status" role="status">
+    US Letter landscape (11 &times; 8.5 in), two half-letter Judge Copies side by side. Print at 100% scale, then cut down the center line.
+  </p>
+</header>
+
+<main class="desk" id="desk" aria-label="Printable US Letter page preview">
+  <div class="sheet" id="sheet" aria-label="US Letter sheet with two Judge Copy handouts">
+    <div class="slot slot--left" id="copy-left"></div>
+    <div class="cutline" aria-hidden="true">
+      <svg class="cutline__scissors cutline__scissors--top" viewBox="0 0 24 24">
+        <circle cx="7" cy="18" r="3"/>
+        <circle cx="17" cy="18" r="3"/>
+        <path d="M8.6 15.5 16.5 4M15.4 15.5 7.5 4"/>
+      </svg>
+      <span class="cutline__rule"></span>
+      <span class="cutline__tag">CUT</span>
+      <span class="cutline__rule"></span>
+      <svg class="cutline__scissors cutline__scissors--bot" viewBox="0 0 24 24">
+        <circle cx="7" cy="6" r="3"/>
+        <circle cx="17" cy="6" r="3"/>
+        <path d="M8.6 8.5 16.5 20M15.4 8.5 7.5 20"/>
+      </svg>
+    </div>
+    <div class="slot slot--right" id="copy-right"></div>
+  </div>
+</main>
+
+<script type="module" src="./handout.js"></script>
+</body>
+</html>

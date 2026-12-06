@@ -1,0 +1,83 @@
+/* ASK THE RECEIPTS (js/screens/ask.js). A question line at poster size, six suggested questions as chips,
+   then the answer printed as a till receipt lying on the paper. */
+.ak-head .screen__kicker .stamp { font-size: 0.875rem; color: var(--ink); }
+
+.ak-ask { display: grid; gap: var(--s5); }
+.ak-q { display: grid; gap: var(--s3); }
+.ak-q__label { font: 800 var(--fs-5)/1 var(--font-mono); letter-spacing: 0.12em; text-transform: uppercase; }
+.ak-q__row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s3); align-items: stretch; }
+.ak-q__input {
+  width: 100%; min-height: 2.2em; resize: none; padding: 0.12em 0.25em 0.06em; border: 0; border-radius: 0;
+  font: 900 clamp(1.75rem, 1rem + 3.6vw, 4.25rem)/1 var(--font-display); font-stretch: 66%; word-spacing: var(--ws-display);
+  letter-spacing: -0.01em; text-transform: uppercase; color: var(--ink); background: var(--paper-hi);
+  box-shadow: inset 0 0 0 3px var(--ink), 6px 6px 0 var(--ink);
+}
+.ak-q__input::placeholder { color: var(--ink-3); opacity: 1; font-size: 0.55em; line-height: 1.1; }
+.ak-q__input:focus-visible { outline: 3px solid var(--heat-blue); outline-offset: 4px; }
+.ak-q__input[disabled] { background: var(--paper-lo); }
+.ak-q__go { min-width: 92px; min-height: 56px; font-size: 1.25rem; word-spacing: var(--ws-display); }
+.ak-mode { font: 600 var(--fs-4)/1.35 var(--font-text); color: var(--ink-2); max-width: 70ch; }
+
+.ak-chips { display: flex; flex-wrap: wrap; gap: var(--s3); list-style: none; padding: 0; margin: 0; }
+.ak-chip {
+  min-height: 44px; padding: 8px 14px 7px; text-align: left; cursor: pointer;
+  font: 800 1.0625rem/1.1 var(--font-display); font-stretch: 75%; word-spacing: var(--ws-display); letter-spacing: 0.02em; text-transform: uppercase;
+  background: var(--heat-yellow); color: var(--ink); box-shadow: inset 0 0 0 2.5px var(--ink), 4px 4px 0 var(--ink);
+  transition: transform var(--t-press) var(--ease-out);
+}
+.ak-chip:active { transform: translate(2px, 2px); }
+.ak-chips[aria-busy="true"] .ak-chip { opacity: 0.45; pointer-events: none; }
+@media (hover: hover) and (pointer: fine) { .ak-chip:hover { background: var(--heat-orange); } }
+
+.ak-paper { display: grid; justify-items: center; min-height: 160px; background: var(--paper-lo); }
+.ak-out { width: 100%; display: grid; justify-items: center; }
+
+/* printing: running stripes show work, never a percentage */
+.ak-printing { width: min(100%, 520px); display: grid; gap: var(--s3); padding: var(--s5); background: var(--ink); color: var(--on-ink); box-shadow: 7px 7px 0 var(--heat-yellow); }
+.ak-printing p { font: 600 var(--fs-4)/1.4 var(--font-mono); }
+.ak-printing__q { color: var(--on-ink-2); overflow-wrap: anywhere; }
+.ak-printing__run { position: relative; height: 14px; overflow: hidden; box-shadow: inset 0 0 0 2px var(--heat-yellow); }
+.ak-printing__run i { position: absolute; inset: 0 -56px 0 0; background: repeating-linear-gradient(115deg, var(--heat-yellow) 0 14px, transparent 14px 28px); animation: sync-run 0.9s linear infinite; }
+html[data-motion="reduce"] .ak-printing__run i { animation: none; }
+
+/* the answer receipt lies on the paper, not in a sheet */
+.ak-receipt { width: min(100%, 520px); max-height: none; filter: drop-shadow(0 1px 0 rgba(12, 10, 8, 0.5)) drop-shadow(5px 6px 0 rgba(12, 10, 8, 0.9)); }
+.ak-receipt .receipt__grab { cursor: default; touch-action: auto; }
+.ak-receipt__roll { overflow: visible; }
+.ak-receipt__head h2 { font-size: 1.375rem; overflow-wrap: anywhere; }
+.ak-receipt__head h2::before { content: "Q. "; color: var(--ink-3); }
+.ak-verdict { margin: 8px 4px 0 0; animation: stamp-in 280ms var(--ease-overshoot) 900ms both; font-size: 1.5rem; }
+html[data-motion="reduce"] .ak-verdict { animation: none; }
+.ak-fresh { font: 800 var(--fs-5)/1 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; }
+
+.ak-lines { list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; counter-reset: ak; }
+.ak-line { display: grid; gap: 5px; padding-left: 28px; position: relative; counter-increment: ak; }
+.ak-line::before { content: counter(ak, decimal-leading-zero); position: absolute; left: 0; top: 2px; font-weight: 800; color: var(--ink-3); }
+.ak-line__t { font: 600 1rem/1.45 var(--font-mono); }
+.ak-line__chk { font-size: 0.8125rem; color: var(--stamp-held); font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; }
+.ak-line__chk--none { color: var(--ink-3); }
+.ak-line--held .ak-line__t { color: var(--stamp-stopped); font-weight: 800; letter-spacing: 0.02em; padding: 4px 8px; box-shadow: inset 0 0 0 2px currentColor; justify-self: start; }
+.ak-line--held .ak-line__chk { color: var(--ink-3); text-transform: none; letter-spacing: 0; font-weight: 600; }
+.ak-line__src { display: flex; flex-wrap: wrap; gap: 6px; }
+.ak-cite {
+  display: inline-flex; gap: 5px; align-items: baseline; min-height: 32px; padding: 6px 8px 5px; text-align: left; cursor: pointer;
+  font: 700 0.8125rem/1.25 var(--font-mono); color: var(--ink); text-decoration: none;
+  background: var(--paper-hi); box-shadow: inset 0 0 0 1.5px var(--ink);
+}
+.ak-cite[data-kind="state"] { background: var(--heat-pale); }
+.ak-cite[data-kind="stopped"], .ak-cite[data-kind="rule"] { box-shadow: inset 0 0 0 1.5px var(--stamp-stopped); }
+.ak-cite__n { font-weight: 900; }
+.ak-cite:active { transform: translate(1px, 1px); }
+@media (hover: hover) and (pointer: fine) { .ak-cite:hover { background: var(--heat-yellow); } }
+
+.ak-tally { display: grid; gap: 4px; }
+.ak-llm { font-weight: 800; padding: 10px 12px; background: var(--heat-yellow); }
+.ak-empty { margin: 0; }
+
+@media (max-width: 719px) {
+  .ak-q__row { grid-template-columns: minmax(0, 1fr); }
+  .ak-q__go { justify-self: start; }
+  .ak-chip { font-size: 0.9375rem; }
+  .ak-paper { padding-left: 10px; padding-right: 10px; }
+}
+.ak-paper:has(> .ak-out:empty) { display: none; }

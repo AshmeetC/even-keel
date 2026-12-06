@@ -3,6 +3,8 @@ import { h } from "./ui/dom.js";
 import { fmt } from "./ui/format.js";
 import { motion } from "./ui/motion.js";
 import { initReceipts, openReceipt, findReceipt } from "./ui/receipt.js";
+import { PUBLIC, moduleFor, publicQuery, noServer } from "./ui/publicmode.js";   // the read-only copy for judges (tools/build_public.py)
+import { visitorState, visitorRoute, visitorTag } from "./visitor/hook.js";      // a connected band (#/connect), this tab only; no-ops when none
 
 // A destination is one entry here (the module path, imported when the route is first opened) plus one <a class="nav__item" data-route="..."> in index.html. The navigation takes seven,
 // in two groups: the wearer's screens (Now, Breathe, Rhythm, Nights), then the proof (Your band, Lab, Bench). See DESIGN.md.
@@ -11,11 +13,18 @@ const ROUTES = {
   "/breathe": "./screens/breathe.js",
   "/rhythm": "./screens/rhythm.js",
   "/nights": "./screens/nights.js",
+  "/trials": "./screens/trials.js",    // Trials (PROTOTYPE): one habit, 14 nights, a coin each evening, a verdict and a ledger
+  "/schedule": "./screens/schedule.js", // Sleep window (PROTOTYPE): your sleep timing, a window by printed rules, handed to Trials
+  "/twin": "./screens/twin.js",        // Twin (PROTOTYPE): published curves for your habits; your own twin stays locked until it passes its test
   "/band": "./screens/band.js",
   "/lab": "./screens/lab.js",
   "/bench": "./screens/bench.js",
+  "/ask": "./screens/ask.js",          // Ask the receipts (PROTOTYPE): a model writes the words, code checks every figure
   "/kit": "./ui/kit.js",          // not in the navigation: the shared patterns on one page, for review pictures
+  "/connect": "./screens/connect.js",  // not in the navigation: any wearer reads their own nights with their API key, in their browser
   "/cardcheck": "./ui/cardcheck.js",   // not in the navigation: every receipt beside its signed card, for review
+  "/judge": "./screens/judge.js",      // not in the navigation: the phone page a judge opens from the QR code
+  "/account": "./screens/account.js",  // not in the navigation: sign in and link your own band (public site only; js/account/)
 };
 const main = document.getElementById("main");
 const syncbox = document.getElementById("syncbox");
@@ -54,9 +63,10 @@ async function getJSON(url) {
   return r.json();
 }
 async function loadData() {
-  const [state, evidence, program] = await Promise.all([getJSON("data/state.json"), getJSON("data/evidence.json"), getJSON("data/program.json")]);
-  Object.assign(data, { state, evidence, program });
-  initReceipts({ evidence, state });
+  const [state, evidence, program] = await Promise.all([getJSON(PUBLIC.stateUrl), getJSON("data/evidence.json"), getJSON("data/program.json")]);
+  Object.assign(data, { state: visitorState(state) || state, evidence, program });   // a connected band's state replaces the snapshot in this tab only
+  visitorTag(data.state);
+  initReceipts({ evidence, state: data.state });
 }
 /** The newest hour with any heart rate on the map (state.hr_grid, local day and hour): {ms, label} or null.
  *  Heart-rate-only readings can run later than the newest scored reading, so the bar says the hour, not a minute. */
@@ -192,7 +202,7 @@ function showError(title, detail) {
 
 async function render({ keepScroll = false } = {}) {
   const token = ++renderToken;
-  const { path, query } = parseHash();
+  const { path, query: q0 } = parseHash(), query = publicQuery(path, q0);
   motion.force(query.motion);
   if (query.navtest && !document.querySelector(".nav__item[data-test]")) {       // #/?navtest=6 pads the navigation to six, to picture it before the last two screens exist
     const nav = document.querySelector(".nav"), svg = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><rect x="4" y="4" width="16" height="16"/></svg>';
@@ -203,7 +213,7 @@ async function render({ keepScroll = false } = {}) {
   // a busy server can drop one module request; try again twice before showing the error page
   for (let attempt = 0; ; attempt++) {
     // a failed import can stay cached under its URL, so a retry asks for the same file under a fresh query
-    try { mod = (await import(new URL(ROUTES[path], import.meta.url).href + (attempt ? `?retry=${attempt}` : ""))).default; await ensureCSS(mod.css); break; }
+    try { mod = (await import(new URL(visitorRoute(path, data.state) || moduleFor(path, ROUTES[path]), import.meta.url).href + (attempt ? `?retry=${attempt}` : ""))).default; await ensureCSS(mod.css); break; }
     catch (err) {
       if (attempt < 2 && token === renderToken) { await wait(300 + attempt * 500); continue; }
       console.error(err); return showError("This screen didn't open", "The page could not fetch its code from the laptop's server. Reload the page to try again.");
@@ -256,6 +266,8 @@ motion.onChange(() => render({ keepScroll: true }));
   }
   clearTimeout(slow);
   await render();
-  api.available = await detectApi();
+  api.available = PUBLIC.askApi ? await detectApi() : false;     // a built public copy never asks: no server, no 404 in the console
+  if (!api.available) noServer();                                  // off this laptop with no server: public mode (does nothing on localhost)
   emitSync();
+  if (!api.available && PUBLIC.accounts) import("./account/chip.js").then(m => m.initAccounts()).catch(() => {});   // accounts chip: only with no laptop server, and only if api/me answers
 })();

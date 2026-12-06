@@ -8,6 +8,7 @@
 import { h } from "../../ui/dom.js";
 import { fmt } from "../../ui/format.js";
 import { reveal } from "../../ui/reveal.js";
+import { PUBLIC } from "../../ui/publicmode.js";
 
 const WIN_MS = 45000, MIN_N = 20, RR_LO = 300, RR_HI = 2000, POLL_MS = 20000;
 const URL_SESSIONS = "api/live/sessions";
@@ -89,6 +90,7 @@ export function checks(ctx, A, off) {
   };
   const load = async () => {
     if (sim) return paint(replaySessions(ctx.state));
+    if (PUBLIC.on) return paint([], "This is a public copy with no server behind it. Checks sent from the phone reach the presenter's laptop only.");
     try {
       const r = await fetch(URL_SESSIONS, { cache: "no-store" });
       if (!alive) return;
@@ -98,7 +100,7 @@ export function checks(ctx, A, off) {
     } catch { if (alive) paint([], "The phone link could not be reached."); }
   };
   load();
-  if (!sim) timer = setInterval(load, POLL_MS);
+  if (!sim && !PUBLIC.on) timer = setInterval(load, POLL_MS);
   off.push(() => { alive = false; if (timer) clearInterval(timer); }, reveal(sec, { threshold: 0.15 }));
   return sec;
 }

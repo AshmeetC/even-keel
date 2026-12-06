@@ -1,0 +1,656 @@
+{
+ "what": "Detector (dsp.js) on the SIMULATED fingertip (synth.js), 30 fps, 32x24 frames; intervals compared with the known beats. Not a person, not a camera.",
+ "synth": {
+  "dc": [
+   182,
+   34,
+   22
+  ],
+  "amp": 2.2,
+  "pixelNoise": 7,
+  "jitterMs": 4,
+  "breathLight": 1.6,
+  "drift": 3
+ },
+ "summary": {
+  "runs": 10,
+  "known_beats": 1921,
+  "missed": 0,
+  "extra": 0,
+  "worst_mean_abs_interval_error_ms": 11.767148263134834,
+  "worst_p95_abs_interval_error_ms": 29.257346420692443,
+  "worst_max_abs_interval_error_ms": 43.376146847890595,
+  "following_windows_passed": [
+   "6/6 (known intervals 6/6)",
+   "6/6 (known intervals 6/6)",
+   "6/6 (known intervals 6/6)",
+   "6/6 (known intervals 6/6)",
+   "6/6 (known intervals 6/6)"
+  ],
+  "not_following_windows_passed": [
+   "0/6 (known intervals 0/6)",
+   "0/6 (known intervals 0/6)",
+   "0/6 (known intervals 0/6)",
+   "0/6 (known intervals 0/6)",
+   "0/6 (known intervals 0/6)"
+  ]
+ },
+ "runs": [
+  {
+   "follow": true,
+   "seed": 18,
+   "windows": 6,
+   "pixel_noise": 7,
+   "beats": {
+    "known": 192,
+    "matched": 192,
+    "missed": 0,
+    "extra": 0,
+    "lagMs": 150.10313069204528,
+    "n": 191,
+    "meanAbsMs": 11.039833331791842,
+    "p95AbsMs": 27.973895279728822,
+    "maxAbsMs": 42.88504780696201
+   },
+   "intervals_kept": 193,
+   "intervals_set_aside": 0,
+   "camera_windows": [
+    {
+     "passed": true,
+     "n": 32,
+     "score": 0.705
+    },
+    {
+     "passed": true,
+     "n": 32,
+     "score": 0.684
+    },
+    {
+     "passed": true,
+     "n": 32,
+     "score": 0.628
+    },
+    {
+     "passed": true,
+     "n": 32,
+     "score": 0.7
+    },
+    {
+     "passed": true,
+     "n": 32,
+     "score": 0.672
+    },
+    {
+     "passed": true,
+     "n": 32,
+     "score": 0.694
+    }
+   ],
+   "camera_pass": 6,
+   "known_windows_pass": 6
+  },
+  {
+   "follow": false,
+   "seed": 18,
+   "windows": 6,
+   "pixel_noise": 7,
+   "beats": {
+    "known": 192,
+    "matched": 192,
+    "missed": 0,
+    "extra": 0,
+    "lagMs": 149.54374878601584,
+    "n": 191,
+    "meanAbsMs": 11.551928246013691,
+    "p95AbsMs": 28.677000662806762,
+    "maxAbsMs": 39.382600501042475
+   },
+   "intervals_kept": 192,
+   "intervals_set_aside": 0,
+   "camera_windows": [
+    {
+     "passed": false,
+     "n": 32,
+     "score": 0.004
+    },
+    {
+     "passed": false,
+     "n": 32,
+     "score": 0
+    },
+    {
+     "passed": false,
+     "n": 32,
+     "score": 0
+    },
+    {
+     "passed": false,
+     "n": 32,
+     "score": 0.012
+    },
+    {
+     "passed": false,
+     "n": 31,
+     "score": -0.008
+    },
+    {
+     "passed": false,
+     "n": 33,
+     "score": -0.017
+    }
+   ],
+   "camera_pass": 0,
+   "known_windows_pass": 0
+  },
+  {
+   "follow": true,
+   "seed": 19,
+   "windows": 6,
+   "pixel_noise": 7,
+   "beats": {
+    "known": 192,
+    "matched": 192,
+    "missed": 0,
+    "extra": 0,
+    "lagMs": 149.48602695565683,
+    "n": 191,
+    "meanAbsMs": 10.53249010163397,
+    "p95AbsMs": 22.49715873540481,
+    "maxAbsMs": 34.61416096661196
+   },
+   "intervals_kept": 193,
+   "intervals_set_aside": 0,
+   "camera_windows": [
+    {
+     "passed": true,
+     "n": 32,
+     "score": 0.685
+    },
+    {
+     "passed": true,
+     "n": 32,
+     "score": 0.712
+    },
+    {
+     "passed": true,
+     "n": 32,
+     "score": 0.604
+    },
+    {
+     "passed": true,
+     "n": 32,
+     "score": 0.703
+    },
+    {
+     "passed": true,
+     "n": 32,
+     "score": 0.685
+    },
+    {
+     "passed": true,
+     "n": 32,
+     "score": 0.675
+    }
+   ],
+   "camera_pass": 6,
+   "known_windows_pass": 6
+  },
+  {
+   "follow": false,
+   "seed": 19,
+   "windows": 6,
+   "pixel_noise": 7,
+   "beats": {
+    "known": 191,
+    "matched": 191,
+    "missed": 0,
+    "extra": 0,
+    "lagMs": 150.23408898247226,
+    "n": 190,
+    "meanAbsMs": 11.41562170603299,
+    "p95AbsMs": 29.257346420692443,
+    "maxAbsMs": 40.39516987145575
+   },
+   "intervals_kept": 192,
+   "intervals_set_aside": 0,
+   "camera_windows": [
+    {
+     "passed": false,
+     "n": 32,
+     "score": -0.022
+    },
+    {
+     "passed": false,
+     "n": 32,
+     "score": 0.014
+    },
+    {
+     "passed": false,
+     "n": 32,
+     "score": 0.041
+    },
+    {
+     "passed": false,
+     "n": 32,
+     "score": 0.009
+    },
+    {
+     "passed": false,
+     "n": 31,
+     "score": 0.022
+    },
+    {
+     "passed": false,
+     "n": 32,
+     "score": 0.013
+    }
+   ],
+   "camera_pass": 0,
+   "known_windows_pass": 0
+  },
+  {
+   "follow": true,
+   "seed": 20,
+   "windows": 6,
+   "pixel_noise": 7,
+   "beats": {
+    "known": 193,
+    "matched": 193,
+    "missed": 0,
+    "extra": 0,
+    "lagMs": 152.1656782256997,
+    "n": 192,
+    "meanAbsMs": 11.767148263134834,
+    "p95AbsMs": 27.090995428892484,
+    "maxAbsMs": 34.67797531240535
+   },
+   "intervals_kept": 193,
+   "intervals_set_aside": 0,
+   "camera_windows": [
+    {
+     "passed": true,
+     "n": 32,
+     "score": 0.693
+    },
+    {
+     "passed": true,
+     "n": 32,
+     "score": 0.673
+    },
+    {
+     "passed": true,
+     "n": 32,
+     "score": 0.626
+    },
+    {
+     "passed": true,
+     "n": 32,
+     "score": 0.699
+    },
+    {
+     "passed": true,
+     "n": 32,
+     "score": 0.669
+    },
+    {
+     "passed": true,
+     "n": 33,
+     "score": 0.706
+    }
+   ],
+   "camera_pass": 6,
+   "known_windows_pass": 6
+  },
+  {
+   "follow": false,
+   "seed": 20,
+   "windows": 6,
+   "pixel_noise": 7,
+   "beats": {
+    "known": 192,
+    "matched": 192,
+    "missed": 0,
+    "extra": 0,
+    "lagMs": 149.60285158247189,
+    "n": 191,
+    "meanAbsMs": 10.6212071194665,
+    "p95AbsMs": 28.122443007532638,
+    "maxAbsMs": 42.390490579180096
+   },
+   "intervals_kept": 192,
+   "intervals_set_aside": 0,
+   "camera_windows": [
+    {
+     "passed": false,
+     "n": 32,
+     "score": -0.006
+    },
+    {
+     "passed": false,
+     "n": 32,
+     "score": 0.014
+    },
+    {
+     "passed": false,
+     "n": 32,
+     "score": 0.022
+    },
+    {
+     "passed": false,
+     "n": 32,
+     "score": 0.017
+    },
+    {
+     "passed": false,
+     "n": 31,
+     "score": 0.006
+    },
+    {
+     "passed": false,
+     "n": 33,
+     "score": 0.004
+    }
+   ],
+   "camera_pass": 0,
+   "known_windows_pass": 0
+  },
+  {
+   "follow": true,
+   "seed": 21,
+   "windows": 6,
+   "pixel_noise": 7,
+   "beats": {
+    "known": 192,
+    "matched": 192,
+    "missed": 0,
+    "extra": 0,
+    "lagMs": 148.82749549254015,
+    "n": 191,
+    "meanAbsMs": 10.088052095647265,
+    "p95AbsMs": 25.350998091866472,
+    "maxAbsMs": 38.62648006948177
+   },
+   "intervals_kept": 193,
+   "intervals_set_aside": 0,
+   "camera_windows": [
+    {
+     "passed": true,
+     "n": 32,
+     "score": 0.706
+    },
+    {
+     "passed": true,
+     "n": 32,
+     "score": 0.701
+    },
+    {
+     "passed": true,
+     "n": 32,
+     "score": 0.656
+    },
+    {
+     "passed": true,
+     "n": 32,
+     "score": 0.668
+    },
+    {
+     "passed": true,
+     "n": 32,
+     "score": 0.627
+    },
+    {
+     "passed": true,
+     "n": 32,
+     "score": 0.671
+    }
+   ],
+   "camera_pass": 6,
+   "known_windows_pass": 6
+  },
+  {
+   "follow": false,
+   "seed": 21,
+   "windows": 6,
+   "pixel_noise": 7,
+   "beats": {
+    "known": 192,
+    "matched": 192,
+    "missed": 0,
+    "extra": 0,
+    "lagMs": 149.7710354598496,
+    "n": 191,
+    "meanAbsMs": 10.627908173207125,
+    "p95AbsMs": 27.485168215108047,
+    "maxAbsMs": 43.376146847890595
+   },
+   "intervals_kept": 192,
+   "intervals_set_aside": 0,
+   "camera_windows": [
+    {
+     "passed": false,
+     "n": 32,
+     "score": 0.001
+    },
+    {
+     "passed": false,
+     "n": 32,
+     "score": -0.042
+    },
+    {
+     "passed": false,
+     "n": 32,
+     "score": 0.023
+    },
+    {
+     "passed": false,
+     "n": 32,
+     "score": -0.021
+    },
+    {
+     "passed": false,
+     "n": 31,
+     "score": 0.015
+    },
+    {
+     "passed": false,
+     "n": 33,
+     "score": 0.019
+    }
+   ],
+   "camera_pass": 0,
+   "known_windows_pass": 0
+  },
+  {
+   "follow": true,
+   "seed": 22,
+   "windows": 6,
+   "pixel_noise": 7,
+   "beats": {
+    "known": 193,
+    "matched": 193,
+    "missed": 0,
+    "extra": 0,
+    "lagMs": 149.94941264100703,
+    "n": 192,
+    "meanAbsMs": 10.186041415787292,
+    "p95AbsMs": 23.35170394971442,
+    "maxAbsMs": 39.35072981751375
+   },
+   "intervals_kept": 193,
+   "intervals_set_aside": 0,
+   "camera_windows": [
+    {
+     "passed": true,
+     "n": 32,
+     "score": 0.689
+    },
+    {
+     "passed": true,
+     "n": 32,
+     "score": 0.708
+    },
+    {
+     "passed": true,
+     "n": 32,
+     "score": 0.645
+    },
+    {
+     "passed": true,
+     "n": 33,
+     "score": 0.711
+    },
+    {
+     "passed": true,
+     "n": 31,
+     "score": 0.664
+    },
+    {
+     "passed": true,
+     "n": 32,
+     "score": 0.667
+    }
+   ],
+   "camera_pass": 6,
+   "known_windows_pass": 6
+  },
+  {
+   "follow": false,
+   "seed": 22,
+   "windows": 6,
+   "pixel_noise": 7,
+   "beats": {
+    "known": 192,
+    "matched": 192,
+    "missed": 0,
+    "extra": 0,
+    "lagMs": 150.11637273141787,
+    "n": 191,
+    "meanAbsMs": 10.37686457584736,
+    "p95AbsMs": 25.106655499939734,
+    "maxAbsMs": 34.30192094842255
+   },
+   "intervals_kept": 192,
+   "intervals_set_aside": 0,
+   "camera_windows": [
+    {
+     "passed": false,
+     "n": 32,
+     "score": 0.033
+    },
+    {
+     "passed": false,
+     "n": 32,
+     "score": -0.002
+    },
+    {
+     "passed": false,
+     "n": 32,
+     "score": 0.016
+    },
+    {
+     "passed": false,
+     "n": 32,
+     "score": 0.013
+    },
+    {
+     "passed": false,
+     "n": 31,
+     "score": -0.021
+    },
+    {
+     "passed": false,
+     "n": 33,
+     "score": -0.011
+    }
+   ],
+   "camera_pass": 0,
+   "known_windows_pass": 0
+  },
+  {
+   "follow": true,
+   "seed": 18,
+   "windows": 2,
+   "pixel_noise": 7,
+   "beats": {
+    "known": 64,
+    "matched": 64,
+    "missed": 0,
+    "extra": 0,
+    "lagMs": 151.34398773844282,
+    "n": 63,
+    "meanAbsMs": 9.242202826932527,
+    "p95AbsMs": 21.55665603588197,
+    "maxAbsMs": 24.759210724713654
+   },
+   "intervals_kept": 64,
+   "intervals_set_aside": 0,
+   "camera_windows": [
+    {
+     "passed": true,
+     "n": 32,
+     "score": 0.705
+    },
+    {
+     "passed": true,
+     "n": 32,
+     "score": 0.684
+    }
+   ],
+   "camera_pass": 2,
+   "known_windows_pass": 2
+  },
+  {
+   "follow": true,
+   "seed": 23,
+   "windows": 6,
+   "pixel_noise": 21,
+   "beats": {
+    "known": 193,
+    "matched": 181,
+    "missed": 12,
+    "extra": 12,
+    "lagMs": 149.33740180204325,
+    "n": 168,
+    "meanAbsMs": 39.440680544811855,
+    "p95AbsMs": 120.26709423230386,
+    "maxAbsMs": 180.74450201659965
+   },
+   "intervals_kept": 185,
+   "intervals_set_aside": 9,
+   "camera_windows": [
+    {
+     "passed": true,
+     "n": 30,
+     "score": 0.24
+    },
+    {
+     "passed": true,
+     "n": 32,
+     "score": 0.235
+    },
+    {
+     "passed": true,
+     "n": 32,
+     "score": 0.444
+    },
+    {
+     "passed": false,
+     "n": 30,
+     "score": 0.185
+    },
+    {
+     "passed": true,
+     "n": 32,
+     "score": 0.255
+    },
+    {
+     "passed": false,
+     "n": 28,
+     "score": 0.083
+    }
+   ],
+   "camera_pass": 4,
+   "known_windows_pass": 6
+  }
+ ]
+}

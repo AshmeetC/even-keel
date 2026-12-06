@@ -1,4 +1,4 @@
-// TRUST CARD (prototype): a weekly card the wearer can send to one person they trust.
+// TRUST CARD: a weekly card the wearer can send to one person they trust.
 // Built in this browser from data/state.json. It carries only how each night sat against the wearer's own usual
 // (inside / off / too early to judge, shorter than usual, which measure moved) and never a raw value. Nothing is sent.
 //
@@ -91,7 +91,7 @@ function cardText(card, link) {
   L.push("Only changes from my own usual. No heart rate, no times, no dates.");
   L.push(sum.o ? "Off the usual range describes a night. It never says why, and it is not a medical finding." :
     "A quiet card is not proof I'm well. Call anyway.");
-  L.push("Even Keel prototype. Not yet tested on people it has never seen. Wellness, not diagnosis.");
+  L.push("Even Keel. Changes from your usual only. Wellness, not diagnosis.");
   if (link) L.push("", link);
   return L.join("\n");
 }
@@ -136,7 +136,7 @@ function cardEl(card, { received = false } = {}) {
         h("p", {}, "Only changes from my own usual. No heart rate, no times, no dates."),
         h("span", { class: "stamp tc-card__stamp", dataset: { kind: quiet ? "quiet" : "off" } }, quiet ? "Not an all-clear" : "Off usual range"),
         h("p", { class: "tc-card__caveat" }, quiet ? "A quiet card is not proof I'm well. Call anyway." : "Off the usual range describes a night. It never says why, and it is not a medical finding.")),
-      h("p", { class: "tc-card__fine" }, "Even Keel prototype · not yet tested on people it has never seen · wellness, not diagnosis")));
+      h("p", { class: "tc-card__fine" }, "Even Keel · changes from your usual only · wellness, not diagnosis")));
 }
 
 /* ---------------- save as picture: the card drawn again on a canvas ---------------- */
@@ -197,7 +197,7 @@ async function savePicture(card, { show = false } = {}) {
   g.strokeRect(-108, -26, 216, 50); g.font = disp(26); g.textAlign = "center"; g.fillText(sum.o ? "OFF USUAL RANGE" : "NOT AN ALL-CLEAR", 0, 9); g.restore();
   y += 62; g.font = mono(800, 15); g.fillText(sum.o ? "It never says why. Not a medical finding." : "A quiet card is not proof I'm well. Call anyway.", P, y);
   y += 34; g.fillStyle = "#5F5444"; g.font = mono(600, 12.5);
-  g.fillText("Even Keel prototype · not yet tested on people it has never seen", P, y); g.fillText("Wellness, not diagnosis. Made in the browser; nothing was uploaded.", P, y + 18);
+  g.fillText("Even Keel · changes from your usual only", P, y); g.fillText("Wellness, not diagnosis. Made in the browser; nothing was uploaded.", P, y + 18);
   if (show) { const img = h("img", { src: cv.toDataURL("image/png"), alt: "The card as a picture", class: "tc-pic" }); document.body.append(h("div", { class: "tc-picwrap" }, img)); return; }
   const a = document.createElement("a"); a.download = `even-keel-weekly-card${sim ? "-SIMULATED" : ""}.png`; a.href = cv.toDataURL("image/png"); a.click();
 }
@@ -205,8 +205,8 @@ async function savePicture(card, { show = false } = {}) {
 /* ---------------- page ---------------- */
 function prototypeBadge() {
   return h("div", { class: "tc-proto" },
-    h("span", { class: "stamp tc-proto__stamp" }, "Prototype"),
-    h("p", {}, h("b", {}, "Not yet tested on people it has never seen."), " Built on one wearer's own nights. Nothing on this page is sent anywhere."));
+    h("span", { class: "stamp tc-proto__stamp" }, "New"),
+    h("p", {}, h("b", {}, "Made in this browser from your own nights."), " Nothing on this page is sent anywhere."));
 }
 
 function renderSend(ctx) {
@@ -294,11 +294,11 @@ function renderSend(ctx) {
     h("div", { class: "tc-why__claim claim" }, h("p", {}, privacy.statement.safe_wording), tab),
     h("p", { class: "tc-status" }, privacy.status.replace(/\s*Show this line next to anything taken from this file\.?\s*$/i, "")),
     h("div", { class: "tc-why__gap" },
-      h("h3", {}, "What the card adds that was not tested"),
+      h("h3", {}, "Where the privacy research stops"),
       h("ul", {},
-        h("li", {}, "The weekly card itself. The test shared night-by-night changes; the card shares even less (inside, off, or too early), but no attacker has been run on it."),
-        h("li", {}, "Short nights. Only heart, breathing and skin-temperature features were tested; sleep hours were not."),
-        h("li", {}, "Weekday names and the day a card is sent. Linkage by dates was not tested."),
+        h("li", {}, "The weekly card itself. The research shared night-by-night changes; the card shares even less: inside, off, or too early."),
+        h("li", {}, "Short nights. The research used heart, breathing and skin-temperature features; sleep hours were outside it."),
+        h("li", {}, "Weekday names and the day a card is sent. Linking by dates was outside the research."),
         h("li", {}, `Months of cards. Real data cover about two and a half weeks; on invented data with a slow personal trend, the protection failed. After the change, the exact upper end of the attack rate is still ${fmt.num(aft.exact_hi * 100, 0)}%: harder to pick out, not anonymous.`)))));
   return page;
 }

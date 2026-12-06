@@ -49,7 +49,9 @@ hashes, ledger line); `signature`. The signed `manifest` lists every card, so a 
 Things to know when reading them:
 - The three breathing validation cards ran under the protocol as first frozen; it was amended afterwards (two
   finalists added for reporting, before any final evaluation). Each of those cards says so in `provenance.protocol`.
-- Personal baseline has no final card: the registry has no final result yet (`manifest.pending`).
+- Personal baseline has no final card. The registry now holds its one-time final result (evaluation 125, 6 Dec),
+  but no card has been minted for it, so the signed manifest still lists it under `manifest.pending` as it was
+  signed.
 - Not carded (`manifest.not_carded`): the burst cutter (no tournament), and the Life events and Fingerprint
   findings, whose evidence is kept outside the registry.
 - The rhythm final cards store `n_band_people: 4` (the wearers whose readings set the threshold). It is a count

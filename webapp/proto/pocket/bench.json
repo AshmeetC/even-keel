@@ -1,0 +1,10 @@
+{
+  "title": "Pocket receipt",
+  "one_line": "No band needed: a fingertip over the phone's back camera gives a pulse and beat intervals, then a minute of breathing with the pacer is scored by the same pacer check the band's Breathe screen runs, and a receipt is stamped PROTOTYPE and CAMERA, NOT THE BAND. Nothing leaves the phone.",
+  "status": "PROTOTYPE",
+  "would_take_to_test": "Fingertip camera sessions on several phone models recorded alongside a chest strap, paced and unpaced, from people the check has never seen: beat intervals compared one for one, and the windows scored blind against what each person was asked to breathe.",
+  "url": "/proto/pocket/?synth=1&auto=1&speed=10",
+  "needs": "A phone with a camera, on an https link",
+  "needs_note": "a labelled simulated fingertip runs on this laptop now",
+  "pitch_line": "Built so a judge with no band can try it: a fingertip on the phone's back camera gives a pulse, a minute of breathing with the pacer goes through the band's own pacer check, and the receipt is stamped camera, not the band. Not yet run on a real finger. On a simulated fingertip with known beats, the interval error averaged 10 to 12 ms over ten 3-minute runs, 43 ms at worst, with no beat missed."
+}

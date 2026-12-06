@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><link rel="stylesheet" href="poster.css"><title>Even Keel screens</title><style>
+.grid { position: absolute; left: 48px; top: 130px; right: 48px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 40px 34px; }
+.cell .crop { position: relative; aspect-ratio: 16 / 10; box-shadow: 8px 8px 0 var(--ink); border-width: 3px; }
+.cell .crop img { width: 100%; }
+.cell .crop.ph img { width: 100%; }
+.cell p { margin-top: 16px; font-family: var(--mono); font-weight: 800; font-size: 17px; letter-spacing: .14em; text-transform: uppercase; }
+.t { position: absolute; left: 48px; top: 40px; font-size: 56px; }
+</style></head><body>
+<div class="t display">Even Keel, screen by screen</div>
+<div class="grid">
+  <div class="cell"><div class="crop"><img src="raw/now_desk.png" alt=""></div><p>Now</p></div>
+  <div class="cell"><div class="crop"><img src="raw/nights_desk.png" alt=""></div><p>Nights</p></div>
+  <div class="cell"><div class="crop"><img src="raw/breathe_sim_desk.png" alt=""></div><p>Breathe (simulated)</p></div>
+  <div class="cell"><div class="crop ph"><img src="raw/receipt_phone.png" alt=""></div><p>A receipt, on a phone</p></div>
+  <div class="cell"><div class="crop"><img src="raw/tamper_desk.png" alt=""></div><p>Signed cards, one voided</p></div>
+  <div class="cell"><div class="crop"><img src="raw/failed_desk.png" alt=""></div><p>What failed</p></div>
+  <div class="cell"><div class="crop"><img src="raw/privacy_desk.png" alt=""></div><p>The privacy study</p></div>
+  <div class="cell"><div class="crop"><img src="raw/bench_desk.png" alt=""></div><p>The Bench</p></div>
+</div>
+</body></html>

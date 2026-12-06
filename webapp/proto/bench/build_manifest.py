@@ -1,4 +1,7 @@
-"""Build webapp/proto/manifest.json for the Bench screen (js/screens/bench.js).
+"""RETIRED. proto/manifest.json is now written by hand for the MORE screen (js/screens/bench.js). Running this would put
+back the old wall format, so it stops at once.
+
+Old note: built webapp/proto/manifest.json for the Bench screen (js/screens/bench.js).
 
 Reads every webapp/proto/*/bench.json, adds hand-written entries for prototype folders that have none, puts them in
 the order a judge from a wearable company would find most impressive, and makes a small JPEG thumbnail for each from
@@ -7,6 +10,8 @@ webapp/shots/bsrc_<folder>.png (a real picture of the page, taken with tools/sho
     E:\\sensorbio\\research\\venv\\Scripts\\python.exe webapp\\proto\\bench\\build_manifest.py
 """
 import json
+import sys
+sys.exit("build_manifest.py is retired: proto/manifest.json is written by hand now (see its note).")
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent

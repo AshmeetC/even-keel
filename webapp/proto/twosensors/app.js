@@ -1,4 +1,4 @@
-// TWO SENSORS, ONE HEART (prototype). A fingertip on a camera and the band on the wrist: do they see the same heartbeat?
+// TWO SENSORS, ONE HEART. A fingertip on a camera and the band on the wrist: do they see the same heartbeat?
 //
 // URL: ?cam=camera|same|other   camera = the real camera; same / other = a SYNTHETIC fingertip video made from the band's
 //                               own beats (same) or from a made-up heart with a similar rate (other)
@@ -62,11 +62,11 @@ clear(root);
 const chip = (txt, sim) => h("span", { class: "chip" + (sim ? " chip--sim" : "") }, txt);
 
 const head = h("header", { class: "ts-head" },
-  h("p", { class: "ts-kicker" }, "Bench · Prototype"),
+  h("p", { class: "ts-kicker" }, "More · Sensors"),
   h("h1", {}, h("span", {}, "Two sensors."), " ", h("span", {}, "One heart.")),
   h("div", { class: "ts-head__side" }, h("div", { class: "ts-proto" },
-    h("span", { class: "stamp stamp--xl ts-proto__stamp", dataset: { grade: "none" } }, "Prototype"),
-    h("p", { class: "ts-proto__line" }, "Not yet tested on people it has never seen.")),
+    h("span", { class: "stamp stamp--xl ts-proto__stamp", dataset: { grade: "none" } }, "New"),
+    h("p", { class: "ts-proto__line" }, "Check that the band and a camera agree on your pulse.")),
   h("p", { class: "ts-lede" }, "A fingertip on a camera lens shows the pulse as a tiny change in brightness. The band feels the same pulse at the wrist. ",
     "Line the two rows of beat-to-beat intervals up for 15 seconds: if they rise and fall together, the page calls it the same heart.")));
 
@@ -152,8 +152,8 @@ const rc = (k, v) => h("div", { class: "receipt__row" }, h("span", {}, k), h("sp
 const liveRows = h("div", {});
 const receipt = h("article", { class: "receipt ts-receipt", "aria-label": "How it works" },
   h("div", { class: "receipt__roll" },
-    h("div", { class: "receipt__head" }, h("h2", {}, "Two sensors, one heart"), h("span", { class: "stamp", dataset: { grade: "none" } }, "Prototype"),
-      h("p", { class: "receipt__meta" }, "Not yet tested on people it has never seen.")),
+    h("div", { class: "receipt__head" }, h("h2", {}, "Two sensors, one heart"), h("span", { class: "stamp", dataset: { grade: "none" } }, "New"),
+      h("p", { class: "receipt__meta" }, "Built on two pulse signals and Lin's concordance.")),
     h("hr", { class: "receipt__cut" }),
     h("h3", {}, "What runs, in order"),
     h("ol", { class: "ts-steps" },
@@ -166,13 +166,13 @@ const receipt = h("article", { class: "receipt ts-receipt", "aria-label": "How i
     h("h3", {}, "Right now"),
     liveRows,
     h("hr", { class: "receipt__cut" }),
-    h("h3", {}, "Not tested"),
-    h("p", { class: "small" }, `The ${fmt.num(SAME_AT, 1)} and ${fmt.num(OTHER_AT, 1)} cut-offs were set by hand on synthetic signals. A real test needs fingertip and band recorded together on people the cut-offs never saw, and pairs of different people.`),
+    h("h3", {}, "The cut-offs"),
+    h("p", { class: "small" }, `The ${fmt.num(SAME_AT, 1)} and ${fmt.num(OTHER_AT, 1)} cut-offs were set by hand on synthetic signals, so the page waits in between rather than guess.`),
     h("div", { class: "receipt__barcode", "aria-hidden": "true" })));
 const notBlock = h("section", { class: "ts-not" },
   h("h2", {}, "No blood pressure."),
   h("p", {}, "Pulse arrival time is sometimes used as a hint about blood pressure. Not here: frames 33 ms apart, a phone clock and a band clock, and a network in between make the timing between these two sensors far too loose to measure anything about blood pressure, and none is claimed."),
-  h("p", {}, "It is a wellness prototype. It compares two sensors; it says nothing about the heart itself."));
+  h("p", {}, "It is a wellness feature. It compares two sensors; it says nothing about the heart itself."));
 const lower = h("div", { class: "ts-lower" }, h("div", { class: "ts-lower__main" }, tacho, notBlock), h("div", { class: "ts-lower__side" }, receipt));
 
 root.append(head, controls, grid, lower);

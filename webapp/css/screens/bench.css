@@ -1,6 +1,6 @@
-/* BENCH screen: a wall of prototypes. Poster head with the zero and a bench tally on red, then one poster tile per
-   prototype (a heat block holding a real picture of the page, the rank, the stamp), studies smaller, and the ones that
-   left the bench as a strip. Phone first; the laptop layout starts at 1024px. */
+/* MORE screen (route #/bench): the features on their own pages. Poster head with a contents slip on red, then one section
+   per group (breathing, sleep, sharing, sensors, the band maker), one poster tile per feature (a heat block holding a real
+   picture of the page and a NEW stamp), and the design studies as one quiet row. Phone first; laptop layout from 1024px. */
 
 .bn { --bn-tone: var(--heat-yellow); --bn-on: var(--ink); }
 
@@ -193,3 +193,47 @@ html[data-motion="reduce"] .bn-stamp { animation: none; }
 .bn-tile[data-tone="blue"] .bn-tile__no { color: var(--paper); box-shadow: 6px 6px 0 var(--paper); }
 /* pink tiles: ink on pink is 4.47:1, so the small tiles' button text goes up to large-text size (DESIGN.md: bold, 19px+) */
 .bn-tile[data-tone="pink"] .bn-open { font-size: 1.375rem; }
+
+/* ---------- MORE (the hub that replaced the wall) ---------- */
+.bn-h1__c { font-stretch: 72%; }
+.bn-tally__group { padding: 8px 0 6px; border-bottom: 2px dashed var(--ink); }
+.bn-tally__gname { font: 800 0.75rem/1.2 var(--font-mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-3); padding-bottom: 2px; max-width: none; }
+.bn-tally__group .bn-tally__rows { padding-bottom: 0; border-bottom: 0; }
+.bn-tally__row { grid-template-columns: auto minmax(12px, 1fr) auto; }
+.bn-tally__close { margin-top: 12px; }
+.bn-tile__stampbox { right: 10px; bottom: 14px; }
+.bn-stamp { --stamp-bg: var(--heat-yellow); background: var(--heat-yellow); color: var(--ink); }
+.bn-tile[data-tone="yellow"] .bn-stamp { --stamp-bg: var(--receipt); background: var(--receipt); }
+.bn-tile__nopic { padding: 12px; text-align: center; font: 900 clamp(1.5rem, 1rem + 2vw, 2.5rem)/0.95 var(--font-display); font-stretch: 62%; }
+.bn-tile__on { justify-self: start; align-self: flex-start; padding: 4px 8px 3px; font: 800 0.75rem/1.25 var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; background: var(--ink); color: var(--receipt); max-width: none; }
+.bn-wall { padding-block: var(--s6) var(--s7); }
+.bn-wall:nth-of-type(even) { background: var(--paper-lo); }
+.bn-wall__head h2 { font-size: clamp(3rem, 1.5rem + 5vw, 6rem); font-stretch: 62%; line-height: 0.86; }
+
+/* the design studies: one quiet row */
+.bn-design { padding: var(--s6) var(--gutter) var(--s7); border-top: 3px solid var(--ink); }
+.bn-design h2 { font: 800 var(--fs-5)/1.2 var(--font-mono); letter-spacing: 0.14em; text-transform: uppercase; margin-bottom: var(--s4); }
+.bn-design__list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s4); margin: 0; padding: 0; list-style: none; }
+.bn-design__list a { display: grid; gap: 4px; align-content: start; text-decoration: none; scroll-margin: 100px; }
+.bn-design__list img { width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; object-position: top left; box-shadow: 0 0 0 2px var(--ink); filter: grayscale(0.6); }
+.bn-design__list b { margin-top: 6px; font: 800 0.875rem/1.2 var(--font-mono); text-transform: uppercase; letter-spacing: 0.04em; }
+.bn-design__list span { font-size: 0.875rem; color: var(--ink-3); }
+.bn-design__list a[data-open="1"] img { box-shadow: 0 0 0 4px var(--heat-yellow), 0 0 0 6px var(--ink); }
+@media (hover: hover) and (pointer: fine) { .bn-design__list a:hover img { filter: none; } }
+
+@media (min-width: 720px) {
+  .bn-design__list { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (min-width: 1024px) {
+  .bn-head { min-height: 0; }
+  .bn-head__words { align-content: center; gap: var(--s6); }
+  .bn-tile[data-size="wide"] { grid-column: span 12; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
+  .bn-tile[data-size="wide"] .bn-tile__head { padding: 22px 22px 22px; border-bottom: 0; border-right: 3px solid var(--ink); }
+  .bn-tile[data-size="wide"] .bn-tile__pic { margin-bottom: 0; }
+  .bn-tile[data-size="wide"] .bn-tile__stampbox { bottom: 30px; right: 30px; }
+  .bn-tile[data-size="wide"] h3 { font-size: clamp(3rem, 1.4rem + 2.6vw, 4.25rem); }
+  .bn-tile[data-size="wide"] .bn-tile__line, .bn-tile[data-size="big"] .bn-tile__line { font-size: 1.1875rem; }
+  .bn-tile[data-size="wide"] .bn-tile__body { justify-content: center; padding: var(--s6) 32px 32px; }
+  .bn-tile[data-size="wide"] .bn-tile__go { margin-top: var(--s3); }
+  .bn-design__list { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+}
