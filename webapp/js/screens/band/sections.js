@@ -87,7 +87,7 @@ function hours(out, o, sim) {
       days.map((d, r) => {
         const row = h("div", { class: "bd-strip-row" },
           h("p", { class: "bd-strip-row__day" }, h("b", {}, fmt.day(d, { weekday: "short" })), h("span", {}, fmt.dayShort(d))),
-          h("div", { class: "bd-strip-row__cells" }, g.bpm[r].map((v, c) => h("i", { class: has(v) ? null : "is-none", style: has(v) ? { background: heat(v), color: inkOn(v) } : null, title: has(v) ? `${fmt.day(d)}, ${fmt.hourOfDay(c)}: ${fmt.num(v)} bpm` : `${fmt.day(d)}, ${fmt.hourOfDay(c)}: no reading` }, has(v) ? fmt.num(v) : ""))));
+          h("div", { class: "bd-strip-row__cells" }, g.bpm[r].map((v, c) => h("i", { class: has(v) ? null : "is-none", style: has(v) ? { background: heat(v), color: inkOn(v) } : null, title: has(v) ? `${fmt.day(d)}, ${fmt.hourOfDay(c)}: ${fmt.num(v)} bpm` : `${fmt.day(d)}, ${fmt.hourOfDay(c)}: no reading` }, has(v) ? h("span", {}, fmt.num(v)) : null))));
         o.off.push(reveal(row, { threshold: 0.2, onIn: el => wipe(el.querySelector(".bd-strip-row__cells"), { duration: 900, delay: r * 120 }) }));
         return row;
       }));
@@ -272,7 +272,7 @@ function proof(out, o, sim) {
   return h("section", { class: "section bd-proofsec" },
     h("div", { class: "bd-proofsec__words" },
       h("h2", {}, "Read and scored in this browser; not uploaded."),
-      h("p", { class: "section__lede" }, `${n === 0 ? "No request was made" : `${fmt.plural(n, "request")} ${n === 1 ? "was" : "were"} made`} by this page or its scoring worker since the file was chosen${n ? `, all ${list.every(e => e.local) ? "to this app's own folder" : "listed at the top of the page"}` : ""}. The browser's own record of requests is the source of that count.`),
+      h("p", { class: "section__lede" }, `${n === 0 ? "No request was made" : `${fmt.plural(n, "request")} ${n === 1 ? "was" : "were"} made`} by this page or its scoring worker since the file was chosen${n ? `, all ${list.every(e => e.local) ? "to this app's own folder" : "listed at the top of the page"}` : ""}. The browser's own record of requests is the source of that count; it starts when the file is chosen, or when the scoring worker has finished loading its own code, if that is later.`),
       h("p", { class: "small" }, "The result is held in this tab's memory only: nothing is saved in the browser and nothing goes in the address. Forgetting the file stops the worker that read it."),
       h("div", { class: "claim" }, h("button", { class: "btn bd-forget", type: "button", onclick: () => document.querySelector(".bd-strip .bd-forget")?.click() }, "Forget this file"),
         h("button", { class: "receipt-tab", type: "button", onclick: () => openLabReceipt(() => o.lab, o.ctx) }, h("span", {}, "Receipt")))),
@@ -291,7 +291,7 @@ export function labReceipt(lab, { inline = false } = {}) {
     h("dl", {},
       h("div", { class: "receipt__item" }, h("dt", {}, "Checked against the Python pipeline"),
         row("files", fmt.int(p.files)), row("readings", fmt.int(p.readings)),
-        ...["hr", "rhythm", "rhythm_learned", "breath"].filter(k => p.columns?.[k]).map(k => row(`${k.replace("_", " ")}, outside tolerance`, `${fmt.int(p.columns[k].outside_tolerance)} of ${fmt.int(p.columns[k].compared)}`)),
+        ...["hr", "rhythm", "rhythm_learned", "breath"].filter(k => p.columns?.[k]).map(k => row(`${({ hr: "heart rate", rhythm: "rhythm score", rhythm_learned: "learned rhythm score", breath: "breathing rate" })[k]}, outside tolerance`, `${fmt.int(p.columns[k].outside_tolerance)} of ${fmt.int(p.columns[k].compared)}`)),
         row("breathing rates left empty", fmt.int(empty))),
       lab.independent_check?.hostile_files_through_the_worker && h("div", { class: "receipt__item" }, h("dt", {}, "Wrong files fed to it"),
         row("ended in a plain error", fmt.int(lab.independent_check.hostile_files_through_the_worker.plain_error_message?.length || 0)),

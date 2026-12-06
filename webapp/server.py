@@ -10,6 +10,10 @@
     POST /api/live/push      the phone, once a second            GET /api/live/stream   Server-Sent Events
     GET  /api/live/status    who is connected                    GET /api/live/beats    the session so far
     POST /api/live/save      write the session to <live dir>\\<session>.json (and return it as a recording)
+    GET  /api/live/sessions  the 20 newest sessions, held in memory or saved (each finished one is saved by itself)
+
+    --host other than loopback (a phone on the wifi): POST /api/sync only from this laptop, live push and save only
+    with the token (one is made up and printed if none is given), everything else read-only.
 
 A sync pulls the wearer's newest computed data from the Sensor Bio REST API into <data dir>\\data\\live\\<user id>\\,
 merges it with the earlier pull under <data dir>\\data\\org (read only: this file never writes there), writes the
@@ -21,11 +25,13 @@ import argparse
 import collections
 import datetime as dt
 import hmac
+import ipaddress
 import json
 import math
 import os
 import queue
 import re
+import secrets
 import socket
 import sys
 import threading
@@ -44,7 +50,7 @@ STATE = DATA / "state.json"
 TYPES = {
     ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".txt": "text/plain; charset=utf-8",
     ".js": "text/javascript; charset=utf-8", ".mjs": "text/javascript; charset=utf-8",
-    ".json": "application/json", ".map": "application/json", ".webmanifest": "application/manifest+json",
+    ".json": "application/json", ".csv": "text/csv; charset=utf-8", ".map": "application/json", ".webmanifest": "application/manifest+json",
     ".woff2": "font/woff2", ".woff": "font/woff", ".ttf": "font/ttf", ".otf": "font/otf",
     ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg",
     ".webp": "image/webp", ".avif": "image/avif", ".gif": "image/gif", ".ico": "image/x-icon",
@@ -481,6 +487,12 @@ LIVE_QUEUE = 2000                   # events waiting for one browser before it c
 LIVE_SESSION_RE = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
 LIVE_DIR = Path(r"E:\sensorbio\out\live")
 LIVE_TOKEN = None                   # set with --live-token; pushes must then carry it in X-EK-Token
+LIVE_DONE_QUIET_MS = 10_000         # a session with no push for this long counts as finished and is saved
+LIVE_SESSIONS_MAX = 20              # GET /api/live/sessions lists at most this many, newest first
+LIVE_KINDS = (("ek-breathe-", "breathe"), ("ek-rhythm-", "rhythm"), ("ek-link-", "link"), ("ek-replay-", "replay"),
+              ("ek-sim-", "sim"))
+SHARED = False                      # listening beyond loopback: sync only from this laptop, token for push and save
+LOCAL_ADDRS = {"127.0.0.1", "::1"}  # this laptop's own addresses (filled in at start-up)
 
 
 class LiveRefused(Exception):
@@ -546,6 +558,9 @@ def parse_push(raw):
     worn = body.get("worn")
     if worn is not None and not isinstance(worn, bool):
         _bad('"worn" has to be true, false or null.')
+    simulated = body.get("simulated")
+    if simulated is not None and not isinstance(simulated, bool):
+        _bad('"simulated" has to be true, false or null.')
     event = body.get("event")
     if event not in (None, "start", "stop"):
         _bad('"event" has to be "start", "stop" or null.')
@@ -559,7 +574,18 @@ def parse_push(raw):
         ppg = {"t0_ms": ppg["t0_ms"], "hz": ppg["hz"], "green": ppg["green"]}
     return {"session": session, "seq": seq, "t_ms": body["t_ms"], "beats": sorted(clean),
             "hr": _opt_num(body, "hr", 0, 400), "snr": _opt_num(body, "snr"), "worn": worn,
-            "pacer_bpm": _opt_num(body, "pacer_bpm", 0, 60), "event": event, "ppg": ppg}
+            "pacer_bpm": _opt_num(body, "pacer_bpm", 0, 60), "event": event, "ppg": ppg,
+            "simulated": simulated is True or is_simulated_id(session)}
+
+
+def session_kind(sid):
+    """breathe, rhythm, link, replay or sim from the phone's id prefix (ek-<kind>-...), else "other"."""
+    return next((kind for prefix, kind in LIVE_KINDS if sid.startswith(prefix)), "other")
+
+
+def is_simulated_id(sid):
+    """Ids that only made-up beats use: the stand-in phone's "fake-..." and the phone's debug "ek-sim-..."."""
+    return sid.startswith("fake-") or sid.startswith("ek-sim-") or "-sim-" in sid
 
 
 class _Sub:
@@ -588,7 +614,8 @@ class LiveHub:
         s = self.sessions.get(self.current) if self.current else None
         last = s["last_push_ms"] if s else None
         return {"connected": bool(s) and now - last < LIVE_CONNECTED_MS, "session": self.current,
-                "last_push_ms": last, "stopped": bool(s and s["stopped"])}
+                "last_push_ms": last, "stopped": bool(s and s["stopped"]), "simulated": bool(s and s["simulated"]),
+                "kind": session_kind(self.current) if self.current else None}
 
     def status(self):
         now = _now_ms()
@@ -608,7 +635,8 @@ class LiveHub:
             out = [{"t_ms": t, "rr_ms": rr} for t, (rr, _) in sorted(s["beats"].items())
                    if since_ms is None or t > since_ms]
             return {"session": sid, "beats": out, "pacer_bpm": s["pacer_bpm"], "stopped": s["stopped"],
-                    "first_push_ms": s["first_push_ms"], "last_push_ms": s["last_push_ms"]}
+                    "first_push_ms": s["first_push_ms"], "last_push_ms": s["last_push_ms"],
+                    "simulated": s["simulated"], "kind": session_kind(sid)}
 
     # -- streams --
     def subscribe(self, ppg):
@@ -647,7 +675,8 @@ class LiveHub:
             if s is None:
                 s = self.sessions[p["session"]] = {"beats": {}, "seqs": set(), "first_push_ms": now,
                                                     "last_push_ms": now, "pacer_bpm": None, "pacers": [],
-                                                    "stopped": False, "pushes": 0}
+                                                    "stopped": False, "pushes": 0, "simulated": False,
+                                                    "dirty": False}
                 self.current = p["session"]
                 log(f"live: session {p['session']} started")
             if p["seq"] in s["seqs"]:
@@ -656,6 +685,7 @@ class LiveHub:
                 return {"ok": True, "server_ms": now, "duplicate": True, "accepted": 0}
             s["seqs"].add(p["seq"])
             s["pushes"] += 1
+            s["simulated"] = s["simulated"] or p["simulated"]   # once simulated, always simulated
             s["last_push_ms"] = now
             if p["pacer_bpm"] is not None and p["pacer_bpm"] != s["pacer_bpm"]:
                 s["pacers"].append({"t_ms": p["t_ms"], "pacer_bpm": p["pacer_bpm"]})
@@ -666,6 +696,8 @@ class LiveHub:
                 if not any((t + d) in s["beats"] for d in (-2, -1, 0, 1, 2)):
                     s["beats"][t] = (rr, now)
                     new.append({"t_ms": t, "rr_ms": rr})
+            if new or p["event"] == "stop":
+                s["dirty"] = True   # saved again once it is finished
             if p["event"] == "stop" and not s["stopped"]:
                 s["stopped"] = True
                 log(f"live: session {p['session']} stopped after {len(s['beats'])} beats")
@@ -673,7 +705,8 @@ class LiveHub:
                 self._announce(now)
                 self._broadcast("beats", {"session": p["session"], "seq": p["seq"], "beats": new, "hr": p["hr"],
                                           "snr": p["snr"], "worn": p["worn"], "pacer_bpm": p["pacer_bpm"],
-                                          "event": p["event"], "server_ms": now}, p["ppg"])
+                                          "event": p["event"], "server_ms": now, "simulated": s["simulated"]},
+                                p["ppg"])
             return {"ok": True, "server_ms": now, "accepted": len(new)}
 
     def _prune(self, now):
@@ -687,11 +720,36 @@ class LiveHub:
                 del s["beats"][t]
 
     def tick(self):
-        """Run every quarter second: forget old data and announce a connection that has gone quiet."""
+        """Run every quarter second: forget old data, announce a connection that has gone quiet, and save each
+        session that has finished (a "stop" push, or 10 s with no push) and holds beats not yet saved."""
         now = _now_ms()
+        done = []
         with self.lock:
             self._prune(now)
             self._announce(now)
+            for sid, s in self.sessions.items():
+                if s["dirty"] and s["beats"] and (s["stopped"] or now - s["last_push_ms"] >= LIVE_DONE_QUIET_MS):
+                    s["dirty"] = False
+                    done.append(self._doc(sid, s, now, s["pacer_bpm"]))
+        for doc in done:   # written outside the lock
+            try:
+                write_session(doc)
+                log(f"live: kept {doc['session']} ({len(doc['beats'])} beats)")
+            except OSError as e:
+                log(f"live: could not keep {doc['session']} ({type(e).__name__})")
+
+    def _doc(self, sid, s, now, paced):
+        """The saved form of a session (lock held)."""
+        return {"session": sid, "kind": session_kind(sid), "simulated": s["simulated"], "saved_ms": now,
+                "first_push_ms": s["first_push_ms"], "last_push_ms": s["last_push_ms"], "stopped": s["stopped"],
+                "pacer_bpm": paced, "pacer_changes": list(s["pacers"]),
+                "beats": [{"t_ms": t, "rr_ms": rr} for t, (rr, _) in sorted(s["beats"].items())]}
+
+    def held(self):
+        """Every session in memory, in its saved form."""
+        now = _now_ms()
+        with self.lock:
+            return [self._doc(sid, s, now, s["pacer_bpm"]) for sid, s in self.sessions.items() if s["beats"]]
 
 
 HUB = LiveHub()
@@ -726,30 +784,67 @@ def live_save(body):
     paced = body.get("paced_bpm")
     if paced is not None and (not _is_num(paced) or not 0 < paced <= 60):
         _bad('"paced_bpm" has to be a number from 0 to 60 or null.')
-    got = HUB.beats(sid)
-    if not got or not got["beats"]:
-        raise LiveRefused(404, "There is no live session with beats to save.")
-    if paced is None:
-        paced = got["pacer_bpm"]
     with HUB.lock:
-        pacers = list(HUB.sessions.get(got["session"], {}).get("pacers", []))
-    doc = {"session": got["session"], "saved_ms": _now_ms(), "first_push_ms": got["first_push_ms"],
-           "last_push_ms": got["last_push_ms"], "stopped": got["stopped"], "pacer_bpm": paced,
-           "pacer_changes": pacers, "beats": got["beats"]}
+        sid = sid or HUB.current
+        s = HUB.sessions.get(sid) if sid else None
+        if not s or not s["beats"]:
+            raise LiveRefused(404, "There is no live session with beats to save.")
+        doc = HUB._doc(sid, s, _now_ms(), s["pacer_bpm"] if paced is None else paced)
     try:
-        LIVE_DIR.mkdir(parents=True, exist_ok=True)
-        target = LIVE_DIR / f"{got['session']}.json"
-        tmp = target.with_suffix(".tmp")
-        tmp.write_text(json.dumps(doc, separators=(",", ":")), encoding="utf-8")
-        os.replace(tmp, target)
+        target = write_session(doc)
     except OSError as e:
         log(f"live save failed: {type(e).__name__}")
         raise LiveRefused(500, "The session could not be written on this laptop.") from None
-    log(f"live: saved {got['session']} ({len(got['beats'])} beats)")
-    out = {"ok": True, "session": got["session"], "file": target.name, "beats": len(got["beats"])}
+    log(f"live: saved {sid} ({len(doc['beats'])} beats)")
+    out = {"ok": True, "session": sid, "file": target.name, "beats": len(doc["beats"]), "simulated": doc["simulated"]}
     if body.get("as_recording") is True:
-        out["recording"] = as_recording(got["beats"], paced)
+        out["recording"] = as_recording(doc["beats"], doc["pacer_bpm"])
     return out
+
+
+def write_session(doc):
+    """<live dir>\\<session>.json, replaced in one step. Sessions of made-up beats go to <live dir>\\simulated\\, so
+    the saved list (GET /api/live/sessions after a restart) holds only what a phone sent."""
+    folder = LIVE_DIR / "simulated" if doc.get("simulated") else LIVE_DIR
+    folder.mkdir(parents=True, exist_ok=True)
+    target = folder / f"{doc['session']}.json"
+    tmp = target.with_suffix(".tmp")
+    tmp.write_text(json.dumps(doc, separators=(",", ":")), encoding="utf-8")
+    os.replace(tmp, target)
+    return target
+
+
+def _summary(doc, source):
+    """One entry of GET /api/live/sessions from a saved-form session, or None if it holds no usable beat."""
+    beats = [{"t_ms": int(b["t_ms"]), "rr_ms": int(b["rr_ms"])} for b in doc.get("beats") or []
+             if isinstance(b, dict) and _is_num(b.get("t_ms")) and _is_num(b.get("rr_ms"))]
+    sid = doc.get("session")
+    if not beats or not isinstance(sid, str) or not LIVE_SESSION_RE.match(sid):
+        return None
+    pacer = doc.get("pacer_bpm")
+    return {"session": sid, "kind": session_kind(sid), "t_ms": beats[0]["t_ms"],
+            "dur_s": round((beats[-1]["t_ms"] - beats[0]["t_ms"]) / 1000.0, 1), "beats": beats,
+            "pacer_bpm": pacer if _is_num(pacer) else None, "stopped": doc.get("stopped") is True,
+            "simulated": doc.get("simulated") is True or is_simulated_id(sid), "source": source}
+
+
+def live_sessions():
+    """Sessions held in memory and those saved in the live folder, newest first (by first beat), at most 20. A session
+    both held and saved is listed once, from whichever copy has more beats (memory forgets beats after 15 min)."""
+    found = {}
+    for doc in HUB.held():
+        got = _summary(doc, "memory")
+        if got:
+            found[got["session"]] = got
+    try:
+        files = sorted(LIVE_DIR.glob("*.json"), key=lambda f: f.stat().st_mtime, reverse=True)[:3 * LIVE_SESSIONS_MAX]
+    except OSError:
+        files = []
+    for f in files:
+        got = _summary(_read_json(f, {}), "saved")
+        if got and len(got["beats"]) > len(found.get(got["session"], {}).get("beats", ())):
+            found[got["session"]] = got
+    return sorted(found.values(), key=lambda x: x["t_ms"], reverse=True)[:LIVE_SESSIONS_MAX]
 
 
 # ---------- HTTP -----------------------------------------------------------------------------------------------
@@ -789,6 +884,8 @@ class Handler(BaseHTTPRequestHandler):
             if got and since is not None:
                 got["beats"] = [b for b in got["beats"] if b["t_ms"] > since]
             self._json(200, {"ok": True, **got} if got else {"ok": False, "error": "There is no such live session."})
+        elif path == "/api/live/sessions":
+            self._json(200, {"sessions": live_sessions()})
         elif path in ("/api/live/push", "/api/live/save"):
             self._json(405, {"ok": False, "error": "This call has to be made with POST."}, Allow="POST")
         elif path.startswith("/api/"):
@@ -816,6 +913,8 @@ class Handler(BaseHTTPRequestHandler):
         origin = self.headers.get("Origin")
         if origin and urlsplit(origin).netloc.lower() != (self.headers.get("Host") or "").lower():
             return self._json(403, {"ok": False, "error": "A sync can only be started from this app."})
+        if SHARED and not self._from_laptop():
+            return self._json(403, {"ok": False, "error": "A sync can only be started on the laptop itself."})
         self._json(200, run_sync())
 
     # -- live relay --
@@ -842,10 +941,14 @@ class Handler(BaseHTTPRequestHandler):
                         left -= len(chunk)
                 raise LiveRefused(413, f"That request is larger than {LIVE_MAX_BODY // 1024} KB.")
             raw = self.rfile.read(length) if length > 0 else b""
+            # the token: always for a push when the server has one; on a shared network for a save too (and there
+            # the server always has one, made up at start-up if none was given)
+            needs_token = path == "/api/live/push" and LIVE_TOKEN is not None or (
+                SHARED and path in ("/api/live/push", "/api/live/save"))
+            if needs_token and (LIVE_TOKEN is None or not self._token_ok()):
+                what = "live pushes" if path == "/api/live/push" else "saving a live session"
+                raise LiveRefused(401, f"This server needs the right X-EK-Token header for {what}.")
             if path == "/api/live/push":
-                if LIVE_TOKEN is not None and not hmac.compare_digest(
-                        (self.headers.get("X-EK-Token") or "").encode("utf-8"), LIVE_TOKEN.encode("utf-8")):
-                    raise LiveRefused(401, "This server needs the right X-EK-Token header for live pushes.")
                 if LIVE_TOKEN is None and not self._same_origin():
                     raise LiveRefused(403, "Live pushes are not accepted from another website.")
                 return self._json(200, HUB.push(parse_push(raw)))
@@ -862,6 +965,15 @@ class Handler(BaseHTTPRequestHandler):
             raise LiveRefused(404, "This server has no such API call.")
         except LiveRefused as e:
             self._json(e.code, {"ok": False, "error": e.sentence})
+
+    def _token_ok(self):
+        return hmac.compare_digest((self.headers.get("X-EK-Token") or "").encode("utf-8"), LIVE_TOKEN.encode("utf-8"))
+
+    def _from_laptop(self):
+        """True when the request comes from this laptop (loopback or one of its own addresses)."""
+        addr = (self.client_address[0] if self.client_address else "") or ""
+        addr = addr[7:] if addr.startswith("::ffff:") else addr
+        return addr.startswith("127.") or addr in LOCAL_ADDRS
 
     def _same_origin(self):
         origin = self.headers.get("Origin")
@@ -937,7 +1049,7 @@ class Handler(BaseHTTPRequestHandler):
     def log_request(self, code="-", size="-"):
         code = getattr(code, "value", code)
         path = urlsplit(getattr(self, "path", "")).path
-        if path in ("/api/live/push", "/api/live/status", "/api/live/beats") and isinstance(code, int) and code < 400:
+        if path in ("/api/live/push", "/api/live/status", "/api/live/beats", "/api/live/sessions") and isinstance(code, int) and code < 400:
             return   # once a second while the phone records: the session start and stop are logged instead
         if path.startswith("/api/") or (isinstance(code, int) and code >= 400):
             log(f"{self.address_string()} {self.command} {path} -> {code}")
@@ -962,13 +1074,40 @@ class Server(ThreadingHTTPServer):
         log(f"request dropped ({type(sys.exc_info()[1]).__name__})")
 
 
+def _is_loopback(host):
+    if host in ("localhost",):
+        return True
+    try:
+        return ipaddress.ip_address(host).is_loopback
+    except ValueError:
+        return False
+
+
+def _own_addresses():
+    """This laptop's own IPv4 addresses: the hostname's, plus the one each network route out would use."""
+    found = set()
+    try:
+        found.update(socket.gethostbyname_ex(socket.gethostname())[2])
+    except OSError:
+        pass
+    for probe in ("10.255.255.255", "192.168.255.255", "172.31.255.255", "8.8.8.8"):
+        try:   # a UDP "connect" sends nothing; it only picks the address the route would use
+            with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as u:
+                u.connect((probe, 9))
+                found.add(u.getsockname()[0])
+        except OSError:
+            pass
+    return {a for a in found if a and not a.startswith("0.")}
+
+
 def main():
-    global PIPE, UNAVAILABLE, LIVE_TOKEN, LIVE_DIR
+    global PIPE, UNAVAILABLE, LIVE_TOKEN, LIVE_DIR, SHARED
     ap = argparse.ArgumentParser(description="Serve the Even Keel web app and its sync API.")
     ap.add_argument("--port", type=int, default=8770)
     ap.add_argument("--host", default="127.0.0.1",
                     help="address to listen on; 0.0.0.0 lets a phone on the same wifi open the app, and shows the "
-                         "wearer's data to everyone else on that network too")
+                         "wearer's data to everyone else on that network too (read only: a sync is then accepted "
+                         "only from this laptop, live pushes and saves only with the token)")
     ap.add_argument("--live-token", default=os.environ.get("EK_LIVE_TOKEN") or None,
                     help="live pushes must carry this in the X-EK-Token header (default: $EK_LIVE_TOKEN, else none)")
     ap.add_argument("--live-dir", default=str(LIVE_DIR), help="where POST /api/live/save writes sessions")
@@ -976,13 +1115,19 @@ def main():
                     help="do not load the sync tools or the key (for tests and live-only use)")
     args = ap.parse_args()
     LIVE_TOKEN, LIVE_DIR = args.live_token, Path(args.live_dir)
+    SHARED = not _is_loopback(args.host)
+    made_token = False
+    if SHARED and not LIVE_TOKEN:   # never open to pushes from the wifi: make one up and print it
+        LIVE_TOKEN, made_token = "".join(secrets.choice("abcdefghjkmnpqrstuvwxyz23456789") for _ in range(8)), True
+    if SHARED:
+        LOCAL_ADDRS.update(_own_addresses())
 
     if args.no_sync:
         PIPE, why, note = None, MSG_TOOLS, "started with --no-sync"
     else:
         PIPE, why, note = load_pipeline()
     UNAVAILABLE = why or MSG_TOOLS
-    if LIVE_TOKEN and len(LIVE_TOKEN) >= 6:
+    if LIVE_TOKEN and len(LIVE_TOKEN) >= 6 and not made_token:
         _SECRETS.append(LIVE_TOKEN)   # never echoed in a log line or a response
     try:
         httpd = Server((args.host, args.port), Handler)
@@ -991,16 +1136,14 @@ def main():
         return 1
     shown = "127.0.0.1" if args.host in ("0.0.0.0", "") else args.host
     print(f"Even Keel is at http://{shown}:{args.port}/   (Ctrl+C stops it)", flush=True)
-    if args.host in ("0.0.0.0", ""):
-        try:
-            lan = sorted({a for a in socket.gethostbyname_ex(socket.gethostname())[2] if not a.startswith("127.")})
-        except OSError:
-            lan = []
-        for a in lan:
+    if SHARED:
+        lan = sorted(a for a in LOCAL_ADDRS if "." in a and not a.startswith("127."))
+        for a in (lan if args.host in ("0.0.0.0", "") else [args.host]):
             print(f"  on the same wifi: http://{a}:{args.port}/")
-        print("  Listening on every network: anyone on this wifi can open the app and see the wearer's data.", flush=True)
-        if LIVE_TOKEN is None:
-            print("  No --live-token: anyone on this wifi can also push heartbeats into the live view.", flush=True)
+        print("  Shared network: anyone on this wifi can open the app and see the wearer's data (read only).\n"
+              "  A sync is accepted only from this laptop; live pushes and saves need the token.", flush=True)
+        if made_token:
+            print(f"  No --live-token given, so this one was made up for this run: {LIVE_TOKEN}", flush=True)
     log("live relay: phone pushes to /api/live/push" + (" (token required)" if LIVE_TOKEN else " (no token)")
         + f", saves to {LIVE_DIR}")
     threading.Thread(target=_live_monitor, name="live-monitor", daemon=True).start()

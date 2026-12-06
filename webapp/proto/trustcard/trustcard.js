@@ -147,7 +147,7 @@ async function savePicture(card, { show = false } = {}) {
   if (sum.e) lines.push(["Too early to judge", String(sum.e)]);
   lines.push(["Shorter than my usual", `${sum.short} ${plural(sum.short, "night", "nights")}`]);
   for (const w of sum.alone) lines.push([`${DAYS[w.dow]}: moved alone`, chNames(w.moved).join(", ")]);
-  const Hh = 560 + lines.length * 34 + (note ? 70 : 0) + (sim ? 30 : 0);
+  const Hh = 600 + lines.length * 34 + (note ? 70 : 0) + (sim ? 30 : 0);
   const cv = document.createElement("canvas"); cv.width = W * sc; cv.height = Hh * sc;
   const g = cv.getContext("2d"); g.scale(sc, sc);
   const INK = "#0C0A08", RC = "#FFFCF2";
@@ -158,7 +158,7 @@ async function savePicture(card, { show = false } = {}) {
   g.lineTo(W - 16, Hh - 20); for (let x = W - 16; x > 16; x -= 2 * z) { g.lineTo(x - z, Hh - 20 + z); g.lineTo(x - 2 * z, Hh - 20); }
   g.closePath(); g.shadowColor = "rgba(12,10,8,.9)"; g.shadowOffsetX = 5; g.shadowOffsetY = 5; g.fill(); g.shadowColor = "transparent";
   const mono = (wt, px) => `${wt} ${px}px Inconsolata, Consolas, monospace`;
-  const disp = px => `900 ${px}px Archivo, Bahnschrift, sans-serif`;
+  const disp = px => `900 extra-condensed ${px}px Archivo, Bahnschrift, sans-serif`;
   let y = 64;
   g.fillStyle = INK; g.font = disp(30); g.fillText("EVEN KEEL", P, y);
   g.font = mono(800, 15); g.textAlign = "right"; g.fillText("WEEKLY CARD", W - P, y); g.textAlign = "left";
@@ -315,7 +315,7 @@ function renderGet(ctx) {
       h("h1", { class: "tc-h1 tc-h1--got" }, head),
       quiet
         ? h("p", { class: "tc-got__line" }, "A quiet week is not proof that someone is well. ", h("b", {}, "It is a reason to call, not a reason not to."))
-        : h("p", { class: "tc-got__line" }, `${listAnd(sum.offNights.map(w => DAYS_LONG[w.dow]))}: at least two of ${from}'s own night measures moved away from ${from}'s usual together. `, h("b", {}, "Worth a call."), " It describes the nights. It never says why, and it is not a medical finding."),
+        : h("p", { class: "tc-got__line" }, `${listAnd(sum.offNights.map(w => DAYS_LONG[w.dow]))}: two or more of ${from}'s night measures moved away from ${from}'s own usual at the same time. `, h("b", {}, "Worth a call."), " It describes the nights. It never says why, and it is not a medical finding."),
       prototypeBadge()),
     h("div", { class: "tc-got__paper" }, cardEl(card, { received: true }),
       h("div", { class: "tc-got__read" },

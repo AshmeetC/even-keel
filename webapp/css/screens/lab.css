@@ -345,3 +345,88 @@ html[data-motion="reduce"] .lab-sig__disc { clip-path: none; transition: none; }
 
 /* extension chapters (js/screens/lab/ext.js) arrive hidden; when one is filled in it follows the same head pattern */
 .lab-ext[hidden] { display: none; }
+
+/* =====================================================================================
+   WAVE 3: the wall shows only what the app shows (five receipts, one row on a laptop); the failed chapter leads with
+   the one we wanted most; the newest stopped idea; what building it taught us about the band.
+   ===================================================================================== */
+.lab-wall__rail[data-cols="5"] { --cols: 5; gap: var(--s5); }
+.lab-wall__rail[data-cols="5"] .lab-rcpt__paper { padding: 22px 14px 26px; font-size: 0.8125rem; }
+.lab-wall__rail[data-cols="5"] .lab-rcpt__head h3 { font-size: 1.0625rem; }
+.lab-rcpt__more { margin-top: 8px; font-size: 0.75rem; font-weight: 700; color: var(--ink-2); }
+.lab-rcpt__sig { margin-top: 12px; }
+.lab-rcpt__sig:empty { display: none; }
+.lab-rcpt__head .stamp-pending { grid-column: 1 / -1; }
+
+.lab-path .lab-node__fig .num, .lab-node__counts dd { margin-bottom: 0.08em; }     /* the comma in 2,680 must not touch the label */
+@media (min-width: 1024px) {
+  .lab-method__lead { align-content: space-between; }
+}
+@media (max-width: 719px) { .lab-sig__disc { padding-inline: 14px; } }
+
+/* ---------- the lead STOPPED receipt ---------- */
+.lab-fail__asked { font-size: 1.0625rem; font-weight: 700; color: var(--on-ink); max-width: 34ch; }
+.lab-fail__fine { font: 600 0.8125rem/1.45 var(--font-mono); color: var(--on-ink-2); max-width: 46ch; }
+.lab-lead { position: relative; display: grid; gap: var(--s5); margin-top: var(--s7); }
+.lab-lead__poster { max-width: none; font: 900 clamp(3rem, 0.8rem + 7.4vw, 8.75rem)/0.84 var(--font-display); font-stretch: 62%; letter-spacing: -0.03em; word-spacing: var(--ws-display); text-transform: uppercase; color: var(--heat-yellow); text-wrap: balance; }
+.lab-lead__paper {
+  --zz: 7px; position: relative; display: grid; gap: var(--s5); padding: 30px 22px 36px; margin-right: 8px;
+  color: var(--ink); font: 500 1rem/1.45 var(--font-mono); font-variant-numeric: tabular-nums;
+  background: var(--receipt) linear-gradient(90deg, rgba(120, 90, 30, 0.07), transparent 12% 88%, rgba(120, 90, 30, 0.07));
+  -webkit-mask: conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / calc(2 * var(--zz)) 51% repeat-x, conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / calc(2 * var(--zz)) 51% repeat-x;
+          mask: conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / calc(2 * var(--zz)) 51% repeat-x, conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / calc(2 * var(--zz)) 51% repeat-x;
+  transform: rotate(-0.6deg);
+}
+.lab-lead p { max-width: none; }
+.lab-lead__head { display: grid; gap: 8px; padding-bottom: 14px; border-bottom: 2px dashed var(--ink); }
+.lab-lead__brand { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; font: 800 0.8125rem/1 var(--font-mono); letter-spacing: 0.12em; text-transform: uppercase; }
+.lab-lead__brand b { font: 900 1.375rem/1 var(--font-display); font-stretch: 66%; letter-spacing: 0.02em; }
+.lab-lead__head h3 { font: 800 clamp(1.375rem, 1.1rem + 1vw, 2rem)/1.1 var(--font-mono); font-stretch: 100%; letter-spacing: 0.02em; text-transform: uppercase; max-width: 22ch; }
+.lab-lead__idea { font-size: 1rem; color: var(--ink-2); max-width: 56ch; }
+.lab-lead__body { display: grid; gap: var(--s5); }
+.lab-lead__fig { display: grid; gap: 10px; align-content: start; }
+.lab-lead__fig .num { font-size: clamp(7rem, 3rem + 10vw, 13rem); line-height: 0.78; margin-left: -0.03em; color: var(--stamp-stopped); }
+.lab-lead__fig > p { font-size: 1.0625rem; font-weight: 700; max-width: 40ch; }
+.lab-lead .lab-fail__plot { width: min(100%, 520px); }
+.lab-lead .iv { --iv-ink: var(--ink); --iv-dot: var(--stamp-stopped); }
+.lab-lead .iv__axis { color: var(--ink-3); }
+.lab-lead__coin { display: inline-block; justify-self: start; padding: 6px 10px 5px; font: 800 0.9375rem/1.2 var(--font-mono); letter-spacing: 0.04em; text-transform: uppercase; background: var(--heat-yellow); box-shadow: inset 0 0 0 2px var(--ink); }
+.lab-lead__words { display: grid; gap: var(--s4); align-content: start; }
+.lab-lead__who { font-size: 0.9375rem; color: var(--ink-2); }
+.lab-lead__cost { padding: 14px 16px; font: 900 clamp(1.375rem, 1rem + 1.1vw, 2rem)/1.08 var(--font-display); font-stretch: 70%; word-spacing: var(--ws-display); text-transform: uppercase; background: var(--ink); color: var(--on-ink); }
+.lab-lead__rule { font-size: 0.9375rem; }
+.lab-lead__foot { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+.lab-lead__foot .micro { color: var(--ink-3); }
+.lab-lead .receipt-tab { filter: drop-shadow(0 1px 0 rgba(12, 10, 8, 0.5)) drop-shadow(3px 4px 0 rgba(12, 10, 8, 0.9)); }
+.lab-lead__stamp.stamp { --stamp-bg: var(--receipt); position: absolute; right: 18px; top: 18px; font-size: clamp(2.25rem, 1rem + 4vw, 5rem); opacity: 0; transform: rotate(-9deg) scale(2); transition: transform 320ms var(--ease-overshoot) 380ms, opacity 110ms ease 380ms; }
+.lab-lead.is-in .lab-lead__stamp { opacity: 1; transform: rotate(-9deg); }
+html[data-motion="reduce"] .lab-lead__stamp.stamp { opacity: 1; transform: rotate(-9deg); transition: none; }
+@media (max-width: 719px) { .lab-lead__stamp.stamp { position: static; justify-self: start; order: -1; } }
+@media (min-width: 1024px) {
+  .lab-lead__paper { padding: 40px 40px 44px; }
+  .lab-lead__head { padding-right: 34%; }
+  .lab-lead__body { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); column-gap: var(--s7); }
+}
+
+/* ---------- what we learned about the band: a small poster of its own ---------- */
+.lab-learned__slot:empty { display: none; }
+.lab-learned { display: grid; gap: var(--s5); margin-top: var(--s7); margin-right: 8px; padding: var(--s5); background: var(--heat-yellow); color: var(--ink); box-shadow: inset 0 0 0 3px var(--ink), 8px 8px 0 var(--heat-red); }
+.lab-learned.reveal { opacity: 1; transform: none; }
+.lab-learned__head { display: grid; gap: var(--s3); }
+.lab-learned__head h3 { font-size: clamp(2.25rem, 1rem + 4.4vw, 5rem); font-stretch: 62%; line-height: 0.86; letter-spacing: -0.02em; }
+.lab-learned__head p { font-size: 1.0625rem; font-weight: 700; max-width: 54ch; }
+.lab-learned__list { display: grid; gap: var(--s5); border-top: 3px solid var(--ink); }
+.lab-learned__list li { display: grid; gap: 8px; align-content: start; padding-top: var(--s4); }
+.lab-learned__n { display: flex; align-items: baseline; gap: 0.3em; max-width: none; }
+.lab-learned__n .num { font-size: clamp(3.5rem, 2rem + 4vw, 6rem); }
+.lab-learned__to { font: 800 0.9375rem/1 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; }
+.lab-learned__say { font-size: 0.9375rem; line-height: 1.45; }
+.lab-learned__basis { font: 600 var(--fs-5)/1.35 var(--font-mono); color: var(--ink-2); }
+@media (min-width: 1024px) {
+  .lab-learned { padding: var(--s6); }
+  .lab-learned__head { grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr); column-gap: var(--s7); align-items: end; }
+  .lab-learned__list { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--s6); }
+  .lab-learned__list li + li { padding-left: var(--s5); border-left: 3px solid var(--ink); }
+}
+.lab-rcpt .receipt-tab { height: auto; min-height: 44px; padding-top: 6px; padding-bottom: 10px; }
+.lab-rcpt .receipt-tab__grade { white-space: normal; line-height: 1.15; }

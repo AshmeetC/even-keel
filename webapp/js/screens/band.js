@@ -64,7 +64,7 @@ export default {
     const head = screenHead({
       title: "Your band",
       kicker: "Read and scored in this browser; not uploaded",
-      lede: "Drop your band's raw export here and the app runs on your own data. Nothing is sent anywhere: the count below shows every request this page made since the file was chosen.",
+      lede: "Drop your band's raw export here and the app runs on your own data. Nothing is sent anywhere, and once a file is chosen this page counts every request it makes, so you can check.",
     });
     const side = head.querySelector(".screen__side");
     const proof = h("div", { class: "screen__stat bd-proof", dataset: { tone: "ink" }, hidden: true },
@@ -104,7 +104,7 @@ export default {
       if (phase === "empty") {
         zone.replaceChildren(
           h("div", { class: "bd-zone__cut" },
-            h("h2", { id: "bd-zone-title", class: "bd-zone__title" }, drag > 0 ? "Let go." : "Drop your band's export"),
+            h("h2", { id: "bd-zone-title", class: "bd-zone__title" }, drag > 0 ? "Let go." : [h("span", { class: "bd-when-drag" }, "Drop your band's export"), h("span", { class: "bd-when-touch" }, "Open your band's export")]),
             h("div", { class: "bd-zone__foot" },
               h("p", { class: "bd-zone__what" }, "The file is ", h("b", {}, "raw_bbi_temperature\\<user id>.csv"), " from the Sensor Bio dashboard export: beat-to-beat intervals and skin temperature. Several files from one band can go in together."),
               h("div", { class: "bd-zone__acts" }, btnPick(), btnSample()))));
@@ -154,7 +154,7 @@ export default {
     async function run(files, { label, sample = false, demo = false, started = false } = {}) {
       const list = Array.from(files || []);
       if (!list.length) return;
-      if (!started) net.start();
+      if (!started) { await ready; net.start(); }   // the count runs from the choice, or from when the worker finished loading its own code
       const total = list.reduce((s, f) => s + (f.size || 0), 0);
       mem.file = { label: label || (list.length > 1 ? `${list.length} files` : "One file"), bytes: total, sample, demo, files: list.length };
       mem.result = null; mem.summary = null; mem.error = null;

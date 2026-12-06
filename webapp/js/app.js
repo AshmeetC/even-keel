@@ -4,13 +4,18 @@ import { fmt } from "./ui/format.js";
 import { motion } from "./ui/motion.js";
 import { initReceipts, openReceipt, findReceipt } from "./ui/receipt.js";
 
-// A destination is one entry here plus one <a class="nav__item" data-route="..."> in index.html. The navigation takes six.
+// A destination is one entry here (the module path, imported when the route is first opened) plus one <a class="nav__item" data-route="..."> in index.html. The navigation takes seven,
+// in two groups: the wearer's screens (Now, Breathe, Rhythm, Nights), then the proof (Your band, Lab, Bench). See DESIGN.md.
 const ROUTES = {
-  "/": () => import("./screens/now.js"),
-  "/breathe": () => import("./screens/breathe.js"),
-  "/rhythm": () => import("./screens/rhythm.js"),
-  "/lab": () => import("./screens/lab.js"),
-  "/kit": () => import("./ui/kit.js"),          // not in the navigation: the shared patterns on one page, for review pictures
+  "/": "./screens/now.js",
+  "/breathe": "./screens/breathe.js",
+  "/rhythm": "./screens/rhythm.js",
+  "/nights": "./screens/nights.js",
+  "/band": "./screens/band.js",
+  "/lab": "./screens/lab.js",
+  "/bench": "./screens/bench.js",
+  "/kit": "./ui/kit.js",          // not in the navigation: the shared patterns on one page, for review pictures
+  "/cardcheck": "./ui/cardcheck.js",   // not in the navigation: every receipt beside its signed card, for review
 };
 const main = document.getElementById("main");
 const syncbox = document.getElementById("syncbox");
@@ -51,11 +56,31 @@ async function loadData() {
   Object.assign(data, { state, evidence, program });
   initReceipts({ evidence, state });
 }
+/** The newest hour with any heart rate on the map (state.hr_grid, local day and hour): {ms, label} or null.
+ *  Heart-rate-only readings can run later than the newest scored reading, so the bar says the hour, not a minute. */
+function newestHour() {
+  const g = data.state?.hr_grid;
+  if (!g || !Array.isArray(g.days)) return null;
+  for (let d = g.days.length - 1; d >= 0; d--) {
+    const row = (g.bpm || [])[d] || [];
+    for (let i = row.length - 1; i >= 0; i--) if (row[i] !== null && row[i] !== undefined) {
+      const [y, mo, da] = g.days[d].split("-").map(Number), hr = (g.hours || [])[i] ?? i;
+      const ms = new Date(y, mo - 1, da, hr).getTime();
+      const day = new Date(ms).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
+      return { ms, label: `${day}, ${hr % 12 || 12} ${hr < 12 ? "AM" : "PM"} hour` };
+    }
+  }
+  return null;
+}
 function freshness() {
   const m = data.state?.meta || {}, nights = data.state?.nights || [];
   const lastMs = Math.max(m.last_rest_reading_ms || 0, m.last_reading_ms || 0, data.state?.latest?.t_ms || 0);
-  const age = Date.now() - lastMs;
-  return { lastMs, ageMs: age, stale: !lastMs || age > 6 * 3600000, ago: lastMs ? fmt.ago(lastMs) : "never", built: m.generated_local || null,
+  const hour = newestHour(), heardMs = Math.max(lastMs, hour ? hour.ms : 0);
+  const age = Date.now() - heardMs;
+  // lastMs: the newest scored reading (exact minute). heard: the newest hour with any reading at all (what the bar prints).
+  return { lastMs, ageMs: age, stale: !heardMs || age > 6 * 3600000, ago: heardMs ? fmt.ago(heardMs) : "never",
+    heardMs, heardLabel: hour && hour.ms > lastMs ? hour.label : lastMs ? fmt.stamp(lastMs) : null,
+    built: m.generated_ms ? fmt.stamp(m.generated_ms) : m.generated_local || null,
     lastNight: nights.length ? nights[nights.length - 1].date : null };
 }
 
@@ -90,11 +115,13 @@ function renderSync() {
   if (!data.state) return;
   const f = freshness(), canSync = api.available || api.simulated;
   let head, detail, more;
-  if (api.busy) { head = "Syncing"; detail = h("span", { "data-sync-elapsed": "" }, `${elapsedS()} s`); more = "Asking the Sensor Bio API for new data."; }
-  else if (api.last && !api.last.ok) { head = "Sync failed"; detail = "last snapshot shown"; more = api.last.error; }
-  else if (api.last) { head = "Synced"; detail = api.last.new_nights ? fmt.plural(api.last.new_nights, "new night") : api.last.new_readings ? fmt.plural(api.last.new_readings, "new reading") : "nothing new"; more = syncSentence(); }
-  else { head = f.lastMs ? "Last reading" : "No readings yet"; detail = f.lastMs ? f.ago : ""; more = `${f.lastMs ? fmt.stamp(f.lastMs) + ". " : ""}${f.built ? `Snapshot built ${f.built}.` : ""}`; }
+  const sim = api.busy ? api.simulated : !!(api.last && api.last.simulated);       // a preview sync is labelled wherever it shows
+  if (api.busy) { head = sim ? "Simulated sync" : "Syncing"; detail = h("span", { "data-sync-elapsed": "" }, `${elapsedS()} s`); more = sim ? "A stand-in answer. No request is made." : "Asking the Sensor Bio API for new data."; }
+  else if (api.last && !api.last.ok) { head = sim ? "Simulated sync" : "Sync failed"; detail = sim ? "failed" : "last snapshot shown"; more = "The last snapshot is still shown."; }
+  else if (api.last) { head = sim ? "Simulated sync" : "Synced"; detail = api.last.new_nights ? fmt.plural(api.last.new_nights, "new night") : api.last.new_readings ? fmt.plural(api.last.new_readings, "new reading") : "nothing new"; more = sim ? "A stand-in answer, not the band." : syncSentence(); }
+  else { head = f.heardMs ? "Last reading" : "No readings yet"; detail = f.heardMs ? f.ago : ""; more = [f.heardLabel ? f.heardLabel + ". " : "", f.built ? h("span", { class: "syncbox__built" }, `Snapshot built ${f.built}.`) : ""]; }
   const kids = [h("div", { class: "syncbox__when" }, h("b", {}, h("span", {}, head, " "), h("span", {}, detail)), h("span", { class: "syncbox__more" }, more))];
+  if (sim) kids.unshift(h("span", { class: "chip chip--sim syncbox__sim" }, "Simulated"));
   if (canSync) kids.push(h("button", { class: "btn btn--quiet syncbox__btn" + (api.busy ? " is-busy" : ""), type: "button", disabled: api.busy, onclick: () => runSync(),
     "aria-label": api.busy ? "Syncing the band" : "Sync band: pull the newest nights and readings from Sensor Bio" },
     ICON_SYNC(), h("span", { class: "syncbox__label" }, api.busy ? "Syncing" : api.last && !api.last.ok ? "Try again" : "Sync band")));
@@ -164,8 +191,15 @@ async function render({ keepScroll = false } = {}) {
   }
   markNav(path);
   let mod;
-  try { mod = (await ROUTES[path]()).default; await ensureCSS(mod.css); }
-  catch (err) { console.error(err); return showError("This screen did not load", String(err.message || err)); }
+  // a busy server can drop one module request; try again twice before showing the error page
+  for (let attempt = 0; ; attempt++) {
+    // a failed import can stay cached under its URL, so a retry asks for the same file under a fresh query
+    try { mod = (await import(new URL(ROUTES[path], import.meta.url).href + (attempt ? `?retry=${attempt}` : ""))).default; await ensureCSS(mod.css); break; }
+    catch (err) {
+      if (attempt < 2 && token === renderToken) { await wait(300 + attempt * 500); continue; }
+      console.error(err); return showError("This screen did not load", "The page could not fetch its code from the laptop's server. Reload the page to try again.");
+    }
+  }
   if (token !== renderToken) return;
   if (openSheetRef) { openSheetRef.close(); openSheetRef = null; }
   if (cleanup) { try { cleanup(); } catch (err) { console.error(err); } cleanup = null; }

@@ -138,11 +138,11 @@ function lastNight(ctx, rows, night, files, openProof, off) {
           fits ? h("b", { class: "num" }, fmt.num(m.matched_hr_bpm)) : h("small", {}, sel ? "Under 4 h: not scored" : "not scored"))));
   }));
   const ticks = [];
-  for (let t = 0; t <= maxH; t += maxH > 8 ? 2 : 1) ticks.push(h("span", { style: { left: pct(t) } }, t === 0 ? "asleep" : `${t} h`));
+  for (let t = 0; t <= maxH; t += maxH > 8 ? 2 : 1) ticks.push(h("span", { style: { left: pct(t) } }, `${t} h`));
   const win = h("figure", { class: "ni-win reveal" },
     h("figcaption", { class: "ni-win__cap" },
       h("b", {}, "The same stretch of every night"),
-      h("span", {}, has(W0) ? `Yellow: ${fmt.num(W0, 1)} to ${fmt.num(W1, 1)} hours after falling asleep, the fixed window, with its median heart rate. Paper: the whole sleep session.` : "")),
+      h("span", {}, has(W0) ? `Across: hours after falling asleep. Yellow: ${fmt.num(W0, 1)} to ${fmt.num(W1, 1)} hours after falling asleep, the fixed window, with its median heart rate. Paper: the whole sleep session.` : "")),
     field, h("div", { class: "ni-win__axis micro", "aria-hidden": "true" }, ticks));
   off.push(reveal(win, { threshold: 0.15 }));
 
@@ -239,10 +239,10 @@ function ledger(ctx, rows, off) {
     h("div", { class: "ni-tab__paper" },
       h("p", { class: "ni-tab__row ni-tab__row--head" }, h("b", {}, "Even Keel"), h("span", {}, "sleep tab")),
       target !== null && h("p", { class: "ni-tab__sub" }, `${fmt.int(debt.window_days || 7)} days to ${day(last.date)}. Reference line ${fmt.num(target, 0)} h a night.`),
-      items.map(({ r, d }) => line(`${fmt.day(r.date, { weekday: "short", day: "numeric", month: "short" })}  ${has(r.hours) ? fmt.num(r.hours, 1) + " h" : "n/a"}`, has(d) ? (d > 0 ? `short ${fmt.num(d, 1)}` : `over ${fmt.num(-d, 1)}`) : "n/a")),
+      items.map(({ r, d }) => line(`${fmt.day(r.date, { weekday: "short", day: "numeric", month: "short" })}  ${has(r.hours) ? fmt.num(r.hours, 1) + " h" : "n/a"}`, has(d) ? (Math.abs(d) < 0.05 ? "on the line" : d > 0 ? `short ${fmt.num(d, 1)}` : `over ${fmt.num(-d, 1)}`) : "n/a")),
       h("p", { class: "ni-tab__rule" }),
       items.length > 0 && line("main sleeps, net", mainShort >= 0 ? `short ${fmt.num(mainShort, 1)}` : `over ${fmt.num(-mainShort, 1)}`),
-      has(other) && Math.abs(other) >= 0.05 && line("other sleep in those days", `${other > 0 ? "less" : "plus"} ${fmt.num(Math.abs(other), 1)}`),
+      has(other) && Math.abs(other) >= 0.05 && line("other sleep in those days", `${other > 0 ? "covers" : "adds"} ${fmt.num(Math.abs(other), 1)}`),
       has(debt.value_h) && debt.value_h === 0 && mainShort > 0 && line("other sleep in those days", `covers ${fmt.num(mainShort, 1)} or more`),
       h("p", { class: "ni-tab__total" }, h("span", {}, "Short of the line"), h("b", {}, has(debt.value_h) ? `${fmt.num(debt.value_h, 1)} h` : "n/a")),
       h("p", { class: "ni-tab__foot" }, has(debt.value_h) ? `From ${fmt.plural(debt.nights, "recorded night")}, averaging ${fmt.num(debt.mean_asleep_h, 1)} h. Missing nights are not filled in.` : (debt.reason || last.n.nightly?.debt_reason || "Not enough nights yet."))));
@@ -339,7 +339,7 @@ function longView(ctx, files, openProof, off) {
     const nTxt = typeof st.n === "number" ? `${fmt.int(st.n)} people` : String(st.n || "");
     const chart = h("figure", { class: "lv-chart" },
       h("div", { class: "lv-chart__top" },
-        h("div", {}, h("p", { class: "ni-k" }, `${HABIT_WORD[st.wearer_metric]} and`), h("h3", { class: "lv-chart__title" }, st.outcome)),
+        h("div", {}, h("p", { class: "ni-k" }, `${HABIT_WORD[st.wearer_metric]} and`), h("h3", { class: "lv-chart__title", title: st.outcome }, String(st.outcome).replace(/\s*\(.*\)\s*$/, ""))),
         wordStamp("Provisional", { cls: "lv-prov" })),
       holder,
       h("figcaption", { class: "lv-chart__cap" },
@@ -369,7 +369,7 @@ function longView(ctx, files, openProof, off) {
           h("p", { class: "lv-group__head" }, h("b", {}, HABIT_WORD[g.m]), h("span", { class: "num" }, youLabel(g.m, hab.value, hab.clock)),
             h("span", { class: "micro" }, `${days} ${hab.n_day_pairs !== undefined ? "day pairs" : "nights"}, provisional`)),
           g.list.map(c => h("button", { class: "lv-pick", type: "button", dataset: { id: c.st.id }, "aria-pressed": "false", onclick: () => pick(c.st.id, true) },
-            h("span", {}, c.st.outcome), h("small", {}, `${c.st.citation.split(" ")[0]} ${(c.st.citation.match(/(19|20)\d\d/) || [""])[0]}`))));
+            h("span", {}, String(c.st.outcome).replace(/\s*\(.*\)\s*$/, "")), h("small", {}, `${c.st.citation.split(" ")[0]} ${(c.st.citation.match(/(19|20)\d\d/) || [""])[0]}`))));
       }));
     body.replaceChildren(h("div", { class: "lv-grid" }, picker, chartBox),
       h("div", { class: "lv-not" },
@@ -470,7 +470,7 @@ function yourTest(ctx, rows, off) {
   function board({ exp, rows: rr }, example) {
     const sc = X.score(exp, rr), O = X.OUTCOMES[exp.outcome];
     const slots = (list, needLeft, label, kept) => h("div", { class: "xt-side-row" + (kept ? " is-kept" : "") },
-      h("p", { class: "xt-side-row__k" }, h("b", {}, label), h("span", {}, `${fmt.int(list.length)} of ${fmt.int(exp.min_each)} needed${list.length >= exp.min_each && sc.verdict !== "wait" ? `, median ${fmt.num(kept ? sc.medYes : sc.medNo, O.d)} ${O.unit}` : ""}`)),
+      h("p", { class: "xt-side-row__k" }, h("b", {}, label), h("span", {}, `${fmt.plural(list.length, "night")}, ${fmt.int(exp.min_each)} needed${list.length >= exp.min_each && sc.verdict !== "wait" ? `, median ${fmt.num(kept ? sc.medYes : sc.medNo, O.d)} ${O.unit}` : ""}`)),
       h("ol", { class: "xt-slots" },
         list.map((c, i) => h("li", { class: "xt-slot is-full", style: { "--i": i }, title: `${day(c.row.date)}: ${fmt.num(c.v, O.d)} ${O.unit}` },
           h("b", {}, fmt.num(c.v, O.d)), h("small", {}, fmt.dayShort(c.row.date)))),

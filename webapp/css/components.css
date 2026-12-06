@@ -19,7 +19,7 @@
 }
 
 /* Simulated or replayed data must wear this */
-.chip { display: inline-flex; align-items: center; min-height: 26px; padding: 0 9px; font: 700 var(--fs-5)/1 var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; background: var(--paper-hi); box-shadow: inset 0 0 0 1.5px var(--ink); }
+.chip { display: inline-flex; align-items: center; min-height: 26px; padding: 0 9px; font: 700 var(--fs-5)/1 var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; background: var(--paper-hi); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); }   /* color set: a chip inside a black band must not inherit cream text */
 .chip--sim { background: repeating-linear-gradient(135deg, transparent 0 5px, rgba(12, 10, 8, 0.16) 5px 6.5px), var(--heat-yellow); }
 
 /* ---------- CLAIM + RECEIPT TAB: any statement that can be opened ---------- */
@@ -27,7 +27,7 @@
 .claim > p, .claim > span { flex: 1 1 16rem; }
 .receipt-tab {
   --zz: 4px;
-  position: relative; display: inline-flex; align-items: center; gap: 9px; flex: none; height: 38px; padding: 0 13px 5px; margin-bottom: 2px;
+  position: relative; display: inline-flex; align-items: center; gap: 9px; flex: none; height: 44px; padding: 0 13px 5px; margin-bottom: 2px;
   font: 800 0.875rem/1 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink);
   filter: drop-shadow(0 1px 0 rgba(12, 10, 8, 0.5)) drop-shadow(3px 4px 0 rgba(12, 10, 8, 0.9));
   transform: rotate(-1.5deg);
@@ -68,7 +68,7 @@
 /* ---------- SHEET: rises from the bottom edge like paper from a printer ---------- */
 .sheet { position: fixed; inset: 0; z-index: 120; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: transparent; color: inherit; overflow: hidden; }
 .sheet::backdrop { background: transparent; }
-.sheet__scrim { position: absolute; inset: 0; background: rgba(12, 10, 8, 0.72); opacity: 0; transition: opacity var(--t-sheet) var(--ease-drawer); }
+.sheet__scrim { position: absolute; inset: 0; background: rgba(12, 10, 8, 0.8); opacity: 0; transition: opacity var(--t-sheet) var(--ease-drawer); }
 .sheet__feed {
   position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; pointer-events: none;
   padding: 0 10px; transform: translateY(104%); transition: transform var(--t-sheet) var(--ease-drawer);
@@ -104,7 +104,7 @@
 .receipt__close::after { content: ""; position: absolute; inset: -6px; }
 .receipt__close:active { transform: scale(0.95); }
 @media (hover: hover) and (pointer: fine) { .receipt__close:hover { background: var(--stamp-stopped); } }
-.receipt__roll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 4px 20px calc(28px + env(safe-area-inset-bottom, 0px)); scrollbar-width: thin; scrollbar-color: var(--ink-3) transparent; }
+.receipt__roll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 4px 20px calc(28px + env(safe-area-inset-bottom, 0px)); scrollbar-width: thin; scrollbar-color: var(--ink) transparent; }
 .receipt__print { animation: print-lines 820ms steps(28, end) 140ms both; }
 @keyframes print-lines { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
 .receipt h2 { font: 800 1.3125rem/1.12 var(--font-mono); letter-spacing: 0.02em; text-transform: uppercase; text-wrap: balance; padding-right: 8px; }
@@ -317,3 +317,14 @@ html[data-motion="reduce"] .syncpanel__run i { animation: none; }
   .syncpanel { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) auto; column-gap: var(--s7); padding: var(--s6) var(--gutter); align-items: center; }
   .syncpanel__act { grid-column: auto; justify-items: end; min-width: 240px; }
 }
+
+/* =====================================================================================
+   WAVE 3 (additive)
+   ===================================================================================== */
+/* a grade that rests on validation alone wears this beside its stamp (grades.js pendingTag) */
+.stamp-pending { display: inline-flex; align-items: center; align-self: start; justify-self: start; min-height: 22px; padding: 3px 7px 2px; font: 800 0.75rem/1 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--stamp-weak); box-shadow: inset 0 0 0 2px currentColor; background: var(--receipt); white-space: nowrap; }
+.stamp-pending--ink { background: transparent; color: var(--heat-yellow); }
+.receipt__head .stamp-pending { grid-column: 1 / -1; }
+.receipt__heads { font-weight: 700; }
+.syncbox__sim { flex: none; }
+@media (max-width: 719px) { .syncbox__sim { display: none; } }

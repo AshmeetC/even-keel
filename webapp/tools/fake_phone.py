@@ -8,7 +8,11 @@
 Options: --url (default http://127.0.0.1:8770), --token (or $EK_LIVE_TOKEN), --speed (2 = twice real time),
 --duration (seconds of band time; synthetic modes only), --flaky (drop, repeat, delay and re-send some pushes),
 --ppg (add a synthetic 50 Hz green PPG block to each push), --no-stop (vanish without the "stop" push, as a phone
-that walks out of wifi range would), --truth FILE (write every beat generated, for tests), --seed.
+that walks out of wifi range would), --truth FILE (write every beat generated, for tests), --seed,
+--kind breathe|rhythm|link (session id ek-<kind>-sim-<n>, so a screen that lists sessions by kind sees one).
+
+Every push carries "simulated": true, and the server marks the session SIMULATED in every status, beats event,
+listing and saved file: these beats are made up and must never be shown as the band.
 
 What it does, so the Swift app can do the same:
 - one push per second of band time; the first carries "event":"start" and may have no beats, the last "stop";
@@ -113,6 +117,8 @@ def main(argv=None):
     ap.add_argument("--ppg", action="store_true")
     ap.add_argument("--no-stop", action="store_true")
     ap.add_argument("--session", default=None)
+    ap.add_argument("--kind", choices=("breathe", "rhythm", "link"), default=None,
+                    help="name the session the way the phone does (ek-<kind>-sim-...), still marked simulated")
     ap.add_argument("--truth", default=None)
     ap.add_argument("--seed", type=int, default=None)
     a = ap.parse_args(argv)
@@ -126,7 +132,7 @@ def main(argv=None):
         other = a.other_rate or (14.0 if abs(14.0 - pacer) >= 4 else pacer + 6)
         beats = synthetic_beats(a.mode, pacer, other, a.after, a.duration, rng)
     end_s = math.ceil(beats[-1][0]) if beats else 0
-    session = a.session or f"fake-{a.mode}-{int(time.time())}"
+    session = a.session or (f"ek-{a.kind}-sim-{int(time.time())}" if a.kind else f"fake-{a.mode}-{int(time.time())}")
     phone = Phone(a.url, a.token)
     start_ms = int(time.time() * 1000)           # the phone clock at the start of the recording
     t_ms = lambda s: int(round(start_ms + s * 1000))
@@ -149,7 +155,7 @@ def main(argv=None):
         recent = [b["rr_ms"] for b in (pending + due)[-5:]]
         body = {"session": session, "seq": seq, "t_ms": t_ms(k), "beats": pending + due,
                 "hr": round(60000 / (sum(recent) / len(recent)), 1) if recent else None,
-                "snr": round(rng.uniform(8, 18), 1), "worn": True, "pacer_bpm": pacer,
+                "snr": round(rng.uniform(8, 18), 1), "worn": True, "pacer_bpm": pacer, "simulated": True,
                 "event": "start" if k == 0 else ("stop" if last and not a.no_stop else None)}
         if a.ppg:
             body["ppg"] = {"t0_ms": t_ms(k - 1), "hz": 50, "green": fake_ppg(k - 1, body["hr"] or 60, rng)}

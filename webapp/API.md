@@ -1,6 +1,6 @@
 # Even Keel local server
 
-`server.py` serves this folder and adds two API calls. The app works without it (any static host will do);
+`server.py` serves this folder and adds two API calls and a live relay. The app works without it (any static host will do);
 with it, the app can pull the wearer's newest band data.
 
 ## Run
@@ -9,26 +9,45 @@ with it, the app can pull the wearer's newest band data.
 E:\sensorbio\research\venv\Scripts\python.exe webapp\server.py
 ```
 
+For the pitch, use `webapp\run_demo.ps1` instead (see `REHEARSAL.md`): it starts the server for the phone on
+`0.0.0.0:8770` with a fresh token and prints the laptop's address, the token and the URLs to open.
+
 Use that interpreter: it has what the Sensor Bio client needs (`httpx` with HTTP/2) and what the state builder
 needs (numpy, pandas, lightgbm). The server itself uses the standard library plus this project's own modules.
 
 | Option | Default | Meaning |
 |---|---|---|
 | `--port` | `8770` | Port to listen on. If the port is taken the server says so and exits; stop the other server first. |
-| `--host` | `127.0.0.1` | Address to listen on. The default is this laptop only. |
-| `--live-token` | `$EK_LIVE_TOKEN`, else none | Live pushes must carry this in the `X-EK-Token` header. Set it whenever `--host` is not `127.0.0.1`. |
-| `--live-dir` | `E:\sensorbio\out\live` | Where `POST /api/live/save` writes sessions. |
+| `--host` | `127.0.0.1` | Address to listen on. The default is this laptop only. Anything else turns on the shared-network rules below. |
+| `--live-token` | `$EK_LIVE_TOKEN`, else none | Live pushes must carry this in the `X-EK-Token` header. On a shared network one is made up and printed if none is given. |
+| `--live-dir` | `E:\sensorbio\out\live` | Where finished live sessions are kept (automatically, and by `POST /api/live/save`). |
 | `--no-sync` | off | Skip loading the sync tools and the key (`/api/health` then says `"sync":false`). For tests and live-only use. |
 
-`--host 0.0.0.0` lets a phone on the same wifi open the app at the address the server prints, and is what the
-live relay needs (the phone has to reach the laptop). **It also shows the wearer's health data to everyone else
-on that network**: the app and `data\state.json`, the live heartbeats (`/api/live/stream`, `/status`, `/beats`
-need no token, because a browser's EventSource cannot send one), and it lets them start a sync and save the live
-session to disk. Without `--live-token` anyone on the network can also push made-up beats into the live view; with
-it, only a sender that knows the token can. So with `0.0.0.0` always pass `--live-token <something long and
-random>` and type the same value into the phone. Use it only on a network you trust, and stop the server afterwards. The first time, Windows may ask whether
-Python may accept connections: choose Allow, or the phone will not connect. (Not tried during the build, so
-try it once before relying on it.)
+### On a shared network (`--host` other than loopback)
+
+`--host 0.0.0.0` lets a phone on the same wifi reach the laptop, which the live relay needs. Whenever `--host` is not
+a loopback address (`127.0.0.1`, `localhost`, `::1`), the server is **read-only for everyone but this laptop and
+the phone that knows the token**:
+
+| Call | From this laptop | From another device on the wifi |
+|---|---|---|
+| `POST /api/sync` | accepted (still refused from another website, 403) | refused, 403 `"A sync can only be started on the laptop itself."` |
+| `POST /api/live/push` | token required (401 without it) | token required (401 without it) |
+| `POST /api/live/save` | token required (401 without it) | token required (401 without it) |
+| every `GET` / `HEAD` (the app, `data\*.json`, `/api/live/stream`, `/status`, `/beats`, `/sessions`) | open | open, read only |
+
+"This laptop" means a request from a loopback address or from one of the laptop's own addresses (found at start-up).
+If no `--live-token` is given, the server makes up an 8-character one for that run and prints it, so the relay is
+never open to anyone on the wifi. The token is compared in constant time and is scrubbed from log lines when it
+was given on the command line or in `$EK_LIVE_TOKEN`.
+
+**Reading is still open to everyone on that network**: the app shows the wearer's health data (the app,
+`data\state.json`, the live heartbeats; a browser's EventSource cannot send a token). Use it only on a network
+you trust, and stop the server afterwards.
+
+Windows Firewall on the pitch laptop allows Python on **Private** networks and **blocks it on Public** ones.
+`run_demo.ps1` warns when the wifi is marked Public; mark it Private (Settings, Network and Internet, the wifi's
+properties) or put laptop and phone on the phone's hotspot and mark that Private.
 
 Start the server about half a minute before it is needed. It warms up in the background (about 18 s, logged as
 `warm-up done`); a sync asked for before that still works and simply waits for it.
@@ -60,7 +79,7 @@ A sync with nothing new is still `ok:true`, with zeros. A request sent from anot
 
 The band streams beats only through the phone SDK, and only during a recording the app starts. The phone pushes
 them here once a second; browsers read them as Server-Sent Events. Everything is held in memory (the last
-15 minutes, counted by arrival) and is gone when the server stops, unless a session is saved.
+15 minutes, counted by arrival); each finished session is also written to the live folder by itself (below).
 
 **`POST /api/live/push`** (the phone). Header `Content-Type: application/json`, a `Content-Length` (chunked bodies
 are refused with 411), and `X-EK-Token: <token>` when the server has one. Body:
@@ -84,6 +103,13 @@ are refused with 411), and `X-EK-Token: <token>` when the server has one. Body:
   already held is the same beat and is dropped, so **a push that failed can simply be folded into the next one**.
 - A `session` id the server has not seen becomes the current session at once. Pushes for an older session are
   stored but not streamed.
+- `"simulated": true` (optional) marks a session of made-up beats. The stand-in phone (`tools\fake_phone.py`)
+  always sends it. Ids starting `fake-` or `ek-sim-`, or containing `-sim-`, count as simulated too. Once a
+  session is simulated it stays so; `status`, `beats` events, `/api/live/beats`, `/api/live/sessions` and the saved
+  file all carry `"simulated":true`. **A page must show such a session as SIMULATED, never as the band.**
+- Kind, from the id the phone makes (`ek-<kind>-<8 base36>`): `ek-breathe-` breathe, `ek-rhythm-` rhythm (the
+  phone's rhythm checks), `ek-link-` link, `ek-replay-` replay of a saved recording (not live), `ek-sim-` sim;
+  anything else `other`.
 
 **`GET /api/live/stream`** (browsers; `?ppg=1` to include the PPG block). `text/event-stream`, starting with
 `retry: 2000`. Events:
@@ -91,11 +117,11 @@ are refused with 411), and `X-EK-Token: <token>` when the server has one. Body:
 | event | data | when |
 |---|---|---|
 | `hello` | `{"server_ms":n}` | first, on every (re)connection |
-| `status` | `{"connected":bool,"session":id\|null,"last_push_ms":n\|null,"stopped":bool}` | right after hello, on every change of connected/session/stopped, and every 5 s |
-| `beats` | `{"session","seq","beats":[{"t_ms","rr_ms"}],"hr","snr","worn","pacer_bpm","event","server_ms"}` (+`"ppg"` with `?ppg=1`) | each accepted push of the current session |
+| `status` | `{"connected":bool,"session":id\|null,"last_push_ms":n\|null,"stopped":bool,"simulated":bool,"kind":k\|null}` | right after hello, on every change of connected/session/stopped, and every 5 s |
+| `beats` | `{"session","seq","beats":[{"t_ms","rr_ms"}],"hr","snr","worn","pacer_bpm","event","server_ms","simulated"}` (+`"ppg"` with `?ppg=1`) | each accepted push of the current session |
 
-A `: keep-alive` comment comes every 5 s. Additions to the agreed contract, all safe to ignore: `stopped` in
-`status` (a `"stop"` push arrived), `event` and `server_ms` (arrival, server clock) in `beats`.
+A `: keep-alive` comment comes every 5 s. Additions to the agreed contract: `stopped` in `status` (a `"stop"` push
+arrived), `kind`, `event` and `server_ms` (arrival, server clock) are safe to ignore; `simulated` is not (see above).
 
 - `connected` is true while a push arrived within the last 5 s. The page's three states:
   **waiting** = `session` null; **live** = `connected`; **stalled** = not `connected`, `session` set and not
@@ -112,22 +138,43 @@ A `: keep-alive` comment comes every 5 s. Additions to the agreed contract, all 
 - Open one EventSource per page. A browser that stops reading is dropped within 5 s.
 
 **`GET /api/live/status`** returns `{"connected":bool,"last_push_ms":n|null,"session":id|null,"beats_buffered":n,
-"stopped":bool,"pacer_bpm":n|null,"browsers":n}` (`beats_buffered`: beats held for the current session).
+"stopped":bool,"simulated":bool,"kind":k|null,"pacer_bpm":n|null,"browsers":n}` (`beats_buffered`: beats held for
+the current session).
 
 **`GET /api/live/beats[?session=<id>][&since_ms=<n>]`** (an addition) returns the session's beats so far,
-in time order: `{"ok":true,"session","beats":[...],"pacer_bpm","stopped","first_push_ms","last_push_ms"}`, or
+in time order: `{"ok":true,"session","beats":[...],"pacer_bpm","stopped","first_push_ms","last_push_ms","simulated",
+"kind"}`, or
 `{"ok":false,...}` when there is no such session. Use it for a page opened mid-session and after a reconnect.
 
+**`GET /api/live/sessions`** returns the sessions held in memory and those kept in the live folder, newest first
+(by first beat), at most 20:
+
+```
+{"sessions":[{"session":"ek-rhythm-mxc5cg00","kind":"rhythm","t_ms":1796580000000,"dur_s":32.4,
+              "beats":[{"t_ms":1796580000000,"rr_ms":812}, ...],"pacer_bpm":null,
+              "stopped":true,"simulated":false,"source":"saved"}]}
+```
+
+`t_ms` is the first beat (phone clock), `dur_s` first to last beat. `source` is `memory` or `saved`; a session in
+both is listed once, from the copy with more beats. Only sessions with at least one beat are listed. Saved files
+of simulated sessions are not listed (see below), so after a restart the list holds only what a phone sent.
+
+**Finished sessions are kept by themselves.** Once a session has had its `"stop"` push, or no push for 10 s, the
+server writes it to `<live dir>\<session>.json` without being asked (and again if late beats arrive), so a phone
+rhythm check (`ek-rhythm-...`) survives a server restart. Simulated sessions go to `<live dir>\simulated\` instead.
+The file: `{"session","kind","simulated","saved_ms","first_push_ms","last_push_ms","stopped","pacer_bpm",
+"pacer_changes":[{"t_ms","pacer_bpm"}],"beats":[...]}`.
+
 **`POST /api/live/save`** (the page). Body `{}` or `{"session":id,"as_recording":true,"paced_bpm":6}`; every key
-optional, `session` defaults to the current one, `paced_bpm` to the last `pacer_bpm` the phone sent. Writes
-`<live dir>\<session>.json` (`{"session","saved_ms","first_push_ms","last_push_ms","stopped","pacer_bpm",
-"pacer_changes":[{"t_ms","pacer_bpm"}],"beats":[...]}`, replaced if saved again) and answers
-`{"ok":true,"session","file":"<session>.json","beats":n}`, plus with `as_recording` a `recording` in the shape of
+optional, `session` defaults to the current one, `paced_bpm` to the last `pacer_bpm` the phone sent. Writes the
+same file as the automatic save (replaced if saved again) and answers
+`{"ok":true,"session","file":"<session>.json","beats":n,"simulated":bool}`, plus with `as_recording` a `recording` in the shape of
 `state.json`'s `recordings[]`: `{"t_ms","dur_s","paced_bpm","beat_s","rr_ms","source":"live"}`, cut the way
 `build_state.py` cuts them (`t_ms` = first beat, `beat_s` counted from the first beat minus its interval, intervals
 outside 300..2000 ms left out; unlike `state.json` it is not cut at 300 s and has no precomputed `pacer`). Score
 it like a stored recording: six 30 s windows of `beat_s` from 0, `pacer_session(windows, paced_bpm, 30, 3)`.
-404 when there is nothing to save, 403 from another website, 500 if the file cannot be written.
+404 when there is nothing to save, 403 from another website, 401 without the token on a shared network, 500 if
+the file cannot be written.
 
 The server only relays. Whether the heart rhythm followed the pacer is worked out in the page with
 `js/sb/pacer.js`, under the wording rules in `features\RESULTS.md`.
@@ -160,8 +207,12 @@ python webapp\tools\test_live.py            # starts its own server on 8772; abo
 ```
 
 `fake_phone.py` options: `--speed 10` (ten times real time), `--flaky` (lost, late, repeated and re-sent
-pushes), `--ppg`, `--no-stop` (vanishes, to see "stalled"), `--duration`, `--session`, `--seed`. Synthetic beats
-are made up, not anyone's data.
+pushes), `--ppg`, `--no-stop` (vanishes, to see "stalled"), `--duration`, `--session`, `--kind breathe|rhythm|link`
+(id `ek-<kind>-sim-<n>`), `--seed`. Synthetic beats are made up, not anyone's data: every push says
+`"simulated":true` and the server marks the session SIMULATED everywhere.
+
+`test_live.py` also checks the SIMULATED mark, the session list, the automatic save, and (restarting its server
+with `--host 0.0.0.0`) the shared-network rules. Pass `--port 8773` when 8772 is taken.
 
 ## What a sync does
 
@@ -189,6 +240,7 @@ Guarantees:
 
 ## Static files
 
-Served from this folder with fixed types (`.js` as `text/javascript`, `.json`, `.woff2`, and the usual web types).
+Served from this folder with fixed types (`.js` as `text/javascript`, `.json`, `.csv`, `.woff2`, and the usual web
+types).
 Other file types (`.py`, `.md`, `.tmp`, dot files) and folder listings are 404. `data\*.json` is sent with
 `Cache-Control: no-store`; everything else with `no-cache` and an ETag, so an edited file shows on the next reload.

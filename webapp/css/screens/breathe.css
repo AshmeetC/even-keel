@@ -259,3 +259,103 @@
 
 .br-foot { padding: var(--s6) var(--gutter) var(--s8); border-top: 3px solid var(--ink); }
 .br-foot p { display: inline-block; max-width: none; padding: 12px 14px; background: var(--ink); color: var(--on-ink); font: 700 var(--fs-4)/1.4 var(--font-mono); }
+
+/* ---------- finishing pass: labels, the stamp, the session receipt, the links ---------- */
+.br .chip { color: var(--ink); }                                              /* a chip in the black band or on the water never inherits cream text */
+.br h1[tabindex="-1"]:focus-visible { outline: none; box-shadow: none; }
+.br h1, .br h2, .br h3 { word-spacing: 0.1em; }
+
+/* an option's small second line: "untested", "experimental" */
+.br-seg__opt span { flex-direction: column; gap: 2px; }
+.br-seg__opt small { font: 700 0.625rem/1 var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; opacity: 0.8; }
+
+/* the sound toggle sits with the controls, as quiet as a control can be */
+.br-sound__wrap { display: grid; gap: 6px; align-content: start; flex: 0 0 auto; }
+.br-sound__legend { font: 800 var(--fs-5)/1 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; }
+.br-sound { min-height: 44px; min-width: 64px; padding-inline: 14px; }
+.br-sound[aria-pressed="true"] { background: var(--ink); color: var(--on-ink); }
+
+/* the tape: an interval off the scale is an open ring on the edge, not a value */
+.br-clip { fill: var(--paper-hi); stroke: var(--ink); stroke-width: 2; }
+
+/* the verdict holds one height, so nothing jumps under the pointer when a session starts */
+.br-verdict__word { word-spacing: 0.1em; }
+@media (min-width: 1024px) { .br-verdict__word { min-height: 1.76em; display: grid; align-content: center; } }
+
+/* at the end the verdict is a rubber stamp in the black band: the same size and the same care whichever way it falls */
+.br-verdict[data-done="1"] .br-verdict__word {
+  justify-self: start; display: inline-grid; min-height: 0; padding: 0.12em 0.2em 0.04em; border: 0.07em solid currentColor; border-radius: 0.07em;
+  box-shadow: inset 0 0 0 0.04em var(--ink), inset 0 0 0 0.075em currentColor; transform: rotate(-2.5deg); transform-origin: 30% 50%;
+  -webkit-mask: radial-gradient(circle at 22% 30%, #0000 0 1.5px, #000 2.2px) 0 0 / 23px 17px, radial-gradient(circle at 70% 75%, #0000 0 1.2px, #000 1.9px) 5px 3px / 29px 21px;
+          mask: radial-gradient(circle at 22% 30%, #0000 0 1.5px, #000 2.2px) 0 0 / 23px 17px, radial-gradient(circle at 70% 75%, #0000 0 1.2px, #000 1.9px) 5px 3px / 29px 21px;
+  -webkit-mask-composite: source-in; mask-composite: intersect;
+}
+.br-verdict[data-done="1"][data-tone="no"] .br-verdict__word { color: var(--paper-hi); }
+.br-verdict[data-done="1"] .br-verdict__say { display: grid; }
+
+/* the session receipt: printed when the six windows are done, a stamp landing on it */
+.br-ticket { order: 4; position: relative; z-index: 2; padding: var(--s5) var(--gutter) var(--s6); background: var(--heat-blue); }
+.br-ticket[hidden] { display: none; }
+.br-ticket .br-slip__paper { width: min(100%, 420px); margin-inline: auto; gap: 2px; padding: 18px 18px 22px; font-size: 0.875rem; transform: rotate(-1.2deg); filter: drop-shadow(6px 8px 0 rgba(12, 10, 8, 0.9)); }
+.br-ticket .br-slip__row--head { margin-bottom: 4px; padding-bottom: 6px; }
+.br-ticket__stamp {
+  justify-self: center; margin: 10px 0 8px; padding: 6px 14px 3px; border: 4px solid var(--ink); border-radius: 5px; color: var(--ink);
+  font: 900 2.1rem/1 var(--font-display); font-stretch: 66%; letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap;
+  box-shadow: inset 0 0 0 2px var(--receipt), inset 0 0 0 4px var(--ink); transform: rotate(-8deg);
+  -webkit-mask: radial-gradient(circle at 22% 30%, #0000 0 1.1px, #000 1.6px) 0 0 / 9px 7px, radial-gradient(circle at 70% 75%, #0000 0 0.9px, #000 1.4px) 3px 2px / 11px 9px;
+          mask: radial-gradient(circle at 22% 30%, #0000 0 1.1px, #000 1.6px) 0 0 / 9px 7px, radial-gradient(circle at 70% 75%, #0000 0 0.9px, #000 1.4px) 3px 2px / 11px 9px;
+  -webkit-mask-composite: source-in; mask-composite: intersect;
+}
+.br-ticket__foot { display: grid; gap: 2px; padding-top: 8px; border-top: 2px dashed var(--ink); font-size: 0.8125rem; color: var(--ink-2); }
+.br-water[data-done="1"] .br-cue { visibility: hidden; }
+@media (min-width: 1024px) {
+  /* on the laptop the receipt lies on the water, above the button */
+  .br-ticket { grid-column: 1; grid-row: 1; align-self: start; justify-self: center; width: min(400px, calc(100% - 2 * var(--s4))); margin-top: 58px; padding: 0; background: none; }
+  .br-ticket .br-slip__paper { width: 100%; font-size: 0.8125rem; line-height: 1.22; padding: 14px 16px 18px; }
+  .br-ticket__stamp { font-size: 1.9rem; margin: 6px 0 4px; }
+  .br-water[data-done="1"] .br-disc, .br-water[data-done="1"] .br-ripple { visibility: hidden; }
+}
+
+/* where next: two poster buttons, one loud block each */
+.br-more { display: grid; gap: var(--s4); padding: var(--s6) var(--gutter) 0; }
+.br-poster {
+  position: relative; display: grid; gap: 10px; align-content: end; min-height: 150px; padding: var(--s4) var(--s5) var(--s4); color: var(--ink); text-decoration: none;
+  box-shadow: inset 0 0 0 3px var(--ink), 7px 7px 0 var(--ink); transition: transform var(--t-press) var(--ease-out), box-shadow var(--t-fast) var(--ease-out);
+}
+.br-poster--stage { background: var(--heat-yellow); }
+.br-poster--rate { background: var(--heat-orange); }
+.br-poster .chip { justify-self: start; }
+.br-poster b { font: 900 clamp(2.5rem, 1.4rem + 3.4vw, 4.5rem)/0.84 var(--font-display); font-stretch: 62%; text-transform: uppercase; letter-spacing: -0.015em; }
+.br-poster b::after { content: " \2192"; }
+.br-poster__say { max-width: 40ch; font-size: 1.0625rem; line-height: 1.35; }
+.br-poster:active { transform: translate(4px, 4px); box-shadow: inset 0 0 0 3px var(--ink), 3px 3px 0 var(--ink); }
+.br-poster:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
+@media (hover: hover) and (pointer: fine) {
+  .br-poster:hover { transform: translate(-2px, -2px); box-shadow: inset 0 0 0 3px var(--ink), 10px 10px 0 var(--ink); }
+}
+@media (min-width: 720px) { .br-more { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s6); } }
+
+/* breathing rate: the source beside the number; an empty reading is a plain dash, not two black slabs */
+.br-breath__top { display: flex; align-items: flex-end; gap: 14px; flex-wrap: wrap; }
+.br-breath__num[data-empty="1"] { font: 700 2rem/1 var(--font-mono); color: var(--ink-3); }
+.br-stretch b:empty { display: none; }
+
+/* the log: the numeral counts what is in the log; the run is a plain line */
+.br-log__run { font: 700 var(--fs-4)/1.35 var(--font-mono) !important; max-width: 30ch; }
+
+/* a short laptop screen (1280x720 and the like): keep the verdict in the first view */
+@media (min-width: 1024px) and (max-height: 800px) {
+  .br-verdict { padding-block: var(--s3); min-height: 0; }
+  .br-verdict__num { font-size: 7rem; }
+  .br-verdict__word { font-size: clamp(2.5rem, 1rem + 3.4vw, 4rem); }
+  .br-ticket { margin-top: 50px; }
+  .br-ticket .br-slip__paper { font-size: 0.75rem; line-height: 1.15; padding: 10px 14px 14px; }
+  .br-ticket__foot span:first-child { display: none; }
+}
+/* between 1024 and 1400 the four controls still share one row */
+@media (min-width: 1024px) and (max-width: 1399px) {
+  .br-controls { column-gap: 12px; }
+  .br-seg__opt span { padding-inline: 8px; }
+  .br-sound { min-width: 56px; padding-inline: 10px; }
+  .br-win__word { font-size: 0.8125rem; letter-spacing: 0.01em; }
+}

@@ -1,0 +1,9 @@
+{
+  "title": "Trust card",
+  "one_line": "A weekly card you send to one person who worries about you: how your nights sat against your own usual, never a heart rate, a time or a date. Made in the browser from your own nights; nothing is sent by the page.",
+  "status": "PROTOTYPE",
+  "would_take_to_test": "Run the frozen re-identification attack on weekly cards built from the reserved group's nights (the card itself and its sleep line were not in the privacy test), and ask real wearers and the people they send it to whether a quiet card changes when they call.",
+  "url": "/proto/trustcard/",
+  "needs": "nothing",
+  "pitch_line": "Raw nights are a fingerprint, so this card only ever says how your week sat against your own usual. Nothing off means a quiet week, and a quiet week is a reason to call, not a reason not to."
+}

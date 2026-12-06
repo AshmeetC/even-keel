@@ -40,6 +40,7 @@
   --font-display: "Archivo", "Bahnschrift", "Arial Narrow", "Segoe UI", system-ui, sans-serif;   /* always condensed: font-stretch 62% to 75% */
   --font-text: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
   --font-mono: "Inconsolata", "Consolas", ui-monospace, monospace;
+  --ws-display: 0.12em;                                 /* word spacing for the condensed display face: see base.css */
   --fs-mega: clamp(9.5rem, 5rem + 17.5vw, 21rem);       /* the one hero numeral */
   --fs-num: clamp(4.5rem, 3rem + 6.5vw, 9rem);          /* section numerals */
   --fs-hero: clamp(2.25rem, 1.5rem + 2.5vw, 3.6rem);    /* h1 */

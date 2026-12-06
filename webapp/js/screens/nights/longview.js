@@ -48,7 +48,7 @@ export function drawCurve(W, st, pos, habit, { phone = false } = {}) {
   let y0 = Math.min(...ys), y1 = Math.max(...ys);
   const ysp = y1 - y0 || 0.2; y0 -= ysp * 0.18; y1 += ysp * 0.12;
 
-  const padL = phone ? 44 : 64, padR = phone ? 14 : 24, top = phone ? 96 : 104, plotH = phone ? 250 : 340, axisH = phone ? 44 : 52;
+  const padL = phone ? 44 : 64, padR = phone ? 14 : 24, top = phone ? 96 : 104, plotH = phone ? 250 : 300, axisH = phone ? 44 : 52;
   const H = top + plotH + axisH;
   const x = scaleLinear([x0, x1], [padL, W - padR]), y = scaleLinear([y0, y1], [top + plotH, top]);
   const svg = s("svg", { class: "lv-svg", width: W, height: H, viewBox: `0 0 ${W} ${H}`, "aria-hidden": "true" });
@@ -94,14 +94,14 @@ export function drawCurve(W, st, pos, habit, { phone = false } = {}) {
       if (has(p.lower) || has(p.upper)) g.append(s("rect", { class: "lv-cat", x: a + 3, y: yTop, width: Math.max(2, b - a - 6), height: Math.max(3, yBot - yTop) }));
       g.append(s("line", { class: "lv-cat__mid", x1: a + 3, x2: b - 3, y1: y(p.ratio), y2: y(p.ratio) }));
       if (has(p.lower) && !has(p.upper)) g.append(s("text", { class: "lv-cat__note", x: (a + b) / 2, y: y(p.ratio) - 10, "text-anchor": "middle" }, "upper bound withheld"));
-      if (!phone || b - a > 70) g.append(s("text", { class: "lv-cat__ratio", x: (a + b) / 2, y: Math.min(yTop, y(p.ratio)) - (has(p.lower) && !has(p.upper) ? 26 : 10), "text-anchor": "middle" }, fmt.num(p.ratio, 2)));
+      if ((has(p.lower) || has(p.upper) || p.ratio !== 1) && (!phone || b - a > 70)) g.append(s("text", { class: "lv-cat__ratio", x: (a + b) / 2, y: Math.min(yTop, y(p.ratio)) - (has(p.lower) && !has(p.upper) ? 26 : 10), "text-anchor": "middle" }, fmt.num(p.ratio, 2)));
       // category bounds on the axis
       for (const v of [p.category.low, p.category.high]) if (has(v)) svg.append(s("line", { class: "lv-bound", x1: x(v), x2: x(v), y1: top, y2: top + plotH }));
     } else {
       const cx = x(p.exposure);
       if (has(p.lower) && has(p.upper)) g.append(s("rect", { class: "lv-ci", x: cx - (phone ? 7 : 10), y: y(p.upper), width: phone ? 14 : 20, height: Math.max(3, y(p.lower) - y(p.upper)) }));
       g.append(s("circle", { class: "lv-dot", cx, cy: y(p.ratio), r: phone ? 7 : 9 }));
-      if (has(p.lower) || has(p.upper) || p.ratio !== 1) g.append(s("text", { class: "lv-dot__ratio", x: cx, y: (has(p.upper) ? y(p.upper) : y(p.ratio) - 6) - 10, "text-anchor": "middle" }, fmt.num(p.ratio, 2)));
+      if (has(p.lower) || has(p.upper) || p.ratio !== 1) g.append(s("text", { class: "lv-dot__ratio", x: cx + (phone ? 12 : 16), y: y(p.ratio) + 8, "text-anchor": "start" }, fmt.num(p.ratio, 2)));
       svg.append(s("line", { class: "lv-tick", x1: cx, x2: cx, y1: top + plotH, y2: top + plotH + 8 }),
         s("text", { class: "chart__tick", x: cx, y: top + plotH + 24, "text-anchor": "middle" }, expLabel(metric, p.exposure, phone)));
     }
@@ -117,6 +117,12 @@ export function drawCurve(W, st, pos, habit, { phone = false } = {}) {
       svg.append(s("line", { class: "lv-tick", x1: x(v), x2: x(v), y1: top + plotH, y2: top + plotH + 8 }),
         s("text", { class: "chart__tick", x: x(v), y: top + plotH + 24, "text-anchor": "middle" }, expLabel(metric, v, phone)));
     }
+  }
+  if (cats && metric === "sleep_onset_clock") {
+    const bounds = pts.flatMap(p => [p.category?.low, p.category?.high]).filter(has);
+    for (let t = Math.ceil(x0); t <= x1; t += phone ? 4 : 2) if (bounds.every(b => Math.abs(b - t) > (phone ? 2.5 : 1.2))) svg.append(
+      s("line", { class: "lv-tick", x1: x(t), x2: x(t), y1: top + plotH, y2: top + plotH + 8 }),
+      s("text", { class: "chart__tick", x: x(t), y: top + plotH + 24, "text-anchor": "middle" }, expLabel(metric, t, phone)));
   }
   svg.append(s("line", { class: "chart__axis", x1: padL, x2: W - padR, y1: top + plotH, y2: top + plotH }));
 

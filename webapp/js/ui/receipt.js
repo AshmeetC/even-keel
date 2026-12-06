@@ -3,16 +3,47 @@
 import { h } from "./dom.js";
 import { fmt } from "./format.js";
 import { openSheet } from "./sheet.js";
-import { gradeFor, stamp } from "./grades.js";
+import { gradeFor, stamp, pendingTag } from "./grades.js";
+import { loadCardCheck, cardStateFor, cardsFor, stampFor } from "./cardcheck.js";   // cardcheck.js imports this file only lazily: no cycle
 
-let EVIDENCE = null, STATE = null;
+let EVIDENCE = null, STATE = null, CARDS = null;
 const FEATURE_KEYS = [["pacer_score", "pacer"], ["breath_rate_learned", "breath-learned"], ["breath_rate", "breath"], ["arousal_step_scores", "arousal"],
   ["rhythm_score", "rhythm"], ["personal_baseline", "baseline"], ["cut_bursts", "bursts"]];
 const NEGATIVE_KEYS = [[/heart measures/i, "neg-heart-whatif"], [/breathing-events/i, "neg-night-breathing"], [/life events/i, "neg-life-events"], [/fingerprint/i, "fingerprint"]];
 const slug = t => String(t).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
-/** Call once after loading data (app.js does). */
-export function initReceipts({ evidence, state }) { EVIDENCE = evidence; STATE = state; }
+/** Call once after loading data (app.js does). Starts the signature check of the signed cards (js/ui/cardcheck.js). */
+export function initReceipts({ evidence, state }) { EVIDENCE = evidence; STATE = state; CARDS = loadCardCheck(state); }
+
+/** Evidence text as the screen prints it: American spelling, and never the Life events clause that names a cause
+ *  (data/SCHEMA.md section 10). Use it wherever an evidence.json sentence reaches the screen. */
+export function sayEvidence(text) {
+  return String(text ?? "")
+    .replace(/: an artefact of how the band computes it, not a change in the body\.?$/, ".")
+    .replace(/recognis/g, "recogniz").replace(/Recognis/g, "Recogniz").replace(/artefact/g, "artifact");
+}
+
+/** The people behind a feature's first result, from its SIGNED card (n_people), never the whole-split size:
+ *  {final, val} (numbers or null). Empty until the card check has finished. */
+export function cardHeadcount(key) {
+  const rec = findReceipt(key), first = rec && rec.kind === "feature" ? (rec.entry.numbers || [])[0] : null;
+  const out = { final: null, val: null };
+  if (!first) return out;
+  for (const sp of ["final", "val"]) {
+    const card = cardsFor(key, sp).find(c => c.candidate_id === first.candidate);
+    const m = card && (card.metrics || []).find(x => x.label === first.metric);
+    if (m && Number.isFinite(m.n_people)) out[sp] = m.n_people;
+  }
+  return out;
+}
+/** The receipt's head-count sentence, from the signed card; null when no card carries the count. */
+export function headcountSentence(key) {
+  const n = cardHeadcount(key);
+  if (n.final === null && n.val === null) return null;
+  return [n.final !== null ? `One-time final test: ${fmt.plural(n.final, "person", "people")}.` : "",
+    n.val !== null ? `Sealed validation, the selection split: ${fmt.plural(n.val, "person", "people")}.` : "",
+    "Counted for the first result below; each result says who it was scored on."].filter(Boolean).join(" ");
+}
 
 /** Every receipt the data can print: [{key, kind: "feature"|"negative", name, entry}] */
 export function receiptEntries() {
@@ -36,7 +67,7 @@ export function receiptTab(key, { label = "Receipt", onOpen } = {}) {
   const btn = h("button", { class: "receipt-tab", type: "button", dataset: { receipt: key },
     "aria-label": `${label}: ${rec ? rec.name : key}. Grade: ${g.label}. Opens the evidence.` },
     h("span", {}, label),
-    g.grade !== "none" && h("span", { class: "receipt-tab__grade", dataset: { grade: g.grade } }, g.label));
+    g.grade !== "none" && h("span", { class: "receipt-tab__grade", dataset: { grade: g.grade } }, g.label, g.pending ? ", final pending" : ""));
   btn.addEventListener("click", () => (onOpen ? onOpen(key) : openReceipt(key)));
   return btn;
 }
@@ -44,11 +75,9 @@ export function receiptTab(key, { label = "Receipt", onOpen } = {}) {
 const pretty = metric => String(metric).replace(/_/g, " ");
 function resultCell(r, d = 3) {
   if (r === null || r === undefined) return "n/a";
-  if (typeof r === "string") return r;
+  if (typeof r === "string") return r.replace(/^final /, "");
   return Array.isArray(r.ci95) ? fmt.interval(r.value, r.ci95[0], r.ci95[1], d) : fmt.num(r.value, d);
 }
-const headcount = r => (r && typeof r === "object" ? (r.n_subjects ?? r.n_people_split ?? null) : null);
-
 function barcode(text) {
   const stops = []; let x = 0;
   for (const ch of String(text)) {
@@ -70,28 +99,32 @@ export function buildReceipt(key) {
 
   if (rec.kind === "feature") {
     const first = (e.numbers || [])[0];
-    const nVal = first ? headcount(first.val) : null, nFinal = first ? headcount(first.final) : null;
-    body.push(h("section", {}, h("h3", {}, "What it does"), h("p", {}, e.does)), cut());
+    body.push(h("section", {}, h("h3", {}, "What it does"), h("p", {}, sayEvidence(e.does))), cut());
     if ((e.numbers || []).length) {
+      // the head count comes from the signed card (n_people), so the receipt never prints a count its card does not carry;
+      // it fills in when the signature check ends, and stays empty if no card carries it
+      const heads = h("p", { class: "receipt__heads" });
+      const fill = () => { const s = headcountSentence(key); if (s) heads.textContent = s; else heads.remove(); };
+      if (cardHeadcount(key).final !== null || cardHeadcount(key).val !== null) fill(); else if (CARDS) CARDS.then(fill); else heads.remove();
       body.push(h("section", {},
         h("h3", {}, "Tested on people it had never seen"),
-        (nVal !== null || nFinal !== null) && h("p", {},
-          nVal !== null ? `Sealed validation: ${fmt.int(nVal)} people. ` : "",
-          nFinal !== null ? `One-time final test: ${fmt.int(nFinal)} people.` : (typeof first.final === "string" ? `Final test: ${first.final.replace(/^final /, "")}.` : "")),
+        heads,
+        typeof first.final === "string" ? h("p", {}, `Final test: ${first.final.replace(/^final /, "")}.`) : null,
         h("dl", {}, e.numbers.map(n => h("div", { class: "receipt__item" },
           h("dt", {}, pretty(n.metric)),
           h("dd", { class: "who" }, n.people),
-          h("dd", { class: "receipt__row" }, h("span", {}, "validation"), h("span", {}, resultCell(n.val))),
-          h("dd", { class: "receipt__row" }, h("span", {}, "final test"), h("span", {}, resultCell(n.final)))))),
-        h("p", { class: "who", style: "margin-top:6px" }, "Value [95% interval over people].")), cut());
+          h("dd", { class: "receipt__row" }, h("span", {}, "final test"), h("span", {}, resultCell(n.final))),
+          h("dd", { class: "receipt__row" }, h("span", {}, "validation"), h("span", {}, resultCell(n.val)))))),
+        h("p", { class: "who", style: "margin-top:6px" }, "Value [95% interval over people]. Validation was the selection split: the method was picked there from several.")), cut());
     }
-    body.push(h("section", {}, h("h3", {}, "What it cannot tell you"), h("p", {}, e.caveat)));
-    if (e.do_not_claim && e.do_not_claim !== "-") body.push(h("section", { style: "margin-top:10px" }, h("h3", {}, "We never claim"), h("p", {}, e.do_not_claim)));
-    if (e.slide && e.slide !== "-") body.push(cut(), h("section", {}, h("h3", {}, "Safe to say"), h("p", { class: "receipt__quote" }, e.slide)));
+    body.push(h("section", {}, h("h3", {}, "What it cannot tell you"), h("p", {}, sayEvidence(e.caveat))));
+    if (e.do_not_claim && e.do_not_claim !== "-") body.push(h("section", { style: "margin-top:10px" }, h("h3", {}, "We never claim"), h("p", {}, sayEvidence(e.do_not_claim))));
+    if (e.slide && e.slide !== "-") body.push(cut(), h("section", {}, h("h3", {}, "Safe to say"), h("p", { class: "receipt__quote" }, sayEvidence(e.slide))));
   } else {
-    body.push(h("section", {}, h("h3", {}, "What we tested, and what came back"), h("p", {}, e.result)));
+    body.push(h("section", {}, h("h3", {}, "What we tested, and what came back"), h("p", {}, sayEvidence(e.result))));
   }
   body.push(cut(), h("section", { class: "receipt__grade" }, stamp(g.grade, { small: true }), h("p", {}, g.why)));
+  body.push(stampFor(cardStateFor(key)));                         // the signature line; nothing for a receipt with no card
 
   const code = rec.kind === "feature" ? e.candidate : `negative-result/${rec.key}`;
   return h("article", { class: "receipt", dataset: { receiptKey: key } },
@@ -101,7 +134,7 @@ export function buildReceipt(key) {
     h("div", { class: "receipt__roll", tabindex: "0", role: "document", "aria-label": `Receipt for ${rec.name}` },
       h("div", { class: "receipt__print" },
         h("div", { class: "receipt__head" },
-          h("h2", {}, rec.name), stamp(g.grade),
+          h("h2", {}, rec.name), stamp(g.grade), pendingTag(key),
           h("p", { class: "receipt__meta" }, rec.kind === "feature" ? `Method ${e.candidate}` : "Completed result, written up whether it worked or not",
             built ? h("span", {}, h("br"), `Printed from data built ${built}`) : null)),
         cut(), body, barcode(code),

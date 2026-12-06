@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en" data-motion="full">
+<head>
+<meta charset="utf-8">
+<base href="../../"><!-- the app root: the live relay (api/live/...) and data/ are addressed from there -->
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F2E8D3">
+<meta name="color-scheme" content="light">
+<title>Even Keel · Find your rate (prototype)</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230C0A08'/%3E%3Cpath d='M6 13h20' stroke='%23F2E8D3' stroke-width='2.5' stroke-linecap='round'/%3E%3Cpath d='M9 18c2 5 12 5 14 0' fill='none' stroke='%23FF3D2E' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/archivo-var-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/inconsolata-var-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="css/screens/breathe.css">
+<link rel="stylesheet" href="proto/findrate/findrate.css">
+</head>
+<body class="fr-page">
+<a class="skip" href="proto/findrate/#main">Skip to the sweep</a>
+<div class="fr-bar">
+  <a class="fr-bar__brand" href="index.html#/breathe">Even Keel</a>
+  <span class="fr-bar__what">Prototype bench · Find your rate</span>
+  <a class="fr-bar__back" href="index.html#/breathe">Back to Breathe</a>
+</div>
+<main id="main" class="fr-root"><p class="boot">Loading the wearer's data…</p></main>
+<script type="module">
+  import { mount } from "./proto/findrate/findrate.js";
+  const root = document.getElementById("main");
+  try {
+    const [state, evidence] = await Promise.all(["state.json", "evidence.json"].map(f =>
+      fetch(`data/${f}`, { cache: "no-store" }).then(r => { if (!r.ok) throw new Error(`${f} HTTP ${r.status}`); return r.json(); })));
+    mount(root, { state, evidence });
+  } catch (err) {
+    console.error(err);
+    root.textContent = `Could not load: ${err.message}`;
+  }
+</script>
+</body>
+</html>

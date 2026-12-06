@@ -5,7 +5,9 @@
 Starts webapp\\server.py with --no-sync (no key is read), a test token and a throw-away save folder, then checks
 ordering, de-duplication, the status transitions (waiting, live, stalled), two browsers at once, a browser that
 leaves, token refusal, bad and oversized bodies, that /api/health and static files answer while streams are open,
-and finally scores a 3-minute "follow" and an "off" session with the browser feature code (node + js/sb/pacer.js).
+scores a 3-minute "follow" and an "off" session with the browser feature code (node + js/sb/pacer.js), checks the
+SIMULATED mark, the session list and the automatic save of finished sessions, and then restarts the server on the
+same port with --host 0.0.0.0 to check the shared-network rules (sync from this laptop only, token for push and save).
 Standard library only. Exit code 0 when every check passes.
 """
 import argparse
@@ -278,7 +280,7 @@ def main():
               [(b["t_ms"], b["rr_ms"]) for b in bb["beats"]] == truth[101:])
 
         code, saved, _ = call(port, "/api/live/save", {"as_recording": True, "paced_bpm": 6})
-        f = live_dir / "test-follow.json"
+        f = live_dir / "simulated" / "test-follow.json"
         check("save wrote the session file", code == 200 and saved["ok"] and f.is_file()
               and len(json.loads(f.read_text())["beats"]) == len(truth), saved.get("file"))
         rec = saved.get("recording") or {}
@@ -321,6 +323,43 @@ def main():
         check("replayed recording arrives beat for beat", got == rec1["rr_ms"], f"{len(got)} of {len(rec1['rr_ms'])}")
         check("recording without paced_bpm pushes pacer_bpm null", bb.get("pacer_bpm") is None)
 
+        print("\n[simulated, session list, automatic save]")
+        check("the stand-in phone's session is marked simulated in status and every beats event",
+              call(port, "/api/live/status")[1].get("simulated") is True
+              and all(e.get("simulated") is True for e in b1.of("beats")))
+        check("a finished simulated session was kept by itself under simulated\\",
+              wait_for(lambda: (live_dir / "simulated" / "test-stall.json").is_file(), 15),
+              sorted(x.name for x in (live_dir / "simulated").glob("*.json")) if (live_dir / "simulated").is_dir() else "none")
+        check("nothing simulated was saved at the top of the live folder",
+              not any(json.loads(x.read_text()).get("simulated") for x in live_dir.glob("*.json")))
+        real = "ek-rhythm-test0001"
+        t0 = int(time.time() * 1000) - 60_000
+        rr = [800 + (i % 7) * 10 for i in range(40)]
+        tb = [t0 + sum(rr[:i + 1]) for i in range(40)]
+        for k in range(2):
+            beats = [{"t_ms": t, "rr_ms": r} for t, r in zip(tb, rr)][k * 20:(k + 1) * 20]
+            code, r, _ = call(port, "/api/live/push", {"session": real, "seq": k + 1, "t_ms": tb[-1], "beats": beats,
+                                                       "event": "start" if k == 0 else "stop"}, {"X-EK-Token": TOKEN})
+        check("a phone rhythm check (ek-rhythm-...) is accepted", code == 200 and r.get("ok"), r)
+        check("a finished phone session is saved by itself, at once after its stop push",
+              wait_for(lambda: (live_dir / f"{real}.json").is_file(), 3))
+        doc = json.loads((live_dir / f"{real}.json").read_text()) if (live_dir / f"{real}.json").is_file() else {}
+        check("the kept file holds every beat, kind rhythm, not simulated",
+              len(doc.get("beats", [])) == 40 and doc.get("kind") == "rhythm" and doc.get("simulated") is False,
+              {k: doc.get(k) for k in ("kind", "simulated")})
+        code, lst, _ = call(port, "/api/live/sessions")
+        ss = lst.get("sessions", []) if isinstance(lst, dict) else []
+        check("GET /api/live/sessions lists sessions newest first, at most 20",
+              code == 200 and 0 < len(ss) <= 20 and [x["t_ms"] for x in ss] == sorted((x["t_ms"] for x in ss),
+                                                                                       reverse=True), len(ss))
+        top = next((x for x in ss if x["session"] == real), {})
+        check("each entry has session, kind, t_ms, dur_s, beats, pacer_bpm",
+              all(all(k in x for k in ("session", "kind", "t_ms", "dur_s", "beats", "pacer_bpm")) for x in ss)
+              and top.get("kind") == "rhythm" and len(top.get("beats", [])) == 40 and top["t_ms"] == tb[0]
+              and top["dur_s"] == round((tb[-1] - tb[0]) / 1000, 1), {k: top.get(k) for k in ("kind", "t_ms", "dur_s")})
+        check("stand-in sessions are listed as simulated, kind other",
+              all(x["simulated"] and x["kind"] == "other" for x in ss if x["session"].startswith("test-")))
+
         print("\n[existing routes unchanged]")
         code, r, _ = call(port, "/api/health")
         check("GET /api/health", code == 200 and r == {"ok": True, "sync": False}, r)
@@ -333,6 +372,42 @@ def main():
         code, r, _ = call(port, "/server.py")
         check("server.py is not served", code == 404, code)
         check("the token never appears in the server log", not any(TOKEN in l for l in log_lines))
+
+        print("\n[shared network] the same server restarted with --host 0.0.0.0 and the same save folder")
+        for b in browsers:
+            b.close()
+        browsers.clear()
+        proc.terminate()
+        proc.wait(5)
+        proc = subprocess.Popen([sys.executable, str(SERVER), "--port", str(port), "--host", "0.0.0.0", "--no-sync",
+                                 "--live-token", TOKEN, "--live-dir", str(live_dir)],
+                                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        shared_log = []
+        threading.Thread(target=lambda: [shared_log.append(l) for l in proc.stdout], daemon=True).start()
+        check("shared server started", wait_for(lambda: _up(port), 15), "".join(shared_log)[-400:])
+        code, lst, _ = call(port, "/api/live/sessions")
+        check("after a restart the list comes from the saved files, without the simulated ones",
+              [x["session"] for x in lst.get("sessions", [])] == [real]
+              and lst["sessions"][0]["source"] == "saved" and len(lst["sessions"][0]["beats"]) == 40,
+              [(x["session"], x["source"], len(x["beats"])) for x in lst.get("sessions", [])])
+        good = {"session": "ek-breathe-test0002", "seq": 1, "t_ms": time.time() * 1000,
+                "beats": [{"t_ms": int(time.time() * 1000), "rr_ms": 800}], "event": "start"}
+        code, r, _ = call(port, "/api/live/push", good)
+        check("shared: push without token -> 401", code == 401, code)
+        code, r, _ = call(port, "/api/live/push", good, {"X-EK-Token": TOKEN})
+        check("shared: push with the token -> 200", code == 200 and r.get("ok"), r)
+        code, r, _ = call(port, "/api/live/save", {})
+        check("shared: save without token -> 401, even from this laptop", code == 401, code)
+        code, r, _ = call(port, "/api/live/save", {}, {"X-EK-Token": TOKEN})
+        check("shared: save with the token -> 200", code == 200 and r.get("ok"), r)
+        code, r, _ = call(port, "/api/sync", {})
+        check("shared: sync from this laptop is let through (here it answers that sync is off)",
+              code == 200 and r["ok"] is False and "laptop itself" not in r["error"], r)
+        code, r, _ = call(port, "/api/health")
+        check("shared: reading still works", code == 200, code)
+        check("shared: the server says what is read-only and that a sync is laptop-only",
+              any("only from this laptop" in l for l in shared_log), "".join(shared_log)[-300:])
+        check("shared: the token never appears in the log", not any(TOKEN in l for l in shared_log))
     finally:
         for b in browsers:
             b.close()

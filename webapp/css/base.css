@@ -1,6 +1,8 @@
 /* Reset, page, shell (top bar on a laptop, bottom tabs on a phone), type. */
 *, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; scroll-behavior: smooth; background: var(--paper); overflow-x: clip; }
+html { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; scroll-behavior: smooth; background: var(--paper); overflow-x: clip;
+  scrollbar-color: var(--ink) var(--paper-lo); scrollbar-width: thin;                                   /* no grey Windows scrollbar on the projector */
+  scroll-padding-bottom: calc(var(--tab-h) + 12px); }   /* keyboard focus never lands under the phone tab bar. No scroll-padding-top: screens set scroll-margin-top: var(--bar-h) on their sections, and the two would add up */
 html[data-motion="reduce"] { scroll-behavior: auto; }
 body {
   margin: 0; min-height: 100svh; background: var(--paper); color: var(--ink);
@@ -21,6 +23,8 @@ img, svg, canvas { display: block; max-width: 100%; }
 [hidden] { display: none !important; }
 :focus { outline: none; }
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; box-shadow: 0 0 0 6px var(--heat-yellow); border-radius: 2px; }
+/* the router focuses the screen's h1 after a route change (for screen readers); it is not a control, so no box on the projector */
+h1[tabindex="-1"]:focus-visible, h2[tabindex="-1"]:focus-visible, main[tabindex="-1"]:focus-visible { outline: none; box-shadow: none; }
 ::selection { background: var(--heat-yellow); color: var(--ink); }
 
 .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
@@ -28,9 +32,20 @@ img, svg, canvas { display: block; max-width: 100%; }
 .skip:focus { top: 12px; }
 
 /* ---------- Type ---------- */
-h1, h2, h3, .display { font-family: var(--font-display); font-stretch: 68%; font-weight: 900; text-transform: uppercase; letter-spacing: -0.012em; line-height: 0.92; text-wrap: balance; }
+/* WORD SPACES: at font-stretch 62 to 68% with negative tracking the space between words nearly closes ("DRAWN ASLAND").
+   --ws-display puts it back. Every element set in the display face carries it: headings here, the classes below, and
+   word-spacing is inherited, so a span inside a heading gets it too. A new display class should add word-spacing: var(--ws-display). */
+h1, h2, h3, .display, .num { word-spacing: var(--ws-display); }
+h1, h2, h3, .display { font-family: var(--font-display); font-stretch: 68%; font-weight: 900; text-transform: uppercase; letter-spacing: -0.012em; line-height: 0.92; text-wrap: balance; word-spacing: var(--ws-display); }
 h1 { font-size: var(--fs-hero); }
-h2 { font-size: var(--fs-1); line-height: 0.86; letter-spacing: -0.02em; }
+h2 { font-size: var(--fs-1); line-height: 0.9; letter-spacing: -0.02em; }    /* 0.9, not 0.86: a comma must not touch the line below */
+/* display type set outside h1 to h3 on the screens (each screen owns its file; the space is fixed here, at the source) */
+.brand__name, .nav__item, .btn, .stamp, .tip b, .syncpanel__title, .screen__stat .num,
+.br-verdict__word, .br-go, .now-morning__act, .now-tonight__hours, .now-latest__when b, .now-morning__words p b,
+.rh-hero__kicker, .rh-hero__lede b, .rh-beat__rank, .rh-proof__k, .rh-count__k, .rh-field__label b,
+.ni-k, .ni-win__cap b, .ni-two__vs b, .xt-field legend, .xt-opt__box b,
+.bd-unknown__big, .bd-field__label b, .bd-block__unit, .bn-zero p, .bn-left__list b,
+.cc-find__label, .cc-tape__name, .cardstamp__word { word-spacing: var(--ws-display); }
 h3 { font-size: var(--fs-2); font-stretch: 75%; font-weight: 800; line-height: 1; letter-spacing: 0; }
 p { max-width: 62ch; text-wrap: pretty; }
 b, strong { font-weight: 700; }
@@ -159,6 +174,35 @@ html[data-motion="reduce"] .reveal { opacity: 1; transform: none; transition: no
   .nav__item { padding: 0 14px; }
 }
 
+/* ---------- SEVEN DESTINATIONS, IN TWO GROUPS ----------
+   The wearer's screens (Now, Breathe, Rhythm, Nights), then the proof (Your band, Lab, Bench). .nav__item--proof starts
+   the second group with a printed rule, so seven tabs read as four and three. "Your band" says "Band" where room is short. */
+.nav__short { display: none; }
+@media (max-width: 1023px) {
+  .nav__item--proof { box-shadow: inset 2px 0 0 var(--heat-yellow); }
+  .nav__item--proof[aria-current="page"] { box-shadow: inset 2px 0 0 var(--ink); }
+}
+@media (max-width: 719px) {
+  .nav__long { display: none; }
+  .nav__short { display: inline; }
+  .nav:has(> :nth-child(7)) .nav__item { gap: 4px; font-size: 0.6875rem; letter-spacing: 0.02em; }
+  .nav:has(> :nth-child(7)) .nav__item svg { width: 19px; height: 19px; }
+}
+@media (min-width: 720px) and (max-width: 1023px) {
+  .nav:has(> :nth-child(7)) .nav__item { flex-direction: column; gap: 4px; font-size: 0.8125rem; letter-spacing: 0.05em; }
+  .nav:has(> :nth-child(7)) .nav__item--proof { border-left: 0; }
+}
+@media (min-width: 1024px) {
+  .nav__item--proof { margin-left: 14px; }
+  .nav__item--proof::before { content: ""; position: absolute; left: -9px; top: 14px; bottom: 14px; border-left: 3px solid var(--ink); }
+  .bar:has(.nav > :nth-child(7)) .nav__item { padding: 0 12px; }
+}
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .bar:has(.nav > :nth-child(7)) .nav__item { padding: 0 9px; font-size: 0.9375rem; letter-spacing: 0.03em; }
+  .bar:has(.nav > :nth-child(7)) .syncbox__label { display: none; }
+  .bar:has(.nav > :nth-child(7)) .syncbox__btn { width: 44px; padding: 0; }
+}
+
 /* ---------- POSTER SCREEN HEAD: header.screen__head.screen__head--poster (js/ui/screenhead.js builds it) ----------
    One enormous title, the lede set beside its last line, and optionally the screen's one number in a block of heat color. */
 .screen__head--poster { position: relative; grid-template-columns: minmax(0, 1fr); gap: var(--s5); padding-top: var(--s5); padding-bottom: var(--s6); overflow: hidden; }
@@ -181,3 +225,5 @@ html[data-motion="reduce"] .reveal { opacity: 1; transform: none; transition: no
   .screen__head--poster .screen__side { grid-column: 2; grid-row: 2; display: grid; gap: var(--s4); max-width: 420px; }
 }
 .screen__side { display: grid; gap: var(--s4); }
+/* tablet: the bar's detail line keeps only the last-reading stamp, so nothing is cut mid-word */
+@media (min-width: 720px) and (max-width: 1023px) { .syncbox__built { display: none; } }

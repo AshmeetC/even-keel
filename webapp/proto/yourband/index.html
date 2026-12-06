@@ -17,7 +17,7 @@
 <body>
 <!-- Harness for js/screens/band.js: the app's real CSS, data and shell markup, with the module mounted as the router would.
      URL: /proto/yourband/#/band?state=empty|working|done|error  &sample=1  &rec=<n>  &receipt=exportlab  &motion=reduce
-     ?file=<name> (before the hash) also runs a CSV from this folder through the screen, for testing long files. -->
+     ?file=long_test.csv.txt (before the hash) runs a synthetic 8-day file from this folder (the sample repeated) through the screen, for testing long files. -->
 <a class="skip" href="#main">Skip to content</a>
 <div class="shell">
   <header class="bar">
@@ -78,7 +78,7 @@ if (!location.hash) history.replaceState(null, "", location.pathname + location.
 await render();
 // testing hook: ?file=long.csv runs a CSV from this folder through the screen (the same path as a drop)
 const file = new URLSearchParams(location.search).get("file");
-if (file && /^[\w.-]+\.csv$/.test(file)) {
+if (file && /^[\w.-]+\.(csv|txt)$/.test(file)) {
   const blob = await (await fetch(file)).blob();
   document.dispatchEvent(new CustomEvent("band:file", { detail: { files: [new File([blob], file)], label: `${file} (synthetic test file)`, sample: true } }));
 }

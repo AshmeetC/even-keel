@@ -1,21 +1,27 @@
 // RHYTHM: every reading against the line, the count behind the verdict, beat-to-beat pictures, the one rule, the receipt.
 // Every number comes from state.json / evidence.json / program.json or is counted here from them. Nothing is typed in.
 // Demo states: #/rhythm?reading=2033 (any scored reading's index)  #/rhythm?view=beats  #/rhythm?receipt=rhythm  #/rhythm?motion=reduce
+//   #/rhythm?demo=second-look (SIMULATED: one stand-in reading copies a real crossing's score inside the window; never linked)
+//   #/rhythm?checks=replay (SIMULATED phone checks from the wearer's own band recordings; never linked)
 import { h, s } from "../ui/dom.js";
 import { fmt } from "../ui/format.js";
 import { heat, inkOn } from "../ui/heat.js";
-import { niceTicks } from "../ui/chart.js";
 import { reveal } from "../ui/reveal.js";
 import { motion, animate, wipe } from "../ui/motion.js";
 import { receiptTab, findReceipt } from "../ui/receipt.js";
 import { stamp, gradeFor } from "../ui/grades.js";
 import { tip } from "../ui/tooltip.js";
+import { checks } from "./rhythm/checks.js";
 
 const has = v => v !== null && v !== undefined && !Number.isNaN(v);
 const HOUR = 3600000;
 const WINDOW_H = 3;      // this app's own rule for "persistence": two readings above the line inside this many hours. Not a tested number, and the screen says so.
 const GAP_H = 6;         // a silence this long is drawn as a break in the field, never bridged
 const CREAM = "#FBF5E6", YELLOW = "#FFD21F";
+const STALE_MS = 6 * HOUR;  // the shell's own freshness rule, applied to the newest scored reading, not to the REST data
+const WORDS = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"];
+const Word = n => (n >= 0 && n <= 10 ? WORDS[n] : fmt.int(n));
+const simChip = () => h("span", { class: "chip chip--sim rh-sim" }, "Simulated");
 
 const dayTime = ms => new Date(ms).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
 const stateOf = (r, i) => (r.asleep[i] ? "asleep" : r.moving[i] ? "awake, moving" : "awake, still");
@@ -43,20 +49,43 @@ function analyse(state) {
     const hours = (t[crossed[k]] - t[crossed[k - 1]]) / HOUR;
     if (!closest || hours < closest.hours) closest = { a: crossed[k - 1], b: crossed[k], hours };
   }
-  return { thr, budgetN, scored, crossed, crossedSet: new Set(crossed), min, max,
-    expected: budgetN ? scored.length / budgetN : null, closest, persistent: !!closest && closest.hours <= WINDOW_H };
+  const lastT = scored.length ? t[scored[scored.length - 1]] : null;
+  return { thr, budgetN, scored, crossed, crossedSet: new Set(crossed), min, max, lastT, stale: !lastT || Date.now() - lastT > STALE_MS,
+    expected: budgetN ? scored.length / budgetN : null, closest, persistent: !!closest && closest.hours <= WINDOW_H, sim: new Set() };
+}
+
+/** #/rhythm?demo=second-look: a labelled stand-in. One scored reading 1 to 3 hours after the first real crossing
+ *  is given that crossing's own score, so the screen's only alert state can be seen. Never linked from the screen. */
+function secondLook(ctx) {
+  const st = ctx.state, r = st.readings || {}, T = r.t_ms || [], S = r.rhythm_learned || [], thr = st.thresholds?.rhythm_learned;
+  if (!has(thr)) return ctx;
+  const c = S.findIndex((v, i) => has(v) && v > thr && has(T[i]));
+  if (c < 0) return ctx;
+  // the scored reading inside the window that lies furthest from the crossing, so the pair reads as two marks
+  let j = -1, best = -1;
+  for (let i = 0; i < T.length; i++) {
+    const d = Math.abs(T[i] - T[c]);
+    if (i !== c && has(S[i]) && S[i] <= thr && d <= (WINDOW_H - 0.5) * HOUR && d > best) { best = d; j = i; }
+  }
+  if (j < 0) return ctx;
+  const S2 = S.slice(); S2[j] = S[c];
+  return { ...ctx, state: { ...st, readings: { ...r, rhythm_learned: S2 } }, simulated: new Set([c, j]) };
 }
 
 export default {
   title: "Rhythm",
   css: "css/screens/rhythm.css",
   render(root, ctx) {
+    if (ctx.query.demo === "second-look") ctx = secondLook(ctx);
     const off = [], A = analyse(ctx.state), r = ctx.state.readings;
+    if (ctx.simulated) A.sim = ctx.simulated;
+    const ev = findReceipt("rhythm")?.entry, caughtN = (ev?.numbers || []).find(x => /^learned: AF bursts flagged/i.test(x.metric));
+    A.bandPeople = caughtN && has(caughtN.val?.n_band_people) ? caughtN.val.n_band_people : null;
     root.classList.add("rh");
     if (!A.scored.length || A.thr === null) {
       root.append(h("header", { class: "screen__head" },
         h("h1", { tabindex: "-1" }, "No readings to watch yet."),
-        h("p", {}, "This screen sets every reading against a line. Sync the band and the field fills in.")),
+        h("p", {}, "This screen sets every reading against a line. Beat-to-beat readings come from the band's raw export, not from a sync. Load a raw export and the field fills in.")),
         h("div", { class: "rh-none claim" }, receiptTab("rhythm")));
       return () => {};
     }
@@ -74,7 +103,7 @@ export default {
     };
     const beatsEl = beats(ctx, A, off, store, select, onSel, () => jump(null, null));
     const heroEl = hero(ctx, A, off, store, select, onSel, () => jump(beatsEl, "beats"));
-    root.append(heroEl, count(ctx, A, off), beatsEl, rule(ctx, A, off), proof(ctx, A, off));
+    root.append(heroEl, count(ctx, A, off), beatsEl, rule(ctx, A, off), checks(ctx, A, off), proof(ctx, A, off));
     subs.forEach(fn => fn(store.sel));
     if (ctx.query.view === "beats") {       // #/rhythm?view=beats lands on the beat pictures
       const go = () => window.scrollTo({ top: Math.max(0, beatsEl.getBoundingClientRect().top + window.scrollY - (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--bar-h")) || 60)), behavior: "instant" });
@@ -89,64 +118,105 @@ export default {
    HERO: the verdict in the biggest type on the page, the count as a till slip, and the field of every reading
    ===================================================================================== */
 function hero(ctx, A, off, store, select, onSel, goBeats) {
-  const { state, fresh } = ctx, r = state.readings, n = A.scored.length, nx = A.crossed.length;
+  const { state } = ctx, r = state.readings, n = A.scored.length, nx = A.crossed.length;
   const firstT = r.t_ms[A.scored[0]], lastT = r.t_ms[A.scored[n - 1]];
-  const verdict = A.persistent ? "Worth a second look." : "Nothing that needs a second look.";
+  // what was observed, never what it means for the wearer: a low field is not reassurance
+  const verdict = A.persistent ? "Worth a second look." : nx ? "No repeat above the line." : "Nothing above the line.";
+  const observed = A.persistent
+    ? `${Word(2)} readings crossed the line ${span(A.closest.hours)} apart, inside the ${WINDOW_H}-hour window. That flags a candidate irregular-rhythm episode, not a finding. A wellness screen, never a diagnosis.`
+    : `${nx === 1 ? "One reading crossed it." : nx ? `${Word(nx)} readings crossed it${A.closest ? (nx === 2 ? `, ${span(A.closest.hours)} apart` : `, the closest two ${span(A.closest.hours)} apart`) : ""}.` : "No reading crossed it."} This screen speaks up only when two cross within ${WINDOW_H} hours. A wellness screen, never a diagnosis. A quiet field is not an all-clear.`;
 
   const lede = h("p", { class: "rh-hero__lede" },
     h("b", {}, `${fmt.int(nx)} of ${fmt.plural(n, "reading")}`), ` scored above the line. `,
-    A.budgetN ? `The line sits where 1 reading in ${fmt.int(A.budgetN)} from band wearers the model never saw lands above it, so chance alone predicts about ${fmt.num(A.expected, 1)} for this many. ` : "",
-    A.closest ? (A.persistent ? `Two of them fell ${span(A.closest.hours)} apart, inside the ${WINDOW_H}-hour window.` : `The closest two were ${span(A.closest.hours)} apart.`) : "");
+    A.budgetN ? `At its budget of 1 in ${fmt.int(A.budgetN)}, about ${fmt.num(A.expected, 1)} of this many would land above it by chance. ${A.bandPeople ? `The budget comes from ${fmt.int(A.bandPeople)} band wearers, so for one person the real figure could be several times higher or lower.` : ""}` : "");
   const watch = h("p", { class: "small rh-hero__watch" },
     `Watching since ${fmt.dateOf(firstT)}. Latest reading scored ${fmt.stamp(lastT)}, ${fmt.ago(lastT)}. `,
-    fresh.stale ? "Nothing newer has come off the band, so the watch pauses there and picks up on the next sync." : "New readings join the field as they sync.");
+    "Beat-to-beat readings come from the band's raw export, not from a sync, so the watch picks up when the next export is loaded.");
 
   // the slip: the count, or the one reading that is selected
   const paper = h("div", { class: "rh-slip__paper" });
   const slip = h("aside", { class: "rh-slip", "aria-label": "The count, or the selected reading", "aria-live": "polite" }, paper);
   const row = (k, v) => h("span", { class: "rh-slip__row" }, h("span", {}, k), h("span", {}, v));
+  const fill = (...kids) => paper.replaceChildren(...kids.flat().filter(x => x !== null && x !== undefined && x !== false && x !== true));
   const exemplarAt = new Set([...(state.exemplars?.typical || []), ...(state.exemplars?.highest || [])].map(e => e.t_ms));
   let printed = false;
   const print = i => {
     if (i === null || !has(r.rhythm_learned[i])) {
-      paper.replaceChildren(
+      fill(
         h("span", { class: "rh-slip__row rh-slip__row--head" }, h("b", {}, "Even Keel"), h("span", {}, "rhythm count")),
         row("readings scored", fmt.int(n)),
         row("above the line", fmt.int(nx)),
-        A.expected !== null && row("chance alone predicts", fmt.num(A.expected, 1)),
+        A.expected !== null && row("by chance, at the budget", `about ${fmt.num(A.expected, 1)}`),
         A.closest && row("closest two", `${span(A.closest.hours)} apart`),
         row("window that matters", `${WINDOW_H} hours`),
-        h("span", { class: "rh-slip__line" }, A.persistent ? "= worth a second look" : "= nothing that needs a second look"));
+        h("span", { class: "rh-slip__line" }, A.persistent ? "= worth a second look" : `= no repeat within ${WINDOW_H} hours`),
+        A.sim.size > 0 && simChip());
+    } else if (r.rhythm_learned[i] > A.thr) {
+      heldBack(i);
     } else {
-      const v = r.rhythm_learned[i], over = v > A.thr;
-      let near = null;
-      for (const c of A.crossed) if (c !== i) { const d = Math.abs(r.t_ms[c] - r.t_ms[i]) / HOUR; if (near === null || d < near) near = d; }
-      paper.replaceChildren(
+      const v = r.rhythm_learned[i];
+      fill(
         h("span", { class: "rh-slip__row rh-slip__row--head" }, h("b", {}, "Reading"), h("span", {}, dayTime(r.t_ms[i]))),
         row("score", fmt.num(v, 2)),
         row("the line", fmt.num(A.thr, 2)),
-        row("so", over ? `above by ${fmt.num(v - A.thr, 2)}` : "below the line"),
+        row("so", "below the line"),
         row("you were", stateOf(r, i)),
         has(r.hr[i]) && row("heart rate", `${fmt.num(r.hr[i])} bpm`),
-        has(r.n[i]) && row("beats in it", fmt.int(r.n[i])),
-        over && near !== null && row("nearest other crossing", span(near)),
-        h("span", { class: "rh-slip__line" }, over ? "One reading alone is never an alert." : "An ordinary mark on the field."),
-        h("span", { class: "rh-slip__acts" },
-          exemplarAt.has(r.t_ms[i]) && h("button", { class: "rh-slip__btn", type: "button", onclick: goBeats }, "See its beats"),
-          h("button", { class: "rh-slip__btn", type: "button", onclick: () => select(null) }, "Back to the count")));
+        beatsRow(i),
+        h("span", { class: "rh-slip__line" }, "An ordinary mark on the field. Not an all-clear."),
+        acts(i));
     }
-    if (printed) animate(slip, [{ clipPath: "inset(0 -20px 100% -20px)" }, { clipPath: "inset(0 -20px -20px -20px)" }], { duration: 380, easing: "steps(8, end)", fill: "none" });
+    slip.classList.toggle("is-held", i !== null && has(r.rhythm_learned[i]) && r.rhythm_learned[i] > A.thr);
+    if (printed) {
+      animate(slip, [{ clipPath: "inset(0 -20px 100% -20px)" }, { clipPath: "inset(0 -20px -20px -20px)" }], { duration: 380, easing: "steps(8, end)", fill: "none" });
+      if (i !== null && window.innerWidth < 1024) { const b = slip.getBoundingClientRect(); if (b.top > window.innerHeight - 80 || b.bottom < 60) slip.scrollIntoView({ block: "nearest", behavior: motion.reduced ? "instant" : "smooth" }); }
+    }
     printed = true;
   };
+  // beats in a reading against what its heart rate would give in 45 s: the plainest sign of dropped beats
+  function beatsRow(i) {
+    if (!has(r.n[i])) return null;
+    const want = has(r.hr[i]) ? Math.round((r.hr[i] * 45) / 60) : null;
+    return [row("beats in it", fmt.int(r.n[i])), want && row(`${fmt.num(r.hr[i])} bpm for 45 s gives`, `about ${fmt.int(want)}`)];
+  }
+  function acts(i) {
+    return h("span", { class: "rh-slip__acts" },
+      exemplarAt.has(r.t_ms[i]) && h("button", { class: "rh-slip__btn", type: "button", onclick: goBeats }, "See its beats"),
+      h("button", { class: "rh-slip__btn", type: "button", onclick: () => select(null) }, "Back to the count"));
+  }
+  // a reading above the line prints a HELD BACK receipt: what crossed, how often, and why nothing was raised
+  function heldBack(i) {
+    const v = r.rhythm_learned[i];
+    let near = null;
+    for (const c of A.crossed) if (c !== i) { const d = Math.abs(r.t_ms[c] - r.t_ms[i]) / HOUR; if (near === null || d < near) near = d; }
+    const isSim = A.sim.has(i);
+    fill(
+      h("span", { class: "rh-slip__row rh-slip__row--head" }, h("b", {}, "Even Keel"), h("span", {}, "held back")),
+      h("span", { class: "rh-slip__title" }, h("b", {}, "One reading crossed the line."), h("span", { class: "stamp rh-stamp-back" }, "Held back")),
+      isSim && simChip(),
+      row("when", dayTime(r.t_ms[i])),
+      row("score", `${fmt.num(v, 2)}, line ${fmt.num(A.thr, 2)}`),
+      row("you were", stateOf(r, i)),
+      has(r.hr[i]) && row("heart rate", `${fmt.num(r.hr[i])} bpm`),
+      beatsRow(i),
+      row(`crossed, ${fmt.dateOf(firstT)} to ${fmt.dateOf(lastT)}`, `${fmt.int(nx)} of ${fmt.int(n)}`),
+      near !== null && row("nearest other crossing", span(near)),
+      h("span", { class: "rh-slip__said" },
+        A.budgetN && h("span", {}, `The line is set where 1 ordinary reading in ${fmt.int(A.budgetN)} crossed it${A.bandPeople ? `, on ${fmt.int(A.bandPeople)} band wearers` : ""}.`),
+        h("span", {}, "We do not alert on one reading."),
+        h("span", {}, "A single reading flags a candidate irregular-rhythm episode. A candidate, not a finding."),
+        h("span", {}, "A low score is not an all-clear either.")),
+      acts(i));
+  }
   onSel(print);
 
   const f = field(ctx, A, off, store, select, onSel);
   return h("section", { class: "rh-hero" },
     h("div", { class: "rh-hero__top" },
       h("div", { class: "rh-hero__say" },
-        h("p", { class: "rh-hero__kicker" }, "Irregular rhythm"),
+        h("p", { class: "rh-hero__kicker" }, "Irregular rhythm", A.sim.size > 0 && simChip()),
         h("h1", { tabindex: "-1" }, verdict),
-        h("p", { class: "rh-hero__not" }, "A wellness screen, never a diagnosis. A quiet field is not an all-clear.")),
+        h("p", { class: "rh-hero__not" }, observed)),
       h("div", { class: "rh-hero__words" }, lede, watch,
         h("div", { class: "claim" }, h("button", { class: "btn btn--quiet", type: "button", onclick: goBeats }, "See the beats"), receiptTab("rhythm"))),
       slip),
@@ -155,7 +225,7 @@ function hero(ctx, A, off, store, select, onSel, goBeats) {
 
 /* ---------- the field: every reading a mark, set against the line ---------- */
 function field(ctx, A, off, store, select, onSel) {
-  const { state, fresh } = ctx, r = state.readings, thr = A.thr, T = r.t_ms, S = r.rhythm_learned;
+  const { state } = ctx, r = state.readings, thr = A.thr, T = r.t_ms, S = r.rhythm_learned;
   const read = h("p", { class: "small rh-field__read", "aria-live": "polite" }, "Point at a mark, or focus the field and use the arrow keys, to read any reading.");
   const box = h("div", { class: "rh-field__box" });
   const uid = "rh" + Math.random().toString(36).slice(2, 7);
@@ -182,7 +252,7 @@ function field(ctx, A, off, store, select, onSel) {
   onSel(i => { paintSel(i); if (i !== null && has(S[i])) { cur = A.scored.indexOf(i); point(i); } else if (cursor) cursor.hidden = true; });
 
   const draw = W => {
-    const phone = W < 640, ax = phone ? 28 : 44, shadow = 7, bw = phone ? 14 : 36, capW = fresh.stale ? (phone ? 14 : 36) : 0;
+    const phone = W < 640, ax = phone ? 28 : 44, shadow = 7, bw = phone ? 14 : 36, capW = A.stale ? (phone ? 14 : 36) : 0;
     const plotW = W - ax - shadow, skyH = phone ? 112 : 86;
     // on a laptop the block takes what is left of the first screen, so the whole field shows without scrolling
     const boxTop = box.getBoundingClientRect().top + window.scrollY;
@@ -219,11 +289,12 @@ function field(ctx, A, off, store, select, onSel) {
       if (bwid >= 30 && text) svg.append(s("text", { class: "rh-field__gap", transform: `translate(${bx + bwid / 2 + 4} ${skyH + blockH / 2}) rotate(-90)`, "text-anchor": "middle" }, text));
     };
     segs.forEach((sg, kk) => { if (kk) breakCol(ax + sg.x0 - bw, bw, `nothing scored, ${span(sg.gap)}`); });
-    if (capW) breakCol(ax + plotW - capW, capW, "waiting for the next sync");
-    // score ticks (few) and day ticks
-    for (const tk of niceTicks(Math.ceil(lo), Math.floor(thr - 1), 3)) svg.append(
-      s("line", { class: "rh-field__tick", x1: ax - 7, x2: ax, y1: y(tk), y2: y(tk) }),
-      s("text", { class: "chart__tick", x: ax - 11, y: y(tk) + 4, "text-anchor": "end" }, fmt.num(tk)));
+    if (capW) breakCol(ax + plotW - capW, capW, "waiting for the next export");
+    // the side axis in words, not numbers: up is more scattered, down is steadier (numbers stay in the readout and the slip)
+    const axX = ax - (phone ? 9 : 14);
+    svg.append(
+      s("text", { class: "chart__tick rh-field__axisword", transform: `translate(${axX} ${skyH + 8}) rotate(-90)`, "text-anchor": "end" }, "more scattered ↑"),
+      s("text", { class: "chart__tick rh-field__axisword", transform: `translate(${axX} ${skyH + blockH - 8}) rotate(-90)`, "text-anchor": "start" }, "↓ steadier"));
     let lastLabel = -Infinity;
     const dayTick = (xx, ms) => {
       svg.append(s("line", { class: "rh-field__tick", x1: xx, x2: xx, y1: H, y2: H + 7 }));
@@ -262,15 +333,15 @@ function field(ctx, A, off, store, select, onSel) {
     const freeL = geo.length ? Math.min(...geo.map(gk => gk.left)) - 10 : plotW, freeR = geo.length ? plotW - Math.max(...geo.map(gk => gk.left + tagW)) - 10 : plotW;
     const onRight = freeR > freeL && freeL < (phone ? 150 : 380), labelW = Math.min(phone ? 170 : 380, onRight ? freeR : freeL);
     const lineLabel = h("p", { class: "rh-field__label" + (onRight ? " is-right" : "") + (labelW < 104 ? " is-short" : ""), style: { bottom: `${blockH + 9}px`, maxWidth: `${Math.max(104, labelW)}px` } },
-      h("b", {}, "The line"), h("span", {}, A.budgetN ? `1 reading in ${fmt.int(A.budgetN)} from band wearers the model never saw lands above it.` : "Set on band wearers the model never saw."));
+      h("b", {}, "The line"), h("span", {}, A.budgetN ? `Set where 1 ordinary reading in ${fmt.int(A.budgetN)} from ${A.bandPeople ? fmt.int(A.bandPeople) + " " : ""}band wearers the model never saw landed above it.` : "Set on band wearers the model never saw."));
     cursor = h("i", { class: "rh-field__cursor", hidden: true });
     const layer = layerEl = h("div", { class: "rh-field__layer" + (played ? "" : " is-arriving"), tabindex: "0", role: "group", style: { left: `${ax}px`, width: `${plotW}px`, height: `${H}px` },
       "aria-label": `Field of ${fmt.int(A.scored.length)} readings against the line. ${fmt.plural(A.crossed.length, "reading")} above it. Left and right arrows step through readings, up and down jump between the ones above the line, Enter opens one.` },
       lineLabel, cursor);
     flags = geo.map(({ i, left, top }, kk) => {
       const btn = h("button", { class: "rh-flag", type: "button", style: { left: `${left}px`, top: `${top}px`, width: `${tagW}px`, "--i": kk },
-        "aria-label": `Above the line: ${fmt.stamp(T[i])}, ${stateOf(r, i)}. Show this reading.`, onclick: e => { e.stopPropagation(); select(store.sel === i ? null : i); } },
-        phone ? fmt.dateOf(T[i]) : dayTime(T[i]));
+        "aria-label": `Above the line${A.sim.has(i) ? " (simulated)" : ""}: ${fmt.stamp(T[i])}, ${stateOf(r, i)}. Print its receipt.`, onclick: e => { e.stopPropagation(); select(store.sel === i ? null : i); } },
+        phone ? fmt.dateOf(T[i]) : dayTime(T[i]), A.sim.has(i) && h("span", { class: "rh-flag__sim" }, "SIM"));
       const stem = h("i", { class: "rh-flag__stem", style: { left: `${px[i]}px`, top: `${top + 28}px`, height: `${Math.max(0, py[i] - top - 28)}px`, "--i": kk } });
       const dot = h("i", { class: "rh-flag__dot", style: { left: `${px[i]}px`, top: `${py[i]}px`, "--i": kk } });
       layer.append(stem, dot, btn);
@@ -344,11 +415,11 @@ function field(ctx, A, off, store, select, onSel) {
     h("ul", {}, A.crossed.map(i => h("li", {}, describe(i)))));
   return h("figure", { class: "rh-field" }, box,
     h("figcaption", { class: "rh-field__foot" }, key, read,
-      h("p", { class: "micro rh-field__axis" }, "Up the side: the score, how scattered a reading's beats looked to the model. Along the bottom: time, with silent stretches cut out.")), table);
+      h("p", { class: "micro rh-field__axis" }, "Up the side: the score, how scattered a reading's beats looked to the model. Along the bottom: time, with silent stretches cut out. Tap a reading above the line to print its receipt.")), table);
 }
 
 /* =====================================================================================
-   THE COUNT: crossed, what chance alone predicts, how far apart
+   THE COUNT: crossed, what the budget allows by chance, how far apart
    ===================================================================================== */
 function count(ctx, A, off) {
   const n = A.scored.length, nx = A.crossed.length, r = ctx.state.readings;
@@ -362,14 +433,16 @@ function count(ctx, A, off) {
   return h("section", { class: "section rh-count" },
     h("div", { class: "rh-head" },
       h("h2", {}, "How that was counted"),
-      h("p", { class: "section__lede" }, "The line is not a medical cutoff. It is a budget for false flags: set so high that a known share of ordinary readings still lands above it, and no more.")),
+      h("p", { class: "section__lede" }, A.budgetN
+        ? `The line is not a medical cutoff. It is a budget for false flags, set where about 1 ordinary reading in ${fmt.int(A.budgetN)}${A.bandPeople ? ` from ${fmt.int(A.bandPeople)} band wearers` : ""} landed above it.`
+        : "The line is not a medical cutoff. It is a budget for false flags, set on band wearers the model never saw.")),
     h("div", { class: "rh-count__row" },
       hot,
       A.expected !== null
-        ? cell("", fmt.num(A.expected, 1), null, "Chance alone predicts", `${fmt.int(n)} readings at 1 in ${fmt.int(A.budgetN)}. ${nx <= Math.ceil(A.expected) ? "What turned up is about what chance alone puts there. That does not say anything is wrong, and it does not say everything is fine." : "More turned up than that. The rule below decides what it means, not this number."}`)
-        : cell("", "n/a", null, "Chance alone predicts", "The data does not say how the line was budgeted, so this is unknown."),
+        ? cell("", fmt.num(A.expected, 1), null, "By chance, at the budget", `${fmt.int(n)} readings at 1 in ${fmt.int(A.budgetN)}.${A.bandPeople ? ` The budget comes from ${fmt.int(A.bandPeople)} band wearers, so for one person the real figure could be several times higher or lower.` : ""} ${nx <= Math.ceil(A.expected) ? "What turned up is about what the budget allows. That does not say anything is wrong, and it does not say everything is fine." : "More turned up than that. The rule below decides what it means, not this number."}`)
+        : cell("", "n/a", null, "By chance, at the budget", "The data does not say how the line was budgeted, so this is unknown."),
       gap
-        ? cell("", gap[0], gap[1], "Between the closest two", A.persistent ? `That is inside the ${WINDOW_H}-hour window, so the verdict changes to: worth a second look.` : `Far outside the ${WINDOW_H}-hour window. Two that close together is the only thing that would change the verdict.`)
+        ? cell("", gap[0], gap[1], "Between the closest two", A.persistent ? `That is inside the ${WINDOW_H}-hour window, so the words change to: worth a second look.` : `Far outside the ${WINDOW_H}-hour window. Two that close together is the only thing that would change the words on this screen.`)
         : cell("", "0", "pairs", "Close together", nx ? `Only one reading is above the line, so there is no pair to measure against the ${WINDOW_H}-hour window.` : `Nothing is above the line, so there is no pair to measure against the ${WINDOW_H}-hour window.`)));
 }
 
@@ -453,8 +526,8 @@ function rule(ctx, A, off) {
     strip,
     h("ol", { class: "rh-steps" },
       step("1", `Two cross within ${WINDOW_H} hours`, "Persistence is the only trigger. Until then nothing is raised, however high one reading scores."),
-      step("2", "The app suggests a 3-minute still recording", "Sit down, rest the arm, record. A still wrist takes the band's slips out of the picture."),
-      step("3", "Nothing more", "No alarm, no diagnosis, no advice. The words on this screen change to \"worth a second look\" and stop there.")),
+      step("2", "The words change", "The screen reads \"worth a second look\". A still, seated 3-minute check sent from the phone is one way to look again, and it is scored below; this screen does not start one. Sitting still makes slips less likely, not impossible."),
+      step("3", "Nothing more", "No alarm and no diagnosis.")),
     h("p", { class: "micro rh-rule__fine" }, `The ${WINDOW_H}-hour window is this app's own rule of thumb. It has not been tested.`));
 }
 
@@ -488,6 +561,13 @@ function proof(ctx, A, off) {
     h("dd", { class: "receipt__row" }, h("span", {}, "validation"), h("span", {}, cell(n.val))),
     h("dd", { class: "receipt__row" }, h("span", {}, "final test"), h("span", {}, cell(n.final))));
   const big = stamp(g.grade);
+  // the grade sentence, built from the numbers on this receipt (the shared one claims a budget the numbers do not keep)
+  const in5 = x => `about ${fmt.int(Math.round(x.value * 5))} in 5`, pct1 = x => `${fmt.num(x.value * 100, 1)}%`;
+  const wv = wrong ? obj(wrong.val) : null, wf = wrong ? obj(wrong.final) : null, budget = A.budgetN ? 1 / A.budgetN : null;
+  const gradeLine = val && fin && wv && wf
+    ? `Flagged ${in5(val)} AF-like bursts on validation and ${in5(fin)} on the final test, with a wide interval. Mistaken flags on steady rhythms ran at ${pct1(wv)} and ${pct1(wf)}${budget !== null ? (wv.value > budget && wf.value > budget ? `, above the 1-in-${fmt.int(A.budgetN)} budget` : `, against a 1-in-${fmt.int(A.budgetN)} budget`) : ""}. It has never been shown a real episode on the band.`
+    : g.why;
+  const caveat1 = String(e?.caveat || "").split(/(?<=\.)\s/)[0];
 
   const till = e && h("article", { class: "rh-till", "aria-label": "Receipt: irregular rhythm score" },
     h("div", { class: "rh-till__paper" },
@@ -510,10 +590,10 @@ function proof(ctx, A, off) {
           h("dd", { class: "receipt__row" }, h("span", {}, "given the one-time final test"), h("span", {}, fmt.int(track.final))))),
       h("p", { class: "who" }, "Value [95% interval over people]."),
       h("hr", { class: "receipt__cut" }),
-      h("h4", {}, "What it cannot tell you"), h("p", {}, e.caveat),
+      h("h4", {}, "What it cannot tell you"), h("p", {}, caveat1),
       e.do_not_claim && e.do_not_claim !== "-" && h("h4", {}, "We never claim"), e.do_not_claim && e.do_not_claim !== "-" && h("p", {}, e.do_not_claim),
       h("hr", { class: "receipt__cut" }),
-      h("p", { class: "rh-till__grade" }, g.why),
+      h("p", { class: "rh-till__grade" }, gradeLine),
       h("p", { class: "receipt__foot" }, e.candidate)));
   if (till) off.push(reveal(till, { threshold: 0.15 }));
 
@@ -534,7 +614,7 @@ function proof(ctx, A, off) {
         never,
         h("div", { class: "claim" },
           h("p", { class: "small" }, wrong && obj(wrong.val) && obj(wrong.final)
-            ? `On steady rhythms it flagged ${fmt.num(wrong.val.value * 100, 1)}% by mistake on validation and ${fmt.num(wrong.final.value * 100, 1)}% on the final test. Open the receipt for every figure and the method's name.`
+            ? `On steady rhythms it flagged ${fmt.num(wrong.val.value * 100, 1)}% by mistake on validation (interval ${fmt.num(wrong.val.ci95?.[0] * 100, 1)} to ${fmt.num(wrong.val.ci95?.[1] * 100, 1)}%) and ${fmt.num(wrong.final.value * 100, 1)}% on the final test (${fmt.num(wrong.final.ci95?.[0] * 100, 1)} to ${fmt.num(wrong.final.ci95?.[1] * 100, 1)}%). Open the receipt for every figure and the method's name.`
             : "Open the receipt for every figure and the method's name."),
           receiptTab("rhythm", { label: "Full receipt" }))),
       till));

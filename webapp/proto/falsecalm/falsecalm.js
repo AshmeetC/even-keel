@@ -18,9 +18,9 @@ const setQuery = patch => {
 };
 
 const PASS = THRESHOLD_5PCT_DEV[30];          // 0.187: a 30 s window "passes" above this (tested threshold)
-const WIN_S = 30, PULSE_WIN_S = 15, STEP_S = 1;
+const WIN_S = 30, PULSE_WIN_S = 20, STEP_S = 1, SMOOTH_S = 6;
 const X_DOM = [-0.45, 0.85];                  // pacer score shown
-const Y_DOM = [-1, 1];                        // log2(pulse size / start): half .. double
+const Y_DOM = [-0.75, 0.75];                  // log2(pulse size / start): about -40% .. +68%
 
 // ---------- features ----------
 function movingAvg(x, k) {
@@ -73,6 +73,14 @@ function buildTrack(rec, pace) {
     const pm = pw.length >= 5 && Number.isFinite(startAmp) ? med(pw) / startAmp : null;
     pts.push({ T, x: sc, y: pm === null ? null : Math.log2(pm), ratio: pm, n: w.length, np: pw.length });
   }
+  // display smoothing: trailing mean over SMOOTH_S seconds (the window jumps as single beats enter and leave)
+  const raw = pts.map(p => ({ x: p.x, y: p.y }));
+  pts.forEach((p, k) => {
+    const w = raw.slice(Math.max(0, k - SMOOTH_S + 1), k + 1);
+    const xs = w.map(q => q.x).filter(v => v !== null), ys = w.map(q => q.y).filter(v => v !== null);
+    if (p.x !== null) p.x = xs.reduce((a, b) => a + b, 0) / xs.length;
+    if (p.y !== null) { p.y = ys.reduce((a, b) => a + b, 0) / ys.length; p.ratio = 2 ** p.y; }
+  });
   return { pts, beats, hp, used, total: beats.length, t0, end, startAmp };
 }
 
@@ -125,7 +133,7 @@ const trailInk = s("path", { class: "fc-trail__ink", d: "" });
 const trailDots = s("g", { class: "fc-trail__dots" });
 const nowRing = s("circle", { class: "fc-now__ring", r: 26, cx: -99, cy: -99 });
 const nowDot = s("circle", { class: "fc-now", r: 15, cx: -99, cy: -99 });
-const noPulse = s("text", { class: "fc-plot__nopulse", x: ML + PW / 2, y: MT + 40, "text-anchor": "middle" }, "");
+const startMark = s("g", { class: "fc-start" }, s("rect", { x: -7, y: -7, width: 14, height: 14 }), s("text", { x: 0, y: -14, "text-anchor": "middle" }, "0:30"));
 
 const label = (x, y, anchor, lines, cls) => s("text", { class: "fc-corner " + (cls || ""), x, y, "text-anchor": anchor },
   lines.map((l, k) => s("tspan", { x, dy: k ? "0.92em" : 0 }, l)));
@@ -143,18 +151,18 @@ const plot = s("svg", { class: "fc-plot", viewBox: `0 0 ${W} ${H}`, role: "img",
   label(ML + 22, MT + 52, "start", ["Pulse open,", "not following"], "fc-corner--ink"),
   label(ML + 22, MT + PH - 62, "start", ["Pulse smaller,", "not following"], "fc-corner--ink"),
   label(ML + PW - 22, MT + 60, "end", ["Calm", "by both"], "fc-corner--on"),
-  label(ML + PW - 22, MT + PH - 124, "end", ["Breathing", "slowly, pulse", "smaller?"], "fc-corner--hot"),
+  label(ML + PW - 22, MT + PH - 158, "end", ["Breathing", "slowly, pulse", "smaller?"], "fc-corner--hot"),
   s("text", { class: "fc-corner__sub", x: ML + PW - 22, y: MT + PH - 22, "text-anchor": "end" }, "Worth a second look"),
   // ticks
   s("text", { class: "fc-tick", x: xPass, y: MT + PH + 24, "text-anchor": "middle" }, `${fmt.num(PASS, 2)} = window passes`),
   s("text", { class: "fc-tick", x: ML, y: MT + PH + 24, "text-anchor": "start" }, fmt.num(X_DOM[0], 1)),
   s("text", { class: "fc-tick", x: ML + PW, y: MT + PH + 24, "text-anchor": "end" }, fmt.num(X_DOM[1], 1)),
   s("text", { class: "fc-axis", x: ML + PW, y: MT + PH + 54, "text-anchor": "end" }, `Heart rhythm follows a ${pace}/min pacer  →`),
-  s("text", { class: "fc-tick", x: ML - 10, y: sy(1) + 14, "text-anchor": "end" }, "×2"),
+  s("text", { class: "fc-tick", x: ML - 10, y: sy(Y_DOM[1]) + 14, "text-anchor": "end" }, `+${Math.round((2 ** Y_DOM[1] - 1) * 100)}%`),
   s("text", { class: "fc-tick", x: ML - 10, y: y0 + 5, "text-anchor": "end" }, "start"),
-  s("text", { class: "fc-tick", x: ML - 10, y: sy(-1) - 4, "text-anchor": "end" }, "×½"),
+  s("text", { class: "fc-tick", x: ML - 10, y: sy(Y_DOM[0]) - 4, "text-anchor": "end" }, `−${Math.round((1 - 2 ** Y_DOM[0]) * 100)}%`),
   s("text", { class: "fc-axis", x: -(MT + 4), y: 22, "text-anchor": "end", transform: "rotate(-90)" }, "Pulse size vs the start  →"),
-  trailCase, trailInk, trailDots, nowRing, nowDot, noPulse,
+  trailCase, trailInk, trailDots, startMark, nowRing, nowDot,
 );
 
 // side
@@ -170,6 +178,7 @@ const clock = h("span", { class: "fc-clock" }, "");
 const srcChip = h("span", { class: "chip chip--sim" }, "Replayed recording");
 const scrub = h("input", { class: "slider fc-scrub", type: "range", min: 0, max: 1000, value: 0, "aria-label": "Position in the recording" });
 const playBtn = h("button", { class: "btn fc-play", type: "button" }, "Pause");
+const jumpBtn = h("button", { class: "btn btn--quiet fc-jump", type: "button" }, "Jump to the red corner");
 const recRow = h("div", { class: "fc-seg__row" });
 const spdRow = h("div", { class: "fc-seg__row" });
 const shareNum = h("span", { class: "num" }, "–");
@@ -204,15 +213,15 @@ main.replaceChildren(
         strip),
       h("div", { class: "fc-controls" },
         h("fieldset", { class: "fc-seg" }, h("legend", {}, "Recording"), recRow),
-        h("fieldset", { class: "fc-seg" }, h("legend", {}, "Speed"), spdRow),
-        playBtn),
+        h("fieldset", { class: "fc-seg fc-seg--speed" }, h("legend", {}, "Speed"), spdRow),
+        playBtn, jumpBtn),
       h("div", { class: "fc-scrubrow" }, scrub, clock),
       liveNote,
     )),
-  h("section", { class: "fc-bottom" },
+  h("section", { class: "fc-bottom", id: "bench" },
     h("div", { class: "fc-share" },
       shareNum,
-      h("div", {}, h("p", { class: "fc-share__head" }, "of this session in the second-look corner"), shareLine, quality)),
+      h("div", {}, h("p", { class: "fc-share__head" }, "of the session so far in the red corner"), shareLine, quality)),
     h("div", { class: "fc-caveat" },
       h("h2", {}, "The wrist lies too."),
       h("p", {}, "Pulse size on the wrist also changes with arm position, skin temperature and strap pressure. A moved arm or a loosened strap looks exactly like narrowing vessels here."),
@@ -233,7 +242,7 @@ function buildReceipt() {
       row("Stress reference", "NONE"),
       row("Recordings paced?", "NO")),
     h("p", { class: "fc-receipt__note" }, `Pacer fit is the Pacer check (held up on one public study) run on the band's own intervals against a ${pace}/min pacer. These six recordings were not paced sessions, so the across axis asks: did the rhythm happen to swing at ${pace}/min?`),
-    h("p", { class: "fc-receipt__note" }, "Pulse size: height of each pulse in the raw green optical signal over its local level, median of the last 15 s, against the first 30 s. Pulses over 3× or under a third of the session's median are dropped as movement."),
+    h("p", { class: "fc-receipt__note" }, `Pulse size: height of each pulse in the raw green optical signal over its local level, median of the last ${PULSE_WIN_S} s, against the first 30 s; the dot is a ${SMOOTH_S} s average. Pulses over 3× or under a third of the session's median are dropped as movement.`),
     h("div", { class: "fc-receipt__stamp" }, h("span", { class: "stamp fc-stamp fc-stamp--sm" }, "Prototype")));
 }
 
@@ -253,24 +262,27 @@ function render() {
   // trail as a polyline with breaks where the score is missing
   let d = "", pen = false;
   for (const p of upto) {
-    if (p.x === null) { pen = false; continue; }
+    if (p.x === null || (p.y === null && cur.startAmp > 0)) { pen = false; continue; }
     d += (pen ? "L" : "M") + sx(p.x).toFixed(1) + "," + sy(yv(p)).toFixed(1); pen = true;
   }
   trailCase.setAttribute("d", d); trailInk.setAttribute("d", d);
   // a dot every 10 s along the trail
-  trailDots.replaceChildren(...drawn.filter((p, k) => k % 10 === 0).map(p => s("circle", { cx: sx(p.x), cy: sy(yv(p)), r: 5 })));
+  trailDots.replaceChildren(...drawn.filter((p, k) => k % 10 === 0 && (p.y !== null || !(cur.startAmp > 0))).map(p => s("circle", { cx: sx(p.x), cy: sy(yv(p)), r: 5 })));
   const p = drawn[drawn.length - 1] || null;
   if (p) {
     for (const c of [nowDot, nowRing]) { c.setAttribute("cx", sx(p.x)); c.setAttribute("cy", sy(yv(p))); }
     nowDot.classList.toggle("is-unknown", p.y === null);
   }
-  noPulse.textContent = p && p.y === null ? "No optical signal here: pulse axis held at the start line" : "";
+  const f = drawn[0];
+  if (f) startMark.setAttribute("transform", `translate(${sx(f.x).toFixed(1)},${sy(yv(f)).toFixed(1)})`);
+  startMark.style.display = f ? "" : "none";
   numScore.textContent = p ? fmt.num(p.x, 2) : "–";
-  numPulse.replaceChildren(p && p.ratio !== null ? `${p.ratio >= 1 ? "+" : "−"}${Math.abs(Math.round((p.ratio - 1) * 100))}` : "–", h("span", { class: "unit" }, "%"));
+  const pct = p && p.ratio !== null ? Math.round((p.ratio - 1) * 100) : null;
+  numPulse.replaceChildren(pct === null ? "n/a" : pct === 0 ? "0" : `${pct > 0 ? "+" : "−"}${Math.abs(pct)}`, pct === null ? "" : h("span", { class: "unit" }, "%"));
   const c = corner(p);
   const info = c && CORNERS[c];
   cornerName.textContent = info ? info.name : (c === "R" ? "Following the pacer" : c === "L" ? "Not following the pacer" : "Warming up: first 30 s");
-  cornerLine.textContent = info ? info.line : "The first point needs 30 s of beats.";
+  cornerLine.textContent = info ? info.line : c ? (cur.startAmp > 0 ? "No usable optical pulse in this stretch: the pulse axis is held on the start line." : "Too few usable optical pulses in the first 30 s to set a start: the pulse axis is held on the start line.") : "The first point needs 30 s of beats.";
   document.documentElement.dataset.corner = c || "";
   // share of the session so far in the second-look corner
   const known = drawn.filter(q => q.y !== null);
@@ -283,6 +295,7 @@ function render() {
   // clock and scrubber
   clock.textContent = `${mmss(T - cur.t0)} of ${mmss(tEnd - cur.t0)}`;
   if (document.activeElement !== scrub) scrub.value = String(tEnd > tStart ? Math.round(((T - tStart) / (tEnd - tStart)) * 1000) : 1000);
+  scrub.style.setProperty("--fill", (Number(scrub.value) / 10) + "%");
 }
 const mmss = v => { const t = Math.max(0, Math.round(v)); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`; };
 
@@ -331,6 +344,8 @@ function pickRec(i) {
   setTrack({ ...track, rec: r, label: `recording ${i + 1} of ${recs.length} (${new Date(r.t_ms).toLocaleDateString("en-US", { month: "short", day: "numeric" })}, ${mmss(r.dur_s)} long)` });
   srcChip.textContent = "Replayed recording";
   liveNote.hidden = true; playBtn.hidden = false; scrub.disabled = false;
+  spdRow.parentElement.hidden = false; jumpBtn.hidden = false; jumpBtn.disabled = firstBR() === null;
+  jumpBtn.textContent = jumpBtn.disabled ? "Never in the red corner" : "Jump to the red corner";
   drawSegs(); render(); play();
 }
 
@@ -350,6 +365,12 @@ scrub.addEventListener("input", () => {
   render();
 });
 plot.addEventListener("click", () => playBtn.click());
+function firstBR() { const p = cur.pts.find(q => corner(q) === "BR"); return p ? p.T : null; }
+jumpBtn.addEventListener("click", () => {
+  if (source !== "rec") return;
+  const t = firstBR(); if (t === null) return;
+  T = t; playing = false; playBtn.textContent = "Play"; setQuery({ t: Math.round(T - cur.t0) }); render();
+});
 
 // ---------- live ----------
 let es = null;
@@ -359,8 +380,8 @@ function pickLive() {
   stopLive(); cancelAnimationFrame(raf); raf = 0;
   source = "live"; playing = false; setQuery({ source: "live", rec: null, t: null });
   live.beats = []; live.ppg = []; live.t0 = null;
-  srcChip.textContent = "Live band";
-  playBtn.hidden = true; scrub.disabled = true;
+  srcChip.textContent = "Live stream";
+  playBtn.hidden = true; jumpBtn.hidden = true; scrub.disabled = true; spdRow.parentElement.hidden = true;
   liveNote.hidden = false; liveNote.textContent = "Waiting for the band: start a session on the phone (or the stand-in, tools/fake_phone.py --ppg). Optical samples are optional; without them only the across axis moves.";
   drawSegs();
   setTrack({ pts: [], beats: [], hp: [], used: 0, total: 0, t0: 0, end: 0, rec: { hz: 25, optical_offset_s: 0 }, label: "live session" });
@@ -424,5 +445,7 @@ drawSegs();
 if (source === "live") pickLive();
 else {
   pickRec(recIdx);
-  if (Q.t) { playing = false; playBtn.textContent = "Play"; T = cur.t0 + Number(Q.t); setQuery({ t: Q.t }); render(); }
+  if (Q.t === "red") { jumpBtn.click(); }
+  else if (Q.t) { playing = false; playBtn.textContent = "Play"; T = cur.t0 + Number(Q.t); setQuery({ t: Q.t }); render(); }
 }
+if (Q.scroll === "bench") document.getElementById("bench").scrollIntoView({ block: "start" });

@@ -16,6 +16,9 @@ export function rangeBar({ label, unit = "", decimals = 0, usual, points, tone =
   const f = v => fmt.num(v, decimals);
   const fu = v => (unit ? `${f(v)} ${unit}` : f(v));
   let active = pts.length - 1;
+  // the block is where the tested baseline expects 8 nights in 10; the count printed on it is how many of the wearer's did
+  const inN = pts.filter(p => p.value >= usual.lo80 && p.value <= usual.hi80).length;
+  const inWords = `${fmt.int(inN)} of ${fmt.plural(pts.length, "night")} inside`;
 
   const read = h("p", { class: "rangebar__read", "aria-live": "polite" });
   const plot = h("div", { class: "rangebar__plot", tabindex: "0", role: "group",
@@ -24,7 +27,8 @@ export function rangeBar({ label, unit = "", decimals = 0, usual, points, tone =
     h("div", { class: "rangebar__label" },
       h("h3", {}, label),
       h("div", { class: "num rangebar__value" }, f(usual.value), h("span", { class: "unit" }, unit)),
-      h("p", { class: "micro" }, `Your usual. 8 nights in 10 land from ${fmt.range(usual.lo80, usual.hi80, decimals)}.`)),
+      h("p", { class: "micro" }, `Your usual range: ${fmt.range(usual.lo80, usual.hi80, decimals)}, where the tested baseline expects 8 nights in 10. ${fmt.int(inN)} of your ${fmt.plural(pts.length, "night")} landed inside.`),
+      pts.length && inN * 2 < pts.length ? h("p", { class: "micro rangebar__few" }, "Fewer than half of your nights landed inside this range, so read it as a rough guide.") : null),
     plot, read,
     h("ul", { class: "sr-only" }, pts.map(p => h("li", {}, `${fmt.day(p.date)}: ${fu(p.value)}`))));
 
@@ -55,7 +59,7 @@ export function rangeBar({ label, unit = "", decimals = 0, usual, points, tone =
       s("rect", { class: "rangebar__print", x: x0 + 6, y: top + 6, width: x1 - x0, height: BH }),
       s("rect", { class: "rangebar__band", x: x0, y: top, width: x1 - x0, height: BH }),
       s("path", { class: "rangebar__mid", d: `M${x(usual.value) - 7} ${top}h14l-7 10z` }));
-    if (x1 - x0 > 150) svg.append(s("text", { class: "rangebar__in", x: x0 + 12, y: top + 22 }, "8 nights in 10"));
+    if (x1 - x0 > 150) svg.append(s("text", { class: "rangebar__in", x: x0 + 12, y: top + 22 }, inWords));
     svg.append(
       s("text", { class: "rangebar__tick rangebar__tick--edge", x: x0, y: H - 6, "text-anchor": x0 < 40 ? "start" : "middle" }, f(usual.lo80)),
       s("text", { class: "rangebar__tick rangebar__tick--edge", x: x1, y: H - 6, "text-anchor": x1 > W - 40 ? "end" : "middle" }, f(usual.hi80)));

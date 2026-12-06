@@ -119,7 +119,9 @@ function pearson(a, b) {
   let cov = 0, va = 0, vb = 0;
   for (let i = 0; i < a.length; i++) if (a[i] !== null && b[i] !== null) { const x = a[i] - ma, y = b[i] - mb; cov += x * y; va += x * x; vb += y * y; }
   if (va <= 0 || vb <= 0) return null;
-  return { r: cov / Math.sqrt(va * vb), n, sdA: Math.sqrt(va / n), sdB: Math.sqrt(vb / n) };
+  // Lin's concordance: like Pearson r, but also marked down when the two sit at different levels or swing by different amounts
+  const ccc = (2 * cov / n) / (va / n + vb / n + (ma - mb) ** 2);
+  return { r: cov / Math.sqrt(va * vb), ccc, n, sdA: Math.sqrt(va / n), sdB: Math.sqrt(vb / n) };
 }
 
 /**
@@ -137,15 +139,17 @@ export function compare(cam, band, tEnd, win = WINDOW_S) {
   for (let lag = -1; lag <= 1.0001; lag += 0.125) {
     const C = tacho(cam, t0 + lag, tEnd + lag);
     const p = pearson(C, B);
-    if (p && (!best || p.r > best.r)) best = { ...p, lag };
+    if (p && (!best || p.ccc > best.ccc)) best = { ...p, lag };
   }
   if (!best) return { ...base, r: null, why: "few" };
   // beat-by-beat: pair each band beat with the camera beat nearest to it after the lag, within 150 ms
   let sum = 0, pairs = 0;
+  const pairList = [];
   for (const b of bw) {
     let near = null, dmin = 0.15;
     for (const c of cw) { const d = Math.abs(c.t - best.lag - b.t); if (d < dmin) { dmin = d; near = c; } }
-    if (near) { sum += Math.abs(near.rr - b.rr); pairs++; }
+    if (near) { sum += Math.abs(near.rr - b.rr); pairs++; pairList.push({ c: near.t, b: b.t, d: near.rr - b.rr }); }
   }
-  return { ...base, r: best.r, lag: best.lag, sdCam: best.sdA, sdBand: best.sdB, meanAbs: pairs ? sum / pairs : null, pairs };
+  base.pairList = pairList;
+  return { ...base, r: best.r, ccc: best.ccc, lag: best.lag, sdCam: best.sdA, sdBand: best.sdB, meanAbs: pairs ? sum / pairs : null, pairs };
 }

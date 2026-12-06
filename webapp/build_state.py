@@ -39,7 +39,7 @@ APPDATA = ROOT / "appdata"
 CARDS_KEY_ID = "00435a6f8c8f74bb"
 # research outputs the screens read; copied next to state.json on every command-line build (see SCHEMA.md)
 APPDATA_COPIES = ("cards.json", "cards_public_key.json", "privacy.json", "privacy_open.json", "longview.json",
-                  "nightly_evidence.json", "rhythm_learned_parity.json", "exportlab.json", "exportlab_sample.csv")
+                  "nightly_evidence.json", "rhythm_learned_parity.json", "exportlab.json", "exportlab_sample.csv", "beats_stopped.json")
 
 # breathing rate from the learned optical estimator (frozen breath-r1-ppg-fusion-bb9fb86f, via sbfeatures)
 PPG_MODEL, PPG_FS = "ppg_fusion", 50.0

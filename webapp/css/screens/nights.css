@@ -189,8 +189,10 @@ html[data-motion="reduce"] .ni-stripes.reveal .ni-stripe { transform: none; tran
 .lv-chartbox { min-width: 0; }
 .lv-chart { display: grid; gap: var(--s3); min-width: 0; }
 .lv-chart__top { display: flex; justify-content: space-between; align-items: flex-end; gap: var(--s4); }
-.lv-chart__title { font-size: clamp(2.25rem, 1.4rem + 3.6vw, 4.5rem); font-stretch: 62%; font-weight: 900; line-height: 0.86; letter-spacing: -0.02em; margin-top: 6px; max-width: 14ch; }
+.lv-chart__title { font-size: clamp(2rem, 1.3rem + 2.6vw, 3.4rem); font-stretch: 62%; font-weight: 900; line-height: 0.88; letter-spacing: -0.015em; margin-top: 6px; max-width: 20ch; }
 .stamp.lv-prov { flex: none; color: var(--ink); --stamp-bg: var(--heat-pink); margin: 0 6px 8px 0; animation: ni-stamp 300ms var(--ease-overshoot) 250ms backwards; }
+.xt-progress.is-in .xt-verdict__stamp { animation-name: ni-stamp-soft; }
+@keyframes ni-stamp-soft { from { opacity: 0; transform: rotate(-4deg) scale(1.8); } to { opacity: 1; transform: rotate(-4deg) scale(1); } }
 @keyframes ni-stamp { from { opacity: 0; transform: rotate(-7deg) scale(1.8); } to { opacity: 1; transform: rotate(-7deg) scale(1); } }
 html[data-motion="reduce"] .lv-prov { animation: none; }
 .lv-chart__svg { min-width: 0; min-height: 300px; }
@@ -203,9 +205,9 @@ html[data-motion="reduce"] .lv-prov { animation: none; }
 .lv-ref__word { font: 800 12px/1 var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; fill: var(--ink-2); }
 .lv-ci { fill: var(--ink); }
 .lv-dot { fill: var(--paper-hi); stroke: var(--ink); stroke-width: 4; }
-.lv-dot__ratio, .lv-cat__ratio { font: 900 22px/1 var(--font-display); font-stretch: 66%; fill: var(--ink); }
-.lv-cat { fill: var(--ink); opacity: 0.9; }
-.lv-cat__mid { stroke: var(--paper-hi); stroke-width: 4; }
+.lv-dot__ratio, .lv-cat__ratio { font: 900 22px/1 var(--font-display); font-stretch: 66%; fill: var(--ink); paint-order: stroke; stroke: var(--paper-hi); stroke-width: 5px; stroke-linejoin: round; }
+.lv-cat { fill: var(--paper-hi); stroke: var(--ink); stroke-width: 3; }
+.lv-cat__mid { stroke: var(--ink); stroke-width: 6; }
 .lv-cat__note { font: 700 11px/1 var(--font-mono); fill: var(--ink-2); text-transform: uppercase; letter-spacing: 0.06em; }
 .lv-bound { stroke: var(--ink); stroke-width: 1.5; stroke-dasharray: 3 4; }
 .lv-tick { stroke: var(--ink); stroke-width: 2; }
@@ -294,7 +296,7 @@ html[data-motion="reduce"] .xt-stamp { animation: none; }
 html[data-motion="reduce"] .xt-progress.reveal .xt-slot.is-full { opacity: 1; transform: none; transition: none; }
 .xt-verdict { display: grid; gap: var(--s4); justify-items: start; padding: var(--s5); margin-right: 7px; background: var(--paper-hi); box-shadow: inset 0 0 0 3px var(--ink), 7px 7px 0 var(--ink); }
 .xt-verdict p { font-size: 1.0625rem; max-width: 52ch; }
-.stamp.xt-verdict__stamp { --stamp-bg: var(--paper-hi); color: var(--ink); white-space: normal; text-align: center; max-width: 100%; }
+.stamp.xt-verdict__stamp { --stamp-bg: var(--paper-hi); color: var(--ink); white-space: normal; text-align: center; max-width: 100%; font-size: clamp(1.75rem, 1.2rem + 2.4vw, 3.25rem); margin: 10px 0 14px 6px; transform: rotate(-4deg); }
 .xt-verdict.is-done .stamp.xt-verdict__stamp { color: var(--stamp-stopped); }
 .xt-progress.is-in .xt-verdict__stamp { animation: ni-stamp 300ms var(--ease-overshoot) 700ms backwards; }
 html[data-motion="reduce"] .xt-progress.is-in .xt-verdict__stamp { animation: none; }
@@ -317,3 +319,11 @@ html[data-motion="reduce"] .xt-progress.is-in .xt-verdict__stamp { animation: no
 .ni-receipt .nr-quote { padding: 8px 10px; background: var(--paper-lo); font-size: 0.8125rem; }
 .ni-receipt .nr-url { overflow-wrap: anywhere; }
 .ni-receipt dd { margin: 0; }
+
+/* phone: the chosen curve first, the list of curves after it */
+@media (max-width: 1023px) {
+  .lv-chartbox { order: -1; }
+  .lv-dot__ratio, .lv-cat__ratio { font-size: 16px; }
+}
+.xt-receipt .receipt__head { grid-template-columns: minmax(0, 1fr); }
+.xt-receipt .receipt__head .stamp, .xt-receipt .xt-draft { justify-self: start; }

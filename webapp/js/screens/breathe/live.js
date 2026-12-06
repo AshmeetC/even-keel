@@ -1,53 +1,123 @@
 // BREATHE live sources. Both hand over beats as {t_ms, rr_ms} on the sender's own clock; the screen pins them to the session clock.
 //  - createLive: the band through the phone app. The phone posts beats to this laptop and server.py relays them (see API.md):
-//      EventSource /api/live/stream: "hello" {server_ms}, "status" {connected, session, last_push_ms},
-//      "beats" {session, seq, beats: [{t_ms, rr_ms}], hr, snr, worn, pacer_bpm}; GET /api/live/status -> {connected, last_push_ms, session, beats_buffered}
+//      EventSource /api/live/stream: "hello" {server_ms}, "status" {connected, session, last_push_ms, stopped},
+//      "beats" {session, seq, beats: [{t_ms, rr_ms}], hr, snr, worn, pacer_bpm, event}; GET /api/live/status -> {connected, last_push_ms, session, ...}
+//      GET /api/live/beats?session=<id>[&since_ms=n] -> the session's beats so far (a page opened mid-session, and after a reconnect)
 //    On a plain static host (or an older server) the endpoint is absent: available becomes false and nothing else happens.
+//    Who is sending is read from the session id (app\ios\SPEC\CONTRACTS.md 2): "ek-breathe-..." a Breathe session in the phone app,
+//    "ek-sim-..." simulated beats from a debug build, "ek-replay-..." a saved recording sent again, "ek-link-" / "ek-rhythm-" the
+//    stream with no pacer, "fake-..." tools\fake_phone.py (made-up beats). Anything else is an unknown sender.
 //  - createStrap: experimental. A Bluetooth chest strap through the standard Heart Rate service (0x180D), which carries RR intervals.
+import { RR_MIN, RR_MAX } from "./engine.js";
 
-const STATUS_URL = "api/live/status", STREAM_URL = "api/live/stream";
+const STATUS_URL = "api/live/status", STREAM_URL = "api/live/stream", BEATS_URL = "api/live/beats";
 const parse = text => { try { return JSON.parse(text); } catch { return null; } };
+const numOf = v => (typeof v === "number" ? v : typeof v === "string" && v.trim() !== "" ? Number(v) : NaN);
 
-/** createLive({onBeats(beats, meta), onChange()}) -> {state, start(), stop()} */
-export function createLive({ onBeats, onChange }) {
+/** "ek-breathe-mxc5cg00" -> "breathe"; also sim | replay | stream | fake | unknown; null for no session */
+export function sessionKind(id) {
+  const s = typeof id === "string" ? id : "";
+  if (!s) return null;
+  if (s.startsWith("ek-breathe-")) return "breathe";
+  if (s.startsWith("ek-sim-")) return "sim";
+  if (s.startsWith("ek-replay-")) return "replay";
+  if (/^ek-(link|rhythm)-/.test(s)) return "stream";
+  if (s.startsWith("fake-")) return "fake";
+  return "unknown";
+}
+
+/** One beat as sent, or null if it is corrupt: times and intervals must be finite numbers, intervals 300 to 2000 ms. */
+export function cleanBeat(b) {
+  const t = numOf(b && b.t_ms), rr = numOf(b && b.rr_ms);
+  if (!Number.isFinite(t) || t <= 0 || !Number.isFinite(rr) || rr < RR_MIN || rr > RR_MAX) return null;
+  return { t_ms: t, rr_ms: rr };
+}
+
+/**
+ * createLive({onBeats(beats, state, meta), onChange(state), onEvent(type, state), backfill}) -> {state, start(), stop()}
+ * onBeats gets only clean beats it has not had before, in time order within the batch; meta = {session, event, backfill}.
+ * onEvent: "start" (the sender's first push of a session), "stop" (its last), "session" (a new session id seen without a start).
+ * backfill: true to fetch the beats a session already holds when the page opens mid-session or the stream reconnects.
+ */
+export function createLive({ onBeats, onChange, onEvent, backfill = false }) {
   // available: null = not asked yet, false = no such endpoint, true = the relay is there
-  const state = { available: null, open: false, connected: false, session: null, lastPushMs: 0, lastBeatAt: 0, hr: null, snr: null, worn: null, pacerBpm: null, beatsSeen: 0 };
-  let es = null, stopped = false, retry = 0, seqs = new Set(), stamps = new Set();
+  const state = { available: null, open: false, connected: false, session: null, kind: null, stopped: false, started: false,
+    lastPushMs: 0, lastBeatAt: 0, hr: null, snr: null, worn: null, pacerBpm: null, beatsSeen: 0, firstBeat: null, newestMs: 0 };
+  let es = null, stopped = false, retry = 0, seqs = new Set(), stamps = new Set(), hellos = 0;
   const changed = () => { if (!stopped && onChange) onChange(state); };
+  const emit = type => { if (!stopped && onEvent) onEvent(type, state); };
 
   function newSession(id) {
-    if (id === undefined || id === null || id === state.session) return;
-    state.session = id; seqs = new Set(); stamps = new Set();       // a new phone session starts its sequence numbers again
+    if (id === undefined || id === null || id === state.session) return false;
+    state.session = id; state.kind = sessionKind(id); state.stopped = false; state.started = false;
+    state.firstBeat = null; state.newestMs = 0; state.pacerBpm = null;
+    seqs = new Set(); stamps = new Set();       // a new phone session starts its sequence numbers again
+    return true;
   }
+  const dup = t => { const r = Math.round(t); for (let d = -2; d <= 2; d++) if (stamps.has(r + d)) return true; return false; };
+  /** File beats for the current session: corrupt and repeated ones are dropped here, before anything can score them. */
+  function take(list, meta) {
+    const fresh = [];
+    for (const raw of Array.isArray(list) ? list : []) {
+      const b = cleanBeat(raw);
+      if (!b || dup(b.t_ms)) continue;                                                               // corrupt, or a beat sent twice
+      stamps.add(Math.round(b.t_ms)); fresh.push(b);
+    }
+    fresh.sort((a, b) => a.t_ms - b.t_ms);                                                          // order inside a batch; across batches the session files them
+    for (const b of fresh) {
+      if (!state.firstBeat || b.t_ms < state.firstBeat.t_ms) state.firstBeat = b;
+      if (b.t_ms > state.newestMs) state.newestMs = b.t_ms;
+    }
+    state.beatsSeen += fresh.length;
+    if (fresh.length && onBeats) onBeats(fresh, state, meta);
+    return fresh.length;
+  }
+  function setPacer(v) { const p = numOf(v); if (Number.isFinite(p) && p > 0 && p <= 60) state.pacerBpm = p; }
   function onStatus(j) {
     if (!j) return;
-    newSession(j.session);
+    const isNew = newSession(j.session);
     state.connected = !!j.connected;
     if (j.last_push_ms) state.lastPushMs = j.last_push_ms;
+    if (j.pacer_bpm !== undefined) setPacer(j.pacer_bpm);
+    const wasStopped = state.stopped;
+    if (j.stopped !== undefined) state.stopped = !!j.stopped;
+    if (isNew) { emit("session"); if (backfill && !state.stopped) fill(); }
+    if (state.stopped && !wasStopped) emit("stop");
     changed();
   }
   function onBeatsEvent(j) {
     if (!j || !Array.isArray(j.beats)) return;
-    newSession(j.session);
+    const isNew = newSession(j.session);
     if (j.seq !== undefined && j.seq !== null) { if (seqs.has(j.seq)) return; seqs.add(j.seq); }        // a batch sent twice
-    const fresh = [];
-    for (const b of j.beats) {
-      const t = Number(b && b.t_ms), rr = Number(b && b.rr_ms);
-      if (!Number.isFinite(t) || !(rr > 0) || stamps.has(t)) continue;                                  // a beat sent twice
-      stamps.add(t); fresh.push({ t_ms: t, rr_ms: rr });
-    }
-    fresh.sort((a, b) => a.t_ms - b.t_ms);                                                              // order inside a batch; across batches the session files them
-    state.connected = true; state.lastBeatAt = performance.now(); state.beatsSeen += fresh.length;
+    if (j.pacer_bpm !== undefined) setPacer(j.pacer_bpm);
     for (const k of ["hr", "snr", "worn"]) if (j[k] !== undefined) state[k] = j[k];
-    if (j.pacer_bpm !== undefined) state.pacerBpm = j.pacer_bpm;
-    if (fresh.length && onBeats) onBeats(fresh, state);
+    state.connected = true;
+    if (j.event === "start") state.started = true;
+    if (j.event === "start" || isNew) emit(j.event === "start" ? "start" : "session");
+    const n = take(j.beats, { session: state.session, event: j.event || null, backfill: false });
+    if (n) state.lastBeatAt = performance.now();
+    if (j.event === "stop" && !state.stopped) { state.stopped = true; emit("stop"); }
+    changed();
+  }
+  /** The beats a session already holds: for a page opened mid-session, and to fill the gap after a reconnect. */
+  async function fill() {
+    const id = state.session;
+    if (!id) return;
+    const since = state.newestMs ? `&since_ms=${encodeURIComponent(state.newestMs)}` : "";
+    let j = null;
+    try { const r = await fetch(`${BEATS_URL}?session=${encodeURIComponent(id)}${since}`, { cache: "no-store" }); if (r.ok) j = await r.json().catch(() => null); } catch { j = null; }
+    if (stopped || !j || j.ok !== true || j.session !== state.session) return;
+    if (j.pacer_bpm !== undefined) setPacer(j.pacer_bpm);
+    if (j.stopped) state.stopped = true;
+    const n = take(j.beats, { session: id, event: null, backfill: true });
+    if (n) { if (j.last_push_ms) state.lastPushMs = j.last_push_ms; emit("backfill"); }
     changed();
   }
   function open() {
     if (stopped || es || !("EventSource" in window)) return;
     es = new EventSource(STREAM_URL);
     es.addEventListener("open", () => { state.open = true; changed(); });
-    es.addEventListener("hello", () => { state.open = true; changed(); });
+    es.addEventListener("hello", () => { state.open = true; hellos++; if (backfill && hellos > 1) fill(); changed(); });
     es.addEventListener("status", e => onStatus(parse(e.data)));
     es.addEventListener("beats", e => onBeatsEvent(parse(e.data)));
     es.addEventListener("error", () => {
@@ -90,9 +160,9 @@ export function createStrap({ onBeats, onChange }) {
       // the strap sends intervals, not times: the newest beat is taken as "now", the rest are stepped back from it
       const now = Date.now(), sum = rrs.reduce((a, b) => a + b, 0);
       if (cursor === null || Math.abs(cursor + sum - now) > 1500) cursor = now - sum;
-      const beats = rrs.map(rr => { cursor += rr; return { t_ms: cursor, rr_ms: rr }; });
+      const beats = rrs.map(rr => { cursor += rr; return { t_ms: cursor, rr_ms: rr }; }).map(cleanBeat).filter(Boolean);
       state.lastBeatAt = performance.now();
-      if (onBeats) onBeats(beats, state);
+      if (beats.length && onBeats) onBeats(beats, state);
     }
     changed();
   }

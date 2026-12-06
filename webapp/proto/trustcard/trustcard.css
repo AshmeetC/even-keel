@@ -121,7 +121,7 @@ html[data-motion="reduce"] .tc-card__stamp { animation: none; }
 .tc-got__block { --tone: var(--heat-blue); display: grid; align-content: start; gap: var(--s5); padding: var(--s7) var(--gutter); background: var(--tone); color: var(--on-ink); border-right: 3px solid var(--ink); }
 .tc-got__block[data-tone="red"] { --tone: var(--heat-red); color: var(--ink); }
 .tc-got__block .chip { justify-self: start; color: var(--ink); }
-.tc-h1--got { max-width: 10ch; font-size: clamp(4rem, 1rem + 7vw, 9rem); }
+.tc-h1--got { max-width: 11.5ch; font-size: clamp(3.75rem, 1rem + 6.2vw, 8rem); }
 .tc-got__line { font: 400 clamp(1.375rem, 1rem + 1vw, 2rem)/1.3 var(--font-text); max-width: 32ch; }
 .tc-got__line b { display: block; margin-top: 0.4em; font-weight: 700; }
 .tc-got__block .tc-proto { margin-top: var(--s5); padding: var(--s4); background: var(--paper); color: var(--ink); box-shadow: 6px 6px 0 var(--ink); justify-self: start; }

@@ -151,7 +151,9 @@ async function boot() {
     if (anchor === null) anchor = beats[beats.length - 1].t_ms - clockNow() * 1000;    // the newest beat of the first batch is "now"
     for (const b of beats) session.add((b.t_ms - anchor) / 1000, b.rr_ms);
   }
+  let autoLive = false;
   function onLiveChange(st) {
+    if (autoLive && S.source === "live" && !running && flowing()) { autoLive = false; start(); return; }
     if (!userChose && S.source !== "live" && !running && clock === 0 && st.available && st.lastBeatAt > 0 && performance.now() - st.lastBeatAt < 4000) setSource("live", false);
   }
   function connText() {
@@ -406,6 +408,7 @@ async function boot() {
   paintAll(); paintPacer(held ? clock : (60 / S.rate) * 0.36); drawTrace(clock);
   if (finished) showVerdict();
   if (want === "running" && feed && !finished) { held = false; start(); }
+  if (want === "running" && S.source === "live") autoLive = true;
   live.start();
   requestAnimationFrame(frame);
 }

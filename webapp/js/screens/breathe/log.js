@@ -1,5 +1,6 @@
 // BREATHE session log, kept in this browser only (localStorage). One entry per finished session:
-// {when, source: "live"|"ble"|"replay"|"sim", simulated, rate, passed, windows, min_pass, following, speed, rec_t_ms}
+// {when, source: "live"|"ble"|"replay"|"sim", simulated, relay (who sent live beats: breathe|stream|sim|replay|fake|unknown), session,
+//  rate, passed, windows, min_pass, following, verdict, speed, rec_t_ms}
 export const LOG_KEY = "evenkeel.sessions.v1";
 const KEEP = 200;
 
@@ -14,11 +15,12 @@ export function saveSession(entry) {
 }
 export function clearLog() { try { localStorage.removeItem(LOG_KEY); return true; } catch { return false; } }
 
-/** Only a session breathed live counts: the band through the phone, or a chest strap. Replays and simulated sessions never do. */
-export const counts = e => (e.source === "live" || e.source === "ble") && !e.simulated;
+/** Only a session breathed live with the band, through the phone app, counts. Replays, simulated sessions (the stand-in phone
+ *  included), unknown senders and the untried chest strap never do. */
+export const counts = e => e.source === "live" && !e.simulated && (!e.relay || e.relay === "breathe" || e.relay === "stream");
 /** Live sessions in a row, newest first, that the check confirmed. Replays and simulated sessions are stepped over. */
 export function streak(log) {
   let n = 0;
-  for (let i = log.length - 1; i >= 0; i--) { const e = log[i]; if (!counts(e)) continue; if (!e.following) break; n++; }
+  for (let i = log.length - 1; i >= 0; i--) { const e = log[i]; if (!counts(e)) continue; if (!(e.verdict ? e.verdict === "following" : e.following)) break; n++; }
   return n;
 }

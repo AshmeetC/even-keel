@@ -30,7 +30,7 @@ export function signalPath(ctx) {
 
   return h("div", { class: "lab-path" },
     stage("Stage 1: the band", node("lab-node--band", "The band",
-      h("p", {}, "A Sensor Bio band on one wrist. Its optical sensor times every heartbeat."),
+      h("p", {}, "A Sensor Bio band on one wrist. Its optical sensor times heartbeats in 45-second readings, and misses some."),
       has(program.bands_in_org) && h("p", { class: "lab-node__note" }, `One of ${fmt.int(program.bands_in_org)} bands in the organization. This app reads one wearer's data and nobody else's.`),
       bandGlyph())),
 
@@ -45,27 +45,25 @@ export function signalPath(ctx) {
       has(program.raw_export_gb_approx) && h("p", { class: "lab-node__note" }, `About ${fmt.int(program.raw_export_gb_approx)} GB of raw export went through the research.`)),
 
     node("lab-node--sdk has-in is-dashed", "Sensor Bio SDK",
-      h("p", {}, "Streams live beats from the band to a phone app, one beat at a time."),
+      h("p", {}, "Documented to stream live beats to a phone app during a recording. Not yet run by us."),
       h("p", {}, h("span", { class: "chip" }, "Not live on this screen")))),
 
     stage("Stage 3: the tested features", node("lab-node--features has-in", "The tested features",
       h("i", { class: "lab-node__wire2", "aria-hidden": "true" }),
-      figure(c.readings, "readings cut from the beat stream and scored"),
+      figure(c.readings, "45-second readings cut from the beat stream"),
       h("ul", { class: "lab-node__codes", "aria-label": "Feature functions" }, fns.map(f => h("li", {}, f))),
-      h("p", { class: "lab-node__note" }, `${fmt.plural(fns.length, "function")}, frozen before the sealed tests. The Python originals build the snapshot; the same names run as plain JavaScript in this page.`)),
+      h("p", { class: "lab-node__note" }, `Frozen before the sealed tests, with their helpers. The Python originals build the snapshot. Some also run as plain JavaScript in this app: personal_baseline on Now, pacer_score and breath_rate on Breathe, and the export engine on Your band, which scores a dropped file in the browser.`)),
 
     node("lab-node--phone has-in is-dashed", "Phone app",
       h("p", {}, "Written against the SDK to feed live beats to the same features."),
-      h("p", { class: "lab-node__note" }, "Not part of this snapshot. Nothing on this screen is live."))),
+      h("p", { class: "lab-node__note" }, "Never compiled or run yet, so nothing on these screens comes from it. The live route on Breathe needs it."))),
 
     stage("Stage 4: this app", node("lab-node--app has-in", "This app",
       h("i", { class: "lab-node__wire2 is-dashed", "aria-hidden": "true" }),
       h("dl", { class: "lab-node__counts" },
         [[c.nights, "nights"], [c.days, "days"], [c.recordings, "recordings"]].filter(([v]) => has(v)).map(([v, k]) => h("div", {}, h("dd", { class: "num" }, fmt.int(v)), h("dt", {}, k)))),
       h("p", { class: "lab-node__sync" },
-        fresh.lastMs ? [h("b", {}, "Last reading "), `${fmt.stamp(fresh.lastMs)}, ${fresh.ago}.`] : h("b", {}, "No readings yet."),
+        fresh.heardLabel ? [h("b", {}, "Last reading "), `${fresh.heardLabel}, ${fresh.ago}.`] : h("b", {}, "No readings yet."),
         built ? ` Snapshot built ${built}.` : ""),
-      h("p", { class: "lab-node__note" }, fresh.stale
-        ? "Nothing newer has come off the band since then. Every count here moves on the next sync."
-        : "Synced recently. Every count here moves as new readings arrive."))));
+      h("p", { class: "lab-node__note" }, "Nights move on the next sync. Days and recordings move when a new raw export is loaded."))));
 }

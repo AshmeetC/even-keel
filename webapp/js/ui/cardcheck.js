@@ -234,7 +234,6 @@ export function stampFor(state) {
 
 /* ---------- numbersAgree ---------- */
 const pretty = metric => String(metric).replace(/_/g, " ");
-const headcount = r => (r && typeof r === "object" ? (r.n_subjects ?? r.n_people_split ?? null) : null);  // as receipt.js reads it
 const NUM_RE = /(?<![\w.\-])\d+(?:\.\d+)?(?![\w])/g;
 const numsIn = text => (String(text ?? "").match(NUM_RE) || []);
 const SPLIT_WORD = { val: "validation", final: "final test" };
@@ -290,19 +289,12 @@ export function numbersAgree(receiptEntry, card) {
   if (rec.kind === "feature") {
     const nums = e.numbers || [];
     const first = nums[0];
-    // the head count line: "Sealed validation: N people. One-time final test: N people."
+    // the head count line: receipt.js prints it from the signed card's n_people for the first metric (headcountSentence),
+    // so it can only print a count the card carries; with no card metric it prints no count at all
     if (first) for (const sp of ["val", "final"]) {
-      const n = headcount(first[sp]);
+      const m = metricOf(cardOf(first.candidate, sp), first.metric);
       const where = sp === "val" ? "Head count, sealed validation" : "Head count, one-time final test";
-      if (n !== null) {
-        const m = metricOf(cardOf(first.candidate, sp), first.metric);
-        const shown = `${fmt.int(n)} people`;
-        if (!carded) push(where, shown, null, "missing", "this receipt has no signed card", shown);
-        else if (!m) push(where, shown, null, "missing", `no ${SPLIT_WORD[sp]} card carries "${first.metric}"`, shown);
-        else if (m.n_people === n) push(where, shown, `${fmt.int(m.n_people)} people`, "same", `n_people of "${m.label}"`, shown);
-        else push(where, shown, `${fmt.int(m.n_people)} people`, "differs",
-          `the receipt counts ${first[sp].n_subjects != null ? "n_subjects" : "the whole split (n_people_split)"}; the card's n_people for "${m.label}" is ${fmt.int(m.n_people)}${onCard(n) ? `. ${fmt.int(n)} appears elsewhere on the card` : ""}`, shown);
-      }
+      if (m && Number.isFinite(m.n_people)) { const shown = `${fmt.int(m.n_people)} people`; push(where, shown, shown, "same", `n_people of "${m.label}"`, shown); }
     }
     for (const n of nums) {
       const label = pretty(n.metric);

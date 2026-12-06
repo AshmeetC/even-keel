@@ -14,6 +14,7 @@
 .bd-proof__list li { display: block; }
 .bd-proof__list li span::before { content: ", "; }
 @media (min-width: 1024px) { .bd.is-counting .screen__head--poster .screen__lede { display: none; } .bd-proof { min-width: 360px; } }
+@media (max-width: 1023px) { .bd.is-counting .screen__head--poster .screen__lede { display: none; } .bd-proof__list li:nth-child(n + 2) { display: none; } }
 
 /* ---------- THE ZONE ---------- */
 .bd-zone {
@@ -33,7 +34,18 @@
 .bd-zone__title { font-size: clamp(4rem, 0.6rem + 10.4vw, 11rem); font-stretch: 62%; line-height: 0.8; letter-spacing: -0.03em; max-width: 9ch; text-wrap: balance; }
 .bd-zone__title--say { max-width: 13ch; font-size: clamp(3.25rem, 0.8rem + 7.6vw, 8rem); }
 .bd-zone__foot { display: grid; gap: var(--s5); align-items: end; }
-.bd-zone__what { max-width: 52ch; font-size: 1.125rem; display: grid; gap: var(--s2); overflow-wrap: anywhere; }
+.bd-zone__what { min-width: 0; max-width: 52ch; font-size: 1.125rem; overflow-wrap: anywhere; }
+.bd-zone__what p + p { margin-top: var(--s2); }
+.bd-zone__foot > * { min-width: 0; }
+.bd-when-touch { display: none; }
+@media (hover: none) and (pointer: coarse) { .bd-when-drag { display: none; } .bd-when-touch { display: inline; } }
+@media (max-width: 719px) {
+  .bd-zone { margin-top: var(--s5); margin-bottom: var(--s6); }
+  .bd-zone__cut { min-height: 0; margin: 10px; padding: var(--s4); gap: var(--s4); }
+  .bd-zone__title { font-size: clamp(3.25rem, 15vw, 4.5rem); }
+  .bd-zone__what { font-size: 1rem; }
+  .bd-zone__btn { width: 100%; }
+}
 .bd-zone__what b { font-family: var(--font-mono); font-weight: 800; }
 .bd-zone__acts { display: flex; flex-wrap: wrap; gap: var(--s4); }
 .bd-zone__btn { min-height: 60px; padding: 0 26px; font-size: 1.25rem; box-shadow: 5px 5px 0 rgba(12, 10, 8, 0.3); }
@@ -46,7 +58,8 @@
 /* the progress: a thick printed bar from the worker's own fraction */
 .bd-run { position: relative; height: 56px; box-shadow: inset 0 0 0 3px var(--on-ink); overflow: hidden; }
 .bd-run__fill { position: absolute; inset: 3px; background: repeating-linear-gradient(115deg, var(--heat-yellow) 0 16px, var(--heat-orange) 16px 32px); transform-origin: left center; transition: transform 200ms linear; }
-.bd-run__step { position: absolute; top: 50%; transform: translateY(-50%); padding-left: 10px; font: 800 var(--fs-5)/1 var(--font-mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--on-ink); border-left: 3px solid var(--on-ink); height: 100%; display: flex; align-items: center; mix-blend-mode: difference; }
+.bd-run__step { position: absolute; top: 50%; transform: translateY(-50%); padding-left: 10px; font: 800 var(--fs-5)/1 var(--font-mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--on-ink); border-left: 3px solid var(--on-ink); height: 100%; display: flex; align-items: center; }
+.bd-run__step.is-on { color: var(--ink); border-left-color: var(--ink); }
 .bd-run__step:first-of-type { border-left: 0; }
 @media (min-width: 1024px) {
   .bd-zone__cut { margin: 18px; padding: var(--s6); }
@@ -101,7 +114,7 @@ html[data-motion="reduce"] .bd-count__mega { animation: none; }
 .bd-strip-row__day b { font: 900 2rem/0.9 var(--font-display); font-stretch: 62%; text-transform: uppercase; }
 .bd-strip-row__day span { font: 700 var(--fs-5)/1 var(--font-mono); color: var(--ink-2); }
 .bd-strip-row__cells { display: grid; grid-template-columns: repeat(24, minmax(0, 1fr)); height: clamp(84px, 12vh, 132px); box-shadow: inset 0 0 0 3px var(--ink), 6px 6px 0 var(--ink); }
-.bd-strip-row__cells i { display: flex; align-items: flex-end; justify-content: center; padding-bottom: 8px; font: 800 0.8125rem/1 var(--font-mono); font-style: normal; font-variant-numeric: tabular-nums; border-right: 1px solid rgba(12, 10, 8, 0.25); }
+.bd-strip-row__cells i { display: flex; align-items: flex-end; justify-content: center; padding-bottom: 8px; font: 800 1.1875rem/1 var(--font-display); font-stretch: 70%; font-style: normal; font-variant-numeric: tabular-nums; border-right: 1px solid rgba(12, 10, 8, 0.25); }
 .bd-strip-row__cells i:first-child { box-shadow: inset 3px 0 0 var(--ink); }
 .bd-strip-row__cells i:last-child { border-right: 0; }
 .bd-strip-row__cells i.is-none { background: repeating-linear-gradient(135deg, transparent 0 6px, rgba(12, 10, 8, 0.16) 6px 7px), var(--paper-lo); }
@@ -117,7 +130,7 @@ html[data-motion="reduce"] .bd-count__mega { animation: none; }
   .bd-strips__hours span { font-size: 0.6875rem; }
   .bd-strip-row__day { grid-auto-flow: column; justify-content: start; align-items: baseline; gap: 10px; }
   .bd-strip-row__cells { height: 64px; }
-  .bd-strip-row__cells i { font-size: 0; padding: 0; }
+  .bd-strip-row__cells i span { display: none; }
 }
 
 /* ---------- 3. rhythm ---------- */

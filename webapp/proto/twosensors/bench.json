@@ -1,0 +1,9 @@
+{
+  "title": "Two sensors, one heart",
+  "one_line": "A fingertip on the laptop or phone camera and the band on the wrist each give beat-to-beat intervals; over a rolling 15 seconds the page lines the two up and says SAME HEART or NOT THE SAME HEART from how well they rise and fall together.",
+  "status": "PROTOTYPE",
+  "would_take_to_test": "Fingertip video and band beats recorded together on people the 0.7 and 0.4 cut-offs never saw, plus deliberately mismatched pairs of different people, to count how often each verdict is right.",
+  "url": "/proto/twosensors/",
+  "needs": "live band",
+  "pitch_line": "Put a finger on the laptop camera while wearing the band: if the camera and the band feel the same heartbeat, beat for beat, it says SAME HEART; give the band to someone else and it says NOT THE SAME HEART, even when the heart rates look alike."
+}

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en" data-motion="full">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F2E8D3">
+<title>Even Keel · Your day, from your nights (prototype)</title>
+<link rel="preload" href="../../fonts/archivo-var-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../fonts/inconsolata-var-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../css/tokens.css">
+<link rel="stylesheet" href="../../css/base.css">
+<link rel="stylesheet" href="../../css/components.css">
+<link rel="stylesheet" href="./alertness.css">
+</head>
+<body>
+<a class="skip" href="#al-root">Skip to the prototype</a>
+<div class="al-proto">
+  <a class="al-proto__back" href="../../#/">Even Keel</a>
+  <span class="stamp al-proto__stamp" data-grade="stopped" style="--stamp-bg: var(--ink)">Prototype</span>
+  <p class="al-proto__line">Not yet tested on people it has never seen</p>
+  <p class="al-proto__nav micro"><a href="#today">Today</a><a href="#tonight">What if</a><a href="#nights">Nights</a><a href="#receipt">Receipt</a></p>
+</div>
+<main id="al-root" class="al-page"><p class="boot">Reading your nights…</p></main>
+<script>
+  addEventListener("error", e => { const r = document.getElementById("al-root"); if (r && r.querySelector(".boot")) r.querySelector(".boot").textContent = "Could not draw the page: " + (e.message || e.error); });
+  addEventListener("unhandledrejection", e => { const r = document.getElementById("al-root"); if (r && r.querySelector(".boot")) r.querySelector(".boot").textContent = "Could not draw the page: " + (e.reason && (e.reason.stack || e.reason.message) || e.reason); });
+</script>
+<script type="module" src="./alertness.js"></script>
+</body>
+</html>

@@ -116,8 +116,8 @@ export function render(section, doc, ctx) {
   const editBtn = h("button", { class: "btn lc-edit", type: "button" }, "Edit this receipt");
   const outcome = h("p", { class: "lc-outcome", role: "status", "aria-live": "polite" });
   const bench_ = h("div", { class: "lc-bench" }, benchHost);
-  const ctl = h("div", { class: "lc-bench__ctl" }, editBtn,
-    h("p", { class: "lc-bench__hint" }, "Or tap any digit of the result. The card is checked again on every change."));
+  const hint = h("p", { class: "lc-bench__hint" }, "Or tap any digit of the result. The card is checked again on every change.");
+  const ctl = h("div", { class: "lc-bench__ctl" }, editBtn, hint);
 
   /* ----- the roll: every card, its split, its stamp ----- */
   const rows = new Map();
@@ -201,6 +201,7 @@ export function render(section, doc, ctx) {
     for (const [id, row] of rows) row.btn.setAttribute("aria-pressed", String(id === c.card_id));
     editBtn.hidden = !m;
     editBtn.disabled = base !== "valid";
+    hint.hidden = base !== "valid";
     editBtn.textContent = st.voided ? "Restore the digit" : "Edit this receipt";
     editBtn.classList.toggle("is-restore", st.voided);
     return slip;

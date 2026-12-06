@@ -101,6 +101,7 @@ export function mount(root, { state, evidence }) {
   const stageOf = t => Math.min(RATES.length - 1, Math.max(0, Math.floor(t / STAGE)));
   const between = (a, b) => beats.filter(x => x.t >= a && x.t < b);
   function addBeat(t, rr) { if (!(rr > 0) || !Number.isFinite(t) || t < 0) return; let i = beats.length; while (i > 0 && beats[i - 1].t > t) i--; beats.splice(i, 0, { t, rr }); }
+  const chosen = () => (finished && S.source !== "replay" ? pickRate(stages) : null);   // a replay was never a paced sweep: nothing is picked
   function fresh() {
     timing();
     beats = []; stages = new Array(RATES.length).fill(null); clock = 0; running = false; finished = false; held = false; anchor = null; rolling = null; rollAt = -1;
@@ -196,8 +197,8 @@ export function mount(root, { state, evidence }) {
     recs.map((r, i) => h("option", { value: String(i), selected: i === S.rec }, `${fmt.stamp(r.t_ms)}, ${fmt.num(Math.min(r.dur_s, 300))} s`)));
   const extra = h("div", { class: "fr-extra" });
 
-  const stageNo = h("span", { class: "fr-now__no" }, ""), stageRate = h("span", { class: "num fr-now__rate" }, ""), stageSay = h("p", { class: "fr-now__say" }, "");
-  const nowBlock = h("div", { class: "fr-now" }, h("div", { class: "fr-now__k" }, stageNo, h("span", { class: "fr-now__u" }, "breaths a minute")), stageRate, stageSay);
+  const stageUnit = h("span", { class: "fr-now__u" }, "breaths a minute"), stageNo = h("span", { class: "fr-now__no" }, ""), stageRate = h("span", { class: "num fr-now__rate" }, ""), stageSay = h("p", { class: "fr-now__say" }, "");
+  const nowBlock = h("div", { class: "fr-now" }, h("div", { class: "fr-now__k" }, stageNo, stageUnit), stageRate, stageSay);
   const status = h("p", { class: "fr-status", role: "status" }, "");
 
   const chartBox = h("div", { class: "fr-chart__svg" });
@@ -228,16 +229,16 @@ export function mount(root, { state, evidence }) {
   let ch = null;
   function buildChart() {
     const W = Math.round(chartBox.clientWidth) || 600, H = Math.round(chartBox.clientHeight) || 300;
-    const m = { l: 54, r: 16, t: 18, b: 40 };
+    const m = { l: 50, r: 22, t: 26, b: 46 };
     const x = r => m.l + ((r - 4.25) / 3) * (W - m.l - m.r);
     const svg = s("svg", { width: W, height: H, viewBox: `0 0 ${W} ${H}`, "aria-hidden": "true" });
     const g = { bars: s("g", {}), grid: s("g", {}), line: s("path", { class: "fr-curve" }), dots: s("g", {}), live: s("g", {}), labels: s("g", {}) };
     svg.append(g.grid, g.bars, g.line, g.dots, g.live, g.labels);
     for (const r of RATES) svg.append(s("text", { class: "chart__tick fr-xt", x: x(r), y: H - m.b + 22, "text-anchor": "middle" }, rateTxt(r)));
-    svg.append(s("text", { class: "chart__label", x: W - m.r, y: H - 4, "text-anchor": "end" }, "breaths a minute"));
+    svg.append(s("text", { class: "chart__label", x: m.l, y: H - 4, "text-anchor": "start" }, "breaths a minute"));
     svg.append(s("line", { class: "chart__axis", x1: m.l, x2: W - m.r, y1: H - m.b, y2: H - m.b }));
     const six = s("line", { class: "fr-six", x1: x(6), x2: x(6), y1: m.t, y2: H - m.b });
-    const sixT = s("text", { class: "chart__label fr-six__t", x: x(6) + 7, y: m.t + 12 }, "the usual advice");
+    const sixT = s("text", { class: "chart__label fr-six__t", x: x(6), y: H - 4, "text-anchor": "middle" }, "the usual advice");
     svg.insertBefore(six, g.bars); svg.append(sixT);
     ch = { svg, W, H, m, x, g };
     chartBox.replaceChildren(svg);
@@ -261,13 +262,13 @@ export function mount(root, { state, evidence }) {
     g.grid.replaceChildren(...[0, top / 2, top].flatMap(v => [
       s("line", { class: "chart__grid", x1: m.l, x2: W - m.r, y1: y(v), y2: y(v) }),
       s("text", { class: "chart__tick", x: m.l - 8, y: y(v) + 4, "text-anchor": "end" }, fmt.num(v))]),
-      s("text", { class: "chart__label", x: m.l - 8, y: m.t - 4, "text-anchor": "end" }, "bpm"));
-    const best = finished ? pickRate(stages) : null, bw = Math.min(64, (x(5) - x(4.5)) * 0.62);
+      s("text", { class: "chart__label", x: m.l + 8, y: m.t + 4 }, "swing, bpm"));
+    const best = chosen(), bw = Math.min(64, (x(5) - x(4.5)) * 0.62);
     const bars = [], pts = [], dots = [], labels = [];
     stages.forEach((st, k) => {
       if (!st) return;
       const v = st.swing || 0, cx = x(RATES[k]);
-      const bar = s("rect", { class: "fr-bar", x: cx - bw / 2, y: y(v), width: bw, height: Math.max(0, H - m.b - y(v)), dataset: { s: best && best.k === k ? "best" : st.passed ? "pass" : "miss" } });
+      const bar = s("rect", { class: "fr-pillar", x: cx - bw / 2, y: y(v), width: bw, height: Math.max(0, H - m.b - y(v)), dataset: { s: best && best.k === k ? "best" : st.passed ? "pass" : "miss" } });
       if (popK.includes(k) && !calm) bar.classList.add("is-new");
       bars.push(bar);
       if (st.swing !== null) { pts.push([cx, y(v)]); dots.push(s("circle", { class: "fr-dot", cx, cy: y(v), r: best && best.k === k ? 11 : 8, dataset: { s: st.passed ? "pass" : "miss" } })); }
@@ -275,11 +276,13 @@ export function mount(root, { state, evidence }) {
     });
     g.bars.replaceChildren(...bars); g.dots.replaceChildren(...dots); g.labels.replaceChildren(...labels);
     g.line.setAttribute("d", smooth(pts));
+    if (!stages.some(Boolean) && !(clock > 0)) labels.push(s("text", { class: "chart__label fr-empty", x: (m.l + W - m.r) / 2, y: (m.t + H - m.b) / 2, "text-anchor": "middle" }, "The curve builds here, one bar per stage"));
+    g.labels.replaceChildren(...labels);
     const live = [];
     const k = stageOf(clock);
     if (!finished && clock > 0 && !stages[k]) {
       const cx = x(RATES[k]);
-      live.push(s("rect", { class: "fr-bar fr-bar--open", x: cx - bw / 2, y: m.t, width: bw, height: H - m.b - m.t }));
+      live.push(s("rect", { class: "fr-pillar fr-pillar--open", x: cx - bw / 2, y: m.t, width: bw, height: H - m.b - m.t }));
       if (rolling && rolling.k === k && rolling.swing !== null) {
         live.push(s("line", { class: "fr-live__stem", x1: cx, x2: cx, y1: y(rolling.swing), y2: H - m.b }));
         live.push(s("circle", { class: "fr-live", cx, cy: y(rolling.swing), r: 9 }));
@@ -291,7 +294,7 @@ export function mount(root, { state, evidence }) {
 
   /* ---------- the stage tickets, the stage block, the status line ---------- */
   function paintTickets(popK = []) {
-    const best = finished ? pickRate(stages) : null, open = stageOf(clock), started = clock > 0 && !finished;
+    const best = chosen(), open = stageOf(clock), started = clock > 0 && !finished;
     tickets.forEach((tk, k) => {
       const st = stages[k], s2 = st ? (best && best.k === k ? "best" : st.passed ? "pass" : "miss") : started && k === open ? "live" : "open";
       tk.el.dataset.s = s2;
@@ -314,15 +317,18 @@ export function mount(root, { state, evidence }) {
   }
   function paintStatus() {
     const k = stageOf(clock), r = RATES[k], into = clock - k * STAGE;
+    const pk = chosen(), six = stages[3];
     stageNo.textContent = finished ? "Sweep done" : `Stage ${k + 1} of ${RATES.length}`;
-    stageRate.textContent = finished ? (pickRate(stages) ? rateTxt(pickRate(stages).rate ?? RATES[pickRate(stages).k]) : "--") : rateTxt(r);
+    const nPass = stages.filter(st => st && st.passed).length;
+    stageUnit.textContent = finished ? (pk ? `bpm swing at ${rateTxt(RATES[pk.k])} a minute` : "stages followed") : "breaths a minute";
+    stageRate.textContent = finished ? (pk ? fmt.num(pk.swing, 1) : `${nPass}/6`) : rateTxt(r);
     let say;
-    if (finished) say = "The rate with the biggest swing that still followed the pacer.";
+    if (finished) say = pk && six && six.swing !== null && pk.k !== 3 ? `At the usual 6: ${fmt.num(six.swing, 1)} bpm. Peak to trough, fitted at each pacer rate.` : "Peak to trough, fitted at each pacer rate.";
     else if (clock === 0) say = `${STAGE} seconds at each rate. The first ${SETTLE} settle in; the last ${STAGE - SETTLE} are scored.`;
     else if (into < SETTLE) say = `Settling in to ${rateTxt(r)} a minute. Scoring starts in ${Math.ceil(SETTLE - into)} s.`;
     else say = rolling && rolling.k === k ? `Scoring. So far the swing is ${rolling.swing === null ? "not readable" : fmt.num(rolling.swing, 1) + " bpm"}, score ${fmt.num(rolling.score, 2)}.` : "Scoring this stage.";
     stageSay.textContent = say;
-    nowBlock.dataset.tone = finished ? "done" : clock > 0 && into < SETTLE ? "settle" : clock > 0 ? "score" : "idle";
+    nowBlock.dataset.tone = finished ? (pk ? "done" : "none") : clock > 0 && into < SETTLE ? "settle" : clock > 0 ? "score" : "idle";
     let line = "";
     if (S.source === "sim") line = `SIMULATED heart, generated in the browser and built to swing most at ${rateTxt(S.best)} a minute. The sweep is not told that; the scoring is the real pacer check.`;
     else if (S.source === "replay") line = `A real band recording, replayed in ${fmt.num(STAGE)}-second stages. Nobody breathed with this pacer when it was recorded, so no rate can honestly be read from it.`;
@@ -362,7 +368,7 @@ export function mount(root, { state, evidence }) {
     if (S.source === "replay") {
       poster.dataset.tone = "none";
       posterHead.textContent = "No rate"; posterRate.textContent = "?"; posterUnit.textContent = "to read";
-      posterLine.textContent = `Real beats from the band, but nobody breathed with this pacer when they were recorded. The curve proves the scoring runs on the band's own data; it cannot pick a rate. ${fmt.int(stages.filter(st => st && st.passed).length)} of 6 stages passed by chance.`;
+      posterLine.textContent = `Real beats from the band, but nobody breathed with this pacer when they were recorded. The curve proves the scoring runs on the band's own data; it cannot pick a rate. ${fmt.int(stages.filter(st => st && st.passed).length)} of 6 stages passed anyway.`;
     } else if (!best) {
       poster.dataset.tone = "none";
       posterHead.textContent = "No rate"; posterRate.textContent = "0"; posterUnit.textContent = "stages followed";
@@ -416,7 +422,7 @@ export function mount(root, { state, evidence }) {
      ===================================================================================== */
   const rRows = h("div", { class: "fr-rc__rows" }), rFoot = h("p", { class: "fr-rc__pick" }, "");
   function paintReceipt() {
-    const best = finished ? pickRate(stages) : null;
+    const best = chosen();
     rRows.replaceChildren(
       h("span", { class: "br-slip__row" }, h("span", {}, "source"), h("span", {}, SRC[S.source])),
       h("span", { class: "br-slip__row" }, h("span", {}, "stage, scored part"), h("span", {}, `${STAGE} s, last ${STAGE - SETTLE} s`)),

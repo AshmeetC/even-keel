@@ -1,5 +1,5 @@
 {
- "made_local": "2026-12-06 11:07Z",
+ "made_local": "2026-12-06 12:01Z",
  "synthetic": {
   "known": {
    "readings": 10,
@@ -23,7 +23,7 @@
     "rhythm_flags": 0,
     "arousal_flags": 2
    },
-   "ms": 641,
+   "ms": 627,
    "rhythm_learned_available": true
   }
  },
@@ -41,11 +41,11 @@
     "published_values_that_differ": 0
    },
    "breath": {
-    "compared": 2515,
+    "compared": 2516,
     "largest_difference": 9.414691248821327e-14,
     "outside_tolerance": 0,
-    "js_gave_no_value_where_python_has_one": 1,
-    "published_values_that_differ": 1
+    "js_gave_no_value_where_python_has_one": 0,
+    "published_values_that_differ": 0
    },
    "rhythm": {
     "compared": 2675,
@@ -86,23 +86,23 @@
   "megabytes": 15.99,
   "readings": 2680,
   "first_run_ms": {
-   "parse": 284,
-   "prepare_and_score": 2453
+   "parse": 257,
+   "prepare_and_score": 2341
   },
   "best_of_3_ms": {
-   "parse": 251,
-   "prepare": 128,
-   "score": 2204,
-   "total": 2585
+   "parse": 260,
+   "prepare": 125,
+   "score": 2140,
+   "total": 2526
   },
-  "parse_megabytes_per_second": 63.6,
-  "readings_per_second": 1216,
+  "parse_megabytes_per_second": 61.5,
+  "readings_per_second": 1252,
   "largest_single_file": {
    "megabytes": 5.95,
    "readings": 2016,
-   "total_ms": 1829
+   "total_ms": 1779
   },
-  "through_worker_ms": 2929,
+  "through_worker_ms": 2750,
   "worker_readings": 2680,
   "rhythm_learned_included": true,
   "python_same_work_seconds": 18.3
@@ -130,9 +130,7 @@
   "real exports larger than the wearer's own (independent_check, if present, ran a 30.9 MB synthetic file)",
   "accuracy of any score on the band (see features/RESULTS.md)"
  ],
- "known_issues": [
-  "breath: on 1 of the 2516 readings where Python gives a value, the JavaScript estimator stopped with an error and the reading is left empty (js/_num.js roots(): \"hqr: too many iterations\")"
- ],
+ "known_issues": [],
  "browser_check": {
   "when_local": "2026-12-06",
   "browser": "Chrome 158 (driven by script)",

@@ -271,3 +271,95 @@ html[data-motion="reduce"] .now-morning__flag { transition: none; transform: non
 /* the breathing numeral must sit inside its block at every width (it was cut at tablet and laptop widths) */
 @media (min-width: 720px) and (max-width: 1023px) { .now-breath__num { font-size: 6.25rem; } }
 @media (min-width: 1024px) { .now-breath__num { font-size: clamp(8.5rem, 2.5rem + 9vw, 12.5rem); } }
+
+/* =====================================================================================
+   WAVE 3
+   ===================================================================================== */
+/* ---------- THE NIGHT CARD: one real night read back, in the shape of the opening line ---------- */
+.now-card { display: grid; gap: var(--s5); align-items: center; padding: var(--s5) var(--gutter) var(--s6); border-bottom: 3px solid var(--ink); overflow: hidden; }
+.now-card__words { display: grid; gap: var(--s3); justify-items: start; min-width: 0; }
+.now-card__kicker { font: 800 var(--fs-5)/1.25 var(--font-mono); letter-spacing: 0.12em; text-transform: uppercase; max-width: none; }
+.now-card__line { --cs: clamp(2.75rem, 1rem + 7vw, 5rem); font: 900 var(--cs)/0.86 var(--font-display); font-stretch: 64%; letter-spacing: -0.015em; word-spacing: 0.1em; text-transform: uppercase; max-width: none; animation: card-rise 700ms var(--ease-out) backwards; }
+.now-card__line + .now-card__line { animation-delay: 110ms; }
+.now-card__line--claim { animation-delay: 220ms; margin-top: 6px; padding: 0.12em 0.22em 0.06em; background: var(--heat-blue); color: var(--on-ink); box-shadow: inset 0 0 0 3px var(--ink), 7px 7px 0 var(--ink); }
+.now-card__detail { font: 700 1.125rem/1.3 var(--font-mono); margin-top: 6px; max-width: 52ch; }
+.now-card__allowed { font: 900 clamp(1.5rem, 0.9rem + 2.4vw, 2.6rem)/0.95 var(--font-display); font-stretch: 66%; word-spacing: 0.1em; text-transform: uppercase; padding: 0.3em 0.45em 0.22em; background: var(--ink); color: var(--on-ink); margin-top: var(--s2); animation: card-rise 700ms var(--ease-out) 380ms backwards; }
+.now-card__proof { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3) var(--s5); margin-top: var(--s2); }
+.now-card__proof .micro { font-size: var(--fs-4); max-width: 40ch; }
+.now-card__step { display: flex; flex-wrap: wrap; gap: 6px 18px; font: 700 var(--fs-5)/1.3 var(--font-mono); }
+.now-card__step a { color: var(--ink-2); text-underline-offset: 3px; padding: 6px 0; }
+@keyframes card-rise { from { transform: translateY(0.35em); opacity: 0; } to { transform: none; opacity: 1; } }
+
+.now-card__slip { justify-self: start; width: min(100%, 380px); transform: rotate(1.2deg); filter: drop-shadow(0 1px 0 rgba(12, 10, 8, 0.45)) drop-shadow(5px 7px 0 rgba(12, 10, 8, 0.9)); animation: slip-print 800ms steps(10, end) 500ms backwards; }
+.now-card__paper {
+  --zz: 5px; display: grid; gap: 4px; padding: 18px 18px 24px; background: var(--receipt); color: var(--ink); font: 600 0.9375rem/1.3 var(--font-mono);
+  -webkit-mask: conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / calc(2 * var(--zz)) 51% repeat-x, conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / calc(2 * var(--zz)) 51% repeat-x;
+          mask: conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / calc(2 * var(--zz)) 51% repeat-x, conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / calc(2 * var(--zz)) 51% repeat-x;
+}
+.now-card__row { display: flex; align-items: baseline; gap: 6px; }
+.now-card__row::before { content: ""; order: 1; flex: 1 1 auto; min-width: 12px; border-bottom: 2px dotted var(--ink-3); transform: translateY(-3px); }
+.now-card__row > :first-child { order: 0; }
+.now-card__row > :last-child { order: 2; font-weight: 800; text-align: right; }
+.now-card__row--head { padding-bottom: 6px; margin-bottom: 4px; border-bottom: 2px dashed var(--ink); text-transform: uppercase; letter-spacing: 0.08em; }
+.now-card__row--head::before { border: 0; }
+.now-card__row--head b { font: 900 1.125rem/1 var(--font-display); font-stretch: 66%; letter-spacing: 0.02em; }
+.now-card__debt { margin-top: 8px; padding-top: 8px; border-top: 2px dashed var(--ink); font: 600 0.9375rem/1.35 var(--font-mono); max-width: none; }
+.now-card__debt b { font-weight: 800; }
+.now-card__stampwrap { padding: 10px 0 2px; }
+.stamp.now-card__stamp { color: var(--ink); font-size: 1.375rem; transform: rotate(-5deg); animation: card-stamp 300ms var(--ease-overshoot) 1300ms backwards; }
+@keyframes card-stamp { from { opacity: 0; transform: rotate(-5deg) scale(1.8); } to { opacity: 1; transform: rotate(-5deg) scale(1); } }
+.now-card__why { font: 700 0.875rem/1.3 var(--font-mono); max-width: none; }
+html[data-motion="reduce"] .now-card__line, html[data-motion="reduce"] .now-card__allowed, html[data-motion="reduce"] .now-card__slip, html[data-motion="reduce"] .stamp.now-card__stamp { animation: none; }
+
+/* the pitch opening (#/?night=latest): the card owns the first screen */
+.now-card.is-stage { min-height: calc(100svh - var(--bar-h) - var(--tab-h)); align-content: center; }
+@media (min-width: 720px) {
+  .now-card__line { --cs: clamp(3.5rem, 1rem + 6vw, 6rem); }
+}
+@media (min-width: 1024px) {
+  .now-card { grid-template-columns: minmax(0, 1fr) minmax(320px, 380px); column-gap: var(--s7); padding: var(--s5) var(--gutter) var(--s6); }
+  .now-card:not(.is-stage) .now-card__line--day, .now-card:not(.is-stage) .now-card__line--day + .now-card__line { display: inline-block; }
+  .now-card:not(.is-stage) .now-card__words { grid-template-columns: auto 1fr; column-gap: var(--s5); align-items: end; }
+  .now-card:not(.is-stage) .now-card__words > :not(.now-card__line--day):not(.now-card__line--day + .now-card__line) { grid-column: 1 / -1; }
+  .now-card:not(.is-stage) .now-card__line--day + .now-card__line { justify-self: start; }
+  .now-card:not(.is-stage) .now-card__line { --cs: clamp(3.5rem, 0.5rem + 4.6vw, 5.5rem); }
+  .now-card.is-stage { min-height: calc(100svh - var(--bar-h) - 6px); grid-template-columns: minmax(0, 1fr) minmax(340px, 400px); padding-block: var(--s6); }
+  .now-card.is-stage .now-card__line { --cs: clamp(5rem, 1rem + 6.6vw, 8.5rem); }
+  .now-card__slip { justify-self: end; }
+}
+
+/* ---------- hero: the newer heart-rate-only readings, named under the latest full one ---------- */
+.now-latest__more { grid-column: 1 / -1; color: var(--ink-2); max-width: 46ch; }
+@media (min-width: 1024px) { .now-latest__more { grid-row: 4; margin-top: 8px; } }
+
+/* ---------- this morning: the printed rule sits under the rows, out of the red block ---------- */
+.now-morning__act { word-spacing: 0.1em; }
+.now-morning__how { display: grid; gap: var(--s3); min-width: 0; }
+.now-morning__how .now-morning__k--rule { margin-top: 0; }
+@media (min-width: 1024px) {
+  .now-morning__grid { grid-template-areas: "rows do" "how do"; row-gap: var(--s5); }
+  .now-morning__rows { grid-area: rows; }
+  .now-morning__do { grid-area: do; }
+  .now-morning__how { grid-area: how; }
+}
+
+/* ---------- tonight: the last line sits on the block's foot ---------- */
+.now-tonight__block { align-content: space-between; }
+
+/* ---------- you against your usual: sleep score has no single range, so it gets a span and a pointer ---------- */
+.now-usual__score { display: grid; gap: var(--s3); align-content: start; justify-items: start; padding-top: var(--s4); border-top: 3px solid var(--ink); }
+.now-usual__score h3 { font-size: 1.375rem; }
+.now-usual__span { display: flex; align-items: baseline; gap: 0.3em; padding: 10px 16px 6px; background: var(--heat-yellow); box-shadow: inset 0 0 0 3px var(--ink), 7px 7px 0 var(--ink); max-width: none; }
+.now-usual__span .num { font-size: clamp(3.5rem, 2rem + 4vw, 5.5rem); line-height: 0.82; }
+.now-usual__to { font: 900 1.75rem/1 var(--font-display); font-stretch: 66%; text-transform: uppercase; }
+.now-usual__score p:not(.now-usual__span) { font-size: 1.0625rem; max-width: 40ch; }
+.now-usual__go { margin-top: 4px; }
+@media (min-width: 1024px) {
+  .now-usual__score { padding: var(--s5) 0 var(--s4) var(--s6); border-top: 0; border-left: 3px solid var(--ink); }
+}
+
+/* ---------- breathing legend: a swatch never parts from its words ---------- */
+.now-breath__key > span { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+.now-breath__key > span .key-tick { margin-left: 4px; }
+/* a claim the data words at length (a night the check could not judge) is set smaller so the card still fits */
+.now-card__line--claim.is-long { font-size: calc(var(--cs) * 0.55); line-height: 0.92; max-width: 24ch; }

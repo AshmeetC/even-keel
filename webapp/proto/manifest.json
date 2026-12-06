@@ -1,0 +1,427 @@
+{
+  "built": "2026-12-06T06:01",
+  "note": "Built by proto/bench/build_manifest.py from every proto/*/bench.json plus entries the bench wrote for folders without one.",
+  "items": [
+    {
+      "title": "A shorter flash",
+      "one_line": "How short could the band's 45-second LED reading be? We cut one wearer's own 2,680 readings short, re-scored heart rate, breathing and the rhythm flag, and turned the best stop-early rule into a C header.",
+      "status": "PROTOTYPE",
+      "would_take_to_test": "Run the guarded rule on bands worn by people it has never seen, pair each early stop with a full 45 s reading taken right after, and count agreement and minutes of light before touching the thresholds again.",
+      "url": "/proto/dutycycle/",
+      "needs": "nothing",
+      "pitch_line": "Stopping when heart rate settles saves 42% of the light but breaks breathing; waiting for breathing too still saves 22% and keeps 9 in 10 readings the same on this one wearer, and here it is as firmware, untested on a band.",
+      "source": "bench.json",
+      "folder": "dutycycle",
+      "tone": "yellow",
+      "jumps": [
+        {
+          "label": "The trade-off",
+          "url": "/proto/dutycycle/?focus=rules"
+        },
+        {
+          "label": "Firmware header",
+          "url": "/proto/dutycycle/?focus=code"
+        },
+        {
+          "label": "What it rests on",
+          "url": "/proto/dutycycle/?focus=honest"
+        }
+      ],
+      "thumb": "/proto/bench/thumbs/dutycycle.jpg",
+      "rank": 1
+    },
+    {
+      "title": "Two sensors, one heart",
+      "one_line": "A fingertip on the laptop or phone camera and the band on the wrist each give beat-to-beat intervals; over a rolling 15 seconds the page lines the two up and says SAME HEART or NOT THE SAME HEART from how well they rise and fall together.",
+      "status": "PROTOTYPE",
+      "would_take_to_test": "Fingertip video and band beats recorded together on people the 0.7 and 0.4 cut-offs never saw, plus deliberately mismatched pairs of different people, to count how often each verdict is right.",
+      "url": "/proto/twosensors/",
+      "needs": "live band",
+      "pitch_line": "Put a finger on the laptop camera while wearing the band: if the camera and the band feel the same heartbeat, beat for beat, it says SAME HEART; give the band to someone else and it says NOT THE SAME HEART, even when the heart rates look alike.",
+      "source": "bench.json",
+      "folder": "twosensors",
+      "tone": "red",
+      "jumps": [
+        {
+          "label": "Same heart",
+          "url": "/proto/twosensors/?cam=same&warm=25"
+        },
+        {
+          "label": "Someone else",
+          "url": "/proto/twosensors/?cam=other&warm=30"
+        },
+        {
+          "label": "Real camera, live band",
+          "url": "/proto/twosensors/?cam=camera&band=live"
+        }
+      ],
+      "thumb": "/proto/bench/thumbs/twosensors.jpg",
+      "rank": 2
+    },
+    {
+      "title": "Calm, or just breathing slowly?",
+      "one_line": "A two-axis view of a breathing session: across, how well the heart rhythm follows the pacer (the tested Pacer check on the band's intervals); up, the size of each pulse in the band's raw optical signal against the start of the session. The red corner is slow, paced-looking breathing while the pulse got smaller: worth a second look.",
+      "status": "PROTOTYPE",
+      "would_take_to_test": "Paced-breathing sessions from people the method has never seen, recorded with the band alongside a stress reference (for example a cold-pressor or mental-arithmetic task with finger blood-pressure or skin-conductance), with arm position and strap pressure held still, to see whether the red corner separates stressed from relaxed sessions better than the heart rhythm alone.",
+      "url": "/proto/falsecalm/",
+      "needs": "recording",
+      "pitch_line": "Slow breathing makes your heart rhythm look calm, so we added a second axis from the band's raw optical signal, the size of each pulse, to flag sessions where you breathed slowly but the pulse still shrank; it's a prototype, never tested against a stress reference, and the wrist's pulse also moves with arm, temperature and strap.",
+      "source": "bench.json",
+      "folder": "falsecalm",
+      "tone": "blue",
+      "jumps": [
+        {
+          "label": "The red corner",
+          "url": "/proto/falsecalm/?t=red"
+        },
+        {
+          "label": "Live",
+          "url": "/proto/falsecalm/?source=live"
+        }
+      ],
+      "thumb": "/proto/bench/thumbs/falsecalm.jpg",
+      "rank": 3
+    },
+    {
+      "title": "Find your rate",
+      "one_line": "A guided six-minute sweep: the pacer steps through 4.5 to 7 breaths a minute, each stage is scored with the tested pacer check and the size of the heart-rate swing, and the rate with the biggest swing that still followed is printed as your rate.",
+      "status": "PROTOTYPE",
+      "would_take_to_test": "Twenty or more people each sweep twice on different days with the band and once with a lab chest strap; the picked rate must agree with itself across days and with the lab's resonance-breathing result.",
+      "url": "/proto/findrate/",
+      "needs": "nothing",
+      "pitch_line": "Everyone is told to breathe at six a minute; this sweep finds the rate where your own heart swings most, using the pacer check we already tested, and here the simulated heart peaks at five and the sweep finds it without being told.",
+      "source": "bench.json",
+      "folder": "findrate",
+      "tone": "orange",
+      "jumps": [
+        {
+          "label": "12-second sweep",
+          "url": "/proto/findrate/?source=sim&speed=30&state=running&at=0"
+        },
+        {
+          "label": "The poster",
+          "url": "/proto/findrate/?source=sim&state=done"
+        },
+        {
+          "label": "Real recording",
+          "url": "/proto/findrate/?source=replay&state=done"
+        }
+      ],
+      "thumb": "/proto/bench/thumbs/findrate.jpg",
+      "rank": 4
+    },
+    {
+      "title": "Try it with your own band",
+      "one_line": "Drop a raw interval export from any Sensor Bio band on the page: it is read and scored in this browser, nothing uploaded, into readings, a heart-rate map, rhythm, and the pacer check on its recordings.",
+      "status": "PROTOTYPE",
+      "would_take_to_test": "Exports from bands worn by people the engine has never seen, scored here and by the reference Python engine side by side, agreeing reading for reading.",
+      "url": "/proto/band/?sample=1",
+      "needs": "recording",
+      "needs_note": "a raw band export; a synthetic sample is built in",
+      "pitch_line": "Give us your own band's export and this page scores it on the laptop, nothing uploaded; the file on screen is a synthetic sample, and the engine has only met one real wearer.",
+      "source": "added by the bench",
+      "folder": "band",
+      "tone": "pink",
+      "jumps": [
+        {
+          "label": "Synthetic sample",
+          "url": "/proto/band/?sample=1"
+        },
+        {
+          "label": "Drop your own file",
+          "url": "/proto/band/"
+        }
+      ],
+      "thumb": "/proto/bench/thumbs/band.jpg",
+      "rank": 5
+    },
+    {
+      "title": "Stage mode",
+      "one_line": "The breathing check at room size: the pacer, the heart line against it, six windows that fill as each one passes, and a verdict stamped across the screen with its receipt printing out.",
+      "status": "PROTOTYPE",
+      "would_take_to_test": "Paced and unpaced sessions recorded on the band itself from people the check has never seen, scored blind against what each person was actually asked to breathe.",
+      "url": "/proto/stage/",
+      "needs": "live band",
+      "pitch_line": "This is my heartbeat, live from the band: if it rises and falls with the water, the same check we graded on strangers fills a block, and at the end it prints its receipt.",
+      "source": "bench.json",
+      "folder": "stage",
+      "tone": "ink",
+      "jumps": [
+        {
+          "label": "Simulated, in step",
+          "url": "/proto/stage/?source=sim&state=locked"
+        },
+        {
+          "label": "The verdict",
+          "url": "/proto/stage/?source=sim&state=done"
+        },
+        {
+          "label": "Live",
+          "url": "/proto/stage/?source=live&state=running"
+        },
+        {
+          "label": "Rehearsal check",
+          "url": "/proto/stage/?rehearse=1"
+        }
+      ],
+      "thumb": "/proto/bench/thumbs/stage.jpg",
+      "rank": 6
+    },
+    {
+      "title": "Your day, from your nights",
+      "one_line": "A published sleep-science model of alertness (Akerstedt and Folkard's three-process model, textbook constants) run on the wearer's own 10 sleep times: today's curve hour by hour, its dip and second wind, and a slider for what tonight's sleep does to tomorrow.",
+      "status": "PROTOTYPE",
+      "would_take_to_test": "Pair the curve with alertness people report themselves (a sleepiness scale or a short reaction-time test several times a day) over a few weeks in wearers the model was never tuned on, and compare it with a flat or clock-only guess.",
+      "url": "/proto/alertness/",
+      "needs": "nothing",
+      "pitch_line": "From ten real nights off the band, a published sleep model draws your day hour by hour, and this slider shows what one more hour tonight would buy tomorrow; the maths is textbook and printed on the receipt, only the sleep times are yours, and we have not tested it on anyone.",
+      "source": "bench.json",
+      "folder": "alertness",
+      "tone": "blue",
+      "jumps": [
+        {
+          "label": "Tonight slider",
+          "url": "/proto/alertness/#tonight"
+        },
+        {
+          "label": "Ten nights",
+          "url": "/proto/alertness/#nights"
+        },
+        {
+          "label": "The receipt",
+          "url": "/proto/alertness/#receipt"
+        }
+      ],
+      "thumb": "/proto/bench/thumbs/alertness.jpg",
+      "rank": 7
+    },
+    {
+      "title": "Trust card",
+      "one_line": "A weekly card you send to one person who worries about you: how your nights sat against your own usual, never a heart rate, a time or a date. Made in the browser from your own nights; nothing is sent by the page.",
+      "status": "PROTOTYPE",
+      "would_take_to_test": "Run the frozen re-identification attack on weekly cards built from the reserved group's nights (the card itself and its sleep line were not in the privacy test), and ask real wearers and the people they send it to whether a quiet card changes when they call.",
+      "url": "/proto/trustcard/",
+      "needs": "nothing",
+      "pitch_line": "Raw nights are a fingerprint, so this card only ever says how your week sat against your own usual. Nothing off means a quiet week, and a quiet week is a reason to call, not a reason not to.",
+      "source": "bench.json",
+      "folder": "trustcard",
+      "tone": "yellow",
+      "jumps": [
+        {
+          "label": "What they get",
+          "url": "/proto/trustcard/?view=get"
+        },
+        {
+          "label": "Simulated off week",
+          "url": "/proto/trustcard/?view=get&demo=off"
+        },
+        {
+          "label": "Why only changes",
+          "url": "/proto/trustcard/?at=why"
+        }
+      ],
+      "thumb": "/proto/bench/thumbs/trustcard.jpg",
+      "rank": 8
+    },
+    {
+      "title": "Your heart, as a seal",
+      "one_line": "Two weeks of the wearer's own heart rate, nights and readings printed as one mark: a 24-hour seal, a fortnight barcode, a monogram. Same data, same mark, every time.",
+      "status": "STUDY",
+      "would_take_to_test": "A design study, not a claim: it would need wearers shown their own mark among strangers' and counted on how often they pick their own.",
+      "url": "/proto/signature/seal.html",
+      "needs": "nothing",
+      "pitch_line": "Raw nights are a fingerprint, so we printed yours as one: a seal drawn from your own two weeks.",
+      "source": "added by the bench",
+      "folder": "signature",
+      "tone": "red",
+      "jumps": [
+        {
+          "label": "Seal",
+          "url": "/proto/signature/seal.html"
+        },
+        {
+          "label": "Barcode",
+          "url": "/proto/signature/barcode.html"
+        },
+        {
+          "label": "Monogram",
+          "url": "/proto/signature/glyph.html"
+        }
+      ],
+      "thumb": "/proto/bench/thumbs/signature.jpg",
+      "rank": 9
+    },
+    {
+      "title": "The map, three ways",
+      "one_line": "Three treatments of the two-week heart-rate map from the wearer's own readings: a raking light over printed plates, an ink plotter that draws and then floods, and cut-paper strata, one sheet per 5 beats a minute.",
+      "status": "STUDY",
+      "would_take_to_test": "Show each to wearers who have never seen the app and time how fast they find their own sleep and their busiest hour.",
+      "url": "/proto/hero/strata.html",
+      "needs": "nothing",
+      "pitch_line": "Same two weeks of heart rate, three ways to print it; this one is cut paper, a sheet for every five beats.",
+      "source": "added by the bench",
+      "folder": "hero",
+      "tone": "orange",
+      "jumps": [
+        {
+          "label": "Strata",
+          "url": "/proto/hero/strata.html"
+        },
+        {
+          "label": "Ink draw",
+          "url": "/proto/hero/ink-draw.html"
+        },
+        {
+          "label": "Relief light",
+          "url": "/proto/hero/relief-light.html"
+        }
+      ],
+      "thumb": "/proto/bench/thumbs/hero.jpg",
+      "rank": 10
+    },
+    {
+      "title": "Three pacers",
+      "one_line": "Three breathing pacers for a room: letterpress rings, a water surface from a real wave equation, and IN and OUT in type big enough for the back row. The heart trace beside them is simulated.",
+      "status": "STUDY",
+      "would_take_to_test": "Paced sessions with each pacer, scored by the tested pacer check, to see which one people actually follow best.",
+      "url": "/proto/pacer/ripple-water.html",
+      "needs": "nothing",
+      "pitch_line": "Three ways to breathe with the screen; the water is a real wave equation, pushed by the breath.",
+      "source": "added by the bench",
+      "folder": "pacer",
+      "tone": "blue",
+      "jumps": [
+        {
+          "label": "Water",
+          "url": "/proto/pacer/ripple-water.html"
+        },
+        {
+          "label": "Print",
+          "url": "/proto/pacer/ripple-print.html"
+        },
+        {
+          "label": "Type",
+          "url": "/proto/pacer/ripple-type.html"
+        }
+      ],
+      "thumb": "/proto/bench/thumbs/pacer.jpg",
+      "rank": 11
+    },
+    {
+      "title": "Ten-second explainers",
+      "one_line": "Five looping posters, each explaining one idea with no narration: breathing read from heartbeat gaps, the pacer check, one in 2,000, the sealed test, and why a short night fools the lowest-stretch number.",
+      "status": "STUDY",
+      "would_take_to_test": "Show each loop once to people who have never seen the app and ask them to say back what it means.",
+      "url": "/proto/explain/",
+      "needs": "nothing",
+      "pitch_line": "Every method we tested has a ten-second poster, so nobody has to take our word for what it does.",
+      "source": "added by the bench",
+      "folder": "explain",
+      "tone": "yellow",
+      "jumps": [
+        {
+          "label": "All five",
+          "url": "/proto/explain/"
+        },
+        {
+          "label": "Pacer check",
+          "url": "/proto/explain/pacer-check.html"
+        },
+        {
+          "label": "Sealed test",
+          "url": "/proto/explain/sealed-test.html"
+        }
+      ],
+      "thumb": "/proto/bench/thumbs/explain.jpg",
+      "rank": 12
+    },
+    {
+      "title": "A pacer you can hear",
+      "one_line": "Breathing cues made in the browser with Web Audio and no sound files, tuned for laptop speakers in a noisy room: a tone that rises in and falls out, and a mark when a window passes.",
+      "status": "STUDY",
+      "would_take_to_test": "Eyes-closed paced sessions with sound only, scored by the tested pacer check, against the same people following the water.",
+      "url": "/proto/sound/pacer-sound.html",
+      "needs": "nothing",
+      "pitch_line": "Close your eyes and breathe with the sound; nothing is downloaded, every tone is made in the browser.",
+      "source": "added by the bench",
+      "folder": "sound",
+      "tone": "pink",
+      "jumps": [],
+      "thumb": "/proto/bench/thumbs/sound.jpg",
+      "rank": 13
+    },
+    {
+      "title": "Motion kit",
+      "one_line": "Six motion studies for the receipts: a till slip printing, a receipt opening, a mechanical count-up, a route mask, a verdict stamp landing, and a light sweep.",
+      "status": "STUDY",
+      "would_take_to_test": "A design study: the test is frame timing on the pitch laptop and whether each moment reads from the back of the room.",
+      "url": "/proto/motion/",
+      "needs": "nothing",
+      "pitch_line": "Every verdict lands like a rubber stamp and every receipt prints like a till.",
+      "source": "added by the bench",
+      "folder": "motion",
+      "tone": "ink",
+      "jumps": [
+        {
+          "label": "All six",
+          "url": "/proto/motion/"
+        },
+        {
+          "label": "Receipt print",
+          "url": "/proto/motion/receipt-print.html"
+        },
+        {
+          "label": "Verdict stamp",
+          "url": "/proto/motion/stamp-verdict.html"
+        }
+      ],
+      "thumb": "/proto/bench/thumbs/motion.jpg",
+      "rank": 14
+    },
+    {
+      "title": "Open on your phone",
+      "one_line": "A QR code made in the browser, with no library, that opens this app on a phone on the same network so a judge can hold the receipts.",
+      "status": "STUDY",
+      "would_take_to_test": "Nothing to test on people: it either opens on a judge's phone on the venue network or it does not, so try it there before the pitch.",
+      "url": "/proto/qr/demo.html",
+      "needs": "nothing",
+      "pitch_line": "Scan this and the receipts are in your hand.",
+      "source": "added by the bench",
+      "folder": "qr",
+      "tone": "orange",
+      "jumps": [],
+      "thumb": "/proto/bench/thumbs/qr.jpg",
+      "rank": 15
+    },
+    {
+      "title": "The privacy study",
+      "one_line": "Started here as a prototype chapter: can one night of physiology be matched back to the person? It now lives in the Lab with its receipt.",
+      "status": "IN THE LAB",
+      "would_take_to_test": "Its test has a receipt in the Lab; this folder is the design that went there.",
+      "url": "/proto/privacy/",
+      "needs": "nothing",
+      "pitch_line": "This one left the bench: it is a Lab chapter now.",
+      "source": "added by the bench",
+      "folder": "privacy",
+      "tone": "ink",
+      "jumps": [],
+      "thumb": "/proto/bench/thumbs/privacy.jpg",
+      "rank": 16
+    },
+    {
+      "title": "Signed receipts",
+      "one_line": "Started here: every receipt as a signed card the browser checks against a pinned key, and a single changed digit voids it on screen. It now lives in the Lab.",
+      "status": "IN THE LAB",
+      "would_take_to_test": "A signature either checks or it does not; this folder is the design that went into the Lab.",
+      "url": "/proto/cards/",
+      "needs": "nothing",
+      "pitch_line": "This one left the bench: the receipts are signed, and the Lab checks them.",
+      "source": "added by the bench",
+      "folder": "cards",
+      "tone": "yellow",
+      "jumps": [],
+      "thumb": "/proto/bench/thumbs/cards.jpg",
+      "rank": 17
+    }
+  ]
+}

@@ -13,7 +13,7 @@ This document answers one real worry before tonight's demo: *"while we try to be
 
 ## 1. The Emotional Thesis (Three Sentences)
 
-When you are exhausted, awake in the dark, or worrying about someone you love, the worst thing a device on your skin can do is hand you a confident guess dressed up as certainty. An app that refuses to fake a stress score, refuses to scold a short night, and refuses to panic you on one noisy heartbeat is not showing off its math—it is protecting your peace of mind. Telling a person the exact line between what a wrist band knows and where it has to stop is not a technical feature; it is how a health product earns the right to sit on someone's wrist at 3 AM.
+When you are exhausted, awake in the dark, or worrying about someone you love, the worst thing a device on your skin can do is hand you a confident guess dressed up as certainty. An app that refuses to fake a stress score, refuses to scold a short night, and refuses to panic you on one noisy heartbeat is not showing off its math; it is protecting your peace of mind. Telling a person the exact line between what a wrist band knows and where it has to stop is not a technical feature: it is how a health product earns the right to sit on someone's wrist at 3 AM.
 
 ---
 
@@ -105,7 +105,7 @@ All seven required human themes are covered below: **the student's own two weeks
 - **Exactly what to build or say:**
   - **What to build:** A tiny local print sheet (4 receipts per page, cut cleanly with scissors or a paper cutter, optionally on cream/ivory stock if available) reproducing two real receipts straight from `evidence.json`:
     1. **Personal baseline (`HELD UP` / `STOPPED`):** Sleep score `+15.3 pts/h up to 7 h` (`0.706 [0.564, 0.824]`, 8 people, 68 nights, final pending); Heart-measure forecast: `0.000 [0.000, 0.000]` — **`STOPPED`**.
-    2. **Irregular rhythm (`HELD UP` with caveat):** Validation `0.815 [0.701, 0.921]` -> Final `0.619 [0.319, 0.903]` (62 subjects, 4 band wearers set line); Normal bursts flagged `0.005 [0.000, 0.021]`; **Real cases caught on this band: `none, ever`**.
+    2. **Irregular rhythm (`HELD UP` with caveat):** Validation `0.815 [0.701, 0.921]` (57 subjects, 6 band wearers) -> Final `0.619 [0.319, 0.903]` (62 degraded public ECG subjects; fewer than 5 band wearers—4—set the final line); Normal-rhythm bursts flagged `0.005 [0.000, 0.021]` (38 sinus subjects); **Real cases caught on this band: `none, ever`**.
     Bottom of the slip: *"Even Keel — Wellness, not diagnosis. 54 methods tested, 49 sealed validations, 13 one-time final tests."*
   - **Line on stage (handing them out right as you finish, or placing them down before starting):** *"We brought our receipt on paper—including the feature we killed at zero skill, and the line that says we have never seen a real AF case on this band. Keep it on your desk."*
 - **Why a tired judge feels it:** Tactile surprise wakes up a fatigued brain instantly. More importantly, during deliberation 45 minutes later, **ours is the only team still physically sitting on the judge's table**—and the physical artifact IS the brand thesis ("shows its receipts").
@@ -255,54 +255,54 @@ Ranked by **emotional punch with a tired judge × factual solidity ÷ hours and 
 Notice that **Ideas #13, #14, #4, #9, and the stage half of #10 cost zero code** and go straight into the pitch scripts. For actual morning work between now and **1:00 PM**, commit strictly to these **five**:
 
 1. **Idea #3 — Live Breathing Stage Test & Fallback Drill (`1.0 h`, Demo Lead + Teammate A):** Test the Sensor Bio band -> phone SDK -> local `/api/live/push` relay on the exact demo hotspot and laptop. Have Teammate A actually breathe 3 full minutes at `6` breaths/min and record what happens—including rehearsing BOTH the clean-lock line AND the honest-miss line AND the 2-second switch to `Replay`/`Simulated` if Wi-Fi drops.
-2. **Idea #1 — Morning-After-4.1-Hours Walkthrough + Fixed-Window Line (`1.5 h`, UI Builder):** Verify `#/?asof=night` at 1440×900, add the optional one-line fixed-window readout (`54.0 bpm` in `0.5–4.0 h` + `0 of 5 night measures moved`) on its own separate line beside `This morning` (strictly following `SCHEMA.md` §2.4), and rehearse the 3-cell thermal map tour (`Nov 23`, `Nov 24`, `Nov 29 -> Dec 2`).
-3. **Idea #8 — The "Gentle Refusal" Copy Pass (`1.5 h`, UI Builder):** Land the 6 surgical copy lines across `now.js`, `breathe.js`, `rhythm.js`, and `lab.js` (including Idea #4's *"never a broken streak"* line and Idea #15's 4-line wearer contract), then verify with `shot.py` at 1440×900 and 390×844 so zero text overflows or loses AA contrast.
-4. **Idea #2 — The 3 AM Grounding Line & `"Just Breathe First"` Button (`0.75 h`, UI Builder):** Add the one-sentence 3 AM grounding note and the `"Just breathe first"` shortcut linking `#/rhythm` -> `#/breathe`, and verify `#/rhythm?reading=2033` renders cleanly at 1440×900.
+2. **Idea #1 — Morning-After-4.1-Hours Walkthrough + Fixed-Window Line (`1.5 h`, UI Builder):** Verify `#/?asof=night` at 1440×900, add the optional one-line fixed-window readout (`54.0 bpm` in `0.5–4.0 h` + `0 of 5 night measures moved`) on its own separate line beside `This morning` (strictly following `SCHEMA.md` §2.4), and rehearse the `Nov 29` walkthrough.
+3. **Idea #8 — The "Gentle Refusal" Copy Pass (`1.5 h`, UI Builder):** Land the 6 surgical copy lines across `now.js`, `breathe.js`, `rhythm.js`, and `lab.js`, then verify with `shot.py` at 1440×900 and 390×844 so zero text overflows or loses AA contrast.
+4. **Idea #2 — The 3 AM Grounding Line & `#/breathe` Doorway (`0.75 h`, UI Builder):** Add the one-sentence 3 AM grounding note and quiet link to `#/breathe` beneath the slip in `rhythm.js`, and verify `#/rhythm?reading=2033` renders cleanly at 1440×900.
 5. **Idea #7 — Print & Cut 20 Physical Paper Till Receipts (`1.0 h`, Speaker / Design Lead):** Export two real receipts (`Personal baseline` + `Irregular rhythm`) straight from `evidence.json` and `program.json`, print onto warm paper if available (clean white stock if not), cut square, and hand-check every number and interval before 1:00 PM.
 
-**Total wall-clock time (two parallel tracks):** Builder track = `3.75 h`; Speaker/Hardware track = `2.0 h`. Everything lands by **~10:30–11:00 AM**, leaving two full, unhurried hours before **1:00 PM** for a `SCHEMA.md` truth check and three timed run-throughs with a stopwatch. *(Stretch #6 only if finished early: Idea #5's Short-Night Note for nights `< 4 h`.)*
+**Total wall-clock time (two parallel tracks):** Builder track = `3.75 h`; Speaker/Hardware track = `2.0 h`. Everything lands by **~10:30–11:00 AM**, leaving two full, unhurried hours before **1:00 PM** for a `SCHEMA.md` truth check and three timed run-throughs with a stopwatch. *(Stretch only if finished early: Idea #5's Short-Night Note for nights `< 4 h` or Idea #15's 4-line colophon promise.)*
 
 ---
 
 ## 4. Three Complete 3-Minute Pitch Scripts (180 Seconds Each)
 
-All three scripts are timed for **~125–135 words per minute (~365–405 spoken words)** so animations, clicks, and deliberate silences land cleanly on a 1440×900 projector at `http://127.0.0.1:8770/`. Every script opens with **the first fifteen seconds written word for word** and ends with **one closing sentence**.
+All three scripts are timed for **~125–135 spoken words per minute** (`~365–385` words for Scripts A and C; `~325–345` words for Script B to leave 20+ seconds of real breathing silence). That pace lets clicks, receipt sheets, and deliberate pauses land cleanly on a 1440×900 projector at `http://127.0.0.1:8770/`. Every script opens with **the first fifteen seconds written word for word** (`~28–32` words) and closes with **one closing sentence**.
 
 ---
 
 ### Script A: "Two Weeks of a Real Life" (Zero Live-Hardware Risk, Grounded in the Student's Data)
-*Best when Wi-Fi or Bluetooth in the room is unpredictable, or when you want 100% of the emotional pull to come from one real person's real two weeks.*
-*Pre-flight:* Open `http://127.0.0.1:8770/#/?asof=night` in Tab 1 (scrolled to top of `#/`), `http://127.0.0.1:8770/#/rhythm?reading=2033` ready via nav, and place the printed paper receipts next to the laptop.
+*Best when room Wi-Fi or Bluetooth is unpredictable, or when you want 100% of the emotional pull to come from one real person's real two weeks.*
+*Pre-flight:* Open `http://127.0.0.1:8770/#/?asof=night` at 1440×900 (scrolled to top of `#/`), and place the printed paper receipts beside the laptop.
 
 #### **[0:00–0:15] — First 15 seconds (word for word)**
 - **On screen:** `#/` (`Now` hero) — warm bone paper, huge condensed heart-rate numeral beside the thermal relief map of Nov 19 to Dec 4.
 - **Say (word for word):**
-  > "Think about the last time you woke up wrecked after four hours of sleep, looked at your wrist, and got scolded in red by an app that couldn't back up half of what it said. We built Even Keel—the wellness app that won't lie to you."
+  > "Remember waking up wrecked after four hours of sleep, checking your wrist, and getting scolded in red? We built Even Keel: the wellness app that won't lie to you."
 
-#### **[0:15–0:48] — The real student's fortnight**
-- **On screen:** Hover `Nov 23`, `Nov 24`, and the blank hatched sea (`Dec 1–2`, **`NO READINGS`**) with the till slip resting on it. Scroll gently to `Night breathing` (`11.6` breaths/min, columns level between `11.1` and `12.0`).
+#### **[0:15–0:48] — The student's real two weeks**
+- **On screen:** Hover `Nov 23`, `Nov 24`, and the hatched blank sea (`Dec 1–2`, **`NO READINGS`**) with the till slip resting on it. Scroll gently to `Night breathing` (`11.6` breaths/min, columns level between `11.1` and `12.0`).
 - **Say:**
-  > "This isn't a made-up demo user. It is one real university student's last two weeks on the Sensor Bio band, drawn as land: cool blue in sleep, warm orange awake. Half their nights—five of ten—were under five hours, down to 3.6 hours on November 23. At the bottom, they took the band off for three days. Most apps scold a broken streak or draw fake lines across the silence. We leave blank paper. Underneath all that messy life, our no-fit browser estimator reads night breathing from heartbeat timing alone—holding steady between 11.1 and 12.0 breaths a minute, tested to 0.87 breaths per minute error at slow rates and 3.18 overall on 64 unseen people, though never yet checked against a reference on this band."
+  > "This is one real university student's fortnight on the Sensor Bio band, drawn as land: blue asleep, orange awake. Five of ten nights were under five hours, down to 3.6 hours on November 23. At the bottom, three days off the wrist: we leave blank paper, never a broken streak. Below it, plain JavaScript reads night breathing from heartbeats alone: 11.1 to 12.0 breaths a minute, 0.87 error slow and 3.18 overall on 64 unseen people, never yet tested on this band."
 
-#### **[0:48–1:25] — The morning after 4.1 hours**
-- **On screen:** Scroll to `The morning of Nov 30` (`Replayed`, from `?asof=night`), showing `4.1 h` asleep, all three numbers outside usual (`50.1 bpm`, `79 ms`, score `55`), `"Red marks different, not better or worse"`, and **"Sleep 5.25 h or more tonight"**. Scroll one notch down to the black `STOPPED` block (`No forecast for resting heart rate or HRV`).
+#### **[0:48–1:24] — The morning after 4.1 hours**
+- **On screen:** Scroll to `The morning of Nov 30` (`Replayed`, via `?asof=night`), showing `4.1 h` asleep, all three numbers outside usual (`50.1 bpm`, `79 ms`, score `55`), `"Red marks different, not better or worse"`, and **"Sleep 5.25 h or more tonight"**. Scroll one notch to the black `STOPPED` block (`No forecast for resting heart rate or HRV`).
 - **Say:**
-  > "Here is their morning after a 4.1-hour night. All three numbers sat outside their own 80% usual range—ranges that held 77.4% of nights, interval 75.1% to 79.7%, across eight unseen people on validation, with the final test still pending. Another app yells 'strain' and demands eight hours. Even Keel says: 'Red marks different, not better or worse. Sleep 5.25 hours or more tonight'—just the smallest step back into their own usual sleep score. And right underneath, stamped `STOPPED`: we tested forecasting tomorrow's resting heart rate and HRV. Skill over a person's own average was 0.000. So we cut it."
+  > "Here is their morning after 4.1 hours asleep. All three numbers sat outside their 80% usual ranges, which held 77.4% of nights—interval 75.1% to 79.7%—across eight unseen people on validation, final test pending. Another app yells 'strain' and demands eight hours. Even Keel says: 'Red marks different, not better or worse. Sleep 5.25 hours tonight'—the smallest step back to usual. Underneath, stamped `STOPPED`: forecasting tomorrow's heart rate or HRV scored 0.000 skill. So we cut it."
 
-#### **[1:25–2:05] — The 3 AM moment & the honest drop**
-- **On screen:** Click `Rhythm` (`#/rhythm`), click `Nov 26 1:46 PM` (`reading=2033`), showing **"Nothing that needs a second look"**, `2 of 2,675`, `chance alone predicts 1.3`, `75 hours apart`, *"One reading alone is never an alert."* Scroll to `The receipt`: validation `81.5%` stacked above final `61.9%` (`[31.9%, 90.3%]`), and the black box *"It has never been shown a real case on the band."*
+#### **[1:24–2:04] — The 3 AM moment and the honest drop**
+- **On screen:** Click `Rhythm` (`#/rhythm`), click `Nov 26 1:46 PM` (`reading=2033`), showing **"Nothing that needs a second look"**, `2 of 2,675`, `1.3` by chance, `75 hours apart`, *"One reading alone is never an alert."* Scroll to `The receipt`: validation `81.5%` stacked above final `61.9%` (`[31.9%, 90.3%]`), and *"It has never been shown a real case on the band."*
 - **Say:**
-  > "Now imagine opening your band at 3 AM with a worried mind. Out of 2,675 readings, two crossed our irregular-rhythm line—right near the 1.3 chance predicts, seventy-five hours apart. We refuse to panic you on one reading, and we still tell you plainly a quiet field is never an all-clear. Scroll down and you see the drop most demos hide: on degraded public ECGs at a 1-in-2,000 unseen-wearer budget, AF-like flagging fell from 81.5% on validation to 61.9%—interval 32% to 90%—on the final test, with 0.5% normal-rhythm false flags across 38 sinus subjects, and zero real AF cases ever shown on this band."
+  > "Now imagine opening your band at 3 AM. Across 2,675 readings, two crossed our 1-in-2,000 line—near the 1.3 expected by chance, seventy-five hours apart. We refuse to panic you on one blip, and we state plainly: a quiet field is never an all-clear. Scroll to the bar most demos hide. On degraded public ECGs, AF-like flagging dropped from 81.5% to 61.9%—interval 32% to 90%—on the final test, with 0.5% normal-rhythm flags and zero real cases ever shown on this band."
 
-#### **[2:05–2:48] — What we killed & why your data stays yours**
-- **On screen:** Click `Lab` (`#/lab?section=wall`, pausing briefly on `WEAK` arousal `0.573`), scroll past `What failed` (`STOPPED` stamps, `54` candidates, `49` sealed validations, `13` one-time final tests across `50` bands and `~13 GB` of raw exports), and land on `The signature` (the spiral beside **`0.94`** `[0.81, 1.00]`).
+#### **[2:04–2:48] — What we cut and why your data stays yours**
+- **On screen:** Click `Lab` (`#/lab?section=wall`, pausing on `WEAK` arousal `0.573`), scroll past `What failed` (`STOPPED`, `54` candidates, `49` sealed validations, `13` final runs across `50` bands and `~13 GB` of raw exports), and land on `The signature` (spiral beside **`0.94`** `[0.81, 1.00]`).
 - **Say:**
-  > "In the Lab, every one of our 54 candidates across 49 sealed validations and 13 one-time final tests keeps its paper receipt. We stopped a night breathing-events screen at 0.58 AUROC against our pre-registered 0.65 gate. We stamped our arousal step `WEAK` at 0.573—interval 0.482 to 0.665, crossing a coin flip—and banned the word 'stress.' And that spiral is this student's own fortnight: without a name, overnight physiology identified 94% of wearers—interval 81% to 100%, chance 12.5%—so your data stays local on your laptop. Even sharing only change from your own usual only makes you harder to pick out—1 of 8 instead of 7 of 8, keeping 96% of off-usual flags—never anonymous."
+  > "In the Lab, all 54 candidates across 49 sealed validations and 13 final tests keep their paper receipts. We stopped night breathing-events at 0.58 AUROC against our 0.65 gate. We stamped arousal `WEAK` at 0.573, interval 0.482 to 0.665, and banned 'stress.' And that spiral is this student's heartbeat fingerprint: overnight physiology identified 94% of wearers, interval 81% to 100%, versus 12.5% chance. Sharing only change from usual cuts that from 7 of 8 to 1 of 8 with 96% flag agreement—never anonymous—so your data stays local."
 
 #### **[2:48–3:00] — Closing**
-- **On screen:** Hold on `#/` (`Now` thermal poster) as you set the printed paper receipt down for the judges.
+- **On screen:** Return to `#/` (`Now` poster) and set the printed paper receipt down for the judges.
 - **Closing sentence (one sentence):**
-  > "We printed our receipts on paper—every interval, every drop, and every feature we refused to fake—because telling someone the truth is the kindest thing a health app can do."
+  > "We brought our receipts on paper—every interval, every drop, and every feature we refused to fake—because telling the truth is the kindest thing a health app can do."
 
 - **Fallback if live REST sync is attempted and fails:** Leave the plain-language sync error visible and say: *"The room Wi-Fi blocked the live API just now, so Even Keel keeps the exact timestamp of the last real snapshot instead of faking fresh data."*
 
@@ -310,77 +310,77 @@ All three scripts are timed for **~125–135 words per minute (~365–405 spoken
 
 ### Script B: "Take Three Breaths With Us" (Live Sensor Bio SDK Breathing Demo)
 *Best when the Sensor Bio band + phone SDK live relay is verified on the demo hotspot. Teammate A wears the band silently while Teammate B speaks.*
-*Pre-flight:* Confirm `/api/live/status` shows `connected: true` and beats arriving. Open `http://127.0.0.1:8770/#/breathe?source=live&rate=6` in Tab 1 (with `#/?asof=night` one click away in the top nav).
+*Pre-flight:* Confirm `/api/live/status` shows `connected: true` and live beats arriving. Open `http://127.0.0.1:8770/#/breathe?source=live&rate=6` in Tab 1 (with `#/?asof=night` one click away).
 
 #### **[0:00–0:15] — First 15 seconds (word for word)**
-- **On screen:** `#/breathe` — the big deep-blue square of water gently pulsing at rest beside the live beat-status line (`Live. Beats are arriving from the band.`).
+- **On screen:** `#/breathe` — deep-blue square of water gently pulsing at rest beside `Live. Beats are arriving from the band.`
 - **Say (word for word):**
-  > "You have sat through pitches all evening, and every wearable app on the market wants to wind you up with a score. Before we show you a single chart, take three slow breaths with that blue square while my teammate wears the Sensor Bio band live."
+  > "You have listened to demos all evening. Before we show one chart, take three slow breaths with that blue square while my teammate wears the Sensor Bio band live."
 
 #### **[0:15–0:55] — Live Window 1 (30 seconds of real breath + live SDK beats)**
-- **On screen:** Click `Start` (`6` breaths/min). Teammate A rests their forearm still and breathes silently (`In 5..4..3..2..1`, `Out 5..4..3..2..1`). The live beat-to-beat trace draws across the pacer ribbon in real time via SSE from the phone SDK. At `0:45`, Window 1 seals.
-- **Say (unhurried, lower voice, leaving two genuine 3-second quiet beats so the room actually breathes):**
-  > "In as it swells… out as it sinks. No microphone, no chest strap. Our phone app is streaming real beat-to-beat intervals once a second from the Sensor Bio SDK straight to this browser—no cloud round trip. Every breathing app hands you a gold star even if you put your phone on the table. Even Keel watches your heartbeat stretch on the exhale and shrink on the inhale, and checks in plain JavaScript whether your body actually fell in step. Watch Window 1 close right now…"
-  - *(If Window 1 passes:)* *"There it is—real beats from a real wrist, locked to the water."*
-  - *(If stage nerves make Window 1 miss:)* *"Look—stage nerves broke the lock, and instead of handing us a fake green 'calm' badge, it told us honestly: not yet."*
+- **On screen:** Click `Start` (`6` breaths/min). Teammate A keeps their forearm still and breathes silently (`In 5..4..3..2..1`, `Out 5..4..3..2..1`). Live beat intervals stream via SSE from the phone SDK onto the pacer ribbon. At `0:45`, Window 1 seals.
+- **Say (lower voice, leaving two genuine 4-second pockets of silence so the room actually breathes):**
+  > "In as it swells… [4 s silence] …out as it sinks. No microphone, no chest strap. Our phone app streams live beat intervals every second from the Sensor Bio SDK into this browser. Other breathing apps hand out gold stars even if your phone sits on the desk. Even Keel watches your heart speed up and slow down with each breath, scoring every 30-second window in plain JavaScript. Watch Window 1 seal… [3 s silence]"
+  - *(If Window 1 passes:)* *"Real beats from a real wrist, locked to the water."*
+  - *(If stage nerves make Window 1 miss:)* *"Stage nerves broke the lock, and instead of faking a green badge, it told us honestly: not yet."*
 
-#### **[0:55–1:30] — Window 2 building + the honest pacer receipt**
-- **On screen:** Let Window 2 run for 10–15 seconds as the 45-second `breath_rate` estimate prints below. Click the `pacer` receipt tab to slide up the torn till receipt (`HELD UP`, validation `0.927`, final `0.863 [0.728, 0.987]`, `on this band, paced: not yet tried`). Close the sheet.
+#### **[0:55–1:32] — Window 2 + the honest pacer receipt**
+- **On screen:** Let Window 2 build as the 45-second `breath_rate` prints below. Click `Receipt` (`pacer`) to open the till receipt (`HELD UP`, final `0.863 [0.728, 0.987]`, `on this band, paced: not yet tried`). Close the sheet.
 - **Say:**
-  > "Every screen in Even Keel opens to its till receipt. On held-out ECGs from one public study, this 30-second pacer check recognised paced breathing 86.3% of the time on the one-time final test—interval 72.8% to 98.7%, across eight paced people—with 2.7% wrong-rate flags. And right on the receipt, we print what it cannot prove: it also passes about 26% of people with a natural slow heart rhythm, and nobody has yet run a formal paced-breathing reference study on this band. At 45 seconds, our plain-JS breathing rate also prints—0.87 breaths per minute error at slow rates on 64 unseen people, 3.18 overall."
+  > "Every claim opens to its till receipt. On held-out ECGs from one public study, this 30-second check recognised paced breathing 86.3% of the time on final test—interval 72.8% to 98.7%, across eight paced people—with 2.7% wrong-rate flags. Right beside that, it prints what we cannot prove: it also passes 26% of natural slow rhythms, and nobody has yet run a formal paced-breathing reference study on this band."
 
-#### **[1:30–2:12] — The real student's two weeks & 4.1-hour morning**
-- **On screen:** Click `Now` (`#/` -> scroll to `The morning of Nov 30` via `#/?asof=night` or scroll past the thermal relief map to `This morning` and the black `STOPPED` refusal block).
+#### **[1:32–2:12] — The student's two weeks and 4.1-hour morning**
+- **On screen:** Click `Now` (`#/?asof=night`). Show the thermal relief map (`Nov 19–Dec 4`, blank `Dec 1–2` sea), scroll to `The morning of Nov 30` (`4.1 h`, `"Red marks different, not better or worse"`, **"Sleep 5.25 h or more tonight"**) and the black `STOPPED` refusal (`0.000`).
 - **Say:**
-  > "That same honesty runs across the rest of the app, backed by the Sensor Bio REST API and about 13 gigabytes of raw exports across 50 bands. This is one university student's real two weeks drawn as terrain—five nights under five hours, three blank days when they took the band off, never scolded as a broken streak. After a 4.1-hour night, instead of yelling 'critical strain,' Even Keel says 'Red marks different, not better or worse,' suggests the smallest step back into their own usual sleep score, and stamps a giant `STOPPED` over heart-rate forecasting—because across eight unseen people and 68 nights, forecasting tomorrow's resting HR or HRV scored 0.000."
+  > "That same honesty powers the whole app, built on the Sensor Bio REST API and ~13 gigabytes of raw exports across 50 bands. Here is one university student's real fortnight: five nights under five hours, three blank days off the wrist, never scolded. After a 4.1-hour night, Even Keel refuses to yell 'strain,' suggests one reachable step—5.25 hours—and stamps `STOPPED` over heart forecasting because forecasting tomorrow's heart rate or HRV scored 0.000 across eight unseen people."
 
-#### **[2:12–2:48] — 3 AM Rhythm & Lab refusals**
-- **On screen:** Click `Rhythm` (`#/rhythm`), showing **"Nothing that needs a second look"** (`2 of 2,675`, `75 hours apart`), and then click `Lab` (`#/lab?section=failed` -> scroll briefly to `The signature`, `0.94`).
+#### **[2:12–2:48] — 3 AM Rhythm and Lab refusals**
+- **On screen:** Click `Rhythm` (`#/rhythm`, `2 of 2,675`, `75 hours apart`), then `Lab` (`#/lab?section=failed` -> scroll briefly to `The signature`, `0.94`).
 - **Say:**
-  > "On Rhythm, only two of 2,675 readings crossed our 1-in-2,000 unseen-wearer line—75 hours apart—so Even Keel refuses to trigger a 3 AM scare, while showing openly that final-test AF-like flagging dropped from 81.5% to 61.9%—interval 32% to 90%—with zero real AF cases ever seen on this band. In the Lab, 54 candidates went through 49 sealed validations and 13 one-time final tests: we stopped night breathing-events at 0.58 AUROC, stamped arousal `WEAK` at 0.573 so we never call it stress, and keep your data local because overnight physiology identifies a person 94% of the time, interval 81% to 100%."
+  > "On Rhythm, two of 2,675 readings crossed our 1-in-2,000 line, 75 hours apart, so Even Keel refuses a 3 AM scare while openly showing final AF-like flagging dropped from 81.5% to 61.9%, interval 32% to 90%, with zero real cases seen on this band. In the Lab, 54 candidates met 49 validations and 13 final tests: we stopped night breathing-events at 0.58 AUROC, stamped arousal `WEAK` at 0.573, and keep data local because physiology identifies 94% of wearers, interval 81% to 100%."
 
 #### **[2:48–3:00] — Closing**
-- **On screen:** Click back to `#/breathe` (showing the live session trace still resting in blue) and place the printed paper receipt on the table.
+- **On screen:** Return to `#/breathe` (live trace resting in blue) and set the printed paper receipt down for the judges.
 - **Closing sentence (one sentence):**
-  > "Live beats off the Sensor Bio band, open receipts for every claim, and a health app calm enough to tell you the truth when your heart is racing."
+  > "Live beats from the Sensor Bio band, open receipts on every screen, and a health app calm enough to tell you the truth when your heart is racing."
 
-- **Fallback if the live phone SDK relay disconnects before `0:15`:** Click `Recording` (clearly badged `Replay, unpaced recording`) or `Simulated` (clearly badged `Simulated`) and say: *"The room hotspot dropped the phone relay just now, so I'm running the exact same JavaScript engine on a clearly labelled simulated stream—watch what happens when I switch from following to off-pace live."*
+- **Fallback if the live phone SDK relay disconnects before `0:15`:** Switch to `Simulated` (clearly badged `Simulated`) or `Recording` (`Replay, unpaced recording`) and say: *"The hotspot dropped the phone relay just now, so I am running the exact same JavaScript engine on a clearly labelled simulated stream—watch it answer as I switch from following to off-pace."*
 
 ---
 
 ### Script C: "What Care Looks Like at 3 AM" (The Quiet Counter-Statement for High-Sympathy Rooms)
-*Best when pitching right after high-emotion clinical pitches. Matches their emotional gravity through pure human care—without making a single medical claim and without mentioning or criticizing any other team.*
-*Pre-flight:* Open `http://127.0.0.1:8770/#/?asof=night` scrolled to `Now` hero. Keep `#/rhythm`, `#/lab?section=wall`, and `#/lab?section=signature` one click away. Physical paper receipts in hand.
+*Best when pitching right after high-emotion clinical pitches. Matches their emotional gravity through pure human care, without one medical claim and without referencing any other team.*
+*Pre-flight:* Open `http://127.0.0.1:8770/#/?asof=night` at 1440×900 (top of `#/`). Keep `#/rhythm`, `#/lab?section=wall`, and `#/lab?section=signature` ready via nav. Printed paper receipts in hand.
 
 #### **[0:00–0:15] — First 15 seconds (word for word)**
-- **On screen:** `#/` (`Now` hero) — warm paper, thermal relief map, blank hatched sea at the bottom.
+- **On screen:** `#/` (`Now` hero) — warm bone paper, thermal relief map, blank hatched sea at the bottom.
 - **Say (word for word):**
-  > "The moments people actually reach for a wrist band aren't sunny afternoons—they're 3 AM, running on broken sleep, worried about yourself or someone you love. That is the exact moment a device has a duty not to guess."
+  > "People don't reach for a wrist band on sunny afternoons. They reach for it at 3 AM, running on broken sleep, worried about someone they love—when guessing is cruel."
 
 #### **[0:15–0:58] — Act 1: Care on a broken night**
-- **On screen:** Hover `Nov 23` (`3.6 h`) and `Nov 29` (`4.1 h`) on the map, then scroll to `The morning of Nov 30` (`Replayed`) showing `4.1 h` asleep, *"Red marks different, not better or worse"*, **"Sleep 5.25 h or more tonight"**, and the black `STOPPED` refusal (`0.000` heart-forecast skill).
+- **On screen:** Hover `Nov 23` (`3.6 h`) and `Nov 29` (`4.1 h`), scroll to `The morning of Nov 30` (`Replayed`, `"Red marks different, not better or worse"`, **"Sleep 5.25 h or more tonight"**) and the black `STOPPED` heart-forecast block (`0.000`).
 - **Say:**
-  > "Think about anyone living through broken nights—a student in exam week, or a new parent sleeping in three-hour stretches. This is one real university student's fortnight on the Sensor Bio band: five nights under five hours, down to 3.6 hours. On a descriptive check of nine other band wearers over 91 nights, the band's own resting heart rate read about half a beat lower per extra hour of night, while a fixed 0.5-to-4-hour window didn't fall the same way—a 0.78 beat-per-hour difference, interval 0.29 to 1.29. So on a short night, Even Keel refuses to alarm you, refuses to scold a blank day when you took the band off, suggests the smallest reachable step—5.25 hours—and stamps `STOPPED` on forecasting tomorrow's heart rate because our model scored 0.000 across eight unseen people."
+  > "Whether you are a new parent up every three hours or a student in exam week, broken sleep is hard enough. On screen is one real university student's fortnight: five nights under five hours, down to 3.6. Across nine other band wearers over 91 nights, the band's resting heart rate read half a beat lower per extra hour, while a fixed 0.5-to-4-hour window differed by 0.78 beats per hour, interval 0.29 to 1.29. So Even Keel refuses to alarm a short night, leaves unworn days blank, suggests 5.25 hours, and stamps `STOPPED` over heart forecasting at 0.000 skill."
 
 #### **[0:58–1:42] — Act 2: Care in a scary moment**
-- **On screen:** Click `Rhythm` (`#/rhythm?reading=2033`). Show **"Nothing that needs a second look"**, *"A wellness screen, never a diagnosis. A quiet field is not an all-clear."* Scroll to `The receipt`: `81.5%` validation over `61.9%` final (`[31.9%, 90.3%]`) and the black box: *"It has never been shown a real case on the band."*
+- **On screen:** Click `Rhythm` (`#/rhythm?reading=2033`). Show **"Nothing that needs a second look"**, *"A wellness screen, never a diagnosis. A quiet field is not an all-clear."* Scroll to `The receipt`: `81.5%` validation above `61.9%` final (`[31.9%, 90.3%]`), and *"It has never been shown a real case on the band."*
 - **Say:**
-  > "Now think about 3 AM fear. Out of 2,675 readings from this student, two crossed our 1-in-2,000 unseen-wearer irregular-rhythm line—right near the 1.3 chance predicts, seventy-five hours apart. We never fire an alert on one noisy reading, and we show you a slipped strap scatters heartbeats the same way. Just as important: we never hand you a false all-clear. Right on screen we show that on degraded public ECGs, AF-like flagging dropped from 81.5% on validation to 61.9%—interval 32% to 90%—on the final test, with 0.5% normal-rhythm flags and zero real cases ever seen on this band. Care means telling you where the wrist band ends and a human doctor begins."
+  > "Now think about 3 AM fear. Across 2,675 readings, two crossed our 1-in-2,000 unseen-wearer line—near the 1.3 expected by chance, seventy-five hours apart. We never fire an alert on one noisy reading, and we show a loose strap scatters beats the same way. Just as important, we never hand out a false all-clear: we print in giant type that AF-like flagging on degraded ECGs fell from 81.5% to 61.9%—interval 32% to 90%—with 0.5% normal-rhythm flags and zero real cases shown on this band."
 
-#### **[1:42–2:20] — Act 3: Care in what we refused to ship & what you breathe**
-- **On screen:** Click `Lab` (`#/lab?section=wall` pausing on `WEAK` arousal `0.573`, then `What failed` `STOPPED` stamps), then a 10-second flash of `#/breathe` (`Breathe with the water`).
+#### **[1:42–2:20] — Act 3: Care in what we refused to ship**
+- **On screen:** Click `Lab` (`#/lab?section=wall` pausing on `WEAK` arousal `0.573`, then `What failed` `STOPPED` stamps), then a quick click to `#/breathe` (`Breathe with the water`).
 - **Say:**
-  > "Across 54 candidates, 49 sealed validations, and 13 one-time final tests on 50 bands and ~13 gigabytes of raw exports, every feature that failed stayed visible as `STOPPED`—including a night breathing-events screen we cut at 0.58 AUROC against our 0.65 gate. Our arousal step dropped to 0.573—interval 0.482 to 0.665, crossing a coin flip—so we stamped it `WEAK` and refused to call it stress. Instead, when you need a floor under your feet, `Breathe` lets you follow slow water while plain JavaScript checks your live Sensor Bio heartbeats—86.3% final sensitivity, interval 72.8% to 98.7%, on eight paced people from a public study, honestly marked not yet tested on this band."
+  > "Across 54 candidates, 49 validations, and 13 final tests on 50 bands and ~13 gigabytes of raw exports, every cut feature stays visible as `STOPPED`—including night breathing-events halted at 0.58 AUROC against our 0.65 gate. Arousal dropped to 0.573, interval 0.482 to 0.665, crossing a coin flip, so we stamped it `WEAK` and banned 'stress.' Instead, `Breathe` checks slow breathing live from Sensor Bio heartbeats—86.3% final sensitivity, interval 72.8% to 98.7%, on eight paced people, honestly marked not yet tested on this band."
 
 #### **[2:20–2:48] — Act 4: Care for your dignity when you share**
 - **On screen:** Click `Lab` -> `#/lab?section=signature` (the student's heartbeat spiral beside **`0.94`** `[0.81, 1.00]`).
 - **Say:**
-  > "And if you ever worry about someone you love far away—or about who holds your data—look at this spiral drawn from this student's heartbeats. On our held-back group of eight people, overnight physiology alone re-identified the wearer 94% of the time, interval 81% to 100%, versus 12.5% chance. We confirmed once that sharing only change from your own usual average cuts identification from 7 of 8 down to 1 of 8 while keeping 96% of off-usual flags—harder to pick out, still not anonymous—so by default Even Keel keeps your body's data on your own machine."
+  > "And when someone you love lives far away, dignity matters too. That spiral is this student's heartbeat alone: overnight physiology identified 94% of wearers, interval 81% to 100%, versus 12.5% chance. Sharing only change from usual cut identification from 7 of 8 to 1 of 8 while keeping 96% of off-usual flags—harder to pick out, still not anonymous—so Even Keel keeps your data on your laptop."
 
 #### **[2:48–3:00] — Closing**
-- **On screen:** Hold on `#/` (`Now` poster) as you set the printed paper receipt on the judges' table.
+- **On screen:** Return to `#/` (`Now` poster) as you set the printed paper receipt down for the judges.
 - **Closing sentence (one sentence):**
-  > "In a world full of gadgets eager to guess at your health, Even Keel gives you something rarer: a device that keeps its head, shows its receipts, and tells you the truth when you need it most."
+  > "In a world full of gadgets eager to guess at your health, Even Keel keeps its head, shows its receipts, and tells you the truth when you need it most."
 
 - **Fallback if a judge asks in Q&A why we didn't build a clinical alert like postpartum complications:** *"High-stakes care matters deeply—and that is exactly why we refused to call a wellness wrist band a medical detector. Before anyone relies on a wrist signal in a crisis, it has to survive unseen-person testing and print its receipts in plain sight."*
 

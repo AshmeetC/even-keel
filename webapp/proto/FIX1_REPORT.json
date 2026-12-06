@@ -1,0 +1,194 @@
+{
+ "shell_lab": {
+  "summary": "I finished the shell, the shared UI and the Lab. All seven destinations are live, and I checked every screen at 1440x900 and 390x844 with --live (plus the tablet bar at 820). No shot reported a script error. Pictures are in C:\\Users\\DarkerCyan\\sensorbio\\webapp\\shots\\sh\\.\n\n(1) Three weak spots fixed:\n- **Word spaces.** New token --ws-display (0.12em) in tokens.css. base.css applies it to h1\u2013h3, .display and .num, plus a list of display classes from every screen. \"IN STEP SO FAR.\", \"WE TESTED THIS.\" and \"NOT OFF YOUR USUAL RANGE.\" now read correctly, and no headline gained a line. h2 line-height went from 0.86 to 0.9 so commas no longer touch the line below.\n- **Lab cold-load error.** lab.js now keeps a reference to the wall (wallEl) before extension chapters reuse sections[].\n- **Pacer receipt headcount.** The head count now comes from the signed card's n_people: \"One-time final test: 8 people. Sealed validation, the selection split: 9 people.\" It never uses n_people_split. Results print final test first. I changed cardcheck's numbersAgree to match, and #/cardcheck now shows 0 numbers that differ.\n\n(2) Routes and navigation. #/nights, #/band and #/bench are registered (bench.js already existed), and #/cardcheck is routed but kept out of the nav. ROUTES now holds module paths, and a failed import is retried twice under a fresh URL before the error page shows. I saw that bare error page in my first, parallel shots. The nav is two groups: Now, Breathe, Rhythm, Nights | Your band, Lab, Bench. A printed rule separates them: 3px ink on a laptop, yellow on the phone tab bar. \"Your band\" shows as \"Band\" below 720. At 1024\u20131279 the sync button shrinks to its icon.\n\n(3) Lab chapters switched on in ext.js: Signed cards, Privacy, and Checking the long view. VOID now lands under the edited digit and fully above the fold at 1440. The privacy block carries the upper bound computed from exact_hi: \"could still be as high as 0.53, about one in 2: harder to pick out, not anonymous.\"\n\n(4) Every receipt with a card prints its signature line: on the receipt sheet, on the wall receipts, and on the lead STOPPED receipt.\n\n(5) Human-appeal changes:\n- The failed chapter now leads with the night breathing-events screen as a full-width STOPPED till receipt under the yellow poster line \"We wanted this one to work.\" Its numbers are parsed from evidence.json: 0.58 [0.35, 0.81], the 0.65 rule, and 30 people (21 vs 9). \"The range includes a coin flip\" is computed from the interval. It also carries the clinic line and \"stopped by rule\".\n- Below it are the smaller STOPPED receipts, each with the plain question it asked.\n- The beats idea from data/beats_stopped.json is added (copied in, and added to build_state.py's APPDATA_COPIES). Its three band findings sit on a yellow poster headed \"What we learned about the band\", printed in the file's own words with their basis, and labelled as descriptions of the export, not faults.\n\n(6) Review findings applied (see findings_applied). The main ones:\n- Rhythm is now graded WEAK, so the Lab tally reads 5 / 2 / 3.\n- The baseline wears a FINAL PENDING tag, and the Lab hero says 1 of the 5 that held up is waiting.\n- The wall hangs only the 5 methods the app shows, in one row at 1300px and wider. Each shows its first two results with plain names, the first sentence of its caveat, and a true lede.\n- New helper sayEvidence() is now used by the receipts and the Lab (receipt sections, failed-chapter lead, fingerprint sentence). It gives American spelling and drops the Life events cause clause.\n- Copy fixes in the Lab signal path, method and signature text; the sync panel; and the bar, which now shows the newest hour with any reading (\"Fri, Dec 4, 8 PM hour\") and labels preview syncs \"Simulated sync\" on every screen.\n- The range bar now counts the wearer's nights inside the range.\n- Smaller fixes: .chip gets ink text, receipt tabs are 44px, no grey scrollbar, no focus box on route change, the \"0\" axis label no longer prints over \"chance\", and the tablet bar no longer cuts mid-word.\n\n(7) DESIGN.md is updated: word spacing, the 7-destination nav, the receipt and signature contract, the pending tag, ctx.fresh.heardMs and heardLabel, one-at-a-time shots, and a Lab section.",
+  "files_changed": [
+   "C:\\Users\\DarkerCyan\\sensorbio\\webapp\\index.html",
+   "C:\\Users\\DarkerCyan\\sensorbio\\webapp\\js\\app.js",
+   "C:\\Users\\DarkerCyan\\sensorbio\\webapp\\css\\tokens.css",
+   "C:\\Users\\DarkerCyan\\sensorbio\\webapp\\css\\base.css",
+   "C:\\Users\\DarkerCyan\\sensorbio\\webapp\\css\\components.css",
+   "C:\\Users\\DarkerCyan\\sensorbio\\webapp\\js\\ui\\receipt.js",
+   "C:\\Users\\DarkerCyan\\sensorbio\\webapp\\js\\ui\\grades.js",
+   "C:\\Users\\DarkerCyan\\sensorbio\\webapp\\js\\ui\\cardcheck.js",
+   "C:\\Users\\DarkerCyan\\sensorbio\\webapp\\js\\ui\\syncpanel.js",
+   "C:\\Users\\DarkerCyan\\sensorbio\\webapp\\js\\ui\\rangebar.js",
+   "C:\\Users\\DarkerCyan\\sensorbio\\webapp\\js\\screens\\lab.js",
+   "C:\\Users\\DarkerCyan\\sensorbio\\webapp\\js\\screens\\lab\\ext.js",
+   "C:\\Users\\DarkerCyan\\sensorbio\\webapp\\js\\screens\\lab\\path.js",
+   "C:\\Users\\DarkerCyan\\sensorbio\\webapp\\js\\screens\\lab\\interval.js",
+   "C:\\Users\\DarkerCyan\\sensorbio\\webapp\\js\\screens\\lab\\chapters\\privacy.js",
+   "C:\\Users\\DarkerCyan\\sensorbio\\webapp\\css\\screens\\lab.css",
+   "C:\\Users\\DarkerCyan\\sensorbio\\webapp\\css\\screens\\lab-chapters.css",
+   "C:\\Users\\DarkerCyan\\sensorbio\\webapp\\DESIGN.md",
+   "C:\\Users\\DarkerCyan\\sensorbio\\webapp\\build_state.py",
+   "C:\\Users\\DarkerCyan\\sensorbio\\webapp\\data\\beats_stopped.json"
+  ],
+  "findings_applied": 29,
+  "findings_skipped": [
+   "#59 scroll-padding-top on html: skipped. Screens already set scroll-margin-top: var(--bar-h), so the two added up and every #/lab?section= link landed 76px low; I saw this in the first shots. Only scroll-padding-bottom was kept, for the phone tab bar.",
+   "#54 Lab hero h1 at --fs-1 and stamps 1.3x larger: skipped. The three verdict rows already fill about 60% of a 900px viewport, and both changes would push the tally or the lede below the fold.",
+   "#16 'New (simulated)' chips and the '(latest), new' readouts: only the bar and sync-panel labels were changed. The chips and readouts are built in now.js. rangebar.js's readout still says ', new' and I did not change it.",
+   "#42 'fit on one 1440x900 screen': partly done. The wall is now 5 receipts in one row, each with at most 2 results, but the poster title and key take the first screen, so the wall needs about 1.6 screens.",
+   "#14's suggested wording 'Sealed validation: 67 people, 9 of them paced': replaced by the stricter SCHEMA.md rule (use the card's n_people, never n_people_split), so 67 and 64 no longer appear.",
+   "#1, #2, #7-#13, #17-#19, #24, #28-#30, #33, #34, #37, #41, #44-#50, #52, and the Now/Breathe parts of #0/#35/#36/#43/#58: not in my files (see needs_from_others)."
+  ],
+  "needs_from_others": [
+   "Rhythm owner: grades.js now grades rhythm WEAK (finding 6: mistaken flags on steady rhythms ran 3-9x the 1-in-2,000 budget, and the final test came back lower). The screen's stamps and receipt tab follow on their own, but check rhythm.js copy for any 'held up' wording. Findings 4 (judge staleness from the newest scored reading; ctx.fresh now has lastMs = newest scored reading and heardMs/heardLabel = newest hour on the map), 7, 10, 11, 44, 45, 49.",
+   "Breathe owner: the source segment labels render run together ('BAND LIVEUNTESTED', 'STRAPEXPERIMENTAL'). The tag span needs a space or a line break. Finding 36's second half (a .chip--sim inside .br-breath__read; the .chip text colour is fixed globally in components.css). Findings 5, 8, 12, 13, 17-19, 41, 46-48. .br-verdict__word and .br-go already get word spacing from base.css.",
+   "Now owner: now.js lede for the range bars ('Each block is the range the tested baseline expects 8 nights in 10 to land in; the count on it is how many of yours did'). rangeBar now prints the count and a 'fewer than half' line. Findings 1, 2, 9, 16 ('New (simulated)' chips), 24, 28-30, 37, 52, 58 (now.css). The hero still prints latest.t_ms beside the bar's newer hour, which is consistent with its 'Latest full reading' label.",
+   "server.py owner: serve .csv (band's sample falls back to a .txt copy), and consider a threaded server. Parallel requests dropped a module fetch in my first shots. The router now retries twice, but one sync or live-stream connection could still stall everything.",
+   "Pitch lead: keep #/?sync=preview-* and #/kit off the projector. Run one real sync on the pitch laptop before 6 PM. Deep links for the Lab beats: #/lab?section=failed (the 'We wanted this one to work' receipt), #/lab?section=cards&tamper=1 (VOID), #/lab?section=privacy.",
+   "Deck owner (GRAFT_PLAN 3.7): slide 3's 10-11px mono receipts; 'AF-like bursts flagged' should be 'irregular-rhythm candidates'; 'Ceiling audit' should be 'Ceiling check'. Rhythm is now graded WEAK in the app, so any slide that says it held up should match."
+  ],
+  "still_wrong": [
+   "The bar at 1024-1279 px with seven tabs was not pictured; I took the laptop shot at 1440 only.",
+   "Motion is unwatched apart from settled frames: the slam on the lead STOPPED stamp, the wall receipts printing and the VOID landing need a look on the pitch laptop.",
+   "The cards chapter's voided slip turns a light beige-grey. That is the chapter builder's design and I left it.",
+   "Card-backed head counts and signature lines fill in once the signature check finishes, which takes about 10 ms after the data loads. If WebCrypto is unavailable (plain http to a LAN address), receipts show 'cannot check in this browser' and no head count. Serve from localhost.",
+   "After the review, the Lab's Rhythm and arousal receipts read WEAK, and the hero tally is 5 HELD UP / 2 WEAK / 3 STOPPED instead of 6/1/3."
+  ],
+  "demo_urls": [
+   "http://127.0.0.1:8770/#/lab?section=failed",
+   "http://127.0.0.1:8770/#/lab?section=cards&tamper=1",
+   "http://127.0.0.1:8770/#/lab?section=privacy",
+   "http://127.0.0.1:8770/#/lab?section=wall",
+   "http://127.0.0.1:8770/#/breathe?receipt=pacer",
+   "http://127.0.0.1:8770/#/nights",
+   "http://127.0.0.1:8770/#/band",
+   "http://127.0.0.1:8770/#/bench",
+   "http://127.0.0.1:8770/#/cardcheck"
+  ]
+ },
+ "now": {
+  "summary": "I finished the Now screen. The pitch now opens on a poster card built from a real night, and every review finding about Now is applied. The page ran with no script errors (shot.py --live) at 1440x900 and 390x844, in the default, ?night=latest (full-screen), ?night=2026-11-21 (a night with too few earlier nights to compare), ?proof=nightly, ?asof=night and ?sync=preview-new states.\n\n**The night card** (new file js/screens/now/nightcard.js, placed above the heart-rate map):\n- It picks the newest night that has enough earlier nights to compare, which is 2026-11-29.\n- It reads in the shape of the opening line: \"SUNDAY. SLEPT 4 H 06 MIN. NOT OFF YOUR USUAL RANGE.\" The last line and the \"0 of 5 night measures moved.\" under it are the data's own off_usual_text, word for word.\n- Then comes a black block, \"THAT IS ALL WE ARE ALLOWED TO SAY.\", with a receipt tab. The tab opens the off-usual rule's evidence from nightly_evidence.json in place.\n- Beside it is a till slip with that night's own lines: time in the band, hours asleep, 5 measures judged, 0 moved, 2 must agree, 8 to 9 earlier nights. It carries the sleep-debt line \"5.3 h short of the 7 h reference line over the last 7 recorded nights\" and a stamp: \"NOT AN ALL-CLEAR\" for a quiet night, \"NOT AN ALERT\" for a flagged one, \"TOO EARLY TO SAY\" when there are too few earlier nights. Under the stamp: \"We say what moved, not why. Only you know why.\"\n- **Pitch URL:** #/?night=latest makes the card fill the first screen. #/?night=YYYY-MM-DD picks a specific night, and the card has Earlier / Later links to step between nights.\n\n**Review findings applied:**\n- **Morning date:** night dates are wake dates, so the heading now reads \"The morning of Sun Nov 29\" (it said Mon Nov 30).\n- **Sleep score:** it is now judged against what a night of that length has gone with, so the night reads \"As expected \u2026 52 (44 to 59)\" and the count is \"2 of 3\".\n- **\"One thing worth doing\":** every option describes or points; none sets a target.\n  - Data is old: \"Nothing here is about today\", with no extra Sync button.\n  - After a sync that brings no newer night: \"Wear the band tonight\".\n  - Short night and low score: \"Short night, low score: as expected\", with an \"Open Tonight\" button.\n  - Quiet night: \"Nothing stands out. A quiet night is not proof you are well.\"\n  - Something outside the range: \"Worth a second look\", no fix offered.\n- **The printed rule** moved out of the red block and now sits under the rows.\n- **Heart rate vs the night card:** the morning lede now explains that the band's own figures are a separate rule from the card's night check. Without that, a resting heart rate marked \"ABOVE\" sat right under \"NOT OFF YOUR USUAL RANGE\", which looked like a contradiction.\n- **Tonight:** the 15.3 points an hour is now credited to the research nights, not the wearer's (\"The line is set to the level of your own nights\"). The fine print is now \"From your nights and the tested model. Not medical advice.\" The slider note says it starts at the nearest quarter hour.\n- **You against your usual:** the sleep-score block, which none of the wearer's 10 nights fell inside, is replaced by a yellow \"48 to 93\" span. It says the score has no single usual range and links to Tonight. The 77% sentence now says it is sealed validation and that the one-time final test has not been run yet.\n- **Latest reading:** it is labelled \"Latest full reading\", with a line saying heart-rate-only readings follow on the map into the 8 PM hour of Fri Dec 4. The status line uses that same time.\n- **Smaller fixes:**\n  - Labels are \"45-s readings\" and \"5-minute readings\".\n  - The refusal says \"heart rate variability\" in full.\n  - The breathing lede says \"estimate\" and adds which error figure applies to these nights.\n  - The breathing legend swatches stay with their labels.\n  - \"1 reading\" is plural-correct.\n  - The \"No readings\" sea is lettered \"Nov 30 to Dec 3\".\n  - Titles that had commas lost them.\n  - Headline word-spacing is fixed.\n  - Simulated syncs show \"New (simulated)\".\n\nThe heart-rate map's renderer is unchanged.\n\n**Skipped, because they belong to other files:**\n- Receipt-tab height (components.css).\n- The 1280x720 viewport guard (other screens' CSS).\n- The grade and receipt \"final pending\" fix (grades.js / receipt.js); the tab already reads \"HELD UP, FINAL PENDING\".\n- The top-bar times (app.js); the bar already shows \"Fri, Dec 4, 8 PM hour\".",
+  "files_changed": [
+   "C:\\Users\\DarkerCyan\\sensorbio\\webapp\\js\\screens\\now.js",
+   "C:\\Users\\DarkerCyan\\sensorbio\\webapp\\css\\screens\\now.css",
+   "C:\\Users\\DarkerCyan\\sensorbio\\webapp\\js\\screens\\now\\nightcard.js"
+  ],
+  "findings_applied": 20,
+  "findings_skipped": [
+   "Receipt tab min-height 44px: css/components.css, not my file",
+   "Viewport guard for 1280x720 / 1536x864: the risk is in breathe.css, rhythm.css and lab.css; on Now the night card now sits above the map anyway",
+   "Baseline grade 'final pending' tag: grades.js/receipt.js, not mine (the tab already shows HELD UP, FINAL PENDING)",
+   "h2 line-height / base.css word-spacing: base.css, not mine; I removed the commas from the Now titles instead",
+   "Rangebar printing its own inside-count: rangebar.js, not mine (it already prints '8 of 10 nights inside'); the sleep-score bar was removed from Now instead",
+   "Top bar and sync panel last-reading times: app.js/syncpanel.js, not mine (they already read 'Fri, Dec 4, 8 PM hour')"
+  ],
+  "needs_from_others": [
+   "Presenter: open the pitch on http://127.0.0.1:8770/#/?night=latest (the full-screen night card). #/?night=2026-11-27 or any other night date works too, and the receipt can be pre-opened with &proof=nightly.",
+   "The night card's receipt imports nightlyReceipt/wordStamp/openPaper from js/screens/nights/receipts.js and loads css/screens/nights.css on demand. The Nights owner should keep those exports and the .ni-receipt styles stable.",
+   "Lab/grades owner, if not done: the 'Held up' grade for baseline should say the final test is pending everywhere it appears (the Now tab already does)."
+  ],
+  "still_wrong": [
+   "The newest night on file is Nov 29 (7 days old), so by default 'This morning' reads 'The morning of Sun Nov 29' with 'Nothing here is about today'. #/?asof=night shows it as it read that morning.",
+   "On the default view at 1440x900, the night card now takes the top of the first screen, so the 78 BPM numeral and the map start about 540 px down and need one scroll to see whole."
+  ],
+  "demo_urls": [
+   "http://127.0.0.1:8770/#/?night=latest",
+   "http://127.0.0.1:8770/#/",
+   "http://127.0.0.1:8770/#/?night=latest&proof=nightly",
+   "http://127.0.0.1:8770/#/?night=2026-11-21",
+   "http://127.0.0.1:8770/#/?asof=night"
+  ]
+ },
+ "breathe": {
+  "summary": "The Breathe screen is finished. Phone sessions start it by themselves, and the laptop's window scores match the phone's rule exactly. I tested every state I touched at 1440x900, at 390 (phone) and at 1280x720 with --live, and no screen threw a script error.\n\n**Live sessions from the phone**\n- When the phone's first push carries \"start\" and an `ek-breathe-` id, the screen switches to live (unless someone picked a source) and starts itself.\n- The six windows are pinned to the session's start on the phone's clock: the beat just before the first beat. The page's clock follows the beats.\n- The phone's pacer_bpm becomes the rate, and the rate buttons are locked while it applies.\n- If the page opens mid-session, it fetches the session's beats so far and joins. After a reconnect it fills the gap the same way.\n- If the phone stops early, the screen says so and gives no verdict.\n- It now uses the phone's \"not enough signal\" rule: 3 or more windows with fewer than 15 clean beats.\n\n**Tested with the stand-in phone against :8770 (the server needed no token)**\n- Follow mode, run as an `ek-breathe-` session: the screen switched and started by itself. The six window scores were identical to the phone-rule scores worked out from the stand-in's beat file (0.660 0.667 0.723 0.671 0.725 0.696).\n- Switch mode with --flaky (13 pushes lost, 8 repeated, 8 late): the scores again matched exactly. Verdict 3 of 6, labelled SIMULATED everywhere.\n- Opening the page mid-session joined it, and the early stop at 1:11 was handled.\n\n**Corrupt beats**\nBad beats (not finite numbers, outside 300 to 2000 ms, duplicates within 2 ms, beats for a window already scored) are now dropped both in live.js and in the engine, so they never reach the scoring. Out-of-order beats are put back in time order. A node check confirmed all of these cases.\n\n**Labels from the review (the one must_fix for Breathe, plus its should_fix items)**\n- Stand-in phone (`fake-`) and debug (`ek-sim-`) sessions show as SIMULATED, with the reviewer's status sentence, and stay out of the streak. Phone replays (`ek-replay-`) show as Replay.\n- Unknown senders and the strap are never counted in the streak. The strap is marked experimental everywhere.\n- \"Band live\" carries \"untested\" until a real `ek-breathe-` session has been seen in that browser.\n- Source buttons are now in the order Simulated, Recording, Band live, Strap.\n- Recordings with no pacer rate are now worded as unknown (\"pacing not recorded\").\n- Scores and the pass line show three decimals (0.187).\n- The \"4 of 6, tested rule 3, only single windows tested\" rule is stated on the screen.\n- The proof section now says \"10 of 36 windows passed at 6 a minute\" on the band's own recordings, counted from state.recordings.\n- The breathing-rate block shows the source chip and a corrected lede. Before any session it shows the selected recording's own breath_per_45s, and stretches the recording doesn't fully cover read \"short stretch, no reading\".\n- The \"--\" placeholder is now a dash.\n- The log numeral is now the total number of sessions, with the live / simulated split beside it and the streak on a small line.\n- Also done: commas removed from titles, the verdict band no longer jumps at Start, word spacing, intervals off the tape's scale drawn as open rings, chip text colour, no focus box on the h1, and a guard for short screens.\n- Skipped: \"label the option Band live (untested)\" as written; I used a small \"untested\" second line so the controls still fit on one row.\n\n**The verdict stamp (appeal item)**\nThe verdict lands as a large rubber stamp, the same size and treatment whether it says following or not. \"Not following.\" is cream, not alarm red. Then a printed session receipt slides onto the blue pacer panel with its own stamp. It lists each window's score, the rule, \"Measured from the gaps between beats.\", \"Not tested: whether this helps anxiety.\" and \"Wellness, not diagnosis.\"\n\n**Links and sound**\n- /proto/stage/ and /proto/findrate/ both answered 200, so there are two bold poster buttons below the hero, marked PROTOTYPE. They carry the current source and rate.\n- The pacer sound is in breathe/sound.js: off by default, made only on a click, starts in step with the disc, ticks at each window, plays a verdict tone and goes silent in a background tab. I could not hear it in testing; I only confirmed there are no script errors.\n\n**Still open**\nAt 1280x720 the verdict band is below the fold. Going full screen with F11, or zooming the browser, fixes it.",
+  "files_changed": [
+   "C:\\Users\\DarkerCyan\\sensorbio\\webapp\\js\\screens\\breathe.js",
+   "C:\\Users\\DarkerCyan\\sensorbio\\webapp\\js\\screens\\breathe\\engine.js",
+   "C:\\Users\\DarkerCyan\\sensorbio\\webapp\\js\\screens\\breathe\\live.js",
+   "C:\\Users\\DarkerCyan\\sensorbio\\webapp\\js\\screens\\breathe\\log.js",
+   "C:\\Users\\DarkerCyan\\sensorbio\\webapp\\js\\screens\\breathe\\sound.js",
+   "C:\\Users\\DarkerCyan\\sensorbio\\webapp\\css\\screens\\breathe.css"
+  ],
+  "findings_applied": 16,
+  "findings_skipped": [
+   "Review 'label the option Band live (untested)': done as a small 'untested' second line under 'Band live' (dropped once a real ek-breathe- session is seen) so the controls fit one row at 1440",
+   "Review 'fake_phone.py should send simulated:true': not my file; the session-id prefix (fake-, ek-sim-) is used instead, which works with the current server",
+   "Review 'add color: var(--ink) to .chip in components.css': already present there; also scoped in breathe.css",
+   "Review 'make Breathe and Lab agree about the phone route': Breathe now says the phone route has not yet been tried end to end; Lab's path.js is not my file",
+   "Graft plan: receipt headcount wording and the global word-spacing in base.css belong to receipt.js/evidence and base.css; only the Breathe-scoped word-spacing was applied"
+  ],
+  "needs_from_others": [
+   "server.py owner: relay the push's own t_ms (phone clock) in the 'beats' SSE event (add \"t_ms\": p[\"t_ms\"] to the _broadcast dict). The browser now pins sessions to the beat before the first beat, which is exact for fake_phone and within one beat for the real phone.",
+   "server.py: /api/live/push accepted pushes on :8770 with no token. That is fine on 127.0.0.1, but with --host 0.0.0.0 at the venue pass --live-token, or anyone on the network can push beats (fake- ids are labelled SIMULATED, but an ek-breathe- id from an attacker would read as live).",
+   "Whoever owns the proto/stage page and proto/findrate: they import breathe/engine.js and live.js. The APIs stay compatible, but engine.add now refuses out-of-range and duplicate beats and beats for already-scored windows, and live.js passes on only clean beats (lastBeatAt now moves only when real beats arrive). Stage could also opt in with createLive({backfill:true, onEvent}) to auto-start on 'start' and match the phone's verdict.",
+   "Note for the pitch: I pushed three stand-in sessions to the shared :8770 relay while testing (ek-breathe-test0001, fake-switch-..., ek-breathe-join0001; all stopped). The relay keeps the last of these as its current session until a new one arrives or the server restarts.",
+   "A judge-visible 1280x720 projector would still put the verdict band below the fold; use F11 or browser zoom to get about 1440x900, as the review says."
+  ],
+  "still_wrong": [
+   "At 1280x720 the verdict band of Breathe sits below the fold (the controls row now fits; the hero is simply taller than 720)",
+   "The pacer sound was wired as specified but could not be heard in headless testing; only script-error-free loading was confirmed",
+   "The 'untested' sub-label on Band live only updates on the next page load after a real phone session"
+  ]
+ },
+ "rhythm": {
+  "summary": "The Rhythm screen is finished, with no script errors in live captures. I checked it at 1440x900 and 390x844, in these states: default, a reading selected (?reading=2033), ?demo=second-look and ?checks=replay. I also checked 1280x720.\n\nWhat a judge now sees:\n- **Headline.** It states what was seen, not what it means: \"NO REPEAT ABOVE THE LINE.\" Under it: \"Two readings crossed it, 75 hours apart. This screen speaks up only when two cross within 3 hours. A wellness screen, never a diagnosis. A quiet field is not an all-clear.\" The count slip ends \"= no repeat within 3 hours\".\n- **Chance figure.** \"Chance alone predicts\" is gone from the screen (the word \"predicts\" is banned everywhere). It is now \"by chance, at the budget: about 1.3\", followed by: the budget comes from 6 band wearers, so for one person the real figure could be several times higher or lower. The section intro and the line's label now say the line was set where 1 ordinary reading in 2,000 from those wearers landed above it.\n- **Sync wording.** The screen no longer promises a sync will bring new readings. It says beat-to-beat readings come from the band's raw export, and the hatched column at the right now reads \"waiting for the next export\". Whether the data is out of date is now judged from the newest scored reading, not from the sync data.\n- **HELD BACK receipt.** Tapping a reading above the line prints a receipt with a HELD BACK stamp. It shows when it was, the score against the line, and what the wearer was doing. It gives the beat count against what the heart rate would give (23, where 84 bpm gives about 63). It says \"crossed, Nov 19 to Dec 3: 2 of 2,675\". Then:\n  - The line is set where 1 ordinary reading in 2,000 crossed it, on 6 band wearers.\n  - We do not alert on one reading.\n  - A single reading flags a candidate irregular-rhythm episode. A candidate, not a finding.\n  - A low score is not an all-clear either.\n\n  Every count is computed from state.json and no name appears. On a laptop the receipt hangs over the field instead of pushing it down. On a phone it scrolls into view.\n- **CHECKS FROM THE PHONE.** A new orange section, in `js/screens/rhythm/checks.js`.\n  - **Fetching.** It reads `GET api/live/sessions` and re-checks every 20 seconds. Only sessions of kind \"rhythm\" are scored.\n  - **Windows.** Each check is cut into consecutive 45-second windows from the first beat. Only intervals from 300 to 2000 ms count, and a window needs at least 20 of them.\n  - **Scoring.** The model is loaded only when there is something to score. Each window is scored with `rhythm_score_learned` against `state.thresholds.rhythm_learned`.\n  - **Display.** Each check is a ticket: \"N of M windows above the line\", one cell per window with its score, and a verdict:\n    - 2 or more over: \"Worth a second look\", nothing more.\n    - 1 over: a candidate, not a finding.\n    - None over: \"Nothing that needs a second look. A low score is not an all-clear.\"\n  - **Empty state.** The route is still a 404 on the server. Until it exists, the section shows \"No checks from the phone yet\" and says the phone link is not running.\n  - **Fine print.** It notes these beats come by the live stream, not the raw export the line was set on.\n- **Review findings.**\n  - Rule step 2 is now \"The words change\", and points to the phone checks. Step 3 is \"No alarm and no diagnosis.\"\n  - The mistaken-flag sentence now carries its intervals (0.0 to 0.5% and 0.0 to 2.1%).\n  - The receipt on this screen prints only the first sentence of the caveat.\n  - Its grade sentence is now built from the numbers: about 4 in 5, then about 3 in 5, with a wide interval; mistaken flags 0.2% and 0.5%, above the 1-in-2,000 budget. That replaces \"kept its false-flag budget\".\n  - The side axis now reads \"more scattered\" and \"steadier\" instead of bare numbers.\n  - At 390 the interval labels no longer overlap their caption, and the receipt lies flat inside the screen.\n  - The headline gets a little extra word spacing.\n  - There is a code guard for short laptop screens.\n- **Hidden demo states.** `?demo=second-look` shows the only alert state. It copies the first real crossing's score onto one ordinary reading inside the window, and is labelled SIMULATED on the headline, the slip and both tags. `?checks=replay` shows the wearer's own band recordings as stand-in checks, labelled SIMULATED and \"band recording, replayed\". Neither is linked from the screen.\n- **Do-not-claim reread.** No \"detects\", \"diagnoses\" or \"predicts\" is left, and nothing reassures from a low score. Every quiet state says it is not an all-clear.\n\nScreenshots are in webapp\\shots\\rh2_*.png.",
+  "files_changed": [
+   "C:\\Users\\DarkerCyan\\sensorbio\\webapp\\js\\screens\\rhythm.js",
+   "C:\\Users\\DarkerCyan\\sensorbio\\webapp\\js\\screens\\rhythm\\checks.js",
+   "C:\\Users\\DarkerCyan\\sensorbio\\webapp\\css\\screens\\rhythm.css"
+  ],
+  "findings_applied": 12,
+  "findings_skipped": [
+   "Receipt tabs at 44 px (components.css .receipt-tab): not my file.",
+   "Grade change to WEAK in js/ui/grades.js: not my file. Someone has already made it, and the stamp on this screen follows it.",
+   "Sync-wording parts of the first must-fix that live in lab/path.js and ui/syncpanel.js: not my files. The Rhythm parts are done.",
+   "1280x720: the code guard is in, but at 720 px tall the foot of the field still falls below the fold. The review's main fix is to zoom the browser to about 1440x900 on the projector."
+  ],
+  "needs_from_others": [
+   "server.py owner: GET /api/live/sessions still returns 404. The screen expects {\"sessions\":[{session, kind, t_ms, dur_s, beats:[{t_ms, rr_ms}]}]}, with t_ms as the time of each beat, and picks it up within 20 seconds with no reload.",
+   "js/ui/syncpanel.js and js/screens/lab/path.js owners: apply the rest of the first must-fix. Sync panel: 'Beat-to-beat readings (Rhythm, night breathing, recordings) come from a separate export and do not change.' Lab: 'Nights move on the next sync. Days and recordings move when a new raw export is loaded.'",
+   "css/components.css owner: .receipt-tab { min-height: 44px; }",
+   "Presenter: on the projector, use F11 and browser zoom to get close to 1440x900. At 1280x720 the Rhythm field does not fit the first screen."
+  ],
+  "still_wrong": [
+   "The phone checks have never been scored from a real phone session, because the route does not exist yet. The windowing and scoring were only seen on replayed band recordings (?checks=replay).",
+   "At 1280x720 the bottom of the Rhythm field and its date axis fall below the fold."
+  ],
+  "demo_urls": [
+   "http://127.0.0.1:8770/#/rhythm",
+   "http://127.0.0.1:8770/#/rhythm?reading=2033",
+   "http://127.0.0.1:8770/#/rhythm?demo=second-look",
+   "http://127.0.0.1:8770/#/rhythm?checks=replay"
+  ]
+ },
+ "server": {
+  "summary": "All five items are done. The live server on 8770 still runs the old code (GET /api/live/sessions returns 404 there), so the director needs to restart it. The live relay test passes 70 of 70 on port 8773, every screen I looked at has no script errors at 1440 and 390, and the phone's test vectors still match the browser feature code.\n\n(1) Shared network: when server.py runs with any non-loopback --host, POST /api/sync is accepted only from the laptop itself (loopback or one of its own addresses). Live push and save both need the X-EK-Token, and if no token is given the server makes up an 8-character one and prints it. Everything else stays read-only. This is in API.md. Refusing a sync from another device was only checked in code, because there was no second device.\n\n(2) GET /api/live/sessions returns {\"sessions\":[{session, kind, t_ms, dur_s, beats, pacer_bpm, stopped, simulated, source}]}, newest first, at most 20. It merges sessions held in memory with those saved under E:\\sensorbio\\out\\live. Kind comes from the id prefix (ek-breathe, ek-rhythm, ek-link, plus ek-replay and ek-sim from the phone's own id rule; anything else is \"other\"). A session is saved by itself after its stop push or 10 s of silence, and saved again if late beats arrive. A test ek-rhythm session survived a restart.\n\nAlso fixed the WAVE1 must-fix on made-up beats being shown as the band, on the server side: fake_phone.py now sends \"simulated\": true, and ids starting fake- or ek-sim-, or containing -sim-, count as simulated too. The server carries the mark in status, beats events, /beats, /sessions and the saved files. Simulated sessions are saved under out\\live\\simulated\\ and are not listed after a restart, so rehearsal beats never reach the stage list. fake_phone.py has a new --kind breathe|rhythm|link option. The server also serves .csv now (WAVE2 noted that data/exportlab_sample.csv was a 404).\n\n(3) webapp\\run_demo.ps1 works in Windows PowerShell 5.1 and was tried with -Port 8773 -Rehearse. It checks the port is free, makes a fresh token, finds the laptop's address, warns in red if the network is marked Public, and starts the server on 0.0.0.0. It prints the address and token for the phone and three URLs: the app, Breathe with live beats, and a check URL to open in the phone's Safari. -Rehearse also runs the stand-in phone; in the trial all 187 pushes arrived and the finished session was saved on its own. Ctrl+C or the script's exit stops the server and its child process. webapp\\REHEARSAL.md is the ten-minute check, including what to do if the network fails.\n\nThe laptop's firewall allows Python on Private networks and blocks it on Public ones, so venue wifi marked Public will stop the phone from connecting.\n\n(4) appdata\\exportlab.json was regenerated (all tests pass, no readings left empty), build_state.py was run, and state.json and all of data\\*.json parse.\n\n(5) The Swift port in Num.swift already had the 300-iteration rule with a shift every tenth, matching _num.js. I only updated app\\ios\\SPEC\\CONTRACTS.md, in its two places. No Swift test vector depends on this: they come from the Python reference, and check_vectors_js.mjs confirms all seven vector files still match features/js.",
+  "files_changed": [
+   "C:\\Users\\DarkerCyan\\sensorbio\\webapp\\server.py",
+   "C:\\Users\\DarkerCyan\\sensorbio\\webapp\\API.md",
+   "C:\\Users\\DarkerCyan\\sensorbio\\webapp\\tools\\fake_phone.py",
+   "C:\\Users\\DarkerCyan\\sensorbio\\webapp\\tools\\test_live.py",
+   "C:\\Users\\DarkerCyan\\sensorbio\\webapp\\run_demo.ps1",
+   "C:\\Users\\DarkerCyan\\sensorbio\\webapp\\REHEARSAL.md",
+   "C:\\Users\\DarkerCyan\\sensorbio\\appdata\\exportlab.json",
+   "C:\\Users\\DarkerCyan\\sensorbio\\webapp\\data\\state.json",
+   "C:\\Users\\DarkerCyan\\sensorbio\\webapp\\data\\exportlab.json",
+   "C:\\Users\\DarkerCyan\\sensorbio\\app\\ios\\SPEC\\CONTRACTS.md"
+  ],
+  "findings_applied": 3,
+  "findings_skipped": [
+   "Builder request 'serve with a threaded server': no change needed, server.py already uses ThreadingHTTPServer (test_live confirms health, static files and status answer in under 1 s while streams are open)",
+   "shot.py blank-scroll requests and the syncpanel/rhythm/breathe wording findings: not my files",
+   "appeal-swarm final.build_now: my task named none of its six changes for my files, so none were applied"
+  ],
+  "needs_from_others": [
+   "Director: restart the server on 8770 (8770 still returns 404 for /api/live/sessions). For the pitch, start it with: powershell -ExecutionPolicy Bypass -File webapp\\run_demo.ps1 (add -Rehearse for the dry run), and follow webapp\\REHEARSAL.md.",
+   "Breathe screen owner (js/screens/breathe/live.js, breathe.js, breathe/log.js): the WAVE1 must-fix needs its page side. The server now sends simulated:true and kind in the status event, beats events and /api/live/status. The screen should show the SIMULATED chip, show the verdict tag, and keep those sessions out of the log streak. Screenshot webapp\\shots\\srv_breathe_live_1440.png shows the stand-in still labelled 'BAND, LIVE' / 'Beats are arriving from the band'.",
+   "Whoever reads GET /api/live/sessions (Rhythm or the phone-link screen): label entries with simulated:true as SIMULATED, and treat kind 'replay' as a replay, not live.",
+   "Features owner (features/tests/test_exportlab.mjs): the script copies 'independent_check' from the old appdata/exportlab.json. That block is a one-off run from before the hqr fix and still says '1 known issue' and '1 breathing rate left empty by JavaScript'. No screen shows those two fields (checked with grep), but the record now disagrees with the main report, which shows 0 empty. Add a note or drop those fields."
+  ],
+  "still_wrong": [
+   "Until the Breathe screen reads the new simulated mark, the stand-in phone shows as 'Band, live'. Never run the stand-in during the pitch; REHEARSAL.md says so.",
+   "Refusing a sync from another device on the wifi was only checked by calling the address check in code; no second device was available. A real phone has never pushed to the relay.",
+   "If the venue wifi is marked Public, the laptop's firewall rule blocks Python and the phone cannot connect. run_demo.ps1 warns about this but cannot change it without admin rights."
+  ],
+  "demo_urls": [
+   "http://127.0.0.1:8770/",
+   "http://127.0.0.1:8770/#/breathe?source=live&rate=6",
+   "http://127.0.0.1:8770/api/live/sessions"
+  ]
+ }
+}

@@ -17,7 +17,7 @@ export function syncPanel(ctx) {
     const phase = a.busy ? "busy" : a.last ? (a.last.ok ? "ok" : "fail") : f.stale ? "stale" : "fresh";
     const sim = a.busy ? a.simulated : !!(a.last && a.last.simulated);
     const secs = () => Math.max(0, Math.round((performance.now() - a.startedMs) / 1000));
-    const facts = [f.lastMs ? `Newest reading ${fmt.stamp(f.lastMs)}.` : "No readings yet.", f.lastNight ? `Newest night on file ${fmt.day(f.lastNight)}.` : "", f.built ? `Snapshot built ${f.built}.` : ""].filter(Boolean).join(" ");
+    const facts = [f.heardLabel ? `Newest reading ${f.heardLabel}.` : "No readings yet.", f.lastNight ? `Newest night on file ${fmt.day(f.lastNight)}.` : "", f.built ? `Snapshot built ${f.built}.` : ""].filter(Boolean).join(" ");
     const canRun = a.available || sim;
     const button = label => canRun
       ? h("button", { class: "btn syncpanel__btn", type: "button", onclick: () => a.run() }, ICON(), label)
@@ -41,8 +41,9 @@ export function syncPanel(ctx) {
       body = [h("p", { class: "syncpanel__quote" }, a.last.error), h("p", { class: "syncpanel__fine" }, `Nothing was changed. This screen still shows the last snapshot. ${facts}`)];
       act = button("Try again");
     } else {
-      title = f.lastMs ? `Newest reading ${f.ago}` : "No readings yet";
-      body = [h("p", {}, "A sync asks the Sensor Bio API for this band's newest nights and 5-minute readings, merges them with what is on file, and redraws every screen. It usually takes a few seconds. Beat-to-beat recordings come from a separate export and do not change."),
+      title = f.heardMs ? `Newest reading ${f.ago}` : "No readings yet";
+      body = [h("p", {}, "A sync asks the Sensor Bio API for this band's newest nights and 5-minute readings, merges them with what is on file, and redraws every screen. It usually takes under 10 seconds; the first one after start-up can take about 25."),
+        h("p", {}, "Beat-to-beat readings (Rhythm, night breathing, recordings) come from a separate raw export and do not change with a sync."),
         h("p", { class: "syncpanel__fine" }, facts)];
       act = button("Sync band");
     }

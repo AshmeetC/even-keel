@@ -1,0 +1,512 @@
+{
+ "findings": [
+  {
+   "severity": "must_fix",
+   "where": "C:\\Users\\DarkerCyan\\sensorbio\\webapp\\js\\screens\\now.js usual() and morning() (lines 164-174, 186, 202, 226, 249, 259); js\\ui\\rangebar.js:27. On screen: \"Sleep score 74. Your usual. 8 nights in 10 land from 67 to 82.\"",
+   "problem": "None of the wearer's 10 nights is inside that range (91, 65, 93, 48, 86, 90, 62, 92, 59, 55): the yellow block is drawn with five dots on each side and none on it. With hours unknown the model centers on the plain mean (74.1) but keeps the hours-adjusted spread (plus or minus 7.5). So \"Below your usual 67 to 82\", \"3 of 3 outside your usual\", rule 2 and \"back inside your usual 67 to 82\" rest on a range the wearer has never been in. Resting heart rate has 8 of 10 inside and HRV 9 of 10, so the wearer's own total is 17 of 30, printed directly above \"77% of their nights landed inside the range\".",
+   "fix": "Use the hours-aware range the data already carries (night.expected.sleep_score). Morning row: \"55. As expected for a night of 4 h 06 min: earlier nights pointed to 52 (44 to 59).\" Count: \"2 of 3 outside your usual.\" Remove the sleep-score block from \"You, against your usual\", or caption it \"Sleep score moves with hours asleep, so it has no single usual range. Your 10 nights ran from 48 to 93: see Tonight.\" Drop the \"back inside your usual range\" test from rule 2 (see finding 10).",
+   "verdict_of_review": "Not ready to show as is: 8 must-fix items, each a false or contradicted statemen"
+  },
+  {
+   "severity": "must_fix",
+   "where": "C:\\Users\\DarkerCyan\\sensorbio\\webapp\\js\\screens\\now.js:158-161, 217-226. On screen: \"The morning of Mon Nov 30\", \"The newest night on file ended 6 days ago\", \"Replayed: Mon Nov 30\"",
+   "problem": "Off by one day. Night dates are wake dates: twin_common.nights_of measures bedtime_h from midnight of the day before the date, so night 2026-11-29 (bedtime_h 27.6, mid-sleep 05:50) ran from 3:36 AM to about 8 AM on Sun Nov 29. The map agrees: the Nov 29 row dips to 52 to 54 bpm at 5 to 7 AM, and there is no reading after 2 AM on Nov 30. The code comment \"a night dated the 29th ends on the morning of the 30th\" is wrong and the code adds a day.",
+   "fix": "Set mornYmd = night.date. Text becomes \"The morning of Sun Nov 29\", \"The newest night on file ended 7 days ago\", \"Replayed: Sun Nov 29\". This also corrects \"Yesterday morning\" and the \"from before yesterday\" rule for nights that arrive with a sync.",
+   "verdict_of_review": "Not ready to show as is: 8 must-fix items, each a false or contradicted statemen"
+  },
+  {
+   "severity": "must_fix",
+   "where": "C:\\Users\\DarkerCyan\\sensorbio\\webapp\\js\\screens\\now.js:363, 186, 214, 299",
+   "problem": "\"On your nights so far, each extra hour asleep has gone with about 15.3 more points of sleep score\" is false. 15.3 is the frozen research constant (js\\sb\\baseline.js PARAMS.sleep_score.slope, copied into state.sleep_score_points_per_hour by build_state.py:444), not anything fitted to this wearer. The wearer's own 10 nights give about 13.0 points an hour (least squares, hours capped at 7). The same false attribution is in \"That is what has gone together on your nights so far, not a cause\" and \"From your own numbers.\"",
+   "fix": "Lede: \"Slide to a night's length. In the research nights, each extra hour asleep went with about 15.3 more points of sleep score, up to 7 hours and flat beyond. The line is set to the level of your own nights.\" Rule text: \"That is the research pattern set to your own level, not a cause.\" Fine print: \"From your nights and the tested model. Not medical advice.\"",
+   "verdict_of_review": "Not ready to show as is: 8 must-fix items, each a false or contradicted statemen"
+  },
+  {
+   "severity": "must_fix",
+   "where": "C:\\Users\\DarkerCyan\\sensorbio\\webapp\\js\\screens\\now.js:51-55, 65, 74-77; js\\app.js:54-58 and 96 (freshness, top bar on every screen); js\\ui\\syncpanel.js:20, 44",
+   "problem": "The first viewport contradicts itself. Hero: \"Latest reading 78 bpm, Thu, Dec 3, 7:05 PM\" and \"Nothing newer has come off the band since Thu, Dec 3, 8:15 PM\"; bar: \"Last reading ... Thu, Dec 3, 8:15 PM\". But the H1 says \"from Nov 19 to Dec 4\" and the map draws readings in the 7 PM and 8 PM hours of Fri Dec 4 (hr_grid 73.2 and 37.6 bpm; open #/?cell=2026-12-04T20), directly under the \"Latest\" marker. state.latest is the newest reading that also carries HRV or a breathing rate (build_state.py:382-387), not the newest reading.",
+   "fix": "Label it \"Latest full reading\" and add one line: \"Heart-rate-only readings follow on the map until Fri Dec 4, 8 PM.\" In freshness() also take the newest non-empty hr_grid cell, so the bar and sync panel read \"Last reading Fri, Dec 4, 8 PM hour\" and the status reads \"Nothing newer has come off the band since Fri, Dec 4, so this screen shows that snapshot.\"",
+   "verdict_of_review": "Not ready to show as is: 8 must-fix items, each a false or contradicted statemen"
+  },
+  {
+   "severity": "must_fix",
+   "where": "C:\\Users\\DarkerCyan\\sensorbio\\webapp\\js\\screens\\rhythm.js:59, 102, 185, 222; js\\screens\\lab\\path.js:69-70; js\\ui\\syncpanel.js:45",
+   "problem": "Rhythm promises what a sync cannot do: \"the watch pauses there and picks up on the next sync\", a column lettered \"WAITING FOR THE NEXT SYNC\", and \"Sync the band and the field fills in.\" API.md says: \"A sync brings no new raw beat-to-beat readings ... the readings, recordings and rhythm screens change only when a new export is added and the server is restarted.\" Worse, the text keys off ctx.fresh, which the REST data refreshes, so after a successful sync on stage the field stays at Dec 3 while the screen switches to \"New readings join the field as they sync\" and removes the waiting column. Lab says \"Every count here moves on the next sync\" (only nights does). The sync panel mentions only \"recordings\".",
+   "fix": "Rhythm: \"Watching since Nov 19. Latest reading scored Thu, Dec 3, 8:15 PM. Beat-to-beat readings come from the band's raw export, not from a sync, so the watch picks up when the next export is loaded.\" Column: \"waiting for the next export\". Empty state: \"Load a raw export and the field fills in.\" Judge staleness from the newest scored reading, not ctx.fresh. Lab: \"Nights move on the next sync. Days and recordings move when a new raw export is loaded.\" Sync panel: \"Beat-to-beat readings (Rhythm, night breathing, recordings) come from a separate export and do not change.\"",
+   "verdict_of_review": "Not ready to show as is: 8 must-fix items, each a false or contradicted statemen"
+  },
+  {
+   "severity": "must_fix",
+   "where": "C:\\Users\\DarkerCyan\\sensorbio\\webapp\\js\\screens\\breathe\\live.js (no check on the session id); js\\screens\\breathe.js:300, 310, 343; js\\screens\\breathe\\log.js:18; tools\\fake_phone.py:129",
+   "problem": "Made-up beats would be presented as the band. The phone app has never been compiled (C:\\Users\\DarkerCyan\\sensorbio\\app\\ios\\BUILD_ON_MAC.md), and the live relay now answers 200, so the only thing that can feed it tonight is tools\\fake_phone.py (session \"fake-...\", synthetic beats). The screen cannot tell the difference: with no source chosen it switches to live by itself, shows the chip \"Band, live\" and \"Live. Beats are arriving from the band, near N beats a minute\", hides the simulated tag on the verdict, logs the session as live and counts it in the streak. Read from the code; not exercised, to avoid pushing beats into the shared server.",
+   "fix": "Treat a session id starting \"fake-\" as simulated (better: have fake_phone.py send \"simulated\": true and pass it through): chip \"Simulated\" with .chip--sim, status \"SIMULATED. A stand-in phone is sending made-up beats; no band is connected.\", verdict tag shown, log entry marked simulated and left out of the streak. Until a real phone has run, label the option \"Band live (untested)\".",
+   "verdict_of_review": "Not ready to show as is: 8 must-fix items, each a false or contradicted statemen"
+  },
+  {
+   "severity": "must_fix",
+   "where": "C:\\Users\\DarkerCyan\\sensorbio\\webapp\\js\\ui\\grades.js:12 (printed in the Rhythm till, the receipt sheet and the Lab); js\\screens\\rhythm.js:537",
+   "problem": "\"Kept its false-flag budget on people it had never seen\" is contradicted four lines above it on the same receipt. The budget is 1 in 2,000 (0.05%). Normal-rhythm bursts flagged: 0.002 [0.000, 0.005] on validation and 0.005 [0.000, 0.021] on the final test, that is 0.16% and 0.46%, 3 and 9 times the budget, with an upper bound of 2.1%. The HELD UP stamp also sits beside \"The final test came back lower\" (81% to 62%, interval 32 to 90). The sentence on the surface gives 0.2% and 0.5% without their intervals.",
+   "fix": "Grade sentence: \"Flagged about 4 in 5 AF-like bursts on validation and about 3 in 5 on the final test, with a wide interval. Mistaken flags on steady rhythms ran at 0.2% and 0.5%, above the 1-in-2,000 budget. It has never been shown a real episode on the band.\" Consider grading it WEAK; the Lab tally then counts itself as 5, 2, 3. Surface sentence: \"On steady rhythms it flagged 0.2% by mistake on validation (interval 0.0 to 0.5%) and 0.5% on the final test (0.0 to 2.1%).\"",
+   "verdict_of_review": "Not ready to show as is: 8 must-fix items, each a false or contradicted statemen"
+  },
+  {
+   "severity": "must_fix",
+   "where": "C:\\Users\\DarkerCyan\\sensorbio\\webapp\\js\\screens\\rhythm.js:94, 119. H1 \"Nothing that needs a second look.\" and slip line \"= nothing that needs a second look\"",
+   "problem": "Reassurance drawn from low scores, in the largest type on the page. This feature's do-not-claim list names it exactly: \"reassurance from a low score\". The disclaimer is two lines of small mono underneath. The verdict also rests on the 3-hour rule, which the screen itself says has not been tested.",
+   "fix": "State what was observed, not what it means for the wearer. H1: \"No repeat above the line.\" Under it: \"Two readings crossed it, 75 hours apart. This screen speaks up only when two cross within 3 hours. A wellness screen, never a diagnosis. A quiet field is not an all-clear.\" Slip: \"= no repeat within 3 hours\".",
+   "verdict_of_review": "Not ready to show as is: 8 must-fix items, each a false or contradicted statemen"
+  },
+  {
+   "severity": "should_fix",
+   "where": "C:\\Users\\DarkerCyan\\sensorbio\\webapp\\js\\screens\\breathe.js:227, 233, 282, 317",
+   "problem": "\"Nobody was following a pacer when it was made, so the honest answer is not following\", the label \"unpaced\", and \"This recording was not a paced session, so that is the expected answer\" assert something the data does not hold: build_state.py:318 writes paced_bpm: None for every recording. The Fri, Nov 20, 4:54 AM recording reads 5.9 to 8.7 breaths a minute and passes 3 of 6 windows at 6 a minute, so slow breathing cannot be ruled out. The rule is that unknown is said to be unknown.",
+   "fix": "Idle: \"A real recording from the band. No pacer rate was recorded with it, so nobody knows whether the wearer was pacing.\" List label: \"pacing not recorded\". Status: \"A recording from the band with no pacer rate on file: 152 beats over 169 seconds.\" Done line: \"No pacer rate was recorded with this one, so there is no right answer to check it against.\"",
+   "verdict_of_review": "Not ready to show as is: 8 must-fix items, each a false or contradicted statemen"
+  },
+  {
+   "severity": "should_fix",
+   "where": "C:\\Users\\DarkerCyan\\sensorbio\\webapp\\js\\screens\\now.js:147, 173-174, 185-187 (shown at #/?asof=night and after any synced short night)",
+   "problem": "\"Sleep 5 h 15 min or more tonight\" is imperative health advice that names five and a quarter hours as a target. A clinician would wince. The figure is the fewest hours that reach the 67 to 82 range from finding 1, using the research slope from finding 3, for a score the receipt calls \"mostly the band's own formula applied to hours asleep\".",
+   "fix": "Describe, do not instruct. Title: \"Short night, low score: as expected\". Text: \"Last night was 4 h 06 min. A sleep score of 55 is what a night that short has gone with (44 to 59 expected). Tonight shows what other lengths have gone with. It shows what goes together, not a cause.\" Button: \"Open Tonight\". Printed rule 2: \"Sleep score low after a short night: point to Tonight. No target is set.\"",
+   "verdict_of_review": "Not ready to show as is: 8 must-fix items, each a false or contradicted statemen"
+  },
+  {
+   "severity": "should_fix",
+   "where": "C:\\Users\\DarkerCyan\\sensorbio\\webapp\\js\\screens\\rhythm.js:456-457 (steps 2 and 3 of \"One reading is never an alert\")",
+   "problem": "\"The app suggests a 3-minute still recording\" describes behavior that does not exist: the \"worth a second look\" state only changes words, the app has no recorder, and \"3-minute\" is typed in. \"A still wrist takes the band's slips out of the picture\" is contradicted by this wearer's own data: the highest-scoring reading was \"awake, still\" and holds 23 beats in 45 seconds, where 84 bpm gives about 63. Step 3 says \"no advice\" straight after step 2 gives some.",
+   "fix": "Step 2: \"The words change. The screen reads 'worth a second look'. A still, seated recording in the Sensor Bio app is one way to look again; this app does not start one. Sitting still makes slips less likely, not impossible.\" Step 3: \"Nothing more. No alarm and no diagnosis.\"",
+   "verdict_of_review": "Not ready to show as is: 8 must-fix items, each a false or contradicted statemen"
+  },
+  {
+   "severity": "should_fix",
+   "where": "C:\\Users\\DarkerCyan\\sensorbio\\webapp\\js\\screens\\rhythm.js:98, 116, 365, 369",
+   "problem": "\"chance alone predicts about 1.3\" is stated as a fact. The line was set on 6 band wearers (4 for the final test), and RESULTS.md requires its spread to be reported. On public steady rhythms the same line flagged 0.2% and 0.5%, which for 2,675 readings is 4 to 12, and 56 at the top of the final interval. \"set so high that a known share of ordinary readings still lands above it, and no more\" claims a certainty nobody has.",
+   "fix": "Hero: \"At that budget, about 1.3 of this many would land above the line by chance. The budget comes from 6 band wearers, so the real figure for one person could be several times higher or lower.\" Slip row: \"by chance, at the budget: about 1.3\". Section lede: \"The line is not a medical cutoff. It is a budget for false flags, set where about 1 ordinary reading in 2,000 from those wearers landed above it.\"",
+   "verdict_of_review": "Not ready to show as is: 8 must-fix items, each a false or contradicted statemen"
+  },
+  {
+   "severity": "should_fix",
+   "where": "C:\\Users\\DarkerCyan\\sensorbio\\webapp\\js\\screens\\breathe.js:194, 195, 199, 202",
+   "problem": "Rounding that contradicts itself. \"A window passes when its score is above 0.19\", but the line is 0.18678, so replays print \"Followed 0.19\": Fri Nov 20 4:54 AM at 6 a minute, window 6 (0.1916); Sat Nov 21 8:11 PM at 6, window 6 (0.1936); Thu Nov 19 10:59 PM at 10, window 2 (0.1904). The short slip on the same screen already prints 0.187.",
+   "fix": "Use three decimals for the line and for window scores: \"A window passes when its score is above 0.187.\" and \"Followed 0.192\".",
+   "verdict_of_review": "Not ready to show as is: 8 must-fix items, each a false or contradicted statemen"
+  },
+  {
+   "severity": "should_fix",
+   "where": "C:\\Users\\DarkerCyan\\sensorbio\\webapp\\js\\screens\\breathe.js:34, 225, 232, 401-432; data\\state.json thresholds.pacer_min_pass = 4; evidence text shown in the pacer receipt",
+   "problem": "Three gaps a judge who opens the receipt will find. (1) The screen says \"Six windows. Four must follow\"; the receipt says \"'following' if at least 3 pass (4 for a stricter call)\". (2) Neither session rule has a sealed result: all four tested numbers are single windows, so \"Following.\" and \"Not following.\" are untested calls. (3) On this band's own 6 recordings 10 of 36 windows pass at 6 a minute (28%; 10 of 36 at 5, 7 of 36 at 10), against \"about 5%\" in the lede and 0.027 on the slip. Under the receipt's 3-of-6 rule two of the six would read \"Following.\"",
+   "fix": "Under the verdict: \"This screen uses the stricter call, 4 of 6. The session rule itself has not been tested; only single windows have.\" In the proof block, counted in the browser from state.recordings: \"On this band's own 6 recordings, with no pacer rate on file, 10 of 36 windows passed at 6 a minute.\"",
+   "verdict_of_review": "Not ready to show as is: 8 must-fix items, each a false or contradicted statemen"
+  },
+  {
+   "severity": "should_fix",
+   "where": "C:\\Users\\DarkerCyan\\sensorbio\\webapp\\js\\ui\\receipt.js:72-80; js\\screens\\lab.js:169-174. Pacer receipt: \"Sealed validation: 67 people. One-time final test: 64 people.\" Lab wall: \"Never-seen people: 67 validation, 64 final\"",
+   "problem": "The head count overstates what the headline rests on. 67 and 64 are the sizes of the splits (n_people_split). The pacer's headline result (0.863 [0.728, 0.987]) comes from \"paced people: 9 val, 8 final\", printed in small type under the metric. The receipt's first job is to say how many never-seen people the method was tested on.",
+   "fix": "Print both: \"Sealed validation: 67 people, 9 of them paced. One-time final test: 64 people, 8 paced.\" Simplest code change: when numbers[0].people names its own counts, print that string in the header in place of n_people_split.",
+   "verdict_of_review": "Not ready to show as is: 8 must-fix items, each a false or contradicted statemen"
+  },
+  {
+   "severity": "should_fix",
+   "where": "C:\\Users\\DarkerCyan\\sensorbio\\webapp\\js\\screens\\now.js:263; js\\ui\\grades.js:13",
+   "problem": "\"Tested on 8 people it had never seen, over 68 nights: 77% of their nights landed inside the range (95% interval 75 to 80%)\" is a sealed-validation figure. The one-time final test has not been run (evidence: \"final pending\"; program.json twin final 0) and the sentence does not say so. The tab beside it is stamped HELD UP, for a method with no final test whose resting-heart-rate skill is 0.000.",
+   "fix": "\"On sealed validation, with 8 people it had never seen over 68 nights, 77% of forecasts landed inside the range (95% interval 75 to 80%). The one-time final test has not been run yet.\" Consider WEAK for the baseline, or start its grade sentence with \"Validated only: the final test is pending.\"",
+   "verdict_of_review": "Not ready to show as is: 8 must-fix items, each a false or contradicted statemen"
+  },
+  {
+   "severity": "should_fix",
+   "where": "C:\\Users\\DarkerCyan\\sensorbio\\webapp\\js\\app.js:89-102, 106-110; js\\screens\\now.js:221, 259; js\\ui\\rangebar.js:36 (state #/?sync=preview-new, and the other preview states on every screen)",
+   "problem": "Simulated is not labelled in every place. The top bar reads \"Synced 1 new night. Synced in 6 s: 96 new readings, 1 new night.\" with no SIMULATED label, on all four screens. \"New\" chips and \"(latest), new\" readouts mark the Nov 29 night as new. 6, 96 and 1 are typed in. Only the Now panel wears the chip.",
+   "fix": "Bar head \"Simulated sync\" with a .chip--sim chip while api.simulated or api.last.simulated is true. Chips read \"New (simulated)\". Lede: \"red dots are marked by the simulated sync\". Keep the preview states off the projector.",
+   "verdict_of_review": "Not ready to show as is: 8 must-fix items, each a false or contradicted statemen"
+  },
+  {
+   "severity": "should_fix",
+   "where": "C:\\Users\\DarkerCyan\\sensorbio\\webapp\\js\\screens\\breathe.js:446-471 (\"Breathing rate, from heartbeat alone\")",
+   "problem": "The block prints numbers made from simulated or replayed beats (\"6.1 breaths a minute, read from heartbeat timing in the latest finished stretch\") with no Simulated or Replay label in view; the chips are one screen up. \"it should sit near the pacer when you are following\" promises accuracy tested only at 9 breaths a minute or slower, on public recordings; 10 a minute is one of the three pacer rates and nothing was checked on the band.",
+   "fix": "Put the source chip beside the number and say \"read from the simulated rhythm\" or \"read from the replayed recording\". Lede: \"No microphone, no chest strap. Every 45 seconds of beats gives one reading. At 5 or 6 a minute it was within about 1 breath a minute on public recordings; 10 a minute is outside the range that was tested.\"",
+   "verdict_of_review": "Not ready to show as is: 8 must-fix items, each a false or contradicted statemen"
+  },
+  {
+   "severity": "should_fix",
+   "where": "C:\\Users\\DarkerCyan\\sensorbio\\webapp\\js\\screens\\breathe.js:271, 322-328, 343",
+   "problem": "The chest strap is called \"Experimental\" only in its idle status line. Once connected the chip reads \"Chest strap\" and the status \"Live from <name>\", with no label. It has never been tried with hardware, and its sessions count toward the streak.",
+   "fix": "Option label \"Strap (experimental)\"; chip \"Chest strap, experimental\"; start every strap status with \"Experimental.\"; leave strap sessions out of the streak. Or hide the option tonight.",
+   "verdict_of_review": "Not ready to show as is: 8 must-fix items, each a false or contradicted statemen"
+  },
+  {
+   "severity": "should_fix",
+   "where": "C:\\Users\\DarkerCyan\\sensorbio\\webapp\\js\\screens\\breathe.js:228, 312. On screen now at #/breathe?source=live: \"Waiting for the phone. Open the Sensor Bio phone app next to the band and start its live stream.\"",
+   "problem": "Sensor Bio's own app has no such stream; the relay is fed by the team's phone app, which has never been compiled. Judges from Sensor Bio will know their app, and the line also implies a live path that has never run.",
+   "fix": "Status: \"Waiting for the phone. The Even Keel phone app that relays the band's beats has not been run yet, so nothing can arrive here tonight.\" Idle line: \"The band's beats, relayed by the Even Keel phone app. Not yet tried end to end.\"",
+   "verdict_of_review": "Not ready to show as is: 8 must-fix items, each a false or contradicted statemen"
+  },
+  {
+   "severity": "should_fix",
+   "where": "C:\\Users\\DarkerCyan\\sensorbio\\webapp\\js\\screens\\lab.js:252",
+   "problem": "\"7 receipts, one for each thing the app can tell you\" is not true for three of them: the learned breathing model is Python only, the arousal score is on no screen, and the burst cutter is a rule. \"the final test it got exactly once\" is not true for the baseline, whose final is pending.",
+   "fix": "\"7 receipts, one for each method we kept, whether or not the app uses it. Each result is drawn to scale: validation first, then the one-time final test where it has been run.\"",
+   "verdict_of_review": "Not ready to show as is: 8 must-fix items, each a false or contradicted statemen"
+  },
+  {
+   "severity": "should_fix",
+   "where": "C:\\Users\\DarkerCyan\\sensorbio\\webapp\\js\\screens\\lab.js:349",
+   "problem": "\"A finalist gets one run on the final test, and that number is the one the app prints.\" Now prints validation numbers for the baseline (77%, 0.000) because its final is pending, and Rhythm prints both.",
+   "fix": "\"A finalist gets one run on the final test. The app prints that number beside the validation one, and says so where the final test is still pending.\"",
+   "verdict_of_review": "Not ready to show as is: 8 must-fix items, each a false or contradicted statemen"
+  },
+  {
+   "severity": "should_fix",
+   "where": "C:\\Users\\DarkerCyan\\sensorbio\\webapp\\js\\screens\\lab\\path.js:53-55",
+   "problem": "\"11 functions, frozen before the sealed tests. ... the same names run as plain JavaScript in this page.\" Nothing from js\\sb runs on the Lab page. In the whole app three do: personal_baseline (Now), pacer_score and breath_rate (Breathe); Rhythm's scores are precomputed. The list also counts helpers (pacer_window_passes, arousal_flags, threshold_from_unseen_wearers). \"2,680 readings cut from the beat stream and scored\" disagrees with Rhythm's 2,675 scored.",
+   "fix": "\"The Python originals build the snapshot. Three also run as plain JavaScript in this app: personal_baseline on Now, pacer_score and breath_rate on Breathe.\" Figure label: \"readings cut from the beat stream\".",
+   "verdict_of_review": "Not ready to show as is: 8 must-fix items, each a false or contradicted statemen"
+  },
+  {
+   "severity": "should_fix",
+   "where": "C:\\Users\\DarkerCyan\\sensorbio\\webapp\\js\\screens\\lab\\path.js:33, 48",
+   "problem": "\"Its optical sensor times every heartbeat.\" The app's own data says otherwise: 380 of 2,680 readings hold under 60% of the beats their heart rate implies, and the two rhythm flags hold 23 of about 63 and 26 of about 54. \"Streams live beats from the band to a phone app, one beat at a time\" is stated as fact about an SDK the team has never run. Both are claims about the judges' own product.",
+   "fix": "Band: \"Its optical sensor times heartbeats in 45-second readings, and misses some.\" SDK: \"Documented to stream live beats to a phone app during a recording. Not yet run by us.\"",
+   "verdict_of_review": "Not ready to show as is: 8 must-fix items, each a false or contradicted statemen"
+  },
+  {
+   "severity": "should_fix",
+   "where": "C:\\Users\\DarkerCyan\\sensorbio\\webapp\\js\\screens\\now.js:456, 463, 468",
+   "problem": "\"that is enough to count them\", the 11.6 hero and \"Night by night it stays between 11.1 and 12.0\" read as an accuracy claim at a normal breathing rate, which the do-not-claim list excludes (\"Accuracy at normal or fast breathing\"). The claim line gives both errors but not which applies: 11.6 is above the slow range (9 or fewer), so it is the 3.2 figure, three times the night-to-night spread being shown.",
+   "fix": "Lede: \"No microphone, no chest strap. The gaps between heartbeats stretch and shrink with every breath, and that is enough to estimate how fast you breathe.\" Add to the claim: \"Your nights sit near 12, above the slow range, so the larger figure is the one that applies.\"",
+   "verdict_of_review": "Not ready to show as is: 8 must-fix items, each a false or contradicted statemen"
+  },
+  {
+   "severity": "should_fix",
+   "where": "C:\\Users\\DarkerCyan\\sensorbio\\webapp\\js\\screens\\lab.js:273, 278, 295 (chapter \"We tested this. It failed.\")",
+   "problem": "Three things. \"p 0.3943 ... no effect left\": with 8 people, p 0.39 is no evidence of an effect, not evidence of none. The numeral \"0.58\" never says what it measures. Research shorthand is printed on the surface: \"ceiling audit\", \"no tournament\", \"open-split night AUROC\", \"sealed val\", \"(21 severe vs 9 clear)\"; and \"Life events\" does not say what the idea was.",
+   "fix": "\"once the same stretch of every night was compared, the rise could no longer be told from chance. On the band's own number it had been p 0.0005.\" \"0.58 on a scale where 0.5 is a coin flip and 1 is perfect. The rule, written down first, asked for 0.65. The interval runs from 0.35 to 0.81.\" Keep the raw result sentence inside the receipt only. Subtitle for Life events: \"Do short nights raise resting heart rate?\"",
+   "verdict_of_review": "Not ready to show as is: 8 must-fix items, each a false or contradicted statemen"
+  },
+  {
+   "severity": "nice",
+   "where": "Terms across screens: C:\\Users\\DarkerCyan\\sensorbio\\webapp\\js\\screens\\now.js:85, 353, 456, 480; js\\screens\\breathe.js:193, 202, 417-418, 465, 488",
+   "problem": "\"readings\" names two data sets on one screen (slip \"readings 2,680\", footer \"3,795 readings\"). Breathe uses followed, passes, recognized, confirmed and in step for one idea. \"no chest band\" on Breathe against \"no chest strap\" on Now, on a screen that offers a strap. \"HRV\" in the refusal headline where the rows say \"Heart rate variability\".",
+   "fix": "\"45-second readings\" (2,680) and \"5-minute readings\" (3,795). \"A window counts as followed when its score is above 0.187\"; \"live sessions in a row scored as following\". \"no chest strap\" in both places. \"No forecast for resting heart rate or heart rate variability\".",
+   "verdict_of_review": "Not ready to show as is: 8 must-fix items, each a false or contradicted statemen"
+  },
+  {
+   "severity": "nice",
+   "where": "C:\\Users\\DarkerCyan\\sensorbio\\webapp\\js\\ui\\receipt.js:90, 92; js\\screens\\lab.js:295, 409, 415",
+   "problem": "British spelling reaches the screen from evidence.json: \"recognised\" (pacer receipt, \"Safe to say\"; Breathe already corrects its own copy) and \"artefact\" (Lab failed chapter and the Life events receipt). \"fortnight\" in the Lab is British usage and the data spans 16 days.",
+   "fix": "One display helper applied wherever evidence text is printed: .replace(/recognis/g, \"recogniz\").replace(/artefact/g, \"artifact\"). Replace \"fortnight\" (see finding 32).",
+   "verdict_of_review": "Not ready to show as is: 8 must-fix items, each a false or contradicted statemen"
+  },
+  {
+   "severity": "nice",
+   "where": "C:\\Users\\DarkerCyan\\sensorbio\\webapp\\js\\screens\\now.js:275-276, 367",
+   "problem": "\"The slider starts at your latest, 4 h 06 min on Sun Nov 29\", but the slider shows 4 h 00 min and an expected score of 50, while This morning says 52 for 4 h 06 min. The slider snaps to quarter hours.",
+   "fix": "\"The slider starts at the quarter hour nearest your latest night (4 h 06 min on Sun Nov 29).\"",
+   "verdict_of_review": "Not ready to show as is: 8 must-fix items, each a false or contradicted statemen"
+  },
+  {
+   "severity": "nice",
+   "where": "C:\\Users\\DarkerCyan\\sensorbio\\webapp\\js\\screens\\now.js:97-98, 130",
+   "problem": "\"NO READINGS, Dec 1 to Dec 2\" is lettered across paper that is empty from Nov 30, 3 AM to Dec 3, 4 PM, so the label understates the gap it sits on. The screen-reader table is captioned \"Median heart rate by day, 14 days\" and lists 13.",
+   "fix": "Letter the gap from its first and last empty hour: \"No readings, Nov 30 to Dec 3\". Caption from state.days.length.",
+   "verdict_of_review": "Not ready to show as is: 8 must-fix items, each a false or contradicted statemen"
+  },
+  {
+   "severity": "nice",
+   "where": "C:\\Users\\DarkerCyan\\sensorbio\\webapp\\js\\screens\\now.js:440",
+   "problem": "Histogram readout: \"18 to 19 breaths a minute: 1 readings\".",
+   "fix": "Use fmt.plural(bn.n, \"reading\").",
+   "verdict_of_review": "Not ready to show as is: 8 must-fix items, each a false or contradicted statemen"
+  },
+  {
+   "severity": "nice",
+   "where": "C:\\Users\\DarkerCyan\\sensorbio\\webapp\\js\\screens\\lab.js:409",
+   "problem": "\"Nobody else's fortnight draws this shape.\" Nothing supports it: the fingerprint result is 8 research people, and the caption under the mark says it is not an identity check.",
+   "fix": "\"A mark drawn from your own heart rate and nothing else, the same way every time.\"",
+   "verdict_of_review": "Not ready to show as is: 8 must-fix items, each a false or contradicted statemen"
+  },
+  {
+   "severity": "nice",
+   "where": "C:\\Users\\DarkerCyan\\sensorbio\\webapp\\js\\ui\\syncpanel.js:45",
+   "problem": "\"It usually takes a few seconds.\" API.md says usually 4 to 10 seconds, and up to about 25 for the first sync after the server starts, which is the one likely to happen on stage.",
+   "fix": "\"It usually takes under 10 seconds; the first one after start-up can take about 25.\" Run one sync on the pitch laptop before 6 PM.",
+   "verdict_of_review": "Not ready to show as is: 8 must-fix items, each a false or contradicted statemen"
+  },
+  {
+   "severity": "nice",
+   "where": "C:\\Users\\DarkerCyan\\sensorbio\\webapp\\js\\screens\\rhythm.js:131 (slip for a selected reading, #/rhythm?reading=2033)",
+   "problem": "The slip prints \"beats in it 23\" with nothing to compare it to. The strongest evidence that both flags are dropped beats is already in the data and goes unsaid.",
+   "fix": "Print the expected count from heart rate times 45 over 60: \"beats in it: 23, where 84 bpm gives about 63\" (reading 2647: 26, about 54).",
+   "verdict_of_review": "Not ready to show as is: 8 must-fix items, each a false or contradicted statemen"
+  },
+  {
+   "severity": "nice",
+   "where": "C:\\Users\\DarkerCyan\\sensorbio\\webapp\\js\\screens\\breathe.js:167, 441-455",
+   "problem": "Two small chart points. The tape pins any interval outside its range to the top or bottom edge with no mark, so an outlier looks like a real value at the edge. A fourth reading \"2:15 to 3:00\" is printed for the Thu Nov 19 recording, which ends at 2:54 (39 seconds; the method is defined on 45, and the snapshot's own breath_per_45s has three values).",
+   "fix": "Draw clipped points as open marks on the edge. For a stretch the source does not cover in full, print \"short stretch, no reading\".",
+   "verdict_of_review": "Not ready to show as is: 8 must-fix items, each a false or contradicted statemen"
+  },
+  {
+   "severity": "must_fix",
+   "where": "Now, 'You, against your usual', sleep score bar. js/ui/rangebar.js rangeBar() lines 27 and 58 (.rangebar__label .micro, text.rangebar__in); js/screens/now.js usual() lede, line 259",
+   "problem": "The yellow block says 'Your usual. 8 nights in 10 land from 67 to 82', and none of the wearer's 10 nights is inside it. state.json sleep scores are 91, 65, 93, 48, 86, 90, 62, 92, 59, 55; every dot sits on bare paper either side of the block. A judge sees the claim and the picture disagree in two seconds. Resting heart rate has 8 of 10 inside and HRV 9 of 10, so only this bar is contradicted.",
+   "fix": "Count it in rangeBar and print the count: const inN = pts.filter(p => p.value >= usual.lo80 && p.value <= usual.hi80).length. Label the block `${inN} of ${pts.length} nights inside` and change the micro line to `Your usual range: ${lo} to ${hi}. ${inN} of ${pts.length} of your nights landed inside.` In now.js change the lede to 'Each block is the range the tested baseline expects 8 nights in 10 to land in; the count on it is how many of yours did.' When inN is under half, add one computed sentence under that bar: 'Your sleep score swings with hours asleep, so few nights sit in the middle. See Tonight.'",
+   "verdict_of_review": "Striking, and it reads as one poster system at 1440, 820 and 390: bone paper, in"
+  },
+  {
+   "severity": "must_fix",
+   "where": "Breathe verdict band and 'Breathing rate' section. css/components.css:22 (.chip has no color); js/screens/breathe.js:209 (vTag) and 440-466 (.br-breath)",
+   "problem": "The SIMULATED chip in the black verdict band inherits --on-ink, so it is cream text (251,245,230) on yellow (255,210,31), about 1.3:1 and unreadable, in every simulated and replay state including the final 'FOLLOWING.' verdict. The app's own audit skips it because the chip background is a gradient. Separately, after a simulated run the 'Breathing rate, from heartbeat alone' section prints 6.1 / 6.0 / 6.0 / 6.1 with no SIMULATED label at all. Both break hard rule 1.",
+   "fix": "Add color: var(--ink) to .chip in components.css:22; that fixes every context. In breathe.js, put a span.chip.chip--sim with the same text as the pacer tag ('Simulated' or 'Replay') inside .br-breath__read whenever S.source is sim or replay.",
+   "verdict_of_review": "Striking, and it reads as one poster system at 1440, 820 and 390: bone paper, in"
+  },
+  {
+   "severity": "must_fix",
+   "where": "Now, 'One thing worth doing'. js/screens/now.js morning(), rule 0 at lines 174-183, lede at line 224, RULES[0] at line 146",
+   "problem": "After a sync that brings no newer night, the blue band reads 'SYNCED IN 6 S' and the red block directly under it still shouts 'SYNC THE BAND' with a Sync button, while the lede says 'Sync the band and this block rewrites itself'. Seen at #/?sync=preview-new. It will happen on stage: the newest night on file is Nov 29 although readings run to Dec 3, so a live sync is unlikely to add a night. The stale state also repeats the same call three times in one scroll (bar, yellow band, red block).",
+   "fix": "In rule 0, branch on ctx.sync.last && ctx.sync.last.ok: title 'Wear the band tonight', text `A sync just ran and the newest night is still ${fmt.day(night.date)}. Sleep in the band, then sync in the morning.`, no button; in that branch drop 'Sync the band and this block rewrites itself' from the lede. Extend RULES[0] to '...sync first; if a sync brings no newer night, wear the band tonight.' Present from #/?asof=night.",
+   "verdict_of_review": "Striking, and it reads as one poster system at 1440, 820 and 390: bone paper, in"
+  },
+  {
+   "severity": "must_fix",
+   "where": "Lab evidence wall. js/screens/lab.js wall() line 193 (hung filter) and line 252 (lede); wallReceipt() line 187 (e.caveat)",
+   "problem": "The lede says '7 receipts, one for each thing the app can tell you', but two of the seven are things the app does not tell: 'Breathing rate, learned (Python only)', whose own grade note says the app does not use it, and 'Burst cutter', stamped NOT GRADED. The wall also prints builder notes at reading size in front of sponsor judges: 'ppg_fusion keeps its author's clean_rr time-axis bug (inflates rates when beats are missed)', 'never reuse dev 0.38', '(threshold_from_unseen_wearers)', 'engine.py drops <300 ms and >2000 ms afterwards', 'Method engine.py rule (no tournament)'.",
+   "fix": "Hang only what the app shows: filter hung to the keys pacer, breath, arousal, rhythm, baseline, so the count in the lede becomes a true 5. The other two stay reachable from the hero tally roll. On the wall and in Rhythm's inline receipt print only the first sentence of e.caveat (for rhythm: 'Never shown on a real band AF case.'); the full text stays in the full receipt sheet.",
+   "verdict_of_review": "Striking, and it reads as one poster system at 1440, 820 and 390: bone paper, in"
+  },
+  {
+   "severity": "should_fix",
+   "where": "Personal baseline receipt (opened from three tabs on Now) and Lab hero tally. js/ui/grades.js GRADES.baseline; js/ui/receipt.js resultCell() line 47 and row at line 85",
+   "problem": "The receipt is stamped HELD UP while all four of its results read 'final test ... final pending' and one line reads 'skill resting hr 0.000 [0.000, 0.000]'. The Lab hero counts it among '6 HELD UP'. A judge who opens the first receipt on Now will ask what held up. The wording 'final test: final pending' also repeats itself.",
+   "fix": "Add pending: true to the baseline grade and have stamp() and receiptTab() print a small mono tag 'FINAL PENDING' beside the stamp. In the Lab hero lede, add a computed clause such as '1 of the 6 is still waiting for its final test'. In resultCell strip a leading 'final ' from string results so the row reads 'final test ... pending'.",
+   "verdict_of_review": "Striking, and it reads as one poster system at 1440, 820 and 390: bone paper, in"
+  },
+  {
+   "severity": "should_fix",
+   "where": "All section titles. css/base.css:33 (h2 line-height 0.86); Lab path nodes .num in css/screens/lab.css",
+   "problem": "Commas in poster titles run into the line below: 'YOU, AGAINST / YOUR USUAL' on Now (comma touches the R), 'THE CHECK, ON / PEOPLE IT HAD' and 'BREATHING RATE, FROM / HEARTBEAT ALONE' on Breathe. On the Lab signal path the commas of '2,680' and '3,795' touch the label line under the numeral. At 100 px type this is visible from the back of the room and looks like a rendering fault.",
+   "fix": "Either set h2 { line-height: 0.9 } or drop the commas from the three titles ('You against your usual', 'The check on people it had never seen', 'Breathing rate from heartbeat alone'). Give the path-node numerals margin-bottom: 0.08em.",
+   "verdict_of_review": "Striking, and it reads as one poster system at 1440, 820 and 390: bone paper, in"
+  },
+  {
+   "severity": "should_fix",
+   "where": "Breathe below the fold at idle. js/screens/breathe.js 440-459 (bNum and strip cells set to \"--\"), session log block (.br-log streak numeral)",
+   "problem": "Two sections are empty placeholders when the presenter scrolls. 'Breathing rate' shows four empty ruled boxes reading 'not reached', and the \"--\" placeholder set in the display face renders as two black slabs that look like broken glyphs. The Session log's poster numeral is a 0 that cannot move on stage, because only live sessions count and the live path is unproven; after my simulated run the log had one entry and the orange block still said 0.",
+   "fix": "At idle fill the strip from the selected band recording's own breath_per_45s (state.recordings[S.rec]), captioned 'From your recording of <date>'; it is real data already in state. Replace \"--\" with a plain en dash in .micro style, or hide the numeral until the first reading. In the log block make the numeral the number of sessions in the log, with 'N live, N simulated or replayed' under it, and move the live streak to the small line.",
+   "verdict_of_review": "Striking, and it reads as one poster system at 1440, 820 and 390: bone paper, in"
+  },
+  {
+   "severity": "should_fix",
+   "where": "Lab evidence wall at 1440 and 820. js/screens/lab.js wallReceipt() line 182 (nums.map) and layout() lines 213-222; css/screens/lab.css .lab-rcpt, .lab-metric",
+   "problem": "The wall is about two and a half screens of 13 to 14 px mono with raw metric keys ('SENSITIVITY W30', 'WRONG RATE FLAG FRACTION W30', 'PPG FUSION MAE SLOW'). Seven receipts in four columns cannot balance, so the bottom right is an empty blue field roughly 600 by 700 px. The hanging-receipt idea is strong; the content reads as a data dump on a projector.",
+   "fix": "On the wall draw only each receipt's first metric (two at most) at a larger size (dt at 1rem, interval strip about 14 px tall) and add a line `${nums.length - shown} more results on the full receipt`. With five receipts lay them 3 + 2 or five across at 1360 and wider, so title, key and every receipt fit one 1440x900 screen. The full list stays in the sheet.",
+   "verdict_of_review": "Striking, and it reads as one poster system at 1440, 820 and 390: bone paper, in"
+  },
+  {
+   "severity": "should_fix",
+   "where": "Now first screen. js/screens/now.js:55 and :65; js/app.js:56 and :96",
+   "problem": "Two different 'last reading' times sit side by side. The hero says 'LATEST READING 78 BPM, THU, DEC 3, 7:05 PM' (latest.t_ms); the bar and the hero status say 'Last reading ... Thu, Dec 3, 8:15 PM' and 'Nothing newer has come off the band since Thu, Dec 3, 8:15 PM' (meta.last_reading_ms). The bar also mixes date styles: 'Thu, Dec 3, 8:15 PM. Snapshot built 2026-12-06 05:23.'",
+   "fix": "Use one stamp on the first screen: in now.js:65 use latest.t_ms when present, or say both in one sentence: `Newest heart-rate reading ${fmt.stamp(latest.t_ms)}; raw recordings run to ${fmt.stamp(fresh.lastMs)}.` Format the snapshot time with fmt.stamp in app.js:96 and syncpanel.js:20.",
+   "verdict_of_review": "Striking, and it reads as one poster system at 1440, 820 and 390: bone paper, in"
+  },
+  {
+   "severity": "should_fix",
+   "where": "Rhythm at 390. css/screens/rhythm.css:198-207 (.rh-ci, .rh-ci__lo, .rh-ci__hi) and :218 (.rh-till)",
+   "problem": "In 'The receipt', the interval's end label prints over its caption: 'ONE-TIME FINAL TEST, 62 PEOPLE' collides with '32'. The inline till receipt is rotated 1.4 degrees and is wider than the screen (body scrollWidth 408 against 390), so its right edge and print shadow are cut off.",
+   "fix": "@media (max-width: 719px) { .rh-ci { row-gap: 30px; } .rh-till { transform: none; width: calc(100% - 9px); } }",
+   "verdict_of_review": "Striking, and it reads as one poster system at 1440, 820 and 390: bone paper, in"
+  },
+  {
+   "severity": "should_fix",
+   "where": "Rhythm field axis. js/screens/rhythm.js:223-226 (score ticks printed with fmt.num) and :347 (.rh-field__axis caption)",
+   "problem": "The side axis prints a bare '0' and '-5' with no words. Someone who has never seen the chart cannot tell what higher means, and the sentence that explains it sits under the legend, below the fold at 1440x900.",
+   "fix": "Replace the two numeric tick labels with words at the ends of the axis: 'more scattered' just under the line and 'steadier' at the foot, in the same mono tick style. Keep numbers in the readout and the slip only.",
+   "verdict_of_review": "Striking, and it reads as one poster system at 1440, 820 and 390: bone paper, in"
+  },
+  {
+   "severity": "should_fix",
+   "where": "Breathe hero on Start. css/screens/breathe.css:126-130 (.br-verdict, .br-verdict__word)",
+   "problem": "The hero jumps 21 px when a session starts. The verdict band is 193 px tall with the two-line idle words ('SIX WINDOWS. FOUR MUST FOLLOW.') and 172 px with a one-line word ('IN STEP SO FAR.'), so the pacer block, the tape and the Start/Stop button all shift under the pointer at the moment the presenter clicks (measured: .br-water 643 to 664 px, verdict top 707 to 728).",
+   "fix": "Hold the band at one height at 1024 and wider: .br-verdict__word { min-height: 1.76em; align-content: center; } or .br-verdict { min-height: 193px; }.",
+   "verdict_of_review": "Striking, and it reads as one poster system at 1440, 820 and 390: bone paper, in"
+  },
+  {
+   "severity": "should_fix",
+   "where": "Breathe source control and Lab signal path. js/screens/breathe.js (br-source radios, source note); js/screens/lab/path.js (the two dashed nodes)",
+   "problem": "'BAND LIVE' is the first of four source segments and leads to a disabled 'Waiting for beats' button unless a phone is streaming; 'STRAP' is untested. The two screens also disagree: Breathe says 'Open the Sensor Bio phone app next to the band and start its live stream', while Lab says the phone app is 'Not part of this snapshot. Nothing on this screen is live.'",
+   "fix": "Order the segments Simulated, Recording, Band live, Strap. Until the relay reports connected, print 'needs the phone app' in the live segment's note. Make the two screens agree: if the phone relay will be shown tonight, update the path.js nodes; if not, change Breathe's line to 'The live route needs the phone app, which is not part of this demo.'",
+   "verdict_of_review": "Striking, and it reads as one poster system at 1440, 820 and 390: bone paper, in"
+  },
+  {
+   "severity": "should_fix",
+   "where": "Breathe verdict and pacer receipt. js/screens/breathe.js verdict copy (TH.pacer_min_pass); receipt text comes from evidence.json",
+   "problem": "The screen says 'SIX WINDOWS. FOUR MUST FOLLOW.' and the pacer receipt's 'What it does' says 'following if at least 3 pass (4 for a stricter call)'. A judge who opens the receipt sees two rules.",
+   "fix": "State the choice on the surface, from the threshold: add to the tape note or the verdict's calm line `The tested rule allows 3 of ${N}; this app uses the stricter ${MIN}.`",
+   "verdict_of_review": "Striking, and it reads as one poster system at 1440, 820 and 390: bone paper, in"
+  },
+  {
+   "severity": "should_fix",
+   "where": "Rhythm, the 'Worth a second look' state. js/screens/rhythm.js (WINDOW_H logic)",
+   "problem": "The screen's only alert state has never been rendered and no URL reaches it, which breaks hard rule 7. Its headline, tags and three-step copy are unseen at any size.",
+   "fix": "Add a URL state such as ?demo=second-look that marks two crossings inside the 3-hour window from a stand-in, with .chip--sim 'Simulated' on the verdict, the slip and both tags. Picture it at 1440 and 390 before the pitch, and do not link it from the screen.",
+   "verdict_of_review": "Striking, and it reads as one poster system at 1440, 820 and 390: bone paper, in"
+  },
+  {
+   "severity": "should_fix",
+   "where": "Pitch laptop viewport. Hero heights in css/screens/breathe.css (.br-hero), rhythm.css:51 (.rh-field__box min-height 472px), lab.css:76 (.lab-hero)",
+   "problem": "The first screens only hold together near 1440x900. At 1280x720 (a 1080p laptop at 150% Windows scaling, or a 720p projector) Breathe's verdict band, half of Rhythm's field, the foot of the Now map and Lab's chapter index fall below the fold. At 1536x864 Rhythm's field is cut by 87 px.",
+   "fix": "On the real projector output read innerWidth and innerHeight in the console, then go full screen (F11) and set browser zoom until it is about 1440x900. Code guard if time allows: @media (min-width: 1024px) and (max-height: 800px) { .rh-field__box { min-height: 0; height: calc(100svh - 430px); } .br-verdict { padding-block: var(--s4); } }.",
+   "verdict_of_review": "Striking, and it reads as one poster system at 1440, 820 and 390: bone paper, in"
+  },
+  {
+   "severity": "nice",
+   "where": "Every screen on Windows. css/base.css:3 (html) and css/components.css:107 (.receipt__roll)",
+   "problem": "A default grey Windows scrollbar, 15 px wide, runs down the right edge of every screen and inside the open receipt. It is the only grey on a no-grey poster and it will show on the projector.",
+   "fix": "html { scrollbar-color: var(--ink) var(--paper-lo); scrollbar-width: thin; } and .receipt__roll { scrollbar-color: var(--ink) transparent; }.",
+   "verdict_of_review": "Striking, and it reads as one poster system at 1440, 820 and 390: bone paper, in"
+  },
+  {
+   "severity": "nice",
+   "where": "Now, 'Night by night' legend. js/screens/now.js:464; css/screens/now.css:146 (.now-breath__key)",
+   "problem": "The legend breaks between a swatch and its label at 1440 and 390: the outlined swatch ends line one and 'the band's own figure, for comparison only' starts line two.",
+   "fix": "Wrap each swatch and its label in a span with display: inline-flex; gap: 8px; white-space: nowrap.",
+   "verdict_of_review": "Striking, and it reads as one poster system at 1440, 820 and 390: bone paper, in"
+  },
+  {
+   "severity": "nice",
+   "where": "Route change focus. css/base.css:23 (:focus-visible); h1[tabindex=\"-1\"] on each screen",
+   "problem": "When a screen is reached by keyboard or a typed URL, the h1 gets the full ink-and-yellow focus box (seen around 'BREATHE WITH THE WATER.'). On a projector it reads as a selected text box.",
+   "fix": "h1[tabindex=\"-1\"]:focus-visible, main[tabindex=\"-1\"]:focus-visible { outline: none; box-shadow: none; }",
+   "verdict_of_review": "Striking, and it reads as one poster system at 1440, 820 and 390: bone paper, in"
+  },
+  {
+   "severity": "nice",
+   "where": "Lab hero at 1440 and 1536. css/screens/lab.css:76 (.lab-hero) and the verdict rows",
+   "problem": "The stamps end near x 590 and the till roll starts near x 835 (900 at 1536), leaving a band of empty paper in the middle of the hero. The h1 is the smallest of the four screens at about 48 px.",
+   "fix": "At 1280 and wider scale the three verdict rows by about 1.3 (numeral and .stamp--xl size) so HELD UP runs to the column edge, and set the h1 at --fs-1.",
+   "verdict_of_review": "Striking, and it reads as one poster system at 1440, 820 and 390: bone paper, in"
+  },
+  {
+   "severity": "nice",
+   "where": "Lab, 'The signature'. js/screens/lab.js:409",
+   "problem": "'Nobody else's fortnight draws this shape' is an untested absolute, set beside a statistic that comes from a research set of 8 people.",
+   "fix": "'Your fortnight, wound one turn a day. The mark is drawn from your own heart rate and nothing else, the same way every time.'",
+   "verdict_of_review": "Striking, and it reads as one poster system at 1440, 820 and 390: bone paper, in"
+  },
+  {
+   "severity": "nice",
+   "where": "Lab at 390. js/screens/lab/interval.js (axis end labels); js/screens/lab/signature.js; css/screens/lab.css (.iv)",
+   "problem": "In the fingerprint strip the axis '0' prints over 'chance 0.125' (it reads '0hance'). The spiral's '6 PM' and '6 AM' labels touch the screen edges.",
+   "fix": "Skip the '0' end label when a reference mark sits within 40 px of it, and add 14 px side padding to the spiral's svg below 720.",
+   "verdict_of_review": "Striking, and it reads as one poster system at 1440, 820 and 390: bone paper, in"
+  },
+  {
+   "severity": "nice",
+   "where": "Top bar. css/base.css:65 (.syncbox__more); js/app.js:96",
+   "problem": "The bar's detail line is cut mid-word: 'Snapshot built 2026-12-06 0...' at 820, and the failure sentence ends '...and try ag...' at 1440.",
+   "fix": "From 720 to 1023 show only the last-reading stamp. In the fail phase show just 'Sync failed' in the bar; the full sentence is already in the red band.",
+   "verdict_of_review": "Striking, and it reads as one poster system at 1440, 820 and 390: bone paper, in"
+  },
+  {
+   "severity": "nice",
+   "where": "Now at 1440, 'The morning' and 'Tonight'; Lab 'The method'. css/screens/now.css:225 (.now-morning__grid) and :110 (.now-tonight__block); css/screens/lab.css:254 (.lab-method__grid)",
+   "problem": "Stretched blocks leave dead space: about 250 px of empty paper under the three morning rows beside the taller red block, about 100 px of empty orange under '8 nights in 10 between 43 and 58', and about 300 px of empty yellow under the 'About 70 research agents' text.",
+   "fix": "At 1024 and wider move the printed four-line rule (.now-morning__rule and its heading) out of the red block to sit under the three rows. Set align-content: space-between on .now-tonight__block and the yellow method block so the last line sits on the block's foot.",
+   "verdict_of_review": "Striking, and it reads as one poster system at 1440, 820 and 390: bone paper, in"
+  },
+  {
+   "severity": "nice",
+   "where": "Keyboard scrolling. css/base.css:3 (html)",
+   "problem": "There is no scroll padding for the sticky top bar or the fixed bottom tab bar, so an element reached by Shift+Tab can land under the bar. Smooth scrolling is also applied to keyboard focus moves.",
+   "fix": "html { scroll-padding-top: calc(var(--bar-h) + 12px); scroll-padding-bottom: calc(var(--tab-h) + 12px); }",
+   "verdict_of_review": "Striking, and it reads as one poster system at 1440, 820 and 390: bone paper, in"
+  },
+  {
+   "severity": "nice",
+   "where": "Receipt tabs. css/components.css (.receipt-tab); css/screens/lab.css (wall 'Full receipt' tabs)",
+   "problem": "Receipt tabs measure 39 to 43 px tall (166x42 on Now, Breathe and Rhythm; 39 to 41 on the Lab wall), under the 44 px rule unless the ::after hit area is counted.",
+   "fix": ".receipt-tab { min-height: 44px; }",
+   "verdict_of_review": "Striking, and it reads as one poster system at 1440, 820 and 390: bone paper, in"
+  }
+ ],
+ "best_things": [
+  "Every figure quoted from evidence.json and program.json matches its source, and my independent recomputation of the ranges, the what-if, the Rhythm count and the Breathe window scores agrees with the page.",
+  "Finals that came in lower are not hidden: Rhythm draws 81% and 62% with both intervals to scale on a 0 to 100 track and says \"The final test came back lower\"; Breathe leads with the final 86% (73 to 99), not the validation 93%.",
+  "The band limits are stated where they matter: \"Not yet tried on a paced session recorded with this band\", \"It has never been shown a real case on the band\", \"never been checked against a reference on the band\", \"A quiet field is not an all-clear\".",
+  "Simulated and replayed sources are labelled on the pacer, the verdict and the session log, and only live sessions count toward the streak.",
+  "Chart geometry is honest: shared axes across the beat pictures and the Lab intervals, night columns drawn from zero, the cut time axis on the Rhythm field labelled, asleep and awake told apart by shape as well as color, a heat legend that is linear in bpm.",
+  "The refusals (no heart-measure forecast, the failed chapter in the Lab) are specific and carry their numbers; health wording avoids \"detects\" and \"diagnoses\" throughout.",
+  "Lab's black chapter 'WE TESTED THIS. IT FAILED. SO THE APP DOES NOT SHOW IT.' with the slammed STOPPED stamp, the three ideas struck through in red and their killing numbers (0.000, 0.58, p 0.3943), together with the Lab hero's 6 / 1 / 3 beside giant HELD UP, WEAK and STOPPED stamps. It is the most memorable thing in the app and it is the product's argument; keep its scale and keep the failures as large as the successes.",
+  "Now's first screen: the 78 BPM numeral beside the heart-rate relief map, with the empty days lettered 'NO READINGS' like a sea and the till slip lying on that open paper. It is striking at 1440, 820 and 390, and the yellow, black, blue and red sync band under it makes syncing a real moment.",
+  "Breathe's one-viewport loop at 1440x900: the blue pacer field whose disc turns yellow, the tape filling a column per window with FOLLOWED and the real score, and the black verdict band landing 'FOLLOWING.' in yellow, with SIMULATED and REPLAY labelled on the pacer. The simulated run at 10x finished cleanly and is the safest live moment for the pitch. Rhythm's verdict-as-headline over a blue field whose top edge is the line belongs to the same family and should stay as it is."
+ ],
+ "builder_requests": [
+  "state.thresholds: add a persistence window (for example rhythm_persist_hours) so the 3-hour rule is data rather than a constant in rhythm.js.",
+  "js/ui/format.js: add a short 'Nov 26, 1:46 PM' formatter; rhythm.js has a local dayTime() for this.",
+  "js/ui/receipt.js: offer an inline receipt builder without the sheet's Close and grab header. The Rhythm receipt section builds its own till and reuses the .receipt__row, .receipt__item, .receipt__cut and .receipt__foot classes from components.css, so those names must stay.",
+  "state.exemplars: include each exemplar's reading index and its moving flag; rhythm.js looks them up by t_ms.",
+  "tools/shot.py: the stock mode returns a blank picture for a scrolled page; either fall back to live mode when the URL carries a scroll state or note it in DESIGN.md.",
+  "js/app.js or DESIGN.md: document that a screen may scroll itself after render using setTimeout, since the router calls scrollTo(0, 0) right after render().",
+  "js/ui/countup.js: have countUp() subscribe to motion.onSettle and restore the true value, so a frozen page never shows a mid-run number. The Lab works around it locally.",
+  "js/ui/receipt.js and components.css: export barcode() and a shared paper-slip class with the zigzag mask. The Lab repeats the mask CSS for its roll and wall receipts.",
+  "Consider moving js/screens/lab/interval.js and the .iv rules into js/ui and components.css, so Rhythm and Breathe can draw the same to-scale interval strips.",
+  "DESIGN.md: add the Lab's URL states, the --heat-pink contrast caveat, and a note that scrolled states need shot.py --live.",
+  "Navigation: when the fifth and sixth destinations land, nothing in the Lab needs to change; its chapter index is separate from the shell nav.",
+  "server.py: serve with a threaded server so the long-lived /api/live/stream connection cannot block static files, /api/health or /api/sync.",
+  "js/ui/motion.js: the 'no frames' latch is permanent, so a tab that loads in the background behaves as reduced motion for the whole visit. Please clear it when frames resume, or expose the visitor's own setting separately. Breathe works around this by reading the setting itself.",
+  "data or grades: settle the pacer rule as 3 or 4 of 6 in one place, so the receipt text, state.thresholds.pacer_min_pass and the precomputed 'following' flags agree.",
+  "css/components.css: consider adopting two patterns I built screen-local, in case Rhythm or Lab need them: the segmented radio control (.br-seg) and the short till slip (.br-slip).",
+  "index.html: no change needed for Breathe; breathe.css is loaded by the router through the screen's css field."
+ ],
+ "builder_open_issues": [
+  "The 'Worth a second look' state (two crossings within 3 hours) is implemented but cannot be reached with the real data, and I built no simulated path, so it has never been pictured.",
+  "The 3-hour persistence window is a constant in rhythm.js (WINDOW_H). It is the app's own rule and the screen says it has not been tested; it is not in state.thresholds.",
+  "Motion is unwatched apart from one frame at 1200 ms. Easing, the flag pop and the slip reprint need a human look on the pitch laptop.",
+  "Pointer and keyboard interaction on the field (hover readout, tap to select, arrow keys, Enter, Escape) was written but never exercised.",
+  "Phone pictures are emulated; touch feel on a real device is untested. On a phone the slip for a selected reading prints below the field, so it can be off screen after a tap; the readout line under the field does update.",
+  "On a phone the visual order (verdict, field, slip, words) differs from the tab order, which follows the laptop layout.",
+  "The field's time axis is broken on purpose: stretches of 6 hours or more with nothing scored are cut out as fixed-width hatched columns. This is labeled, but it is not a continuous time scale.",
+  "The two lower crossing sits only 0.04 above the line, so on a straight score scale its disc straddles the line rather than standing clear of it.",
+  "Tags for readings above the line stack on two levels only; many crossings close together in time would overlap. Tag times use the viewer's time zone.",
+  "The stock (non-live) mode of tools/shot.py renders a blank page when the screen is scrolled, so ?view=beats must be captured with --live.",
+  "The js/sb modules are not called on this screen: the score comes precomputed in state.json, and only the count, the chance figure, the spacing and the gap ratio are computed in the browser.",
+  "Contrast was worked out by hand, not measured on the rendered page. Ink on the pink interval band is about 4.48:1, so I moved the interval labels off the band onto paper.",
+  "Tablet widths (720 to 1023 px) were not pictured.",
+  "Skill scripts were not run (impeccable context loader, dataviz palette validator); the skills were used for their rules only.",
+  "A real sync was never run by me, to avoid rewriting data\\state.json under the other builders. The preview states drive the same code with a stand-in answer; only the literal POST and its JSON are untested. Click Sync band once on the pitch laptop before tonight.",
+  "When the data is stale, Now shows two sync calls stacked: the yellow sync band, then 'Sync the band' as the one thing worth doing. It follows the printed rule but reads as repetition. Decide whether to keep both.",
+  "Motion is still unwatched: the new curtain entrance, the running stripes and the row flags need a human look on the pitch laptop. The frame count was taken in software-rendered headless Chrome, so it is a relative figure only.",
+  "The audit skips text over the map canvas, gradients and SVG shapes (69 to 99 items per run), so chart labels, text inside range blocks and column values were checked by eye only.",
+  "On the replayed morning the New and Replayed chips wrap onto their own line under the title at 1440; acceptable but untidy.",
+  "Night columns are drawn from zero on purpose, so night-to-night differences (11.1 to 12.0) are nearly invisible; exact values are printed in each column and in the readout.",
+  "'Last reading 2 days ago' (Dec 3) and 'newest night 6 days ago' (Nov 29) are both true and both shown; a judge may ask why they differ. The sync band states both dates.",
+  "#/kit is a review page outside the navigation, and ?navtest=6 adds two stand-in tabs (Sleep, Trends) that link nowhere. Both are harmless but should not be opened during the pitch.",
+  "The 'Latest' marker still places itself using the viewer's time zone (unchanged from wave 1).",
+  "Tablet keeps the bottom tab bar (restyled as one line per tab) rather than moving navigation into the top bar, because six tabs do not fit there at 720.",
+  "Phone-app and SDK lane: its wording rests on app/ios/BUILD_ON_MAC.md saying the iOS app has never been compiled. If a later wave makes live beats real, edit the two dashed nodes in js/screens/lab/path.js.",
+  "Three small editorial tables are hand-written, not data: metricInfo() in lab/interval.js decides 'higher/lower is better', the 'coin flip' mark at AUROC 0.5 and the 0.8 aim from metric names; TRACK_NAMES in lab.js gives plain names for the tracks; and the 'How to read a result' key draws two example bars, labeled on screen as examples. Unknown names fall back to a plain 0 to 1 axis or the raw key.",
+  "The big figures in the failed chapter and the fingerprint block are parsed with regular expressions from the result sentences in evidence.json. If that wording changes, the sentence still prints but the big figure and its interval drawing disappear.",
+  "The evidence wall is long at 1440 px, about two and a half screens, because all 23 metrics are drawn. A presenter landing on section=wall sees the title, the key and the top of four receipts.",
+  "Ink on --heat-pink is 4.46:1, just under AA for small text. Text in the pink block is kept bold at 19 px or larger, and the small-print interval strip sits on receipt paper. DESIGN.md's 'ink on pink' rule should carry that caveat.",
+  "tools/shot.py in its default virtual-clock mode misdraws any scrolled state such as section=...; use --live at 520 px and wider. Full-page captures also inflate svh-based sizes.",
+  "On a laptop viewport shorter than about 800 px the chapter index drops below the fold.",
+  "Count-ups run from 60% of the value, as DESIGN.md allows, with a local guard that restores the true value if frames stop or after 1.4 s.",
+  "Skill deviations: the impeccable eyebrow ban and the 'no kicker' rule were followed. The tasteskill rules on one section per screen and no grain were not, because the client's HEAT POSTER system wins.",
+  "Live band source is untested: /api/live/status returned 404 throughout the build. The connection states, de-duplication by seq and t_ms, gap handling and the automatic switch to live are written to the contract but have never seen a real event.",
+  "If server.py stays single-threaded, one open /api/live/stream connection will block every other request, including the app's own files. I saw one transient 'This screen did not load' while other builders were hitting the server; a retake was fine.",
+  "The pass rule reads two ways: the screen uses state.thresholds.pacer_min_pass (4 of 6) as instructed, but the pacer receipt text from evidence.json says 'following if at least 3 pass (4 for a stricter call)', and the precomputed 'following' flags in state.recordings were built with 3. A judge who opens the receipt will see the mismatch. Recordings 1 and 3 pass 3 windows at 6 a minute, so they would read as following under 3.",
+  "An unpaced recording can show 'In step again' in the middle of a replay (recording 1 passes windows 2 and 5 at 6 a minute). It is the real score and is labelled as an unpaced replay, but it is the natural six-a-minute caveat showing up on stage.",
+  "Chest strap (Web Bluetooth) is untested with hardware. It is hidden when navigator.bluetooth is absent and labelled experimental.",
+  "Motion was checked from stills only (one mid-run frame, settled states, reduced motion). The ripple, the verdict landing and the marker pop need a look on the pitch laptop.",
+  "No real phone: 390 px pictures are an emulated viewport. Touch feel and safe areas are untested.",
+  "Keyboard use was not tabbed through (browser tools were off limits). Controls are native radios, buttons and a select, so arrow keys and focus should work, but focus order starts at Start before the heading.",
+  "Stop abandons the session and clears the tape; there is no pause. A session entered through ?state= is not logged even if resumed to the end.",
+  "The idle tape is an empty ruled box until Start is pressed.",
+  "Ran past the 50 minutes."
+ ],
+ "builder_summaries": [
+  "Rhythm is built and pictured at 1440x900 and 390x844, with no script errors in live captures; the \"worth a second look\" state is coded but has never been rendered, because the real data never triggers it.\n\n**What the data says today** (all counted in the browser from `state.json`): 2 of 2,675 scored readings are above the line, chance alone predicts 1.3, and the two are 75 hours apart. The verdict is therefore \"Nothing that needs a second look.\"\n\n**The five sections**\n1. **Hero and field.** The verdict is the h1 in the largest type on the page, with \"A quiet field is not an all-clear\" directly under it. Beside it lies a till slip carrying the count. Below is one blue block whose top edge is the line: asleep readings are solid cream dots, awake readings are open yellow rings, and the two above the line are red discs with tag buttons. Stretches of 6 hours or more with nothing scored are cut out as hatched columns, and a \"waiting for the next sync\" column appears while the data is stale. On a 1440x900 viewport the whole field fits the first screen.\n2. **How that was counted.** Three numerals: 2 (in a red block), 1.3, and 75 hours.\n3. **Beat against beat.** Four pictures on one shared scale, each block in that reading's own heart-rate color, with \"longest gap over shortest\" as the numeral (1.3\u00d7 typical against 2.4\u00d7, 2.7\u00d7, 2.1\u00d7). The text says a slipped band scatters the same way.\n4. **One reading is never an alert.** A yellow section showing the 3-hour window to scale against the",
+  "Now is rebuilt as a screen to act on, the shared system takes six destinations, and sync is a full-width moment. Everything was pictured at 390x844, 820x1100 and 1440x900 with no script errors, but one real sync has not been run by me (see open issues).\n\n**What changed on Now (top to bottom)**\n- **Map:** shows the newest 16 calendar days so its 3:2 shape holds as data grows. The empty band is now lettered \"NO READINGS\" with its dates (Dec 1 to Dec 2), like a sea on a map. Once a sync fills that paper, the slip moves to the colophon on a laptop (`#/?slip=footer`).\n- **Sync band:** yellow when out of date, black with a running clock while syncing, blue when done, red on failure with the server's sentence word for word. It says what a sync will do before it runs.\n- **This morning:** each of last night's values gets a red arrow block when outside the usual range, the value at numeral size, and a plain verdict. With today's data it is titled \"The morning of Mon Nov 30\" and says it is 6 days old; 3 of 3 values sit outside the usual range.\n- **One thing worth doing:** a red block with the four-line rule printed inside it and the winning line highlighted. Stale data gives \"Sync the band\"; replayed on that morning (`#/?asof=night`) it gives \"Sleep 5 h 15 min or more tonight\" with a button that sets the Tonight slider. It never forecasts heart measures.\n- **Range bars:** each range is one tall printed block with nights as a dot swarm, the newest flagged with date and value. The axis li",
+  "The Lab screen is built and pictured at 1440x900 and 390x844, with no script errors; it replaces the placeholder at `#/lab`. Every number is read at runtime from `evidence.json`, `program.json`, `state.json` or the `sb` module.\n\n**What is on the screen**\n- **Hero:** three giant numerals with XL stamps (6 HELD UP, 1 WEAK, 3 STOPPED), counted from the grade table over every receipt. Beside it a till roll on a yellow field lists all 11 receipts with grades; each line opens its receipt. A chapter index sits below.\n- **The evidence wall (blue):** 7 receipts hang from an ink line, each with its stamp, never-seen head counts and caveat. Every metric is drawn on a shared axis, validation above final, so a wide interval looks wide. \"Final pending\" shows as an empty dashed slot. On a phone it becomes a swipe rail with a pager.\n- **\"We tested this. It failed. So the app does not show it.\" (black):** a poster headline with a slammed STOPPED stamp, then the three stopped ideas struck through in red. Each has its killing number at numeral scale (0.000, 0.58 against the 0.65 it needed, p 0.3943) and its receipt tab.\n- **The method, in numbers:** \"About 70 research agents\" in a yellow block, 54 / 49 / 13 with count-ups, one square per method by research track, and the 5 rules.\n- **The signal path:** band, then REST API (endpoints parsed from `state.meta.sources`), raw export and SDK, then the tested features (function names read from the `sb` module), then this app with counts and last readi",
+  "BREATHE is built and runs end to end on replayed band recordings and the simulated rhythm; the live band path and the chest strap are coded to the contract but could not be exercised, because /api/live/* was still a 404 on the server and no strap was on hand.\n\nThe screen at 1440x900 fits pacer, tape, window markers and verdict in one viewport:\n- **Pacer:** a full-bleed blue field with a cream disc that swells and sinks on a session clock (5, 6 or 10 breaths a minute), ripple rings cut square by the block edge, a giant IN/OUT cue with a countdown, and the Start button inside the block. The disc turns yellow while the last 30 seconds score above the pass line.\n- **Tape:** beat-to-beat intervals drawn as beats arrive, the pacer's rhythm as a ribbon behind, one column per window. A passed window fills yellow, a missed one goes recessed; the markers below read FOLLOWED or MISSED with the real score.\n- **Verdict:** a black band with the count and the word at poster size (Listening, In step so far, Lost the rhythm, Following, Not following), the calm line \"Not yet tried on a paced session recorded with this band\", and the pacer receipt tab.\n- **Below the fold:** a yellow proof block (86% from evidence.json, with a short till slip), breathing rate per 45-second stretch as a blue strip with its own receipt, and the session log as a till roll with an orange streak block and a two-tap clear.\n\nWhat I confirmed:\n- The in-browser engine reproduces the precomputed pacer scores in state.json"
+ ]
+}

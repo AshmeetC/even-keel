@@ -66,11 +66,13 @@ export function render(section, doc, ctx) {
     h("p", { class: "lc-bout__n" }, h("span", { class: "num" }, fmt.int(r.correct)), h("span", { class: "lc-bout__of" }, `of ${fmt.int(r.of)}`)),
     lineup(r, tone),
     h("p", { class: "lc-bout__say" }, words));
-  const block = h("div", { class: "lc-priv__block reveal", role: "group", "aria-label": `Before: the strongest of three attackers picked the right person for ${B.correct} of ${B.of}. After: ${A.correct} of ${A.of}. Chance is ${ofPeople(chance, people)}.` },
+  // the upper bound sits inside the block, beside "1 of 8", so nobody reads the after figure as "down to chance" (GRAFT_PLAN B)
+  const upper = A.exact_hi > 0 ? ` Afterwards it could still be as high as ${fmt.num(A.exact_hi, 2)}, about one in ${fmt.int(Math.round(1 / A.exact_hi))}: harder to pick out, not anonymous.` : "";
+  const block = h("div", { class: "lc-priv__block reveal", role: "group", "aria-label": `Before: the strongest of three attackers picked the right person for ${B.correct} of ${B.of}. After: ${A.correct} of ${A.of}. Chance is ${ofPeople(chance, people)}.${upper}` },
     side("before", B, "Nights shared as measured: the strongest of three attackers picked the right person.", "ink"),
     h("span", { class: "lc-priv__arrow", "aria-hidden": "true" }),
     side("after", A, `${tf.label || "After the change"}.`, "paper"),
-    h("p", { class: "lc-priv__chance" }, `Chance is ${ofPeople(chance, people)}. ${fmt.plural(people, "person", "people")} in the held-back group.`));
+    h("p", { class: "lc-priv__chance" }, `Chance is ${ofPeople(chance, people)}. ${fmt.plural(people, "person", "people")} in the held-back group.${upper}`));
   off.push(reveal(block, { threshold: 0.25 }));
 
   /* ----- the intervals, to scale ----- */
@@ -166,14 +168,14 @@ function scatter(host, open, status, ctx) {
       const lab = label(p);
       return s("g", { class: `lc-scatter__pt${p.frozen ? " is-frozen" : ""}${p.raw ? " is-raw" : ""}${p === sel ? " is-sel" : ""}${p.c.meets_utility_rule && p.c.meets_much_harder_rule ? " is-both" : ""}`, transform: `translate(${x(p.x).toFixed(1)} ${y(p.y).toFixed(1)})` },
         s("circle", { r: p.frozen ? 11 : 8 }),
-        lab ? s("text", { class: "lc-scatter__lab", x: p.raw ? -16 : 18, y: p.raw ? -16 : 5, "text-anchor": p.raw ? "end" : "start" }, lab) : null);
+        lab ? s("text", { class: "lc-scatter__lab", x: p.raw ? -16 : -8, y: p.raw ? -16 : 34, "text-anchor": p.raw ? "end" : "start" }, lab) : null);
     });
     return s("svg", { width: w, height: H, viewBox: `0 0 ${w} ${H}`, "aria-hidden": "true" },
       ...g,
       s("line", { class: "chart__axis", x1: m.l, x2: w - m.r, y1: H - m.b, y2: H - m.b }),
       s("line", { class: "chart__axis", x1: m.l, x2: m.l, y1: m.t, y2: H - m.b }),
       chance !== null ? s("line", { class: "lc-scatter__chance", x1: x(chance), x2: x(chance), y1: m.t, y2: H - m.b }) : null,
-      chance !== null ? s("text", { class: "chart__label", x: x(chance) + 6, y: m.t + 12 }, "chance") : null,
+      chance !== null ? s("text", { class: "chart__label", x: x(chance) + 6, y: H - m.b - 8 }, "chance") : null,
       s("text", { class: "chart__label", x: w - m.r, y: H - 8, "text-anchor": "end" }, "Picked out correctly"),
       ...marks);
   };

@@ -8,16 +8,17 @@ export const K = {
   g: -0.3813,      // rate S recovers while asleep, per hour: log((14.3 - 14.0) / (14.3 - 7.96)) / 8
   Ca: 2.5,         // body-clock amplitude
   p: 16.8,         // body-clock peak, clock hours (16:48) for the people the model was fitted on
+  Ua: 0.5,         // twelve-hour (ultradian) term amplitude: the afternoon dip
+  Um: -0.5,        // its mesor
   Wc: -5.72,       // sleep inertia at the moment of waking
   Wd: -1.51,       // sleep inertia recovery rate, per hour
   refMid: 3.0,     // ASSUMPTION of this page: the textbook clock belongs to sleep around 23:00 to 07:00 (mid-sleep 03:00)
-  dip: [14, 16],          // where the afternoon dip is usually placed for those sleepers (textbook position, not computed)
-  secondWind: [20, 22],   // the evening "second wind" (wake maintenance zone), same
   S0: 10,          // assumed value of S before the first night on file
 };
 const DT = 1 / 12;  // 5-minute steps
 
 export const C = (clock, shift) => K.Ca * Math.cos((2 * Math.PI * (clock - (K.p + shift))) / 24);
+export const U = (clock, shift) => K.Um + K.Ua * Math.cos((2 * Math.PI * (clock - (K.p + shift) - 3)) / 12);
 export const W = taw => K.Wc * Math.exp(K.Wd * taw);
 
 /** Local-time sessions from state.nightly.nights + state.nights (bedtime_h gives the wearer's clock offset). */
@@ -54,7 +55,7 @@ export function runIn(sess, shift, S0 = K.S0) {
   for (let t = tStart; t <= tEnd + 1e-9; t += DT) {
     while (k < sleeps.length && t >= sleeps[k].b) { k++; taw = 0; }
     const asleep = k < sleeps.length && t >= sleeps[k].a && t < sleeps[k].b;
-    const A = asleep || taw === null ? null : S + C(t % 24, shift) + W(taw);
+    const A = asleep || taw === null ? null : S + C(t % 24, shift) + U(t % 24, shift) + W(taw);
     series.push({ t, S, A, asleep });
     if (asleep) S = K.ha - (K.ha - S) * Math.exp(K.g * DT);
     else { S = K.la + (S - K.la) * Math.exp(K.d * DT); if (taw !== null) taw += DT; }
@@ -66,7 +67,8 @@ export function runIn(sess, shift, S0 = K.S0) {
 export function day(S, wakeClock, bedClock, shift) {
   const out = [];
   for (let c = wakeClock, taw = 0; c <= bedClock + 1e-9; c += DT, taw += DT) {
-    out.push({ clock: c, A: S + C(c % 24, shift) + W(taw), S, Cv: C(c % 24, shift), Wv: W(taw) });
+    const Cv = C(c % 24, shift), Uv = U(c % 24, shift), Wv = W(taw);
+    out.push({ clock: c, A: S + Cv + Uv + Wv, S, Cv, Uv, Wv, taw });
     S = K.la + (S - K.la) * Math.exp(K.d * DT);
   }
   return { points: out, S_end: S };
@@ -82,3 +84,23 @@ export function summary(points) {
 }
 
 export const clockStr = h => { const m = Math.round((((h % 24) + 24) % 24) * 60) % 1440; return `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`; };
+
+/** The afternoon dip and the second wind, from the model's twelve-hour term U: it is lowest at p + shift - 3 (afternoon)
+ *  and highest at p + shift + 3 (evening). Each mark is the curve's own turning point within 2.5 h of that time when
+ *  the curve really turns there (dipTurns / windTurns true); otherwise it is the curve at the term's extreme, because
+ *  on that day the term only flattens the curve. Skips the first 2 h after waking (sleep inertia). */
+export function features(points, shift) {
+  const wrap = d => ((((d % 24) + 36) % 24) - 12);
+  const ok = points.filter(p => p.taw >= 2);
+  const at = target => ok.reduce((a, b) => (Math.abs(wrap(b.clock - target)) < Math.abs(wrap(a.clock - target)) ? b : a), ok[0]);
+  const dipT = K.p + shift - 3, windT = K.p + shift + 3;
+  const inDip = ok.filter(p => Math.abs(wrap(p.clock - dipT)) <= 2.5);
+  let dip = inDip.length ? inDip.reduce((a, b) => (b.A < a.A ? b : a)) : null;
+  const dipTurns = !!dip && dip !== inDip[0] && dip !== inDip[inDip.length - 1];
+  if (!dipTurns) dip = at(dipT);
+  const inWind = ok.filter(p => Math.abs(wrap(p.clock - windT)) <= 2.5 && p.clock > dip.clock);
+  let wind = inWind.length ? inWind.reduce((a, b) => (b.A > a.A ? b : a)) : null;
+  const windTurns = !!wind && wind !== inWind[0] && wind !== inWind[inWind.length - 1];
+  if (!windTurns) wind = at(windT);
+  return { dip, wind, dipTurns, windTurns, dipT, windT };
+}

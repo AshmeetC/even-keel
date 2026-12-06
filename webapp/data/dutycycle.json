@@ -312,35 +312,67 @@
  "rules_breath": [
   {
    "br_tol": 0.25,
-   "mean_led_s": 37.0,
-   "led_saved_share": 0.1778,
-   "hr_agree": 0.9287,
+   "mean_led_s": 37.57,
+   "led_saved_share": 0.1652,
+   "hr_agree": 0.9369,
    "breath_agree": 0.961,
-   "rhythm_flag_agree": 1.0
+   "rhythm_flag_agree": 1.0,
+   "rhythm_flags": 2,
+   "stop_hist": {
+    "30": 814,
+    "35": 572,
+    "40": 399,
+    "45": 895
+   },
+   "chosen": false
   },
   {
    "br_tol": 0.5,
-   "mean_led_s": 35.42,
-   "led_saved_share": 0.2129,
-   "hr_agree": 0.9034,
+   "mean_led_s": 35.99,
+   "led_saved_share": 0.2003,
+   "hr_agree": 0.9116,
    "breath_agree": 0.9475,
-   "rhythm_flag_agree": 1.0
+   "rhythm_flag_agree": 1.0,
+   "rhythm_flags": 2,
+   "stop_hist": {
+    "30": 1186,
+    "35": 459,
+    "40": 355,
+    "45": 680
+   },
+   "chosen": false
   },
   {
    "br_tol": 1.0,
-   "mean_led_s": 34.45,
-   "led_saved_share": 0.2345,
-   "hr_agree": 0.8888,
+   "mean_led_s": 35.01,
+   "led_saved_share": 0.2219,
+   "hr_agree": 0.897,
    "breath_agree": 0.9308,
-   "rhythm_flag_agree": 1.0
+   "rhythm_flag_agree": 1.0,
+   "rhythm_flags": 2,
+   "stop_hist": {
+    "30": 1425,
+    "35": 382,
+    "40": 313,
+    "45": 560
+   },
+   "chosen": true
   },
   {
    "br_tol": 2.0,
-   "mean_led_s": 34.08,
-   "led_saved_share": 0.2427,
-   "hr_agree": 0.8828,
+   "mean_led_s": 34.64,
+   "led_saved_share": 0.2301,
+   "hr_agree": 0.891,
    "breath_agree": 0.9201,
-   "rhythm_flag_agree": 1.0
+   "rhythm_flag_agree": 1.0,
+   "rhythm_flags": 2,
+   "stop_hist": {
+    "30": 1502,
+    "35": 382,
+    "40": 281,
+    "45": 515
+   },
+   "chosen": false
   }
  ],
  "chosen": {
@@ -361,6 +393,22 @@
   },
   "chosen": true
  },
+ "operating_point": {
+  "br_tol": 1.0,
+  "mean_led_s": 35.01,
+  "led_saved_share": 0.2219,
+  "hr_agree": 0.897,
+  "breath_agree": 0.9308,
+  "rhythm_flag_agree": 1.0,
+  "rhythm_flags": 2,
+  "stop_hist": {
+   "30": 1425,
+   "35": 382,
+   "40": 313,
+   "45": 560
+  },
+  "chosen": true
+ },
  "split": {
   "asleep": {
    "readings": 1934,
@@ -378,7 +426,8 @@
  "led": {
   "readings_per_day": 191.2,
   "full_min_per_day": 143.4,
-  "rule_min_per_day": 83.1
+  "rule_min_per_day": 83.1,
+  "op_min_per_day": 111.5
  },
- "seconds": 110.9
+ "seconds": 106.4
 }

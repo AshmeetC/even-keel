@@ -4,6 +4,13 @@ import { pacer_score, breath_rate } from "../../sb/index.js";
 
 // build_state.py keeps intervals of 300 to 2000 ms and wants 20 beats for a breathing reading; the browser does the same.
 export const RR_MIN = 300, RR_MAX = 2000, BREATH_S = 45, BREATH_MIN_N = 20;
+// The phone app's own rule (app\ios\SPEC\CONTRACTS.md 6.3): a window with fewer than 15 clean beats is thin, and a session
+// with 3 or more thin windows ends as "not enough signal", so the laptop and the phone give the same verdict.
+export const THIN_BEATS = 15, THIN_WINDOWS = 3;
+// The reference session rule (pacer_session's default, API.md and SCHEMA.md 2.8) lets 3 of 6 windows through; this app
+// uses the stricter thresholds.pacer_min_pass. Only single windows were tested.
+export const TESTED_MIN_PASS = 3;
+const isNum = v => typeof v === "number" && Number.isFinite(v);
 
 /**
  * createSession({rate, windowS, nWindows, threshold, minPass, grace}) -> session
@@ -13,7 +20,6 @@ export const RR_MIN = 300, RR_MAX = 2000, BREATH_S = 45, BREATH_MIN_N = 20;
 export function createSession({ rate, windowS, nWindows, threshold, minPass, grace = 0 }) {
   const total = windowS * nWindows;
   const beats = [];                                        // sorted by t
-  const seen = new Set();
   const windows = new Array(nWindows).fill(null);          // null (open) | {score, passed, n}
   const breaths = new Array(Math.floor(total / BREATH_S)).fill(null);   // null (open) | {value: number|null, n}
   let nDone = 0, bDone = 0, rolling = null, rollAt = -Infinity, rev = 0;
@@ -28,14 +34,18 @@ export function createSession({ rate, windowS, nWindows, threshold, minPass, gra
     rate, windowS, nWindows, threshold, minPass, total, grace, beats, windows, breaths,
     get rev() { return rev; },
     get rolling() { return rolling; },
-    /** Add one beat. Duplicates (same time and interval) are dropped; out-of-order beats are filed in their place. */
+    /**
+     * Add one beat. Nothing corrupt gets in, so nothing corrupt can reach pacer_score or breath_rate: a time or interval that
+     * is not a finite number, an interval outside 300 to 2000 ms, a beat within 2 ms of one already held (sent twice), and a
+     * beat for a window already scored (late: a sealed result never changes) are all refused. Out-of-order beats are filed
+     * in their place, so the scoring always sees beats in time order.
+     */
     add(t, rr) {
-      if (!(rr > 0) || !Number.isFinite(t) || t < 0 || t > total + grace + 5) return false;
-      const key = Math.round(t * 1000) + "|" + Math.round(rr);
-      if (seen.has(key)) return false;
-      seen.add(key);
+      if (!isNum(t) || !isNum(rr) || rr < RR_MIN || rr > RR_MAX || t < 0 || t > total + grace + 5) return false;
+      if (t < nDone * windowS) return false;
       let i = beats.length;
       while (i > 0 && beats[i - 1].t > t) i--;
+      if ((i > 0 && t - beats[i - 1].t < 0.002) || (i < beats.length && beats[i].t - t < 0.002)) return false;
       beats.splice(i, 0, { t, rr });
       rev++;
       return true;
@@ -62,15 +72,16 @@ export function createSession({ rate, windowS, nWindows, threshold, minPass, gra
       }
       return fresh;
     },
-    /** Where the session stands. phase: listening | locked | broken | searching | done */
+    /** Where the session stands. phase: listening | locked | broken | searching | done. verdict (when complete): following | not_following | no_signal */
     summary() {
       const done = windows.filter(Boolean), nPass = done.filter(w => w.passed).length, left = nWindows - done.length;
-      const complete = left === 0, last = done[done.length - 1] || null;
+      const complete = left === 0, last = done[done.length - 1] || null, thin = done.filter(w => w.n < THIN_BEATS).length;
       const following = nPass >= minPass, out = nPass + left < minPass;
       let phase = "listening";
       if (complete) phase = "done";
       else if (last) phase = last.passed ? "locked" : nPass > 0 ? "broken" : "searching";
-      return { nDone: done.length, nPass, left, complete, following, out, last, phase };
+      const verdict = !complete ? null : thin >= THIN_WINDOWS ? "no_signal" : following ? "following" : "not_following";
+      return { nDone: done.length, nPass, left, complete, following, out, last, phase, thin, verdict };
     },
   };
 }

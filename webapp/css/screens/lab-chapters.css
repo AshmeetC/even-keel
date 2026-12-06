@@ -98,9 +98,9 @@ button.lc-digit:focus-visible { outline-offset: 0; }
 @keyframes lc-stamp { from { opacity: 0; transform: rotate(-5deg) scale(1.8); } to { opacity: 1; transform: rotate(-5deg); } }
 
 .lc-void {
-  position: absolute; left: 52%; top: 66%; z-index: 3; pointer-events: none;
+  position: absolute; left: 52%; top: min(66%, 27rem); z-index: 3; pointer-events: none;   /* min(): lands under the edited digit and above the fold on a tall slip (GRAFT_PLAN A) */
   padding: 0.06em 0.26em 0; border: 0.07em solid currentColor; border-radius: 0.08em; color: var(--stamp-stopped);
-  font: 900 clamp(6.5rem, 3rem + 11vw, 11rem)/0.92 var(--font-display); font-stretch: 66%; letter-spacing: 0.06em; text-transform: uppercase;
+  font: 900 clamp(5.5rem, 2.5rem + 8vw, 9rem)/0.92 var(--font-display); font-stretch: 66%; letter-spacing: 0.06em; text-transform: uppercase;
   box-shadow: inset 0 0 0 0.03em var(--receipt), inset 0 0 0 0.05em currentColor;
   opacity: 0; transform: translate(-50%, -50%) rotate(-16deg) scale(1.9);
   -webkit-mask: radial-gradient(circle at 22% 30%, #0000 0 1.6px, #000 2.3px) 0 0 / 13px 10px, radial-gradient(circle at 70% 75%, #0000 0 1.2px, #000 1.9px) 4px 3px / 15px 12px;
@@ -177,7 +177,7 @@ html[data-motion="reduce"] .lc-slip__paper::after, html[data-motion="reduce"] .l
 /* =====================================================================================
    B. THE PRIVACY STUDY: paper, one red block (the line-up, before and after), the intervals to scale
    ===================================================================================== */
-.lc-priv h2 { font-size: clamp(3rem, 0.4rem + 9.6vw, 9.75rem); line-height: 0.82; letter-spacing: -0.03em; font-stretch: 62%; }
+.lc-priv h2 { font-size: clamp(3.4rem, 0.4rem + 9.6vw, 9.75rem); line-height: 0.82; letter-spacing: -0.03em; font-stretch: 62%; }
 .lc-priv h2 span:last-child { color: var(--stamp-stopped); }
 .lc-status { justify-self: start; padding: 8px 10px 7px; background: var(--ink); color: var(--on-ink); font: 700 var(--fs-5)/1.4 var(--font-mono); letter-spacing: 0.02em; max-width: 64ch; }
 .lc-priv__top { display: grid; gap: var(--s7); margin-top: var(--s7); align-items: start; }
@@ -225,7 +225,7 @@ html[data-motion="reduce"] .lc-slip__paper::after, html[data-motion="reduce"] .l
 .lc-iv__grid { position: absolute; top: 34px; bottom: 26px; left: var(--x); border-left: 1px dotted var(--ink-3); }
 .lc-iv__chance { position: absolute; top: 0; bottom: 26px; left: var(--x); z-index: 2; border-left: 3px dashed var(--ink); }
 .lc-iv__chance b { position: absolute; top: 0; left: 6px; padding: 5px 7px 4px; background: var(--ink); color: var(--on-ink); font: 800 var(--fs-5)/1 var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; }
-.lc-ivrow { position: relative; z-index: 1; display: grid; gap: 8px; }
+.lc-ivrow { position: relative; display: grid; gap: 8px; }
 .lc-ivrow__k { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; max-width: none; font: 600 0.875rem/1.3 var(--font-mono); }
 .lc-ivrow__k b { font: 900 clamp(1.25rem, 1rem + 0.8vw, 1.75rem)/1 var(--font-display); font-stretch: 68%; text-transform: uppercase; }
 .lc-ivrow__k b, .lc-ivrow__k span { position: relative; z-index: 3; background: var(--paper); box-shadow: 0 0 0 3px var(--paper); }
@@ -239,6 +239,11 @@ html[data-motion="reduce"] .lc-slip__paper::after, html[data-motion="reduce"] .l
 .lc-ivrow.is-thin .lc-ivrow__track { height: 16px; }
 .lc-ivrow.is-thin .lc-ivrow__dot { width: 12px; height: 12px; margin: -6px 0 0 -6px; box-shadow: 0 0 0 3px var(--ink); }
 .lc-ivrow.is-thin .lc-ivrow__k b { font-size: 1rem; }
+@media (max-width: 719px) {
+  .lc-ivrow.is-after:not(.is-thin) { margin-bottom: 44px; }
+  .lc-ivrow__call { top: calc(100% + 10px); bottom: auto; left: 0; transform: none; white-space: normal; max-width: 100%; }
+  .lc-ivrow__call::after { display: none; }
+}
 .lc-iv__open { display: grid; gap: var(--s3); padding-top: var(--s4); border-top: 2px dashed var(--ink-3); }
 .lc-iv__openk { font: 800 var(--fs-5)/1.3 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; max-width: none; }
 .lc-iv__axis { position: relative; height: 26px; border-top: 3px solid var(--ink); font: 700 13px/1 var(--font-mono); color: var(--ink-2); }
@@ -274,7 +279,8 @@ html[data-motion="reduce"] .lc-slip__paper::after, html[data-motion="reduce"] .l
 .lc-limits li b { font: 900 clamp(1.375rem, 1.1rem + 1vw, 2rem)/1 var(--font-display); font-stretch: 68%; text-transform: uppercase; letter-spacing: 0; }
 .lc-limits li span { font-size: 1rem; color: var(--ink-2); max-width: 46ch; }
 
-html[data-motion="reduce"] .lc-priv__block .lc-lineup i, html[data-motion="reduce"] .lc-ivrow__bar, html[data-motion="reduce"] .lc-ivrow__dot, html[data-motion="reduce"] .lc-ivrow__call { transition: none; opacity: 1; transform: none; }
+html[data-motion="reduce"] .lc-priv__block .lc-lineup i, html[data-motion="reduce"] .lc-ivrow__bar { transition: none; opacity: 1; transform: none; }
+html[data-motion="reduce"] .lc-ivrow__dot, html[data-motion="reduce"] .lc-ivrow__call { transition: none; opacity: 1; }
 
 @media (min-width: 720px) {
   .lc-priv__block { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); column-gap: var(--s5); padding: var(--s6); }
@@ -354,3 +360,8 @@ html[data-motion="reduce"] .lc-fix__was s::after { transform: rotate(-8deg) scal
   .lc-lv__grid { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: var(--s8); margin-top: var(--s8); }
   .lc-lv__foot { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s7); }
 }
+
+/* word spaces for the display face at 62 to 72% stretch (see base.css, --ws-display); the count's "of 21" keeps a gap */
+.lc-count__of, .lc-count__say, .lc-bout__k, .lc-bout__of, .lc-priv__chance, .lc-kept__k, .lc-iv__cap b, .lc-ivrow__k b,
+.lc-scatter__read b, .lc-limits li b, .lc-tally__head b, .lc-dropped li b, .lc-slip__top b, .lc-roll__head b { word-spacing: var(--ws-display); }
+.lc-count__of { margin-left: 0.12em; }
