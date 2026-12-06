@@ -24,4 +24,4 @@ Every image is 1500 x 1000 and is built from real screenshots of the running app
 
 Retired posters (Bench, privacy, and the earlier numbering) are in `src/retired/`, not for upload.
 
-Re-render (from `SUBMISSION/gallery/src/`, with an Even Keel server running; pass its address, default :8770): `bash capture.sh URL`, `bash capture2.sh URL`, `bash capture3.sh URL` (screenshots, read only, one at a time), then `python render.py batch` (posters, cover, `docs/img/hero.png`, `docs/img/screens.png`). Use the venv Python, which has `aiohttp`.
+Re-render (from `SUBMISSION/gallery/src/`, with an Alea server running; pass its address, default :8770): `bash capture.sh URL`, `bash capture2.sh URL`, `bash capture3.sh URL` (screenshots, read only, one at a time), then `python render.py batch` (posters, cover, `docs/img/hero.png`, `docs/img/screens.png`). Use the venv Python, which has `aiohttp`.

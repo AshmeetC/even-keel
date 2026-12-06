@@ -1,6 +1,6 @@
 #!/bin/bash
 # Third capture pass (the product screens): Trials, Sleep window, Twin, Ask, and Now with its Today band.
-# Read only. Usage: bash capture3.sh [base_url]   (any Even Keel server; the film's own server on :8791 works)
+# Read only. Usage: bash capture3.sh [base_url]   (any Alea server; the film's own server on :8791 works)
 B=${1:-http://127.0.0.1:8770/}
 HERE=$(cd "$(dirname "$0")" && pwd)
 PY=${PY:-E:/sensorbio/research/venv/Scripts/python.exe}
