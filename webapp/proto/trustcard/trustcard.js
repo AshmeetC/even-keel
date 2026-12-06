@@ -90,7 +90,7 @@ function cardText(card, link) {
   L.push("");
   L.push("Only changes from my own usual. No heart rate, no times, no dates.");
   L.push(sum.o ? "Off the usual range describes a night. It never says why, and it is not a medical finding." :
-    "A quiet week is not proof that someone is well. It is a reason to call, not a reason not to.");
+    "A quiet card is not proof I'm well. Call anyway.");
   L.push("Even Keel prototype. Not yet tested on people it has never seen. Wellness, not diagnosis.");
   if (link) L.push("", link);
   return L.join("\n");
@@ -134,7 +134,8 @@ function cardEl(card, { received = false } = {}) {
       h("hr", { class: "receipt__cut" }),
       h("div", { class: "tc-card__foot" },
         h("p", {}, "Only changes from my own usual. No heart rate, no times, no dates."),
-        h("span", { class: "stamp tc-card__stamp", dataset: { kind: quiet ? "quiet" : "call" } }, quiet ? "Quiet week" : "Worth a call")),
+        h("span", { class: "stamp tc-card__stamp", dataset: { kind: quiet ? "quiet" : "call" } }, quiet ? "Not an all-clear" : "Worth a call"),
+        h("p", { class: "tc-card__caveat" }, quiet ? "A quiet card is not proof I'm well. Call anyway." : "Off the usual range describes a night. It never says why, and it is not a medical finding.")),
       h("p", { class: "tc-card__fine" }, "Even Keel prototype · not yet tested on people it has never seen · wellness, not diagnosis")));
 }
 
@@ -147,7 +148,7 @@ async function savePicture(card, { show = false } = {}) {
   if (sum.e) lines.push(["Too early to judge", String(sum.e)]);
   lines.push(["Shorter than my usual", `${sum.short} ${plural(sum.short, "night", "nights")}`]);
   for (const w of sum.alone) lines.push([`${DAYS[w.dow]}: moved alone`, chNames(w.moved).join(", ")]);
-  const Hh = 600 + lines.length * 34 + (note ? 70 : 0) + (sim ? 30 : 0);
+  const Hh = 640 + lines.length * 34 + (note ? 70 : 0) + (sim ? 30 : 0);
   const cv = document.createElement("canvas"); cv.width = W * sc; cv.height = Hh * sc;
   const g = cv.getContext("2d"); g.scale(sc, sc);
   const INK = "#0C0A08", RC = "#FFFCF2";
@@ -192,9 +193,10 @@ async function savePicture(card, { show = false } = {}) {
   y += 26; dash(y);
   y += 32; g.font = mono(600, 15); g.fillText("Only changes from my own usual.", P, y); g.fillText("No heart rate, no times, no dates.", P, y + 21);
   // stamp
-  g.save(); g.translate(W - P - 100, y + 4); g.rotate(-0.12); g.strokeStyle = g.fillStyle = sum.o ? "#C8170F" : INK; g.lineWidth = 4;
-  g.strokeRect(-92, -26, 184, 50); g.font = disp(26); g.textAlign = "center"; g.fillText(sum.o ? "WORTH A CALL" : "QUIET WEEK", 0, 9); g.restore();
-  y += 66; g.fillStyle = "#5F5444"; g.font = mono(600, 12.5);
+  g.save(); g.translate(W - P - 112, y + 4); g.rotate(-0.12); g.strokeStyle = g.fillStyle = sum.o ? "#C8170F" : INK; g.lineWidth = 4;
+  g.strokeRect(-108, -26, 216, 50); g.font = disp(26); g.textAlign = "center"; g.fillText(sum.o ? "WORTH A CALL" : "NOT AN ALL-CLEAR", 0, 9); g.restore();
+  y += 62; g.font = mono(800, 15); g.fillText(sum.o ? "It never says why. Not a medical finding." : "A quiet card is not proof I'm well. Call anyway.", P, y);
+  y += 34; g.fillStyle = "#5F5444"; g.font = mono(600, 12.5);
   g.fillText("Even Keel prototype · not yet tested on people it has never seen", P, y); g.fillText("Wellness, not diagnosis. Made in the browser; nothing was uploaded.", P, y + 18);
   if (show) { const img = h("img", { src: cv.toDataURL("image/png"), alt: "The card as a picture", class: "tc-pic" }); document.body.append(h("div", { class: "tc-picwrap" }, img)); return; }
   const a = document.createElement("a"); a.download = `even-keel-weekly-card${sim ? "-SIMULATED" : ""}.png`; a.href = cv.toDataURL("image/png"); a.click();
@@ -204,7 +206,7 @@ async function savePicture(card, { show = false } = {}) {
 function prototypeBadge() {
   return h("div", { class: "tc-proto" },
     h("span", { class: "stamp tc-proto__stamp" }, "Prototype"),
-    h("p", {}, h("b", {}, "Not yet tested on people it has never seen."), " Built tonight on one wearer's own nights. Nothing on this page is sent anywhere."));
+    h("p", {}, h("b", {}, "Not yet tested on people it has never seen."), " Built on one wearer's own nights. Nothing on this page is sent anywhere."));
 }
 
 function renderSend(ctx) {
@@ -273,7 +275,7 @@ function renderSend(ctx) {
         h("div", {}, h("dt", {}, k), h("dd", {}, h("code", {}, JSON.stringify(v)), h("span", {}, why))))),
       h("p", { class: "tc-small" }, "The link you copy carries these fields and nothing else. Opening it reads them back in the browser; there is no server copy.")),
     h("div", { class: "tc-split__stay" },
-      h("p", { class: "tc-k" }, "What stays on your wrist · this week"),
+      h("p", { class: "tc-k" }, "What stays off the card · this week"),
       h("h2", {}, h("span", { class: "num" }, fmt.int(heldN)), h("span", { class: "unit" }, "numbers"), h("br"), "Never on the card."),
       h("ul", { class: "tc-redact" }, held.map(([k, n]) => h("li", {}, h("span", {}, k), h("i", { "aria-label": "withheld", style: { "--n": Math.max(1, n) } }), h("b", {}, `${n} ${plural(n, "night", "nights")}`)))),
       h("p", { class: "tc-small" }, "Also never on the card: calendar dates, times, your name on the band, the device and account ids, and how far any measure moved."))));
@@ -314,7 +316,7 @@ function renderGet(ctx) {
       sim && h("span", { class: "chip chip--sim" }, "Simulated week"),
       h("h1", { class: "tc-h1 tc-h1--got" }, head),
       quiet
-        ? h("p", { class: "tc-got__line" }, "A quiet week is not proof that someone is well. ", h("b", {}, "It is a reason to call, not a reason not to."))
+        ? h("p", { class: "tc-got__line" }, "Not an all-clear. A quiet card is not proof someone is well. ", h("b", {}, "It is a reason to call, not a reason not to."))
         : h("p", { class: "tc-got__line" }, `${listAnd(sum.offNights.map(w => DAYS_LONG[w.dow]))}: two or more of ${from}'s night measures moved away from ${from}'s own usual at the same time. `, h("b", {}, "Worth a call."), " It describes the nights. It never says why, and it is not a medical finding."),
       prototypeBadge()),
     h("div", { class: "tc-got__paper" }, cardEl(card, { received: true }),

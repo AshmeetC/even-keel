@@ -1,15 +1,15 @@
 {
-  "built": "2026-12-06T06:01",
+  "built": "2026-12-06T06:56",
   "note": "Built by proto/bench/build_manifest.py from every proto/*/bench.json plus entries the bench wrote for folders without one.",
   "items": [
     {
       "title": "A shorter flash",
-      "one_line": "How short could the band's 45-second LED reading be? We cut one wearer's own 2,680 readings short, re-scored heart rate, breathing and the rhythm flag, and turned the best stop-early rule into a C header.",
+      "one_line": "Each reading in the band's export is 45 seconds of beats: how much of it is needed? We cut one wearer's own 2,680 readings short, re-scored heart rate, breathing and the rhythm flag, and turned the best stop-early rule into a C header.",
       "status": "PROTOTYPE",
       "would_take_to_test": "Run the guarded rule on bands worn by people it has never seen, pair each early stop with a full 45 s reading taken right after, and count agreement and minutes of light before touching the thresholds again.",
       "url": "/proto/dutycycle/",
       "needs": "nothing",
-      "pitch_line": "Stopping when heart rate settles saves 42% of the light but breaks breathing; waiting for breathing too still saves 22% and keeps 9 in 10 readings the same on this one wearer, and here it is as firmware, untested on a band.",
+      "pitch_line": "Stopping when heart rate settles saves 42% of the reading time but breaks breathing; waiting for breathing too still saves 22% and keeps about 9 in 10 heart rates (89.7%) and 93% of breathing rates within tolerance on this one wearer, and here it is as firmware, untested on a band.",
       "source": "bench.json",
       "folder": "dutycycle",
       "tone": "yellow",
@@ -27,7 +27,7 @@
           "url": "/proto/dutycycle/?focus=honest"
         }
       ],
-      "thumb": "/proto/bench/thumbs/dutycycle.jpg",
+      "thumb": "/proto/dutycycle/thumb.jpg",
       "rank": 1
     },
     {
@@ -35,9 +35,9 @@
       "one_line": "A fingertip on the laptop or phone camera and the band on the wrist each give beat-to-beat intervals; over a rolling 15 seconds the page lines the two up and says SAME HEART or NOT THE SAME HEART from how well they rise and fall together.",
       "status": "PROTOTYPE",
       "would_take_to_test": "Fingertip video and band beats recorded together on people the 0.7 and 0.4 cut-offs never saw, plus deliberately mismatched pairs of different people, to count how often each verdict is right.",
-      "url": "/proto/twosensors/",
+      "url": "/proto/twosensors/?cam=same&warm=25",
       "needs": "live band",
-      "pitch_line": "Put a finger on the laptop camera while wearing the band: if the camera and the band feel the same heartbeat, beat for beat, it says SAME HEART; give the band to someone else and it says NOT THE SAME HEART, even when the heart rates look alike.",
+      "pitch_line": "On screen a synthetic fingertip, made from the band's own recorded beats, lines up with the band's replay beat for beat and the page says SAME HEART; it is built to say NOT THE SAME HEART when the band is on someone else. Here that someone is synthetic, and the 0.7 and 0.4 cut-offs are untested.",
       "source": "bench.json",
       "folder": "twosensors",
       "tone": "red",
@@ -55,15 +55,16 @@
           "url": "/proto/twosensors/?cam=camera&band=live"
         }
       ],
-      "thumb": "/proto/bench/thumbs/twosensors.jpg",
-      "rank": 2
+      "thumb": "/proto/twosensors/thumb.jpg",
+      "rank": 2,
+      "needs_note": "a synthetic fingertip and a replayed band recording work now"
     },
     {
       "title": "Calm, or just breathing slowly?",
       "one_line": "A two-axis view of a breathing session: across, how well the heart rhythm follows the pacer (the tested Pacer check on the band's intervals); up, the size of each pulse in the band's raw optical signal against the start of the session. The red corner is slow, paced-looking breathing while the pulse got smaller: worth a second look.",
       "status": "PROTOTYPE",
       "would_take_to_test": "Paced-breathing sessions from people the method has never seen, recorded with the band alongside a stress reference (for example a cold-pressor or mental-arithmetic task with finger blood-pressure or skin-conductance), with arm position and strap pressure held still, to see whether the red corner separates stressed from relaxed sessions better than the heart rhythm alone.",
-      "url": "/proto/falsecalm/",
+      "url": "/proto/falsecalm/?t=red",
       "needs": "recording",
       "pitch_line": "Slow breathing makes your heart rhythm look calm, so we added a second axis from the band's raw optical signal, the size of each pulse, to flag sessions where you breathed slowly but the pulse still shrank; it's a prototype, never tested against a stress reference, and the wrist's pulse also moves with arm, temperature and strap.",
       "source": "bench.json",
@@ -79,7 +80,7 @@
           "url": "/proto/falsecalm/?source=live"
         }
       ],
-      "thumb": "/proto/bench/thumbs/falsecalm.jpg",
+      "thumb": "/proto/falsecalm/thumb.jpg",
       "rank": 3
     },
     {
@@ -89,7 +90,7 @@
       "would_take_to_test": "Twenty or more people each sweep twice on different days with the band and once with a lab chest strap; the picked rate must agree with itself across days and with the lab's resonance-breathing result.",
       "url": "/proto/findrate/",
       "needs": "nothing",
-      "pitch_line": "Everyone is told to breathe at six a minute; this sweep finds the rate where your own heart swings most, using the pacer check we already tested, and here the simulated heart peaks at five and the sweep finds it without being told.",
+      "pitch_line": "Six a minute is the usual advice; this sweep finds the rate where your own heart swings most, using the pacer check from Breathe, and here the simulated heart peaks at five and the sweep finds it without being told.",
       "source": "bench.json",
       "folder": "findrate",
       "tone": "orange",
@@ -112,7 +113,7 @@
     },
     {
       "title": "Try it with your own band",
-      "one_line": "Drop a raw interval export from any Sensor Bio band on the page: it is read and scored in this browser, nothing uploaded, into readings, a heart-rate map, rhythm, and the pacer check on its recordings.",
+      "one_line": "Drop a raw interval export from a Sensor Bio band on the page (so far run only on one wearer's 5 files and a synthetic sample): it is read and scored in this browser, not uploaded, into readings, a heart-rate map, rhythm, and the pacer check on its recordings.",
       "status": "PROTOTYPE",
       "would_take_to_test": "Exports from bands worn by people the engine has never seen, scored here and by the reference Python engine side by side, agreeing reading for reading.",
       "url": "/proto/band/?sample=1",
@@ -140,13 +141,17 @@
       "one_line": "The breathing check at room size: the pacer, the heart line against it, six windows that fill as each one passes, and a verdict stamped across the screen with its receipt printing out.",
       "status": "PROTOTYPE",
       "would_take_to_test": "Paced and unpaced sessions recorded on the band itself from people the check has never seen, scored blind against what each person was actually asked to breathe.",
-      "url": "/proto/stage/",
+      "url": "/proto/stage/?source=replay",
       "needs": "live band",
-      "pitch_line": "This is my heartbeat, live from the band: if it rises and falls with the water, the same check we graded on strangers fills a block, and at the end it prints its receipt.",
+      "pitch_line": "This is the breathing check at room size: here on a replay of a real band recording, labelled on screen. With the phone app it takes the band's beats live, a route we have not run yet.",
       "source": "bench.json",
       "folder": "stage",
       "tone": "ink",
       "jumps": [
+        {
+          "label": "Real recording, replayed",
+          "url": "/proto/stage/?source=replay"
+        },
         {
           "label": "Simulated, in step",
           "url": "/proto/stage/?source=sim&state=locked"
@@ -165,7 +170,8 @@
         }
       ],
       "thumb": "/proto/bench/thumbs/stage.jpg",
-      "rank": 6
+      "rank": 6,
+      "needs_note": "a replay of a real band recording works now"
     },
     {
       "title": "Your day, from your nights",
@@ -174,7 +180,7 @@
       "would_take_to_test": "Pair the curve with alertness people report themselves (a sleepiness scale or a short reaction-time test several times a day) over a few weeks in wearers the model was never tuned on, and compare it with a flat or clock-only guess.",
       "url": "/proto/alertness/",
       "needs": "nothing",
-      "pitch_line": "From ten real nights off the band, a published sleep model draws your day hour by hour, and this slider shows what one more hour tonight would buy tomorrow; the maths is textbook and printed on the receipt, only the sleep times are yours, and we have not tested it on anyone.",
+      "pitch_line": "From ten real nights off the band, a published sleep model draws your day hour by hour, and this slider shows what the textbook model says one more hour tonight would change tomorrow; the maths is textbook and printed on the receipt, only the sleep times are yours, and we have not tested it on anyone.",
       "source": "bench.json",
       "folder": "alertness",
       "tone": "blue",
@@ -192,7 +198,7 @@
           "url": "/proto/alertness/#receipt"
         }
       ],
-      "thumb": "/proto/bench/thumbs/alertness.jpg",
+      "thumb": "/proto/alertness/thumb.jpg",
       "rank": 7
     },
     {
@@ -202,7 +208,7 @@
       "would_take_to_test": "Run the frozen re-identification attack on weekly cards built from the reserved group's nights (the card itself and its sleep line were not in the privacy test), and ask real wearers and the people they send it to whether a quiet card changes when they call.",
       "url": "/proto/trustcard/",
       "needs": "nothing",
-      "pitch_line": "Raw nights are a fingerprint, so this card only ever says how your week sat against your own usual. Nothing off means a quiet week, and a quiet week is a reason to call, not a reason not to.",
+      "pitch_line": "Raw nights are a fingerprint, so this card only ever says how your week sat against your own usual. A week with nothing off is stamped NOT AN ALL-CLEAR: a quiet card is a reason to call, not a reason not to.",
       "source": "bench.json",
       "folder": "trustcard",
       "tone": "yellow",
@@ -220,7 +226,7 @@
           "url": "/proto/trustcard/?at=why"
         }
       ],
-      "thumb": "/proto/bench/thumbs/trustcard.jpg",
+      "thumb": "/proto/trustcard/thumb.jpg",
       "rank": 8
     },
     {

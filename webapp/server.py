@@ -703,7 +703,7 @@ class LiveHub:
                 log(f"live: session {p['session']} stopped after {len(s['beats'])} beats")
             if p["session"] == self.current:
                 self._announce(now)
-                self._broadcast("beats", {"session": p["session"], "seq": p["seq"], "beats": new, "hr": p["hr"],
+                self._broadcast("beats", {"session": p["session"], "seq": p["seq"], "t_ms": p["t_ms"], "beats": new, "hr": p["hr"],
                                           "snr": p["snr"], "worn": p["worn"], "pacer_bpm": p["pacer_bpm"],
                                           "event": p["event"], "server_ms": now, "simulated": s["simulated"]},
                                 p["ppg"])

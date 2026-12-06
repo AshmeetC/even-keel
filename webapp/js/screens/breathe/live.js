@@ -42,7 +42,8 @@ export function cleanBeat(b) {
 export function createLive({ onBeats, onChange, onEvent, backfill = false }) {
   // available: null = not asked yet, false = no such endpoint, true = the relay is there
   const state = { available: null, open: false, connected: false, session: null, kind: null, stopped: false, started: false,
-    lastPushMs: 0, lastBeatAt: 0, hr: null, snr: null, worn: null, pacerBpm: null, beatsSeen: 0, firstBeat: null, newestMs: 0 };
+    lastPushMs: 0, lastBeatAt: 0, hr: null, snr: null, worn: null, pacerBpm: null, beatsSeen: 0, firstBeat: null, newestMs: 0,
+    simulated: false, startMs: null };   // simulated: the server marks the stand-in and debug senders; startMs: the start push's own t_ms, if relayed
   let es = null, stopped = false, retry = 0, seqs = new Set(), stamps = new Set(), hellos = 0;
   const changed = () => { if (!stopped && onChange) onChange(state); };
   const emit = type => { if (!stopped && onEvent) onEvent(type, state); };
@@ -50,9 +51,18 @@ export function createLive({ onBeats, onChange, onEvent, backfill = false }) {
   function newSession(id) {
     if (id === undefined || id === null || id === state.session) return false;
     state.session = id; state.kind = sessionKind(id); state.stopped = false; state.started = false;
-    state.firstBeat = null; state.newestMs = 0; state.pacerBpm = null;
+    state.firstBeat = null; state.newestMs = 0; state.pacerBpm = null; state.simulated = false; state.startMs = null;
     seqs = new Set(); stamps = new Set();       // a new phone session starts its sequence numbers again
     return true;
+  }
+  /** The server says who is made up: once a session is marked simulated it stays so. */
+  const markSim = j => { if (j && j.simulated === true) state.simulated = true; };
+  /** The relay restarted (or forgot the session): drop the old one instead of reading it as stalled. */
+  function clearSession() {
+    state.session = null; state.kind = null; state.stopped = false; state.started = false; state.firstBeat = null;
+    state.newestMs = 0; state.lastBeatAt = 0; state.pacerBpm = null; state.simulated = false; state.startMs = null;
+    seqs = new Set(); stamps = new Set();
+    emit("session");
   }
   const dup = t => { const r = Math.round(t); for (let d = -2; d <= 2; d++) if (stamps.has(r + d)) return true; return false; };
   /** File beats for the current session: corrupt and repeated ones are dropped here, before anything can score them. */
@@ -75,7 +85,9 @@ export function createLive({ onBeats, onChange, onEvent, backfill = false }) {
   function setPacer(v) { const p = numOf(v); if (Number.isFinite(p) && p > 0 && p <= 60) state.pacerBpm = p; }
   function onStatus(j) {
     if (!j) return;
+    if (j.session === null && state.session !== null) clearSession();
     const isNew = newSession(j.session);
+    markSim(j);
     state.connected = !!j.connected;
     if (j.last_push_ms) state.lastPushMs = j.last_push_ms;
     if (j.pacer_bpm !== undefined) setPacer(j.pacer_bpm);
@@ -88,11 +100,12 @@ export function createLive({ onBeats, onChange, onEvent, backfill = false }) {
   function onBeatsEvent(j) {
     if (!j || !Array.isArray(j.beats)) return;
     const isNew = newSession(j.session);
+    markSim(j);
     if (j.seq !== undefined && j.seq !== null) { if (seqs.has(j.seq)) return; seqs.add(j.seq); }        // a batch sent twice
     if (j.pacer_bpm !== undefined) setPacer(j.pacer_bpm);
     for (const k of ["hr", "snr", "worn"]) if (j[k] !== undefined) state[k] = j[k];
     state.connected = true;
-    if (j.event === "start") state.started = true;
+    if (j.event === "start") { state.started = true; const t = numOf(j.t_ms); if (Number.isFinite(t) && t > 0) state.startMs = t; }
     if (j.event === "start" || isNew) emit(j.event === "start" ? "start" : "session");
     const n = take(j.beats, { session: state.session, event: j.event || null, backfill: false });
     if (n) state.lastBeatAt = performance.now();
@@ -108,6 +121,7 @@ export function createLive({ onBeats, onChange, onEvent, backfill = false }) {
     try { const r = await fetch(`${BEATS_URL}?session=${encodeURIComponent(id)}${since}`, { cache: "no-store" }); if (r.ok) j = await r.json().catch(() => null); } catch { j = null; }
     if (stopped || !j || j.ok !== true || j.session !== state.session) return;
     if (j.pacer_bpm !== undefined) setPacer(j.pacer_bpm);
+    markSim(j);
     if (j.stopped) state.stopped = true;
     const n = take(j.beats, { session: id, event: null, backfill: true });
     if (n) { if (j.last_push_ms) state.lastPushMs = j.last_push_ms; emit("backfill"); }

@@ -5,5 +5,5 @@
   "would_take_to_test": "Pair the curve with alertness people report themselves (a sleepiness scale or a short reaction-time test several times a day) over a few weeks in wearers the model was never tuned on, and compare it with a flat or clock-only guess.",
   "url": "/proto/alertness/",
   "needs": "nothing",
-  "pitch_line": "From ten real nights off the band, a published sleep model draws your day hour by hour, and this slider shows what one more hour tonight would buy tomorrow; the maths is textbook and printed on the receipt, only the sleep times are yours, and we have not tested it on anyone."
+  "pitch_line": "From ten real nights off the band, a published sleep model draws your day hour by hour, and this slider shows what the textbook model says one more hour tonight would change tomorrow; the maths is textbook and printed on the receipt, only the sleep times are yours, and we have not tested it on anyone."
 }

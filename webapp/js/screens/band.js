@@ -66,6 +66,10 @@ export default {
       kicker: "Read and scored in this browser; not uploaded",
       lede: "Drop your band's raw export here and the app runs on your own data. Nothing is sent anywhere, and once a file is chosen this page counts every request it makes, so you can check.",
     });
+    // the same stamp the Bench gives this feature: it has only met one real wearer
+    head.querySelector("h1").after(h("div", { class: "bd-proto" },
+      h("span", { class: "stamp bd-proto__stamp" }, "Prototype"),
+      h("p", { class: "bd-proto__line" }, "Not yet tested on people it has never seen. Run so far on one wearer's files and a synthetic sample.")));
     const side = head.querySelector(".screen__side");
     const proof = h("div", { class: "screen__stat bd-proof", dataset: { tone: "ink" }, hidden: true },
       h("span", { class: "num" }, stat, h("span", { class: "unit bd-proof__unit" }, "requests")),
@@ -88,7 +92,12 @@ export default {
       proof.querySelector(".bd-proof__unit").textContent = list.length === 1 ? "request" : "requests";
       root.classList.toggle("is-counting", true);
       proof.dataset.n = String(list.length);
-      proof.querySelector(".bd-proof__k").textContent = net.blind ? "by this page since the file was chosen (this browser hides the worker's)" : "since the file was chosen, by this page or its scoring worker";
+      // the one line a judge reads: what the count is, and what it was for
+      const onlySample = list.length === 1 && list[0].local && /exportlab_sample/.test(list[0].url);
+      proof.querySelector(".bd-proof__k").textContent = net.blind ? "by this page since the file was chosen (this browser hides the worker's)"
+        : list.length === 0 ? "made over the network since the file was chosen. Nothing uploaded."
+        : onlySample ? "made over the network since the sample was chosen: fetching the sample file itself. Nothing uploaded."
+        : "made over the network since the file was chosen, by this page or its scoring worker";
       proof.querySelector(".bd-proof__list").replaceChildren(...list.slice(0, 3).map(e =>
         h("li", {}, `GET ${e.path}`, h("span", {}, e.local ? (/exportlab_sample/.test(e.url) ? "the sample, from this app's own folder" : "from this app's own folder") : "another address"))),
         ...(list.length > 3 ? [h("li", {}, `and ${fmt.int(list.length - 3)} more`)] : []));

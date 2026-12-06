@@ -33,8 +33,13 @@ const watch = setInterval(() => {
   frozen = true; sync();
   for (const fn of [...settlers]) { try { fn(); } catch (err) { console.error(err); } }
   settlers.clear();
-  for (const a of document.getAnimations()) { try { a.finish(); } catch { /* endless loops are switched off by the reduced-motion CSS */ } }
+  for (const a of document.getAnimations()) { try { a.finish(); } catch { /* endless loops are switched off by html[data-motion="reduce"] rules in the CSS */ } }
 }, 500);
+// A tab that opened behind the slides latches "frozen" above. When it comes to the front, motion comes back for the next
+// screen (what is already on screen stays settled). A headless capture never fires this, so its pictures stay settled.
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && frozen && forced !== "reduce" && !mq.matches) { frozen = false; sync(); }
+});
 
 /** WAAPI wrapper: animate(el, keyframes, {duration, delay, easing}) -> Animation | null (null under reduced motion). */
 export function animate(el, keyframes, opts = {}) {

@@ -53,9 +53,10 @@ const X0 = Math.floor(bedClock - 24), X1 = Math.ceil(bedClock) + 0.25;
 function dayChart(w, { points, compare, sleeps, tone, label, marks = true }) {
   const phone = w < 640;
   const H = phone ? 300 : Math.round(Math.min(360, Math.max(300, w * 0.24)));
-  const m = { l: phone ? 34 : 46, r: phone ? 10 : 16, t: phone ? 104 : 74, b: 34 };
+  const m = { l: phone ? 42 : 52, r: phone ? 10 : 16, t: phone ? 104 : 74, b: 34 };
   const x = scaleLinear([X0, X1], [m.l, w - m.r]), y = scaleLinear(M.yDom, [H - m.b, m.t]);
   const svg = s("svg", { viewBox: `0 0 ${w} ${H}`, width: w, height: H, role: "img", "aria-label": label });
+  svg.append(s("text", { class: "al-yaxis", transform: `translate(11 ${(m.t + H - m.b) / 2}) rotate(-90)`, "text-anchor": "middle" }, "alertness, model units"));
   // sleep blocks: heat blue
   for (const sl of sleeps) {
     const a = x(Math.max(X0, sl.a)), b = x(Math.min(X1, sl.b));
@@ -153,6 +154,7 @@ function render() {
           h("p", { class: "section__lede" }, `${todayLabel} is the day after your newest night on file. You woke at ${clockStr(M.wake)} after ${fmt.hours(newest.sessionH)} in bed (${fmt.hours(newest.hoursAsleep)} asleep). The day runs to your usual bedtime, ${clockStr(bedClock)} (median of ${sess.length} nights).`)),
         clockSwitch()),
       h("div", { class: "chart al-chart reveal", id: "chart-today" }),
+      h("p", { class: "micro al-key" }, "Up: alertness in the model's own units, higher is more alert. * model output, not measured: the curve only flattens there."),
       h("div", { class: "al-strip" },
         fact(fmt.num(T.mean, 1), "units", "Average while awake, model units (higher is more alert)"),
         fact(clockStr(T.peak.clock), "", `Peak, ${fmt.num(T.peak.A, 1)} units: body clock and rest add up best here`),
@@ -175,7 +177,7 @@ function render() {
     h("section", { class: "section al-sec al-runin", id: "nights" },
       h("div", { class: "al-sechead" },
         h("div", {}, h("h2", {}, `Fed by ${sess.length} real nights`),
-          h("p", { class: "section__lede" }, `The model's rest reserve (S) refills in each blue night and drains while you are awake. These are your sleep-session start and end times, ${fmt.dayShort(sess[0].date)} to ${fmt.dayShort(newest.date)}. Naps are not on file and count as awake.`))),
+          h("p", { class: "section__lede" }, `The model's rest reserve (S) refills in each blue night and drains while you are awake. These are your sleep-session start and end times, ${fmt.dayShort(sess[0].date)} to ${fmt.dayShort(newest.date)}. Shorter daytime sleeps are on file but left out here, so they count as awake.`))),
       h("div", { class: "chart al-chart al-chart--run reveal", id: "chart-run" }),
       h("p", { class: "micro al-foot" }, `S before the first night is unknown; this page starts it at ${K.S0}. Starting it at 6 or 14 instead moves today's waking value by ${Math.abs(M.alt[1] - M.alt[0]) < 0.01 ? "less than 0.01" : fmt.num(Math.abs(M.alt[1] - M.alt[0]), 2)} units in total: after ${sess.length} nights the guess has washed out.`)),
 

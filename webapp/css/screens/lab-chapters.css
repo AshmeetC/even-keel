@@ -107,6 +107,7 @@ button.lc-digit:focus-visible { outline-offset: 0; }
           mask: radial-gradient(circle at 22% 30%, #0000 0 1.6px, #000 2.3px) 0 0 / 13px 10px, radial-gradient(circle at 70% 75%, #0000 0 1.2px, #000 1.9px) 4px 3px / 15px 12px;
   -webkit-mask-composite: source-in; mask-composite: intersect;
 }
+@media (min-width: 1280px) { .lc-void { top: min(52%, 20rem); } }     /* the whole stamp and the red sentence well inside 900 px */
 .lc-slip[data-state="void"] .lc-void { opacity: 1; transform: translate(-50%, -50%) rotate(-16deg); }
 .lc-slip.is-landing .lc-void { animation: lc-void 320ms var(--ease-overshoot) both; }
 .lc-slip.is-landing { animation: lc-thud 360ms var(--ease-out) 200ms; }
@@ -201,7 +202,7 @@ html[data-motion="reduce"] .lc-slip__paper::after, html[data-motion="reduce"] .l
 .lc-priv__block.is-in .lc-lineup i { opacity: 1; transform: none; }
 .lc-priv__arrow { position: relative; justify-self: start; width: 14px; height: 54px; margin-left: 30px; background: var(--ink); }
 .lc-priv__arrow::after { content: ""; position: absolute; left: 50%; bottom: -22px; width: 40px; height: 26px; margin-left: -20px; background: var(--ink); clip-path: polygon(0 0, 100% 0, 50% 100%); }
-.lc-priv__chance { padding-top: var(--s4); border-top: 3px solid var(--ink); font: 800 clamp(1.125rem, 0.9rem + 0.8vw, 1.5rem)/1.1 var(--font-display); font-stretch: 75%; text-transform: uppercase; letter-spacing: 0.02em; max-width: none; }
+.lc-priv__chance { padding-top: var(--s4); border-top: 3px solid var(--ink); font: 700 clamp(1.0625rem, 0.95rem + 0.4vw, 1.3125rem)/1.4 var(--font-text); max-width: 70ch; }
 .lc-priv__side { display: grid; gap: var(--s7); align-content: start; min-width: 0; }
 
 .lc-kept { display: grid; gap: 8px; }
@@ -362,6 +363,6 @@ html[data-motion="reduce"] .lc-fix__was s::after { transform: rotate(-8deg) scal
 }
 
 /* word spaces for the display face at 62 to 72% stretch (see base.css, --ws-display); the count's "of 21" keeps a gap */
-.lc-count__of, .lc-count__say, .lc-bout__k, .lc-bout__of, .lc-priv__chance, .lc-kept__k, .lc-iv__cap b, .lc-ivrow__k b,
+.lc-count__of, .lc-count__say, .lc-bout__k, .lc-bout__of, .lc-kept__k, .lc-iv__cap b, .lc-ivrow__k b,
 .lc-scatter__read b, .lc-limits li b, .lc-tally__head b, .lc-dropped li b, .lc-slip__top b, .lc-roll__head b { word-spacing: var(--ws-display); }
 .lc-count__of { margin-left: 0.12em; }

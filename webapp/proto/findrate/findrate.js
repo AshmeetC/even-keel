@@ -15,7 +15,6 @@ import { createLive } from "../../js/screens/breathe/live.js";
 const RATES = [4.5, 5, 5.5, 6, 6.5, 7];
 const SPEEDS = [1, 10, 30];
 const BESTS = [4.5, 5, 5.5, 6.5, 7];
-const SRC = { live: "Band, live", replay: "Replay", sim: "Simulated" };
 const mmss = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
 const rateTxt = r => fmt.num(r, r % 1 ? 1 : 0);
 const frac = v => ((v % 1) + 1) % 1;
@@ -69,7 +68,7 @@ export function mount(root, { state, evidence }) {
   const longest = recs.map((r, i) => [i, Math.min(r.dur_s, r.beat_s[r.beat_s.length - 1] || 0)]).sort((a, b) => b[1] - a[1])[0];
   const S = {
     source: ["sim", "replay", "live"].includes(q.source) && (q.source !== "replay" || recs.length) ? q.source : "sim",
-    speed: SPEEDS.includes(Number(q.speed)) ? Number(q.speed) : 1,
+    speed: q.source !== "live" && SPEEDS.includes(Number(q.speed)) ? Number(q.speed) : 1,
     best: BESTS.includes(Number(q.best)) ? Number(q.best) : 5,
     rec: recs[Number(q.rec)] && q.rec !== "" && q.rec !== undefined ? Number(q.rec) : longest ? longest[0] : 0,
   };
@@ -335,6 +334,7 @@ export function mount(root, { state, evidence }) {
     else {
       const st = live.state, quiet = st.lastBeatAt ? Math.round((performance.now() - st.lastBeatAt) / 1000) : null;
       line = st.available === null ? "Looking for the live relay on this server." : st.available === false ? "The live relay is not running here, so the band cannot be heard. The recording or the simulated heart still work."
+        : liveSim() && quiet !== null && quiet < 4 ? "SIMULATED. A stand-in phone is sending made-up beats; no band is connected. Real time only: six minutes."
         : quiet !== null && quiet < 4 ? `Live: beats are arriving from the band${st.hr ? `, near ${fmt.num(st.hr)} a minute` : ""}. Real time only: six minutes.` : quiet !== null ? `Stalled for ${fmt.plural(quiet, "second")}; the stage keeps the gap.` : "Waiting for the phone to start its live stream.";
     }
     if (held) line += " Held here: press resume.";
@@ -346,8 +346,7 @@ export function mount(root, { state, evidence }) {
     if (running) label = "Stop"; else if (finished) label = "Again"; else if (held) label = "Resume";
     else if (S.source === "live" && !flowing()) { label = "Waiting for beats"; dis = true; }
     go.textContent = label; go.disabled = dis; go.dataset.act = running ? "stop" : "start";
-    tag.textContent = S.source === "sim" ? "Simulated" : S.source === "replay" ? "Replay" : "Band, live";
-    tag.className = "chip" + (S.source === "live" ? "" : " chip--sim");
+    tag.textContent = srcChip(); tag.className = "chip" + (S.source === "live" && !liveSim() ? "" : " chip--sim");
     totalEl.textContent = ` of ${mmss(TOTAL)}`;
     speedSeg.disable(null, S.source === "live");
   }
@@ -362,8 +361,7 @@ export function mount(root, { state, evidence }) {
     const show = finished;
     poster.hidden = !show; water.hidden = show;
     if (!show) return;
-    posterChip.textContent = S.source === "sim" ? "Simulated" : S.source === "replay" ? "Replay" : "Band, live";
-    posterChip.className = "chip" + (S.source === "live" ? "" : " chip--sim");
+    posterChip.textContent = srcChip(); posterChip.className = "chip" + (S.source === "live" && !liveSim() ? "" : " chip--sim");
     const six = stages[3];
     if (S.source === "replay") {
       poster.dataset.tone = "none";
@@ -376,7 +374,7 @@ export function mount(root, { state, evidence }) {
     } else {
       poster.dataset.tone = "found";
       const r = RATES[best.k];
-      posterHead.textContent = "Your rate"; posterRate.textContent = rateTxt(r); posterUnit.textContent = "a minute";
+      posterHead.textContent = S.source === "sim" || liveSim() ? "Its rate" : "Your rate"; posterRate.textContent = rateTxt(r); posterUnit.textContent = "a minute";
       posterLine.textContent = `Biggest heart-rate swing that still followed the pacer: ${fmt.num(best.swing, 1)} beats a minute, peak to trough.`
         + (r !== 6 && six && six.swing !== null ? ` At the usual 6 it was ${fmt.num(six.swing, 1)}.` : r === 6 ? " Here the usual advice happens to fit." : "")
         + (S.source === "sim" ? (r === S.best ? ` The simulated heart was built to peak at ${rateTxt(S.best)}; the sweep was not told, and found it.` : ` The simulated heart was built to peak at ${rateTxt(S.best)}; noise moved the pick.`) : "");
@@ -387,6 +385,9 @@ export function mount(root, { state, evidence }) {
   /* ---------- live band ---------- */
   const live = createLive({ onBeats: bs => onPush(bs), onChange: () => { if (S.source === "live") { paintStatus(); paintGo(); } } });
   const flowing = () => live.state.available === true && live.state.lastBeatAt > 0 && performance.now() - live.state.lastBeatAt < 4000;
+  /** The server marks the stand-in phone's beats as simulated (or the session id says so): never labelled as the band. */
+  const liveSim = () => S.source === "live" && (live.state.simulated || ["fake", "sim"].includes(live.state.kind));
+  const srcChip = () => (S.source === "sim" || liveSim() ? "Simulated" : S.source === "replay" ? "Replay" : "Band, live");
   function onPush(bs) {
     if (S.source !== "live" || !running || !bs.length) return;
     if (anchor === null) anchor = bs[bs.length - 1].t_ms - clockNow() * 1000;
@@ -424,7 +425,7 @@ export function mount(root, { state, evidence }) {
   function paintReceipt() {
     const best = chosen();
     rRows.replaceChildren(
-      h("span", { class: "br-slip__row" }, h("span", {}, "source"), h("span", {}, SRC[S.source])),
+      h("span", { class: "br-slip__row" }, h("span", {}, "source"), h("span", {}, srcChip())),
       h("span", { class: "br-slip__row" }, h("span", {}, "stage, scored part"), h("span", {}, `${STAGE} s, last ${STAGE - SETTLE} s`)),
       h("span", { class: "br-slip__row" }, h("span", {}, `pass line (${WKEY} s)`), h("span", {}, fmt.num(TH, 3))),
       h("span", { class: "fr-rc__hr" }, h("span", {}, "rate"), h("span", {}, "score"), h("span", {}, "swing bpm"), h("span", {}, "")),

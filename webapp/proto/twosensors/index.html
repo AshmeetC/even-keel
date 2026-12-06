@@ -16,11 +16,15 @@
 </head>
 <body class="ts-page">
 <a class="skip" href="#ts-main">Skip to the comparison</a>
-<div class="ts-topbar">
-  <a class="ts-topbar__brand" href="../../#/lab">Even Keel</a>
-  <span class="ts-topbar__where">Lab bench · prototype</span>
-  <a class="ts-topbar__back" href="../../#/lab">Back to the app</a>
-</div>
+<header class="bar pbar">
+  <a class="brand" href="../../#/" aria-label="Even Keel, main app">
+    <svg class="brand__mark" viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><rect width="32" height="32" fill="currentColor"/><path d="M6 13h20" stroke="var(--paper)" stroke-width="2.5" stroke-linecap="round"/><path d="M9 18c2 5 12 5 14 0" fill="none" stroke="var(--heat-red)" stroke-width="2.5" stroke-linecap="round"/></svg>
+    <span class="brand__name">Even Keel</span>
+  </a>
+  <span class="pbar__where"><b>Bench</b> · Two sensors, one heart</span>
+  <span class="pbar__chip"><b>Prototype</b> not yet tested</span>
+  <a class="pbar__back" href="../../#/bench?open=twosensors"><span class="pbar__long">Back to the&nbsp;</span>Bench</a>
+</header>
 <main id="ts-main" class="ts" tabindex="-1">
   <p class="boot">Loading…</p>
 </main>

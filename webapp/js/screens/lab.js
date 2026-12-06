@@ -50,16 +50,18 @@ export default {
     const off = [];
     root.classList.add("lab");
     const entries = receiptEntries(), doms = domains(ctx.evidence);
+    // data/beats_stopped.json: an idea stopped in open development, before any sealed test (read once, by the hero and the failed chapter)
+    const beats = fetch("data/beats_stopped.json", { cache: "no-store" }).then(r => (r.ok ? r.json() : null)).then(d => (d && d.status === "STOPPED" ? d : null)).catch(() => null);
     const index = h("nav", { class: "lab-index", "aria-label": "Chapters of the Lab" });
     const sections = {
       wall: wall(ctx, off, entries, doms),
-      failed: failed(ctx, off, entries),
+      failed: failed(ctx, off, entries, beats),
       method: method(ctx, off),
       path: path(ctx, off),
       signature: signature(ctx, off),
     };
     const wallEl = sections.wall;                     // sections[] is reused below as the anchor for extension chapters
-    root.append(hero(ctx, off, entries, index));
+    root.append(hero(ctx, off, entries, index, beats));
     for (const c of CHAPTERS) root.append(sections[c.id]);
     wallEl.hang();
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (root.isConnected) wallEl.hang(); });
@@ -130,7 +132,7 @@ export default {
 /* =====================================================================================
    HERO: the verdicts, counted, and the till roll that lists every receipt
    ===================================================================================== */
-function hero(ctx, off, entries, index) {
+function hero(ctx, off, entries, index, beats) {
   const p = ctx.program, built = ctx.state.meta?.generated_local;
   const tally = { held: 0, weak: 0, stopped: 0, none: 0 };
   for (const e of entries) tally[gradeFor(e.key).grade]++;
@@ -142,6 +144,9 @@ function hero(ctx, off, entries, index) {
         h("span", { class: "lab-verdict__clip" }, h("span", { class: "num lab-verdict__n" }, fmt.int(tally[g]))), st);
     }));
 
+  // the roll counts graded ideas only; one more was stopped in open development, before any sealed test (see What failed)
+  const beatsFoot = h("p", { class: "lab-roll__foot", hidden: true });
+  beats.then(doc => { if (!doc) return; beatsFoot.textContent = "+1 stopped before any sealed test: see What failed."; beatsFoot.hidden = false; });
   const roll = h("div", { class: "lab-roll" }, h("div", { class: "lab-roll__paper" },
     h("p", { class: "lab-roll__head" }, h("b", {}, "Even Keel"), h("span", {}, "lab tally")),
     h("p", { class: "lab-roll__meta" }, built ? `Printed from data built ${built}` : "Printed from the sealed results"),
@@ -153,6 +158,9 @@ function hero(ctx, off, entries, index) {
     })),
     h("dl", { class: "lab-roll__total" }, ["held", "weak", "stopped", "none"].filter(g => tally[g]).map(g => h("div", {}, h("dt", {}, GRADE_LABEL[g]), h("dd", {}, fmt.int(tally[g]))))),
     entries.some(e => gradeFor(e.key).pending) ? h("p", { class: "lab-roll__foot" }, "* validated only: the final test is pending.") : null,
+    tally.held && GRADES.fingerprint && GRADES.fingerprint.grade === "held" && entries.some(e => e.key === "fingerprint")
+      ? h("p", { class: "lab-roll__foot" }, `Held up: ${fmt.plural(tally.held - 1, "feature")} + 1 privacy risk (Fingerprint).`) : null,
+    beatsFoot,
     h("p", { class: "lab-roll__foot" }, "Tap a line to open its receipt.")));
 
   return h("header", { class: "screen__head lab-hero" },
@@ -173,6 +181,8 @@ function hero(ctx, off, entries, index) {
    ===================================================================================== */
 // the wall hangs only what the app shows; everything else stays one tap away on the hero's till roll
 const ON_SCREEN = ["pacer", "breath", "rhythm", "baseline", "arousal"];
+// the methods kept off the wall, in a few plain words each
+const REST_SAY = [["breath-learned", "the learned breathing rate (Python only)"], ["bursts", "the burst cutter (a fixed rule that cuts every reading)"]];
 const firstSentence = s => { const m = String(s || "").match(/^.*?[.!?](?=\s|$)/); return m ? m[0] : String(s || ""); };
 
 function wallReceipt(rec, doms, ctx, off) {
@@ -184,8 +194,14 @@ function wallReceipt(rec, doms, ctx, off) {
   const fillTested = () => {
     const n = cardHeadcount(rec.key);
     if (n.final === null && n.val === null) { tested.remove(); return; }
-    tested.replaceChildren(...["Never-seen people: ", n.final !== null ? h("b", {}, `${fmt.int(n.final)} final`) : null, n.final !== null && n.val !== null ? ", " : null,
-      n.val !== null ? h("b", {}, `${fmt.int(n.val)} validation`) : null, nums[0] && typeof nums[0].final === "string" ? `; final ${nums[0].final.replace(/^final /, "")}` : null].filter(x => x !== null));
+    // when the first result covers a subgroup ("23 slow breathers of 67 val / 64 final"), lead with the whole group the card carries
+    const sub = nums[0] && String(nums[0].people || "").match(/^(\d+)\s+(.+?)\s+of\s+\d+/), all = cardHeadcount(rec.key, { widest: true });
+    const wide = sub && (all.final > n.final || all.val > n.val);
+    const F = wide ? all.final : n.final, V = wide ? all.val : n.val;
+    tested.replaceChildren(...["Never-seen people: ", F !== null ? h("b", {}, `${fmt.int(F)} final`) : null, F !== null && V !== null ? ", " : null,
+      V !== null ? h("b", {}, `${fmt.int(V)} validation`) : null,
+      wide && n.final === n.val ? ` (${fmt.int(n.final)} of them ${sub[2]})` : wide ? ` (${fmt.int(n.final)} and ${fmt.int(n.val)} of them ${sub[2]})` : null,
+      nums[0] && typeof nums[0].final === "string" ? `; final ${nums[0].final.replace(/^final /, "")}` : null].filter(x => x !== null));
   };
   loadCardCheck(ctx.state).then(() => { if (tested.isConnected || tested.parentNode) fillTested(); });
   const sig = h("div", { class: "lab-rcpt__sig" });
@@ -267,7 +283,7 @@ function wall(ctx, off, entries, doms) {
       h("h2", {}, "The evidence wall"),
       h("div", { class: "lab-head__side" },
         h("p", { class: "section__lede" }, `${fmt.plural(hung.length, "receipt")}, one for each tested method this app shows you. Each result is drawn to scale: validation first, then the one-time final test where it has been run.`,
-          rest.length ? ` ${fmt.int(rest.length)} more ${rest.length === 1 ? "method was" : "methods were"} kept but ${rest.length === 1 ? "is" : "are"} not on any screen; ${rest.length === 1 ? "its receipt is" : "their receipts are"} on the till roll above.` : ""),
+          rest.length ? ` ${fmt.int(rest.length)} more ${rest.length === 1 ? "is" : "are"} not on this wall${REST_SAY.length ? `: ${REST_SAY.filter(([k]) => rest.some(e => e.key === k)).map(([, w]) => w).join(" and ")}` : ""}; ${rest.length === 1 ? "its receipt is" : "their receipts are"} on the till roll above.` : ""),
         key)),
     pager, rail);
   el.hang = layout;
@@ -327,7 +343,7 @@ function leadReceipt(rec, ctx, off) {
           coin ? h("p", { class: "lab-lead__coin" }, "The range includes a coin flip.") : null),
         h("div", { class: "lab-lead__words" },
           who ? h("p", { class: "lab-lead__who" }, `Scored on ${fmt.int(Number(who[1]) + Number(who[2]))} people: ${who[1]} with a high breathing-events index, ${who[2]} with a low one.`) : null,
-          h("p", { class: "lab-lead__cost" }, `At ${fig.num || "that level"}, a screen like this would send some people to a clinic for nothing and tell others they are fine.`),
+          h("p", { class: "lab-lead__cost" }, `At ${fig.num || "that level"} it could not tell the two groups apart well enough to show anyone.`),
           h("p", { class: "lab-lead__rule" }, "Stopped by its own go/no-go rule, written down before the result existed. Stopped by rule is not the same as shown never to work; it is why the app has no such screen."),
           sig,
           h("div", { class: "lab-lead__foot" }, receiptTab(rec.key), h("span", { class: "micro" }, "Wellness, not diagnosis.")))),
@@ -345,10 +361,13 @@ function beatsStopped(doc, i) {
     h("div", { class: "lab-fail__stamp" }, stamp("stopped")),
     gain ? h("p", { class: "lab-fail__fig" }, h("span", { class: "num" }, fmt.num(gain.gain_over_floor, 2)),
       h("span", {}, `more of the true intervals than simple gap-filling. The rule, written down first, asked for ${fmt.num(gain.required_gain, 2)}.`)) : null,
-    sim ? h("p", { class: "lab-fail__why" }, `Our stand-in for the band's gaps covered ${fmt.num(sim.simulated, 2)} of a sleeping reading; the real band, ${fmt.num(sim.real, 2)}. Too far apart by the same rule.`) : null,
+    sim ? h("p", { class: "lab-fail__why" }, `Our stand-in for the band's gaps covered ${fmt.num(sim.simulated, 2)} of a sleeping 45-second window; the real band, ${fmt.num(sim.real, 2)}. Too far apart by the same rule.`) : null,
     h("p", { class: "lab-fail__fine" }, "Open development data and open-half band wearers only. Nothing here was run on sealed data, and no beats were recovered on the band."));
   return li;
 }
+// in this app a "reading" has at least 20 intervals, so a 45-second window with none is not a reading: say window
+const sayLearned = t => String(t || "").replace(/(\d+%) of awake readings have none/, "$1 of awake 45-second windows have no intervals at all")
+  .replace(/cover about ([\d.]+) of a reading/, "cover about $1 of a 45-second window");
 function bandLearned(doc) {
   const F = doc.what_we_learned_about_the_band || [];
   if (!F.length) return null;
@@ -369,12 +388,12 @@ function bandLearned(doc) {
       const n = big(f);
       return h("li", {},
         n.length ? h("p", { class: "lab-learned__n" }, h("span", { class: "num" }, n[0]), n[1] ? h("span", { class: "lab-learned__to", "aria-hidden": "true" }, "vs") : null, n[1] ? h("span", { class: "num" }, n[1]) : null) : null,
-        h("p", { class: "lab-learned__say" }, f.finding),
+        h("p", { class: "lab-learned__say" }, sayLearned(f.finding)),
         f.basis ? h("p", { class: "lab-learned__basis" }, f.basis) : null);
     })));
 }
 
-function failed(ctx, off, entries) {
+function failed(ctx, off, entries, beats) {
   const cut = entries.filter(e => e.kind === "negative" && gradeFor(e.key).grade === "stopped");
   const lead = cut.find(e => e.key === "neg-night-breathing") || null, others = cut.filter(e => e !== lead);
   const big = stamp("stopped"); big.classList.add("stamp--xl", "lab-failed__slam");
@@ -396,19 +415,19 @@ function failed(ctx, off, entries) {
     big);
   off.push(reveal(head, { threshold: 0.4 }));
   const lede = h("p", { class: "section__lede lab-failed__lede" });
-  const say = n => { lede.textContent = n
-    ? `${fmt.plural(n, "idea")} did not survive ${n === 1 ? "its" : "their"} own test. ${n === 1 ? "It gets" : "They get"} as much room here as the ones that did, because what a wrist band cannot tell you is part of the product.`
+  const say = (n, early = 0) => { lede.textContent = n + early
+    ? `${n ? `${fmt.plural(n, "tested idea")} ${n === 1 ? "was" : "were"} stopped by ${n === 1 ? "its" : "their"} own rule` : ""}${early ? `${n ? ", and " : ""}${n ? (early === 1 ? "one more" : fmt.int(early) + " more") : fmt.plural(early, "idea")} ${early === 1 ? "was" : "were"} stopped in open development, before any sealed test` : ""}. ${n + early === 1 ? "It gets" : "They get"} as much room here as the ones that did, because what a wrist band cannot tell you is part of the product.`
     : "No idea has been stopped yet. When one is, it is written up here."; };
   say(cut.length);
   const list = h("ol", { class: "lab-failed__list" }, items);
   const learnedSlot = h("div", { class: "lab-learned__slot" });
   const sec = chapter("failed", "lab-failed", head, lede, lead ? leadReceipt(lead, ctx, off) : null, list, learnedSlot);
   // the newest stopped idea, when its file is there (data/beats_stopped.json, copied by build_state.py)
-  fetch("data/beats_stopped.json", { cache: "no-store" }).then(r => (r.ok ? r.json() : null)).then(doc => {
-    if (!doc || !sec.isConnected && !sec.parentNode || doc.status !== "STOPPED") return;
+  beats.then(doc => {
+    if (!doc || !sec.isConnected && !sec.parentNode) return;
     const li = beatsStopped(doc, items.length);
     list.append(li); off.push(reveal(li, { threshold: 0.25 }));
-    say(cut.length + 1);
+    say(cut.length, 1);
     const poster = bandLearned(doc);
     if (poster) { learnedSlot.replaceWith(poster); off.push(reveal(poster, { threshold: 0.15 })); }
   }).catch(() => {});
@@ -418,6 +437,10 @@ function failed(ctx, off, entries) {
 /* =====================================================================================
    3. THE METHOD IN NUMBERS
    ===================================================================================== */
+// a short poster lead for each rule in program.json, read from its words; a rule this does not know prints without one
+const RULE_LEADS = [[/frozen/i, "Frozen first"], [/never seen|splits are by person/i, "Strangers only"], [/exactly one run|one run/i, "One final shot"],
+  [/stop rules/i, "Stop rules first"], [/verifier|tried to break/i, "Try to break it"]];
+const ruleLead = r => (RULE_LEADS.find(([re]) => re.test(r)) || [])[1] || null;
 function method(ctx, off) {
   const p = ctx.program, tracks = Object.entries(p.tracks || {});
   const STAGES = [["final", "got the one-time final test"], ["val", "reached sealed validation"], ["dev", "open development only"], ["none", "entered, not run"]];
@@ -464,7 +487,7 @@ function method(ctx, off) {
         chart)),
     (p.rules || []).length ? h("div", { class: "lab-rules" },
       h("h3", {}, `The ${fmt.int(p.rules.length)} rules`),
-      h("ol", {}, p.rules.map(r => h("li", {}, r)))) : null);
+      h("ol", {}, p.rules.map(r => { const lead = ruleLead(r); return h("li", {}, h("div", {}, lead ? h("b", { class: "lab-rules__lead" }, lead) : null, h("span", { class: "lab-rules__say" }, r))); }))) : null);
 }
 
 /* =====================================================================================
@@ -501,7 +524,7 @@ function signature(ctx, off) {
     const d = (top[1].split(".")[1] || "").length, marks = chance ? [{ x: Number(chance[1]), label: `chance ${chance[1]}` }] : [];
     block = h("div", { class: "lab-sig__block reveal" },
       counted(Number(top[1]), off, { decimals: d, cls: "lab-sig__num" }),
-      h("p", { class: "lab-sig__say" }, `top-1 accuracy: a night of physiology matched to the right person${people ? `, out of ${people[1]} people` : ""}, using their other nights.`),
+      h("p", { class: "lab-sig__say" }, `picked the right person ${top[1]} of the time: one night of physiology matched against ${people ? `${people[1]} people's` : "everyone's"} other nights.`),
       h("div", { class: "lab-sig__plot" },
         intervalRow({ kind: "final", label: "reserved half", result: { value: Number(top[1]), ci95: [Number(top[2]), Number(top[3])] }, domain: [0, 1], marks, decimals: d }),
         intervalAxis({ domain: [0, 1], unit: "fraction", marks })),

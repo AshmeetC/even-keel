@@ -363,3 +363,47 @@ html[data-motion="reduce"] .now-card__line, html[data-motion="reduce"] .now-card
 .now-breath__key > span .key-tick { margin-left: 4px; }
 /* a claim the data words at length (a night the check could not judge) is set smaller so the card still fits */
 .now-card__line--claim.is-long { font-size: calc(var(--cs) * 0.55); line-height: 0.92; max-width: 24ch; }
+
+/* =====================================================================================
+   WAVE 4
+   ===================================================================================== */
+/* ---------- night card: the claim block hugs its words; the date line; the debt link ---------- */
+.now-card__line--claim { width: fit-content; max-width: 100%; }
+.now-card__debt a { color: inherit; font-weight: 800; text-underline-offset: 3px; }
+
+/* on #/ (not the pitch opener) the card is a compact strip on a laptop, so the land below it shows on the first screen */
+@media (min-width: 1024px) {
+  .now-card:not(.is-stage) { grid-template-columns: minmax(0, 1fr) minmax(460px, 540px); column-gap: var(--s6); align-items: start; padding: var(--s4) var(--gutter) var(--s4); }
+  .now-card:not(.is-stage) .now-card__words { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 0.32em; }
+  .now-card:not(.is-stage) .now-card__words > * { flex: 0 0 100%; }
+  .now-card:not(.is-stage) .now-card__line { --cs: clamp(2.5rem, 0.4rem + 3.1vw, 3.6rem); flex: 0 0 auto; display: block; }
+  .now-card:not(.is-stage) .now-card__line--claim { margin-top: 2px; }
+  /* claim and "That is all..." share a row; the measures sentence, then the receipt and the other nights, beneath */
+  .now-card:not(.is-stage) .now-card__line--day { order: 1; }
+  .now-card:not(.is-stage) .now-card__line--slept { order: 2; }
+  .now-card:not(.is-stage) .now-card__line--claim { order: 3; margin-right: var(--s4); }
+  .now-card:not(.is-stage) .now-card__allowed { order: 4; flex: 0 0 auto; font-size: clamp(1rem, 0.5rem + 0.8vw, 1.3rem); margin: 0; }
+  .now-card:not(.is-stage) .now-card__detail { order: 5; font-size: 0.9375rem; margin-top: 2px; max-width: 80ch; }
+  .now-card:not(.is-stage) .now-card__proof { order: 6; flex: 0 1 auto; margin: 0 var(--s5) 0 0; gap: var(--s2) var(--s4); }
+  .now-card:not(.is-stage) .now-card__proof .micro { max-width: 22ch; font-size: var(--fs-5); }
+  .now-card:not(.is-stage) .now-card__step { order: 7; flex: 0 1 auto; }
+  .now-card:not(.is-stage) .now-card__step a { padding: 2px 0; }
+  /* the slip lies on its side: its rows in two columns, the stamp beside the last line */
+  .now-card:not(.is-stage) .now-card__slip { width: 100%; transform: rotate(0.8deg); }
+  .now-card:not(.is-stage) .now-card__paper { grid-template-columns: 1fr 1fr; column-gap: 22px; row-gap: 2px; padding: 14px 16px 18px; font-size: 0.8125rem; }
+  .now-card:not(.is-stage) .now-card__row--head, .now-card:not(.is-stage) .now-card__debt, .now-card:not(.is-stage) .now-card__row:has(+ .now-card__debt) { grid-column: 1 / -1; }
+  .now-card:not(.is-stage) .now-card__debt { font-size: 0.8125rem; margin-top: 4px; padding-top: 6px; }
+  .now-card:not(.is-stage) .now-card__stampwrap { padding: 6px 0 0; }
+  .now-card:not(.is-stage) .stamp.now-card__stamp { font-size: 1.125rem; }
+  .now-card:not(.is-stage) .now-card__why { align-self: center; font-size: 0.8125rem; padding-top: 6px; }
+}
+
+/* ---------- you against your usual: the newest night set large, red when it sits outside the range ---------- */
+.now-usual__k { font: 800 var(--fs-5)/1.2 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; max-width: none; }
+.now-usual .rangebar__value { justify-self: start; }
+.now-usual .rangebar__value:not([data-where="inside"]) { padding: 0.06em 0.12em 0; background: var(--heat-red); box-shadow: inset 0 0 0 3px var(--ink), 6px 6px 0 var(--ink); }
+.now-usual__where { font-size: 1.0625rem; max-width: 40ch; }
+.now-usual__where b { text-transform: uppercase; font: 900 1.1875rem/1 var(--font-display); font-stretch: 75%; letter-spacing: 0.03em; }
+.now-usual__where:not([data-where="inside"]) b { background: var(--heat-red); padding: 3px 6px 2px; }
+.now-card.is-stage .now-card__detail { max-width: 64ch; }
+@media (max-width: 719px) { .now-card__detail { font-size: 1rem; } }

@@ -43,7 +43,7 @@ function hero(d) {
     h("div", { class: "dc-hero__words" },
       h("p", { class: "dc-kicker" }, "Firmware idea · LED duty cycle"),
       h("h1", {}, "A shorter", h("br"), "flash."),
-      h("p", { class: "dc-lede" }, `The band lights its LEDs for 45 seconds for every reading. We cut this wearer's own ${fmt.int(src.readings)} readings short, re-scored each one, and asked when the answer starts to change.`),
+      h("p", { class: "dc-lede" }, `Each reading in the export is 45 seconds of beats. If the LEDs were lit only for those 45 seconds, how much could go? We cut this wearer's own ${fmt.int(src.readings)} readings short, re-scored each one, and asked when the answer starts to change.`),
       h("div", { class: "dc-strips", role: "img", "aria-label": `LED-on time per reading: today 45 s; heart-rate rule ${sec(hr.mean_led_s)} on average; guarded rule ${sec(op.mean_led_s)} on average.` },
         [["Today", 45, "full"], ["Heart-rate rule", hr.mean_led_s, "hr"], ["Guarded rule", op.mean_led_s, "op"]].map(([k, v, cls]) =>
           h("div", { class: `dc-strip dc-strip--${cls}` },
@@ -54,29 +54,28 @@ function hero(d) {
       h("div", { class: "dc-hero__stat" },
         h("div", { class: "dc-hero__block" },
           h("span", { class: "num dc-hero__num" }, `−${fmt.num(op.led_saved_share * 100, 0)}`, h("span", { class: "unit" }, "%")),
-          h("p", {}, h("b", {}, "less LED-on time"), ` at the operating point: ${sec(op.mean_led_s)} a reading instead of 45 s, about ${fmt.num(d.led.op_min_per_day, 0)} instead of ${fmt.num(d.led.full_min_per_day, 0)} minutes of light a day.`)),
+          h("p", {}, h("b", {}, "less LED-on time"), ` at the operating point: ${sec(op.mean_led_s)} a reading instead of 45 s, about ${fmt.num(d.led.op_min_per_day, 0)} instead of ${fmt.num(d.led.full_min_per_day, 0)} minutes of light a day for these readings (not the band's whole light budget).`)),
         h("div", { class: "dc-hero__proto" },
           h("span", { class: "stamp stamp--xl dc-stamp", "data-grade": "none" }, "Prototype"),
           h("p", {}, h("b", {}, "Not yet tested on people it has never seen."), ` One wearer, ${src.first_day} to ${src.last_day}. A simulation by truncation; never run on a band.`))),
     ),
     h("div", { class: "dc-hero__chart" },
-      h("div", { class: "dc-legend", "aria-hidden": "true" },
-        h("span", { class: "dc-key dc-key--fixed" }, h("i"), "Cut at a fixed length"),
-        h("span", { class: "dc-key dc-key--hr" }, h("i"), "Stop when heart rate settles"),
-        h("span", { class: "dc-key dc-key--guard" }, h("i"), "…and breathing too"),
-        h("span", { class: "dc-key dc-key--band" }, h("i"), "9 in 10 or better")),
       curves,
-      h("p", { class: "dc-axisnote micro" }, "Across: average seconds of LED light per reading. Up: share of readings whose answer matches the full 45 s. Each square is one rule tolerance; the ringed one is the operating point.")));
+      h("p", { class: "dc-axisnote micro" }, "Across: average seconds of LED light per reading. Up: share of readings whose answer matches the full 45 s. Fixed length: cut every reading at the same second. HR rule: stop once heart rate settles. Guarded: wait for breathing to settle too. Each square is one rule tolerance; the ringed one is the operating point.")));
 }
 
 function panel(d, key, W) {
   const H = Math.max(300, Math.min(470, Math.round(window.innerHeight * 0.5)));
-  const m = { l: 46, r: 16, t: 14, b: 40 };
+  const m = { l: 46, r: W < 520 ? 84 : 104, t: 14, b: 40 };
+  const obst = [];                       // boxes the callouts must not cover: every mark on the chart
+  const mark = (px, py, r) => obst.push([px - r, py - r, px + r, py + r]);
   const x = scaleLinear([8, 47], [m.l, W - m.r]);
   const y = scaleLinear([0, 100], [H - m.b, m.t]);
   const svg = s("svg", { width: W, height: H, viewBox: `0 0 ${W} ${H}`, "aria-hidden": "true" });
   // the band that matters: 90 to 100 percent
-  svg.append(s("rect", { class: "chart__band", x: m.l, y: y(100), width: W - m.l - m.r, height: y(90) - y(100) }));
+  svg.append(s("rect", { class: "chart__band", x: m.l, y: y(100), width: W - m.l - m.r, height: y(90) - y(100) }),
+    s("text", { class: "dc-bandlbl", x: m.l + 8, y: y(100) + 15 }, "9 in 10 or better"));
+  obst.push([m.l, y(100), m.l + 8 + 17 * 7.2, y(100) + 20]);
   for (const t of [0, 25, 50, 75, 100]) {
     svg.append(s("line", { class: "chart__grid", x1: m.l, x2: W - m.r, y1: y(t), y2: y(t) }),
       s("text", { class: "chart__tick", x: m.l - 8, y: y(t) + 4, "text-anchor": "end" }, `${t}%`));
@@ -87,46 +86,91 @@ function panel(d, key, W) {
   // fixed-length cuts: the ink line (a gap where there is no value at that length)
   const pts = d.fixed.map(f => [x(f.seconds), (key === "breath_agree" && !f.breath_err) ? null : y(f[key] * 100)]);
   svg.append(s("path", { class: "chart__line", d: linePath(pts) }));
-  for (const [px, py] of pts) if (py !== null) svg.append(s("circle", { class: "chart__dot", cx: px, cy: py, r: 6 }));
+  for (const [px, py] of pts) if (py !== null) { svg.append(s("circle", { class: "chart__dot", cx: px, cy: py, r: 6 })); mark(px, py, 8); }
+  const ends = [];                        // direct labels at each line's right end, in the margin
+  const lastFixed = pts.filter(p => p[1] !== null).pop();
+  if (lastFixed) ends.push({ px: lastFixed[0], py: lastFixed[1], text: "Fixed length", cls: "fixed" });
   if (key === "breath_agree") {
     const none = d.fixed.filter(f => !f.breath_err);
     if (none.length) {
-      const x0 = x(none[0].seconds) - 10, x1 = x(none[none.length - 1].seconds) + 10;
+      const x0 = x(none[0].seconds) - 10, x1 = Math.max(x(none[none.length - 1].seconds) + 10, x0 + 104);
       svg.append(s("rect", { class: "dc-none", x: x0, y: y(0) - 30, width: x1 - x0, height: 26 }),
         s("text", { class: "dc-none__t", x: (x0 + x1) / 2, y: y(0) - 12, "text-anchor": "middle" }, "No value yet"));
+      obst.push([x0, y(0) - 30, x1, y(0) - 4]);
     }
   }
   // rule families
   const fam = (rules, cls) => {
     const p = rules.map(r => [x(r.mean_led_s), y(r[key] * 100)]).sort((a, b) => a[0] - b[0]);
     svg.append(s("path", { class: `dc-fam dc-fam--${cls}`, d: linePath(p) }));
-    for (const [px, py] of p) svg.append(s("rect", { class: `dc-sq dc-sq--${cls}`, x: px - 7, y: py - 7, width: 14, height: 14 }));
+    for (const [px, py] of p) { svg.append(s("rect", { class: `dc-sq dc-sq--${cls}`, x: px - 7, y: py - 7, width: 14, height: 14 })); mark(px, py, 9); }
+    for (let i = 1; i < p.length; i++) for (let k = 1; k < 4; k++) mark(p[i - 1][0] + (p[i][0] - p[i - 1][0]) * k / 4, p[i - 1][1] + (p[i][1] - p[i - 1][1]) * k / 4, 3);
+    const e = p[p.length - 1];
+    if (e) ends.push({ px: e[0], py: e[1], text: cls === "hr" ? "HR rule" : "Guarded", cls });
   };
   fam(d.rules, "hr");
   fam(d.rules_breath, "guard");
+  for (let i = 1; i < pts.length; i++) if (pts[i][1] !== null && pts[i - 1][1] !== null) for (let k = 1; k < 4; k++) mark(pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * k / 4, pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * k / 4, 3);
+  // end labels: stacked in the right margin, pushed apart so they never touch, each joined to its line end
+  ends.sort((a, b) => a.py - b.py);
+  let floor = m.t + 6;
+  for (const e of ends) { e.ly = Math.max(e.py, floor); floor = e.ly + 17; }
+  const over = floor - (H - m.b);
+  if (over > 0) for (const e of ends) e.ly -= over;
+  const lx = W - m.r + 8;
+  for (const e of ends) svg.append(
+    s("path", { class: `dc-endlead dc-endlead--${e.cls}`, d: `M${e.px + 9},${e.py} L${lx - 4},${e.ly}` }),
+    s("text", { class: `dc-end dc-end--${e.cls}`, x: lx, y: e.ly + 4.5 }, e.text));
   // the HR-only rule at 1 bpm, labelled
   const c = d.chosen;
   const cx = x(c.mean_led_s), cy = y(c[key] * 100);
   svg.append(s("rect", { class: "dc-sq dc-sq--hr dc-sq--big", x: cx - 10, y: cy - 10, width: 20, height: 20 }));
-  tag(svg, cx, cy, `1 bpm rule ${pct(c[key])}`, "hr", W, H, m);
+  mark(cx, cy, 12);
   // the operating point
   const op = d.operating_point;
   const ox = x(op.mean_led_s), oy = y(op[key] * 100);
   svg.append(s("circle", { class: "dc-op__ring", cx: ox, cy: oy, r: 17 }),
     s("rect", { class: "dc-sq dc-sq--guard dc-sq--big", x: ox - 10, y: oy - 10, width: 20, height: 20 }));
-  tag(svg, ox, oy, `Operating point ${pct(op[key])}`, "op", W, H, m);
+  mark(ox, oy, 19);
+  const placed = [];
+  tag(svg, ox, oy, `Operating point ${pct(op[key])}`, "op", W, H, m, obst, placed);
+  tag(svg, cx, cy, `1 bpm rule ${pct(c[key])}`, "hr", W, H, m, obst, placed);
   return svg;
 }
 
-function tag(svg, px, py, text, cls, W, H, m) {
-  const tw = text.length * 7.4 + 16, th = 24;
-  let tx = px - tw / 2, ty = py + 24;
-  if (cls === "op") ty = py - 24 - th;
-  if (ty < m.t) ty = py + 22;
-  if (ty + th > H - m.b - 2) ty = py - 22 - th;
-  tx = Math.max(m.l + 2, Math.min(W - m.r - tw, tx));
-  svg.append(s("rect", { class: `dc-tag dc-tag--${cls}`, x: tx, y: ty, width: tw, height: th }),
-    s("text", { class: `dc-tag__t dc-tag__t--${cls}`, x: tx + tw / 2, y: ty + 16.5, "text-anchor": "middle" }, text));
+// a callout in clear space: the nearest spot inside the plot that covers no mark and no other callout, and whose
+// leader line runs through no other callout
+function tag(svg, px, py, text, cls, W, H, m, obst, placed) {
+  const one = { lines: [text], tw: text.length * 7.4 + 16, th: 24 };
+  const cut = text.lastIndexOf(" "), two = { lines: [text.slice(0, cut), text.slice(cut + 1)], th: 40 };
+  two.tw = Math.max(...two.lines.map(l => l.length)) * 7.4 + 16;
+  // one line where it fits; on a narrow chart the callout folds onto two lines rather than sit on the marks
+  const r1 = place(one), r2 = r1 ? null : place(two);
+  const [tx, ty, sh] = r1 ? [...r1, one] : r2 ? [...r2, two] : [Math.max(m.l + 2, Math.min(W - m.r - one.tw, px - one.tw / 2)), Math.max(m.t, py - 40 - one.th), one];
+  const { tw, th } = sh;
+  placed.push([tx - 2, ty - 2, tx + tw + 2, ty + th + 2]);
+  const ax = Math.max(tx, Math.min(tx + tw, px)), ay = Math.max(ty, Math.min(ty + th, py));
+  for (let k = 1; k < 10; k++) obst.push([px + (ax - px) * k / 10 - 2, py + (ay - py) * k / 10 - 2, px + (ax - px) * k / 10 + 2, py + (ay - py) * k / 10 + 2]);
+  svg.append(s("line", { class: "dc-lead", x1: px, y1: py, x2: ax, y2: ay }),
+    s("rect", { class: `dc-tag dc-tag--${cls}`, x: tx, y: ty, width: tw, height: th }),
+    ...sh.lines.map((l, i) => s("text", { class: `dc-tag__t dc-tag__t--${cls}`, x: tx + tw / 2, y: ty + 16.5 + i * 16, "text-anchor": "middle" }, l)));
+  function place({ tw, th }) {
+    const hit = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
+    // every spot in the plot, on an 6 px grid; keep the clear one nearest the point (but not touching it)
+    let best = null, bestD = Infinity;
+    for (let ty = m.t; ty <= H - m.b - th - 2; ty += 6) for (let tx = m.l + 2; tx <= W - m.r - tw; tx += 6) {
+      const box = [tx - 3, ty - 3, tx + tw + 3, ty + th + 3];
+      const ax = Math.max(tx, Math.min(tx + tw, px)), ay = Math.max(ty, Math.min(ty + th, py));
+      const dd = Math.hypot(ax - px, ay - py);
+      if (dd < 26 || dd >= bestD) continue;
+      if (obst.some(o => hit(box, o)) || placed.some(o => hit(box, o))) continue;
+      let crosses = false;                  // the leader line must not run through another callout
+      for (let k = 1; k < 12 && !crosses; k++) { const lx = px + (ax - px) * k / 12, ly = py + (ay - py) * k / 12; crosses = placed.some(o => lx > o[0] && lx < o[2] && ly > o[1] && ly < o[3]); }
+      if (crosses) continue;
+      best = [tx, ty]; bestD = dd;
+    }
+    return best;
+  }
 }
 
 /* ---------------- TAPE: second by second ---------------- */
@@ -160,7 +204,7 @@ function receipts(d) {
       hist: { 45: d.source.readings }, stamp: ["none", "Baseline"], tone: "paper" },
     { key: "hr", title: "Heart-rate rule", rule: `Stop at 20 s or later once two 5 s extensions each moved heart rate by under ${fmt.num(d.chosen.tol_bpm, 0)} bpm.`,
       led: d.chosen.mean_led_s, hr: d.chosen.hr_agree, br: d.chosen.breath_agree, flags: d.chosen.rhythm_flags, hist: d.chosen.stop_hist,
-      stamp: ["stopped", "Stopped"], why: `Breathing pays for it: only ${pct(d.chosen.breath_agree)} still match.`, tone: "red" },
+      stamp: ["stopped", "Not recommended"], why: `Breathing pays for it: only ${pct(d.chosen.breath_agree)} still match.`, tone: "red" },
     { key: "guard", title: "Guarded rule", rule: `The same, from 30 s, and only once breathing also moved under ${fmt.num(d.operating_point.br_tol, 0)} a minute over the last 5 s.`,
       led: d.operating_point.mean_led_s, hr: d.operating_point.hr_agree, br: d.operating_point.breath_agree, flags: d.operating_point.rhythm_flags,
       hist: d.operating_point.stop_hist, stamp: ["none", "Untested"], why: "The operating point. Chosen on the same readings it is scored on.", tone: "yellow" },

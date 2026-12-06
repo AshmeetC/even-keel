@@ -25,14 +25,15 @@ export function sayEvidence(text) {
 
 /** The people behind a feature's first result, from its SIGNED card (n_people), never the whole-split size:
  *  {final, val} (numbers or null). Empty until the card check has finished. */
-export function cardHeadcount(key) {
+export function cardHeadcount(key, { widest = false } = {}) {
   const rec = findReceipt(key), first = rec && rec.kind === "feature" ? (rec.entry.numbers || [])[0] : null;
   const out = { final: null, val: null };
   if (!first) return out;
   for (const sp of ["final", "val"]) {
     const card = cardsFor(key, sp).find(c => c.candidate_id === first.candidate);
-    const m = card && (card.metrics || []).find(x => x.label === first.metric);
-    if (m && Number.isFinite(m.n_people)) out[sp] = m.n_people;
+    // widest: the largest count on the same signed card (the whole group, where the first result covers a subgroup of it)
+    const ns = card ? (card.metrics || []).filter(x => widest || x.label === first.metric).map(x => x.n_people).filter(Number.isFinite) : [];
+    if (ns.length) out[sp] = Math.max(...ns);
   }
   return out;
 }
@@ -72,7 +73,35 @@ export function receiptTab(key, { label = "Receipt", onOpen } = {}) {
   return btn;
 }
 
-const pretty = metric => String(metric).replace(/_/g, " ");
+// plain names for the research metric keys, shared by every receipt, the Lab wall and the signed cards; an unknown key prints as itself
+const PLAIN = {
+  "sensitivity_w30": "paced breathing recognized, 30 s windows",
+  "sensitivity_w20": "paced breathing recognized, 20 s windows",
+  "wrong_rate_flag_fraction_w30": "passed while breathing freely or 1 a minute off",
+  "slow_rhythm_flag_fraction_w30": "passed on a natural slow rhythm",
+  "mae_slow (breaths/min, reference <= 9)": "error at slow breathing, 9 a minute or slower",
+  "mae_all (breaths/min)": "error at every breathing rate",
+  "mae_slow, optical route": "error at slow breathing, optical route only",
+  "spectral_harmonic mae_all": "spectral method: error at every breathing rate",
+  "spectral_harmonic mae_slow": "spectral method: error at slow breathing",
+  "ppg_fusion mae_all": "optical fusion: error at every breathing rate",
+  "ppg_fusion mae_slow": "optical fusion: error at slow breathing",
+  "temporal AUROC stress vs rest": "stressful stretch told from rest (0.5 is a coin flip)",
+  "temporal stress flagged at 5% rest": "stressful stretches flagged when 5% of rest is flagged",
+  "temporal AUROC, unseen dataset": "stressful stretch told from rest, on a dataset it never saw",
+  "freeform AUROC stress vs rest": "second method: stressful stretch told from rest",
+  "freeform AUROC, unseen dataset": "second method: on a dataset it never saw",
+  "learned: AF bursts flagged at 1-in-2000 band budget": "irregular-rhythm bursts flagged, at the 1-in-2,000 budget",
+  "learned: normal-rhythm bursts flagged": "steady-rhythm bursts flagged by mistake",
+  "no-fit: AF bursts flagged": "rule with no fitting: irregular-rhythm bursts flagged",
+  "skill vs own average (all three)": "skill over the person's own average",
+  "skill_sleep_score": "skill on sleep score",
+  "skill_resting_hr": "skill on resting heart rate",
+  "share inside the 80% range": "share of nights inside the 80% range",
+};
+/** plainMetric("sensitivity_w30") -> "paced breathing recognized, 30 s windows" */
+export const plainMetric = metric => PLAIN[metric] || PLAIN[String(metric).trim()] || String(metric).replace(/_/g, " ");
+const pretty = plainMetric;
 function resultCell(r, d = 3) {
   if (r === null || r === undefined) return "n/a";
   if (typeof r === "string") return r.replace(/^final /, "");

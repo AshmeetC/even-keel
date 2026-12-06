@@ -14,6 +14,9 @@ body::after {
   content: ""; position: fixed; inset: 0; z-index: 200; pointer-events: none; opacity: 0.5; mix-blend-mode: multiply;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 0.35  0 0 0 0 0.27  0 0 0 0 0.16  0 0 0 0.55 -0.12'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
 }
+/* the live screens animate the whole viewport every frame: no full-screen blend over them (cheaper on an integrated GPU) */
+body:has(.st)::after { display: none; }
+body:has(.screen[data-screen="/breathe"])::after { mix-blend-mode: normal; opacity: 0.22; }
 h1, h2, h3, h4, p, ul, ol, dl, dd, figure, blockquote { margin: 0; }
 ul, ol { padding: 0; list-style: none; }
 button, input, select { font: inherit; color: inherit; }
@@ -45,7 +48,17 @@ h2 { font-size: var(--fs-1); line-height: 0.9; letter-spacing: -0.02em; }    /* 
 .rh-hero__kicker, .rh-hero__lede b, .rh-beat__rank, .rh-proof__k, .rh-count__k, .rh-field__label b,
 .ni-k, .ni-win__cap b, .ni-two__vs b, .xt-field legend, .xt-opt__box b,
 .bd-unknown__big, .bd-field__label b, .bd-block__unit, .bn-zero p, .bn-left__list b,
-.cc-find__label, .cc-tape__name, .cardstamp__word { word-spacing: var(--ws-display); }
+.cc-find__label, .cc-tape__name, .cardstamp__word,
+/* the "Even Keel" head of every till slip, on every screen */
+.receipt__brand, [class*="__head"] > b, [class*="__top"] > b, [class*="--head"] > b, [class*="__brand"] > b, .br-log__title b,
+/* found by walking every text node on the seven routes (display face under 80% stretch, word-spacing 0) */
+.thermal__gap b, .br-seg__opt span, .br-poster b, .rh-beat figcaption > b,
+.ni-index__item, .ni-ch__name b, .ni-tab__total b, .lv-group__head b, .lv-you__big, .lv-ref__label, .lv-dot__ratio, .lv-cat__ratio,
+.xt-timerow > span, .xt-side-row__k b, .bd-rhythm__words b, .bd-pacer__say b,
+.lab-index__item, .lab-method__what, .lab-stat span, .lab-track__name, .lab-node__fig span, .lc-check b,
+.bn-fact--needs dd, .bn-open, .unit,
+/* the Stage page (proto/stage) loads this file too */
+.st-say, .st-win__word, .sv-stamp { word-spacing: var(--ws-display); }
 h3 { font-size: var(--fs-2); font-stretch: 75%; font-weight: 800; line-height: 1; letter-spacing: 0; }
 p { max-width: 62ch; text-wrap: pretty; }
 b, strong { font-weight: 700; }
@@ -77,7 +90,7 @@ b, strong { font-weight: 700; }
 .syncbox { margin-left: auto; display: flex; align-items: center; gap: var(--s3); min-width: 0; font: 600 var(--fs-5)/1.25 var(--font-mono); text-align: right; }
 .syncbox__when { min-width: 0; display: flex; flex-direction: column; }
 .syncbox__when b { font-weight: 800; white-space: nowrap; }
-.syncbox__more { color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: none; }
+.syncbox__more { color: var(--ink-3); max-width: 46ch; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }   /* the outcome may wrap to two lines; never cut mid-sentence */
 
 .stage { flex: 1 1 auto; min-width: 0; outline: none; padding-bottom: calc(var(--tab-h) + env(safe-area-inset-bottom, 0px)); }
 .screen { min-width: 0; }

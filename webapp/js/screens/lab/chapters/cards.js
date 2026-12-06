@@ -12,6 +12,7 @@ import { h } from "../../../ui/dom.js";
 import { fmt } from "../../../ui/format.js";
 import { reveal } from "../../../ui/reveal.js";
 import { motion } from "../../../ui/motion.js";
+import { plainMetric } from "../../../ui/receipt.js";
 import { verify_all, verify_card, import_public_key, CANNOT_VERIFY } from "../../../sb/cards.js";
 
 const asset = p => new URL(`../../../../${p}`, import.meta.url).href;
@@ -46,7 +47,7 @@ export function mount(el, ctx) {
 /* ---------------- helpers that read the cards ---------------- */
 const primaryOf = card => (card.metrics || []).find(m => m.primary) || (card.metrics || [])[0] || null;
 const decimalsFor = v => (Math.abs(v) >= 10 ? 1 : Math.abs(v) > 0 && Math.abs(v) < 0.01 ? 4 : 3);
-const pretty = s => String(s || "").replace(/_/g, " ");
+const pretty = s => plainMetric(String(s || ""));          // the same plain names as every receipt (js/ui/receipt.js)
 
 /** candidates that a protocol amendment added as finalists, read from the cards' own provenance notes */
 function amendedFinalists(cards) {

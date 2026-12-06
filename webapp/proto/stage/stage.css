@@ -123,3 +123,46 @@ html, body { height: 100%; overflow: hidden; }
 /* reduced motion: everything lands settled */
 .st.is-calm .sv-stamp, .st.is-calm .sv-receipt.receipt, .st.is-calm .sv-receipt .receipt__print, .st.is-calm .sv-receipt .stamp { animation: none; }
 html[data-motion="reduce"] .sv-stamp, html[data-motion="reduce"] .sv-receipt.receipt { animation: none; }
+
+/* the stamp sizes itself to its longest line and to the screen's height, so a long subject ("The simulated heartbeat")
+   and a short browser window (1440x790 with the toolbar) both keep the PROTOTYPE row on screen */
+.sv-main { container-type: inline-size; min-height: 0; overflow: hidden; }
+.sv-stamp { font-size: min(clamp(4rem, 1rem + 6vw, 14vh), calc(100cqw / (var(--len, 14) * 0.5))); }
+.sv[data-tone="no"] .sv-stamp { font-size: min(clamp(5rem, 1rem + 9vw, 17vh), calc(100cqw / (var(--len, 10) * 0.5))); }
+.sv-count b { font-size: min(9rem, 14vh); }
+@media (max-height: 820px) {
+  .sv { padding-block: var(--s5) var(--s4); }
+  .sv-main { gap: var(--s3); }
+  .st-win { min-height: 120px; }
+  .st-win b { font-size: 4.5rem; }
+}
+
+/* a phone: stage mode is built for a projector, but a visitor who lands here still gets one readable column */
+@media (max-width: 899px) {
+  html, body { height: auto; overflow: auto; }
+  .st { height: auto; min-height: 100svh; grid-template-columns: minmax(0, 1fr); }
+  .st-water.br-water { order: 0; grid-column: 1; grid-row: auto; height: 56svh; min-height: 300px; border-right: 0; border-bottom: 3px solid var(--ink); }
+  .st-water .br-water__top { left: var(--s4); right: var(--s4); top: var(--s4); }
+  .st-cue.br-cue { left: var(--s4); bottom: var(--s4); font-size: clamp(5rem, 30cqw, 9rem); }
+  .st-side { padding: var(--s4) var(--gutter) var(--s5); gap: var(--s4); }
+  .st-top { grid-template-columns: minmax(0, 1fr) auto; gap: var(--s3); }
+  .st-conn { font-size: 0.75rem; }
+  .st-say { font-size: clamp(2.5rem, 1rem + 7vw, 3.5rem); }
+  .st-sub { font-size: 1rem; min-height: 0; }
+  .st-clock__now { font-size: 3.5rem; }
+  .st-trace { min-height: 150px; }
+  .st-trace__key--heart { right: auto; left: 10px; }
+  .st-wins { gap: 4px; }
+  .st-win { min-height: 84px; padding: 6px; }
+  .st-win b { font-size: 2.25rem; }
+  .st-win__word { font-size: 0.75rem; }
+  .st-win__score { font-size: 0.625rem; }
+  .st-foot { flex-wrap: wrap; }
+  .st-keys { display: none; }
+  .sv { position: fixed; grid-template-columns: minmax(0, 1fr); gap: var(--s5); padding: var(--s5) var(--gutter); overflow: auto; }
+  .sv-main { overflow: visible; }
+  .sv-wins { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .sv-roll { overflow: visible; }
+  .sv-receipt.receipt { width: 100%; max-height: none; }
+  .st-rh { position: static; width: auto; }
+}

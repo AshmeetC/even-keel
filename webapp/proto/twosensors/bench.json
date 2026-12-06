@@ -3,7 +3,8 @@
   "one_line": "A fingertip on the laptop or phone camera and the band on the wrist each give beat-to-beat intervals; over a rolling 15 seconds the page lines the two up and says SAME HEART or NOT THE SAME HEART from how well they rise and fall together.",
   "status": "PROTOTYPE",
   "would_take_to_test": "Fingertip video and band beats recorded together on people the 0.7 and 0.4 cut-offs never saw, plus deliberately mismatched pairs of different people, to count how often each verdict is right.",
-  "url": "/proto/twosensors/",
+  "url": "/proto/twosensors/?cam=same&warm=25",
   "needs": "live band",
-  "pitch_line": "Put a finger on the laptop camera while wearing the band: if the camera and the band feel the same heartbeat, beat for beat, it says SAME HEART; give the band to someone else and it says NOT THE SAME HEART, even when the heart rates look alike."
+  "pitch_line": "On screen a synthetic fingertip, made from the band's own recorded beats, lines up with the band's replay beat for beat and the page says SAME HEART; it is built to say NOT THE SAME HEART when the band is on someone else. Here that someone is synthetic, and the 0.7 and 0.4 cut-offs are untested.",
+  "needs_note": "a synthetic fingertip and a replayed band recording work now"
 }

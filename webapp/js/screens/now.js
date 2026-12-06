@@ -102,7 +102,7 @@ function hero(ctx, off, slipHome) {
       h("span", { class: "now-slip__row" }, h("span", {}, "nights"), h("span", {}, fmt.int(c.nights))),
       h("span", { class: "now-slip__row" }, h("span", {}, "recordings"), h("span", {}, fmt.int(c.recordings))),
       slipLine));
-  const slipText = "Every claim opens to its proof.";
+  const slipText = "Every claim opens to its receipt.";
   if (motion.reduced) slipLine.textContent = slipText;
   else { const tw = typewriter(slipLine, slipText, { delay: 2500, cps: 40 }); off.push(tw.cancel); }
 
@@ -166,11 +166,12 @@ function hero(ctx, off, slipHome) {
 const DAY_MS = 86400000;
 const FLAG = { above: "M4 30 20 6l16 24z", below: "M4 10h32L20 34z", inside: "M6 13h28v5H6zM6 23h28v5H6z" };
 // the printed rule: it describes and points, it never sets a target or tells anyone how to live
+// (a value outside its range is checked before the short-night line, so a short night never hides a second look)
 const RULES = cap => [
-  "Newest night on file is from before yesterday: say so. Nothing here is about today. If a sync brings no newer night, wear the band tonight.",
+  "Newest night on file is from before yesterday: sync the band first. If a sync brings no newer night, wear the band tonight.",
+  "Anything outside your 8-in-10 range: worth a second look, and no fix offered. Testing found nothing that forecasts heart measures.",
   `A night under ${fmt.num(cap)} h and a sleep score under your average: point to Tonight. No target is set.`,
-  "Nothing outside your usual range: say so, and leave it there.",
-  "Anything else outside it: worth a second look, and no fix offered. Testing found nothing that forecasts heart measures.",
+  "Nothing outside your 8-in-10 range: say so, and leave it there.",
 ];
 
 function morning(ctx, off, bus) {
@@ -199,27 +200,37 @@ function morning(ctx, off, bus) {
   const offList = M.filter(m => m.where !== "inside"), score = M.find(m => m.k === "sleep_score");
   const avgScore = u.sleep_score ? u.sleep_score.value : null;
   const short = has(night.hours_asleep) && night.hours_asleep < cap;
-  const rule = stale ? 0 : has(night.sleep_score) && has(avgScore) && short && night.sleep_score < avgScore ? 1 : offList.length === 0 ? 2 : 3;
+  const shortLow = has(night.sleep_score) && has(avgScore) && short && night.sleep_score < avgScore;
+  const rule = stale ? 0 : offList.length ? 1 : shortLow ? 2 : 3;
+  const openTonight = () => h("button", { class: "btn now-morning__btn", type: "button", onclick: () => bus.setTonight && bus.setTonight(night.hours_asleep) }, "Open Tonight");
 
   let title, text, action = null;
   if (rule === 0 && syncedNothing) {
     title = "Wear the band tonight";
     text = `A sync just ran and the newest night is still ${fmt.day(night.date)}. Sleep in the band, then sync in the morning.`;
   } else if (rule === 0) {
-    title = "Nothing here is about today";
-    text = `The newest night on file is ${fmt.day(night.date)}, ${fmt.plural(age, "day")} back. The lines beside this are that night. The sync band above brings newer ones.`;
+    title = "Sync the band first";
+    text = `The newest night on file is ${fmt.day(night.date)}, ${fmt.plural(age, "day")} back, so nothing here is about today. If a sync brings no newer night, wear the band tonight.`;
+    // the block's own sync button, the same call as the bar's; it holds still while a sync runs
+    const canRun = () => !!(ctx.sync.available || ctx.sync.simulated);
+    const btn = h("button", { class: "btn now-morning__btn", type: "button", onclick: () => { if (canRun() && !ctx.sync.busy) ctx.sync.run(); } }, "Sync band");
+    const paint = () => { btn.hidden = !canRun(); btn.disabled = !!ctx.sync.busy; btn.textContent = ctx.sync.busy ? "Syncing" : "Sync band"; };
+    paint();
+    document.addEventListener("sync:change", paint);
+    off.push(() => document.removeEventListener("sync:change", paint));
+    action = btn;
   } else if (rule === 1) {
-    title = "Short night, low score: as expected";
+    title = "Worth a second look";
+    text = `${offList.map((m, i) => (i ? m.label.toLowerCase() : m.label)).join(" and ")} sat outside your 8-in-10 range${short ? ` after a ${fmt.hours(night.hours_asleep)} night` : ""}. One night says what moved, not why. The app offers no fix: we tested forecasts for heart measures and none beat a person's own average.`;
+    action = [receiptTab("neg-heart-whatif"), short ? openTonight() : null];
+  } else if (rule === 2) {
+    title = "Short night: the score went with its length";
     const e = score && score.e;
     text = `Last night was ${fmt.hours(night.hours_asleep)}. A sleep score of ${fmt.num(night.sleep_score)} is what a night that short has gone with${e ? ` (${fmt.range(e.lo80, Math.min(100, e.hi80))} expected)` : ""}. Tonight shows what other lengths have gone with: what goes together, not a cause.`;
-    action = h("button", { class: "btn now-morning__btn", type: "button", onclick: () => bus.setTonight && bus.setTonight(night.hours_asleep) }, "Open Tonight");
-  } else if (rule === 2) {
-    title = "Nothing stands out";
-    text = "Every value from last night sits inside your own usual range. A quiet night is not proof you are well.";
+    action = openTonight();
   } else {
-    title = "Worth a second look";
-    text = `${offList.map(m => m.label).join(" and ")} sat outside your usual range. One night says what moved, not why. The app offers no fix: we tested forecasts for heart measures and none beat a person's own average.`;
-    action = receiptTab("neg-heart-whatif");
+    title = "Nothing stands out";
+    text = "Every value from last night sits inside your own 8-in-10 range. A quiet night is not proof you are well.";
   }
 
   const row = (m, i) => h("li", { class: "now-morning__row", dataset: { where: m.where }, style: { "--i": i } },
@@ -230,7 +241,7 @@ function morning(ctx, off, bus) {
       m.k === "sleep_score"
         ? h("p", {}, h("b", {}, m.where === "inside" ? "As expected" : m.where === "above" ? "Above" : "Below"),
           ` ${m.where === "inside" ? "for" : "what nights of"} ${m.where === "inside" ? "a night of " : ""}${fmt.hours(night.hours_asleep)}${m.where === "inside" ? "" : " have gone with"}: earlier nights pointed to ${fmt.num(m.e.value, m.d)} (${fmt.range(m.e.lo80, Math.min(100, m.e.hi80), m.d)}).`)
-        : h("p", {}, h("b", {}, m.where === "inside" ? "Inside" : m.where === "above" ? "Above" : "Below"), ` your usual ${fmt.range(m.r.lo80, m.r.hi80, m.d)}.`,
+        : h("p", {}, h("b", {}, m.where === "inside" ? "Inside" : m.where === "above" ? "Above" : "Below"), ` your 8-in-10 range, ${fmt.range(m.r.lo80, m.r.hi80, m.d)}.`,
           m.e ? ` Earlier nights pointed to ${fmt.num(m.e.value, m.d)} (${fmt.range(m.e.lo80, m.e.hi80, m.d)}).` : "")));
   const list = h("ul", { class: "now-morning__rows reveal" }, M.map(row));
   off.push(reveal(list, { threshold: 0.2 }));
@@ -255,13 +266,26 @@ function morning(ctx, off, bus) {
       h("p", { class: "section__lede" },
         stale ? `The newest night on file ended ${fmt.plural(age, "day")} ago, so this is not about today.${syncedNothing ? "" : " A sync brings newer nights."} `
           : replay ? "Shown as it read on that morning. " : "",
-        h("b", {}, `${offList.length} of ${M.length} outside your usual.`), has(night.hours_asleep) ? ` Asleep ${fmt.hours(night.hours_asleep)}.` : "",
-        ou && has(ou.n_available) && has(ou.min_agree) ? ` These are the band's own figures. The night check at the top is a separate rule: ${fmt.int(ou.n_available)} night measures, and ${fmt.int(ou.min_agree)} must move together.` : "",
+        h("b", {}, `${offList.length} of ${M.length} outside your 8-in-10 range.`), has(night.hours_asleep) ? ` Asleep ${fmt.hours(night.hours_asleep)}.` : "",
+        bridge(ou),
         " Red marks different, not better or worse.")),
     h("div", { class: "now-morning__grid" }, list, doBlock, ruleBlock),
     h("div", { class: "claim now-morning__claim" },
-      h("p", { class: "small" }, "Your usual range is where 8 in 10 of your own nights are expected to land, from your running average; sleep score is read against nights of the same length. It does not compare you with anyone else."),
+      h("p", { class: "small" }, "Your 8-in-10 range is where 8 in 10 of your own nights are expected to land, from your running average; sleep score is read against nights of the same length. It does not compare you with anyone else."),
       receiptTab("baseline")));
+}
+
+/** How the This morning rows relate to the night check at the top: two rules, two sets of figures, said in one place. */
+function bridge(ou) {
+  if (!ou || !has(ou.n_available)) return " These are the band's own figures, against an 80% range from your nights.";
+  const ch = ou.channels || {}, hr = ch.hr_bpm, rm = ch.ln_rmssd, dev = has(ou.deviations) ? fmt.num(ou.deviations, 1) : null;
+  let there = "";
+  if (hr && rm && !hr.reason && !rm.reason && dev) {
+    const moved = [hr.off && "heart rate", rm.off && "variation"].filter(Boolean);
+    there = moved.length === 0 ? ` There, neither moved ${dev} robust deviations${ou.flag === false ? ", so the check did not flag the night" : ""}.`
+      : ` There, ${moved.join(" and ")} moved ${dev} robust deviations or more${ou.flag === true ? ", and the check flagged the night" : ""}.`;
+  }
+  return ` These are the band's own figures, against an 80% range from your nights. The check at the top reads heart rate and variation over the same fixed stretch of every night instead.${there}`;
 }
 
 /* =====================================================================================
@@ -283,6 +307,15 @@ function usual(ctx, off) {
   ].filter(([, , , k]) => u[k]).map(([label, unit, decimals, k, tone], i) => {
     const b = rangeBar({ label, unit, decimals, tone, usual: u[k], points: nights.map(n => ({ value: n[k], date: n.date, expected: n.expected ? n.expected[k] : null, isNew: fresh.has(n.date) })) });
     b.style.setProperty("--i", i);
+    // the big number is the newest night, not the range's centre (which reads as a result); the centre is named beneath it
+    const last = [...nights].reverse().find(n => has(n[k])), val = b.querySelector(".rangebar__value");
+    if (last && val) {
+      const v = last[k], where = v > u[k].hi80 ? "above" : v < u[k].lo80 ? "below" : "inside";
+      val.replaceChildren(fmt.num(v, decimals), h("span", { class: "unit" }, unit));
+      val.dataset.where = where;
+      val.before(h("p", { class: "now-usual__k" }, `Newest night, ${fmt.day(last.date)}`));
+      val.after(h("p", { class: "now-usual__where", dataset: { where } }, h("b", {}, where === "inside" ? "Inside" : where === "above" ? "Above" : "Below"), ` the range. Usual centre ${fmt.num(u[k].value, decimals)} ${unit}.`));
+    }
     return b;
   });
   bars.forEach(b => off.push(reveal(b, { threshold: 0.3 })));
@@ -301,7 +334,7 @@ function usual(ctx, off) {
   return h("section", { class: "section now-usual" },
     h("div", { class: "now-head" },
       h("h2", {}, "You against your usual"),
-      h("p", { class: "section__lede" }, `Your own ${fmt.plural(nights.length, "night")} set these ranges. Each block of color is where 8 nights in 10 are expected to land. Each dot is a night; the flag is the newest${fresh.size ? (simSync ? ", and red dots are marked by the simulated sync" : ", and red dots arrived with the last sync") : ""}.`)),
+      h("p", { class: "section__lede" }, `Your own ${fmt.plural(nights.length, "night")} set these ranges. Each block of color is your 8-in-10 range: where the tested baseline expects 8 nights in 10 to land; the count on it is how many of yours did. Each dot is a night; the flag is the newest${fresh.size ? (simSync ? ", and red dots are marked by the simulated sync" : ", and red dots arrived with the last sync") : ""}.`)),
     h("div", { class: "now-usual__bars" }, bars),
     h("div", { class: "claim now-usual__claim" },
       h("p", { class: "small" }, v

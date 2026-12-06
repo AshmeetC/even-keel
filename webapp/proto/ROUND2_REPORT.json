@@ -1,0 +1,119 @@
+{
+ "verdicts": [
+  "Striking, not tidy. HEAT POSTER holds across all seven screens: the stamps, till receipts, condensed type and heat blocks read as one system on the projector at 1440x900. Three moments are pitch-grade: the Lab's 5/2/3 stamp wall, the signed-card VOID, and a Breathe session ending in the FOLLOWING stamp with its receipt. Navigation works at both sizes (7 tabs grouped 4+3, current tab marked, nothing overflows at 390). Script errors: none.\n\nWhat would cost marks is mostly in the first 10 seconds and in truth labelling, not in the look:\n1. The pitch opener says \"SUNDAY.\" on a Sunday, but the night is from 7 days earlier.\n2. The opener says \"NOT OFF YOUR USUAL RANGE\"; one scroll down, the same night shows 2 of 3 measures outside the usual range in red.\n3. The opener's receipt opens a different study from the claim beside it.\n4. Stage mode labels the stand-in phone's made-up beats \"LIVE FROM THE BAND\". A fake-phone session is connected right now, so the label is live.\n5. Collapsed word spaces (\"STAGEMODE\u2192\", \"SLEEPHOURS\") in about 20 display labels.\n\nFix those five and the rest is polish.\n\nDisclosure: I loaded `?sync=preview-new` and then pressed Sync band. The button sent a real sync (not the preview). It returned \"nothing new\" but rebuilt `data/state.json` (now 06:44). No other file was touched.\n\nNote for the rehearsal: Playwright's tab was a stale page from before the rebuild (only 4 nav tabs, unstyled Now) until a full reload. Hard-reload the projector browser before going on.",
+  "The live path mostly works, and the core stand-in run is solid. With the page open first, #/breathe?source=live started by itself on the phone's start push, joined a session already under way, landed FOLLOWING after 3:00, printed its receipt and logged it. A stall shows \"Stalled for N seconds\", and all 7 destinations and 7 key prototypes load cold with no script errors.\n\nFour things must be fixed before 6 PM, all about labelling simulated beats:\n1. The rehearsal stand-in that run_demo.ps1 -Rehearse starts (id ek-breathe-sim-\u2026) shows on Breathe as \"BAND, LIVE\" (shots/rv_br_rehearse_kind_live.png). It is also saved to the pitch browser's session log as a counted live session.\n2. Stage mode calls any live source \"Band, live\" and \"Live from the band, just now\", including made-up beats (rv_stage_live_fake.png, rv_stage_switch_end.png).\n3. Stage stamps \"YOUR HEARTBEAT FOLLOWED THE PACER.\" over simulated beats (rv_stage_done_790.png).\n4. Stage has no \"not enough signal\" verdict, so a dropped stream ends as \"NOT THIS TIME.\"\n\nShould-fix items:\n- After the server restart in REHEARSAL step 7, an open page shows a permanent red \"Stalled\" chip.\n- During a stall, Breathe still says \"IN STEP SO FAR.\" with a gold disc (rv_br_stall.png).\n- Clicking the Breathe tab during a live run drops it.\n- Changing route smooth-scrolls the new screen.\n- At browser height (about 790 px, not full screen) the verdict and Stage's PROTOTYPE footer are cut off.\n- Stage mode is broken at 390 px.\n- On the phone, a few tap targets are under 44 px, and the map readout sticks while scrolling.\n\nReduced motion is handled on Breathe, Stage and Find your rate. Nothing scrolls sideways at 390 px. The seven tabs fit at 360 px.\n\nOperational note: my last stand-in test (--no-stop) is still held in the 8770 server's memory with no stop push. Any open live page will show it as stalled until it ages out after about 15 minutes, or until the server is restarted as REHEARSAL step 7 says. No stand-in phone is still running. My pictures are in webapp\\shots\\rv_*.png.",
+  "The numbers hold up. Every figure I recomputed from webapp/data matched what the screens show. Now: Sun Nov 29, 4 h 06 min asleep, 0 of 5 off, compared with 8 to 9 earlier nights. Its usual ranges are 44.1-49.6 bpm and 83-113 ms, with 8/10 and 9/10 nights inside. Earlier nights pointed to 46.5 (44.0-49.0), 100 (86-114) and 52 (44-59). Tonight at 4 h gives 50 (43-58). Breathing is 11.6 from 1,922 readings, with a middle half of 10.8-12.3. Nights: the 5.3 h debt checks out as 10.9 h short on main sleeps minus 5.6 h of daytime sleep (mean 6.24 h over noon-to-noon days Nov 22-28). Rhythm: 2 of 2,675 readings above 1.276114, 1.34 expected by chance, the closest two 74.8 h apart. Lab: the tally of 5/2/3/1 is right, and the program counts are 54/49/13. Lead STOPPED: 0.577 [0.35, 0.806], 21 vs 9, rule 0.65. Privacy: 7/8 to 1/8, exact upper end 0.5265, flags agree 96% of 136. Long view: Windred 2024 second fifth 0.82 [0.70, 0.97] and top fifth 0.76 [0.65, 0.89] match longview.json. The only signed-card numbers on receipts are ones the cards carry, and there is no use of detects, diagnoses, anonymous, audited or certified anywhere. What would cost credibility tonight is labelling, not arithmetic. (1) Stage mode, Two sensors and Find your rate call the stand-in phone's simulated beats 'BAND, LIVE / LIVE FROM THE BAND'. A stand-in phone is feeding the server right now. (2) Stage stamps 'YOUR HEARTBEAT FOLLOWED THE PACER.' under 'SIMULATED HEART RHYTHM. NOT A PERSON.' (3) The opening card says 'NOT OFF YOUR USUAL RANGE' while the block below it says 2 of 3 band figures sit outside the usual range for the same night, with no clear bridge between the two. (4) The Bench pitch line 'live from the band' contradicts the Lab, which says the phone app has never run, and no real live session exists on disk. (5) The Lab tally says 3 stopped, but the failures section says 4 ideas failed. Fix those five before 6 PM. The rest are wording."
+ ],
+ "n_findings": 100,
+ "must_fix": 15,
+ "fixed": [
+  {
+   "owner": "shell+lab",
+   "applied": 24,
+   "needs": [
+    "Now owner (js/screens/now.js): one wording per referent. In the 78 BPM block, drop the relative '2 days ago' and print 'Full reading Thu Dec 3, 7:05 PM'. In the This morning lede, use 'Newest night Sun Nov 29' instead of 'ended 7 days ago'. ctx.fresh.heardShort now gives the bar's 'Fri Dec 4, 8 PM' form. The sync band keeps the only 'N hours ago'.",
+    "Nights owner (js/screens/nights/experiment.js, longview) and the proto/alertness owner: format every clock time with the new fmt.clock() in js/ui/format.js ('06:04' -> '6:04 AM', '12:30' -> '12:30 PM', '22:39' -> '10:39 PM', or minutes after midnight).",
+    "proto/stage owner (stage.css): add `.st.is-calm .st-conn::before { animation: none; }` and `html[data-motion=\"reduce\"] .st-conn::before { animation: none; }` so the live blink stops under reduced motion.",
+    "Director: restart the server on 8770 so the 'beats' SSE event carries the push's t_ms (the Breathe owner asked for it). Front-end changes need only a page reload.",
+    "Presenter/REHEARSAL.md: reload the app tab while it is in front and do not alt-tab in the first seconds (motion now also recovers when the tab comes to the front). A preview link (#/?sync=preview-*) now never calls the real API, so do the one real sync from the plain #/ URL.",
+    "Bench, Rhythm, Now owners: I put the 44 px coarse-pointer rules for .rh-slip__btn, .bn-tally__row, .bn-jumps a and .now-card__step a in components.css. If your own CSS sets a smaller height with higher specificity, keep it at least 44 px."
+   ],
+   "still_wrong": [
+    "Two behaviours are untested because the headless browser can't produce them: the 44 px tap targets need a real touch screen (pointer: coarse), and recovery after a background-tab load needs a real visibilitychange.",
+    "A real sync's two-line outcome in the bar was not pictured (only the simulated preview was), because a real sync would rebuild data/state.json.",
+    "The bar at 1024-1279 px was not pictured this round."
+   ],
+   "summary": "I fixed every finding in my area except one item that is in a file I don't own (stage.css, listed in needs_from_others). I pictured the screens I changed at 1440x900 and 390x844 with --live, and no shot reported a script error. The pictures are webapp\\shots\\f2_*.png.\n\nClaims (each checked against webapp\\data):\n- **Must-fix, stopped count.** data/beats_stopped.json is real (gain 0.029 against a required 0.05; simulated coverage 0.631 against real 0.752). It was stopped in open development, with no sealed test. So I kept the hero at 5 / 2 / 3, which covers graded ideas only, and changed the What"
+  },
+  {
+   "owner": "now",
+   "applied": 12,
+   "needs": [
+    "UI owner (js/ui/thermal.js): add hit.addEventListener('pointercancel', clear), plus a passive window scroll listener that clears when the cursor is showing; remove it in destroy(). Do the same for the rhythm and band field layers. On a phone, touching the map to scroll leaves the black readout and cursor stuck on screen.",
+    "UI owner (js/ui/rangebar.js): the readout under the bar still says 'above your usual range' / 'inside your usual range', and the micro line says 'Your usual range: ...'. Now calls this band 'your 8-in-10 range' everywhere else and keeps 'off your usual range' for the night check only. Please change the wording to 'your 8-in-10 range'. Also consider making the newest night the big number in rangebar itself, which Now currently patches after the bar is built.",
+    "Nights / data owner: the nightlyReceipt text still prints dev notes from data/nightly_evidence.json reading.shows/does_not_show: 'The sealed confirmation in features/RESULTS.md', 'In 9 open-half people', 'shuffle p 0.0292'. Run them through sayEvidence or fix them in the build: say 'the earlier sealed study' and 'development-set', and drop the p-value. data/exportlab.json lines 127 and 131 also have a repo path and a 'worker_threads' clause. In data/evidence.json, rename 'Breathing rate, learned (Python only)' to 'Breathing rate, learned (not in this app)'.",
+    "Deck / pitch script owner: the opener now reads 'SUN NOV 29. SLEPT 4 H 06 MIN. NO NIGHT FLAG. THAT IS ALL THIS CHECK IS ALLOWED TO SAY.' The weekday shows only when the night ended this morning; the presenter should wear the band tonight and sync before 6 PM so the card shows a real last night."
+   ],
+   "still_wrong": [
+    "At 1440x900 on #/, the bottom of the thermal map (the Dec 1 to Dec 4 rows, the NO READINGS sea and the LATEST marker) and the legend are still below the fold. The compact card frees about 180 px, but the map is sized to fill a viewport on its own, so it cannot fit whole under any card without being made smaller.",
+    "In the #/?asof=night replay, the night card above still says '7 nights ago' (true today). Only the This morning block is replayed."
+   ],
+   "summary": "I applied all 12 findings that touch the Now files. I skipped the thermal.js pointercancel fix and the dev-note data cleanup because those files belong to other people (both are in needs_from_others). I took 1440x900 and 390x844 pictures, both with --live, of #/, #/?night=latest, #/?night=latest&proof=nightly, #/?proof=nightly and #/?asof=night, plus full-page pictures. None showed a script error. Pictures are in C:\\Users\\DarkerCyan\\sensorbio\\webapp\\shots\\now2\\.\n\nClaims-lens must_fix items. I checked each against state.json before changing it:\n- **The card contradicted the morning block.** Bot"
+  },
+  {
+   "owner": "breathe+stage",
+   "applied": 24,
+   "needs": [
+    "app.js owner: (1) Clicking the nav tab for the current route should not re-render it: `document.querySelector('.nav').addEventListener('click', e => { const a = e.target.closest('.nav__item'); if (a && a.dataset.route === parseHash().path) { e.preventDefault(); window.scrollTo({top:0, behavior:'instant'}); } })`. (2) In runSync(), skip `await render()` while `document.querySelector('.br-go[data-act=\"stop\"]')` exists, so Sync band does not wipe a Breathe session that is running.",
+    "REHEARSAL.md owner: section 5, add 'Press F11 for full screen before the pitch; on Stage press F.' Section 7, add 'Reload the pitch tab after restarting the server.'",
+    "server.py owner: add \"t_ms\": p[\"t_ms\"] to the 'beats' broadcast in LiveHub.push. live.js already stores it as state.startMs. Then confirm it equals the phone engine's t0Ms before anyone pins the windows to it.",
+    "Pitch lead: the relay on :8770 still holds my stopped stand-in session ek-breathe-sim-1796561808 (simulated:true). Every page labels it SIMULATED. Restart server.py (run_demo.ps1 without -Rehearse) before 6 PM. In the pitch browser, press 'Clear the log' on Breathe, or clear the localStorage keys evenkeel.sessions.v1 and evenkeel.phone.seen.",
+    "Bench owner: tile 06 links to Stage mode. Stage now has a one-column phone layout, but it is still built for a projector and a keyboard."
+   ],
+   "still_wrong": [
+    "The stall states (Breathe 'Stalled.' with the red chip, Stage 'Stalled.') are only checked in code. I did not picture them, because I could not make the stand-in pause mid-session. The same goes for Stage's 'phone ended early' path.",
+    "The verdict picture on Stage with the stand-in was caught mid-stamp animation. The words are right, but the settled stamp in that state was not pictured.",
+    "Breathe and Stage pin window 1 to the first beat's interval, not to the phone's own start time. They can sit up to about one beat apart, until server.py relays t_ms.",
+    "The 'untested' label under Band live still appears after a real phone session, until the next page load (known from the previous round).",
+    "Find your rate's 'Band live' option has no 'untested' sub-label, unlike Breathe's."
+   ],
+   "summary": "Fixed every must_fix for Breathe, Stage and Find your rate. The stand-in phone is now labelled SIMULATED everywhere. Before this, it showed as \"Band, live\" on Breathe, Stage and Find your rate.\n\nHow it was tested: I ran the stand-in as an ek-breathe-sim- session (the server marks it simulated:true) against :8770 and pictured every page I changed at 1440x900, 1440x790 and 390x844 with --live. No picture reported a script error. Shots are in C:\\Users\\DarkerCyan\\sensorbio\\webapp\\shots\\f2br\\.\n\n**Claims (checked against the data first):**\n- Stage's stamp now names its source: \"THE SIMULATED / HEART"
+  },
+  {
+   "owner": "rhythm",
+   "applied": 4,
+   "needs": [
+    "Deck owner: if a slide quotes the Rhythm headline, it now reads 'Nothing that needs a second look.' with '2 of 2,675 readings crossed the line, 75 hours apart.' under it, not 'No repeat above the line.'",
+    "Presenter: with the pitch server on 8770, avoid running fake_phone.py --kind rhythm before the pitch. Simulated sessions stay listed until a restart; they are labelled SIMULATED on Rhythm, but it is better to keep them off the projector."
+   ],
+   "still_wrong": [
+    "The phone checks have been scored only from a stand-in session sent through the real relay (labelled SIMULATED), never from a real phone.",
+    "At 1440 a printed HELD BACK receipt (?reading=\u2026) hangs over the right end of the new key row. This is the intended overlay, but 'Above the line (2)' is partly hidden while the receipt is open."
+   ],
+   "summary": "I did all 4 Rhythm findings and the FIX1 notes that touch my files. There were no script errors in any live capture: 1440x900, 390x844, 1280x720, ?demo=second-look, ?reading=2033 and ?checks=replay. I also scored a check sent through the relay on a test server.\n\n1. **Headline (should_fix, design).** The h1 now uses the Band screen's words: \"Nothing that needs a second look.\" In the ?demo=second-look state it still reads \"Worth a second look.\" Directly under it, in large condensed type: \"2 of 2,675 readings crossed the line, 75 hours apart.\" This is computed from state, so with no crossings it "
+  },
+  {
+   "owner": "nights",
+   "applied": 7,
+   "needs": [
+    "Presenter: before the pitch, run one sync (REHEARSAL section 3) so the bar's 'Last reading N hours ago' is small. The bar showed 35 hours when I took the shots. Nights headings now say 'Sun Nov 29 against your usual' until a night whose wake date is today arrives.",
+    "Data/pipeline owner (build_state.py, optional): the long-view sleep regularity (state.habits, 56.1) and the night metrics (state.nightly.summary.regularity.sri, 55.9) are worked out separately. Bedtime is also split: the long view's time of falling asleep is 06:05, the median session start is 06:04. Nights now labels the difference. To show one number everywhere, both would have to come from one calculation. The alertness prototype quotes 55.9."
+   ],
+   "still_wrong": [
+    "The 'Your 5.6 h (10 nights)' flag on the long-view chart uses an estimated text width, so the black tag has a little empty space after the text at 1440. It reads fine.",
+    "In the 'under 7 hours' category chart (Zhou 2024), the 1.06 ratio label sits at the top edge of the plot. That is how the chart was already drawn; I did not change it."
+   ],
+   "summary": "All 7 Nights findings are applied and checked with --live shots at 1440x900 and 390x844. None of the shots reported a script error. One tall long-view shot loaded with no styles the first time; the retake was fine. There were no must_fix findings for Nights.\n\n1. **\"Last night\" (should_fix, design + live):** The Nights index tab and the screen lede now say \"Newest night\", and the section heading is the night's date, worked out from the data: \"SUN NOV 29 AGAINST YOUR USUAL\". The kicker reads \"Newest night on file. Woke 7 days ago\". \"Last night\" appears only when the newest night's wake date is t"
+  },
+  {
+   "owner": "band",
+   "applied": 5,
+   "needs": [
+    "server.py owner: serve .csv so data/exportlab_sample.csv loads directly. band.js still falls back to js/screens/band/exportlab_sample.csv.txt; delete that copy once .csv is served.",
+    "Features owner (exportlab.json independent_check): the block still says '1 breathing rate left empty', while parity shows 0. No band screen shows that field, but the steps section does read independent_check.arousal_flags_same_wearer_same_readings. Keep that key if the stale fields are dropped."
+   ],
+   "still_wrong": [
+    "SCHEMA.md and evidence.json still have the old 'about 9 of 10 cases \u2026 about 5%' slide sentence. The band screen no longer uses it, but other screens might."
+   ],
+   "summary": "I fixed all 5 Your band findings and checked each against the data. Every state I touched was pictured at 1440x900 and 390x844 with --live, and none showed a script error.\n\n1. PROTOTYPE stamp on the hero (should_fix, claims): a red rubber stamp now sits above the YOUR BAND title, with \"Not yet tested on people it has never seen. Run so far on one wearer's files and a synthetic sample.\" On desktop it has its own grid row so it never overlaps the title; on the phone it is compact. The Bench stamps the same feature PROTOTYPE, so the two now agree.\n\n2. Pacer claim (should_fix, claims): it now lead"
+  },
+  {
+   "owner": "bench+prototypes",
+   "applied": 26,
+   "needs": [
+    "Owner of proto/bench/build_manifest.py: a rebuild would undo my manifest-only fixes. (1) ADDED['band'].one_line should become: \"Drop a raw interval export from a Sensor Bio band on the page (so far run only on one wearer's 5 files and a synthetic sample): it is read and scored in this browser, not uploaded, into readings, a heart-rate map, rhythm, and the pacer check on its recordings.\" (2) thumb() should keep a folder's own proto/<folder>/thumb.jpg when one exists (twosensors, falsecalm, dutycycle, alertness and trustcard now have one). (3) JUMPS['stage'] should start with ['Real recording, replayed', '/proto/stage/?source=replay'].",
+    "Stage owner (proto/stage/bench.json): set url to \"/proto/stage/?source=replay\", needs_note to \"a replay of a real band recording works now\", and pitch_line to \"This is the breathing check at room size: here on a replay of a real band recording, labelled on screen. With the phone app it takes the band's beats live, a route we have not run yet.\" The manifest already says this. Optionally adopt the shared proto bar chip (markup and CSS are in proto/falsecalm/index.html and the end of falsecalm.css).",
+    "Find your rate owner (proto/findrate/*): (1) findrate.js SRC/tag/posterChip: label a simulated relay session 'Simulated', never 'Band, live' (live.state.simulated or kind fake/sim). (2) Heading: 'Partly tested: did the heart follow?', with the 30/20 s body copy. (3) Six-a-minute and 'the beats are scored' copy, as in the review. (4) The ladder shown as plain markers; the control renamed 'Simulated peak'. (5) Replace the black 'Back to Breathe' bar with the shared bone bar (see proto/falsecalm/index.html; .pbar CSS at the end of falsecalm.css). The bench.json pitch_line should become: \"Six a minute is the usual advice; this sweep finds the rate where your own heart swings most, using the pacer check from Breathe, and here the simulated heart peaks at five and the sweep finds it without being told.\"",
+    "Presenter: Bench tiles now open Two sensors on SAME HEART (?cam=same&warm=25), Calm-or-slow on the red corner, and Stage on the real-recording replay. Do not run the stand-in phone during the pitch: one was streaming on :8770 while I tested, and Two sensors labels it SIMULATED."
+   ],
+   "still_wrong": [
+    "Two sensors on a cold load with ?band=live still needs about 15 s of beats before a call. The panel now counts up instead of saying 'Waiting'.",
+    "Stage's thumbnail still shows the simulated run, though the tile now opens the replay. That picture comes from proto/bench/thumbs, which is not my folder.",
+    "On Two sensors at 1440, 'SENSOR BIO, ON THE WRIST' wraps to two lines beside the SIMULATED chip when the stand-in is streaming. It is cosmetic only.",
+    "On a narrow chart, Duty cycle's 'Operating point' callout folds onto two lines. I took the hero charts at 1440 and saw the top of the page on the phone, but did not look closely at the charts at 390.",
+    "I only looked at the trust card's saved-picture stamp (wider box, NOT AN ALL-CLEAR, the line under it) in the code. It is drawn only when someone clicks 'Save as picture', which my pictures did not do."
+   ],
+   "summary": "I fixed every Bench and prototype finding that falls in my files. Both claims must_fix items are done: I checked them against the disk. E:\\sensorbio\\out\\live holds only a \"simulated\" folder, so no real live session has ever been recorded, and the Lab still says the phone app has never run.\n\nI took every screen I touched at 1440x900 and 390x844 with --live, one at a time, and none reported a script error.\n\nBench (manifest, bench.js, bench.css):\n- **Stage:** pitch line is the honest replay wording, and the tile now opens `/proto/stage/?source=replay` so the line matches the screen (the page defa"
+  }
+ ]
+}

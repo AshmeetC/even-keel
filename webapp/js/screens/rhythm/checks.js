@@ -1,6 +1,8 @@
 // CHECKS FROM THE PHONE: 3-minute still recordings sent by the phone app, cut into 45-second windows the way the
 // app's readings are prepared, and scored in this browser with the learned rhythm model against the app's own line.
-// Route: GET /api/live/sessions -> {"sessions":[{session, kind:"rhythm"|"breathe"|"link", t_ms, dur_s, beats:[{t_ms, rr_ms}]}]}
+// Route: GET /api/live/sessions -> {"sessions":[{session, kind, t_ms, dur_s, beats:[{t_ms, rr_ms}], stopped, simulated, source}]}
+// Only kind "rhythm" (the phone's still checks, id ek-rhythm-...) is a check. "replay" is a saved recording played back,
+// not a check, and is left out. A session marked simulated:true is a stand-in and is labelled SIMULATED, never the band.
 // Demo state: #/rhythm?checks=replay stands in the wearer's own band recordings (state.recordings) for phone checks,
 // labelled SIMULATED. Not linked from the screen.
 import { h } from "../../ui/dom.js";
@@ -67,7 +69,7 @@ export function checks(ctx, A, off) {
   let lastKey = null, alive = true, timer = null;
   const paint = (sessions, note) => {
     const rh = (sessions || []).filter(s => s && s.kind === "rhythm" && Array.isArray(s.beats));
-    const key = JSON.stringify(rh.map(s => [s.session, s.t_ms, s.beats.length])) + (note || "");
+    const key = JSON.stringify(rh.map(s => [s.session, s.t_ms, s.beats.length, s.stopped, s.simulated])) + (note || "");
     if (key === lastKey) return;
     lastKey = key;
     if (!rh.length) {
@@ -79,7 +81,7 @@ export function checks(ctx, A, off) {
     model().then(score => {
       if (!alive) return;
       const done = rh.map(s => scoreSession(s, score, thr)).sort((a, b) => b.t_ms - a.t_ms);
-      list.replaceChildren(...done.map(c => card(c, sim)));
+      list.replaceChildren(...done.map(c => card(c, sim ? "replay" : c.simulated === true ? "sim" : null)));
     }).catch(() => {
       if (!alive) return;
       list.replaceChildren(h("div", { class: "rh-checks__none" }, h("p", { class: "rh-checks__nonehead" }, "The scoring model did not load."), h("p", {}, "The checks are here but could not be scored in this browser.")));
@@ -101,8 +103,9 @@ export function checks(ctx, A, off) {
   return sec;
 }
 
-function card(c, sim) {
-  const v = verdictOf(c), dur = has(Number(c.dur_s)) ? Number(c.dur_s) : null;
+function card(c, simKind) {
+  const v = verdictOf(c), dur = has(Number(c.dur_s)) ? Number(c.dur_s) : null, sim = !!simKind;
+  const live = !sim && c.stopped === false && c.source === "memory";   // no stop push yet: beats may still be arriving
   const cells = c.wins.map(w => h("li", { class: "rh-win" + (w.score === null ? " is-thin" : w.over ? " is-over" : "") },
     h("span", { class: "rh-win__t" }, `${clock(w.from_s)} to ${clock(w.from_s + 45)}`),
     h("b", { class: "num rh-win__v" }, w.score === null ? "–" : fmt.num(w.score, 2)),
@@ -110,7 +113,7 @@ function card(c, sim) {
   return h("article", { class: "rh-check " + v.cls },
     h("header", { class: "rh-check__head" },
       h("b", {}, dayTime(c.t_ms)),
-      h("span", {}, [sim ? "band recording, replayed" : dur !== null ? `${clock(dur)} still check` : "still check", `${fmt.int(c.beats.length)} beats`].join(", ")),
+      h("span", {}, [simKind === "replay" ? "band recording, replayed" : simKind === "sim" ? "stand-in beats, not the band" : dur !== null ? `${clock(dur)} still check` : "still check", `${fmt.int(c.beats.length)} beats`, live ? "still arriving" : null].filter(Boolean).join(", ")),
       sim && h("span", { class: "chip chip--sim" }, "Simulated")),
     h("div", { class: "rh-check__body" },
       h("p", { class: "rh-check__count" }, h("b", { class: "num" }, fmt.int(c.over)), h("span", {}, `of ${fmt.plural(c.scored, "window")} above the line`)),

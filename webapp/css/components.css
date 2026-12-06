@@ -328,3 +328,16 @@ html[data-motion="reduce"] .syncpanel__run i { animation: none; }
 .receipt__heads { font-weight: 700; }
 .syncbox__sim { flex: none; }
 @media (max-width: 719px) { .syncbox__sim { display: none; } }
+
+/* ---------- FINISHING PASS ---------- */
+/* endless loops stop under ?motion=reduce and the frozen latch too, not only for the OS setting (see js/ui/motion.js) */
+html[data-motion="reduce"] .btn.is-busy svg { animation: none; }
+/* phone tap targets: 44 px for every control a thumb needs (the receipt's CLOSE is the way out of every receipt) */
+@media (pointer: coarse) {
+  .receipt__close { min-height: 44px; }
+  .receipt-tab { min-height: 44px; }
+  .rh-slip__btn { min-height: 44px; }
+  .bn-tally__row { min-height: 44px; align-items: center; }
+  .bn-jumps a { min-height: 44px; }
+  .now-card__step a { display: inline-flex; align-items: center; min-height: 44px; }
+}

@@ -148,8 +148,6 @@ const plot = s("svg", { class: "fc-plot", viewBox: `0 0 ${W} ${H}`, role: "img",
   s("line", { class: "fc-plot__div", x1: xPass, x2: xPass, y1: MT, y2: MT + PH }),
   s("line", { class: "fc-plot__div", x1: ML, x2: ML + PW, y1: y0, y2: y0 }),
   // corner names
-  label(ML + 22, MT + 52, "start", ["Pulse open,", "not following"], "fc-corner--ink"),
-  label(ML + 22, MT + PH - 62, "start", ["Pulse smaller,", "not following"], "fc-corner--ink"),
   label(ML + PW - 22, MT + 60, "end", ["Calm", "by both"], "fc-corner--on"),
   label(ML + PW - 22, MT + PH - 158, "end", ["Breathing", "slowly, pulse", "smaller?"], "fc-corner--hot"),
   s("text", { class: "fc-corner__sub", x: ML + PW - 22, y: MT + PH - 22, "text-anchor": "end" }, "Worth a second look"),
@@ -162,7 +160,11 @@ const plot = s("svg", { class: "fc-plot", viewBox: `0 0 ${W} ${H}`, role: "img",
   s("text", { class: "fc-tick", x: ML - 10, y: y0 + 5, "text-anchor": "end" }, "start"),
   s("text", { class: "fc-tick", x: ML - 10, y: sy(Y_DOM[0]) - 4, "text-anchor": "end" }, `−${Math.round((1 - 2 ** Y_DOM[0]) * 100)}%`),
   s("text", { class: "fc-axis", x: -(MT + 4), y: 22, "text-anchor": "end", transform: "rotate(-90)" }, "Pulse size vs the start  →"),
-  trailCase, trailInk, trailDots, startMark, nowRing, nowDot,
+  trailCase, trailInk, trailDots,
+  // the two ink corner names sit over the trail, on a halo of their own paper, so a trail through them never cuts a word
+  label(ML + 22, MT + 52, "start", ["Pulse open,", "not following"], "fc-corner--ink fc-corner--halo-hi"),
+  label(ML + 22, MT + PH - 62, "start", ["Pulse smaller,", "not following"], "fc-corner--ink fc-corner--halo-lo"),
+  startMark, nowRing, nowDot,
 );
 
 // side
@@ -236,7 +238,7 @@ function buildReceipt() {
     h("header", { class: "fc-receipt__head" }, h("span", { class: "fc-receipt__brand" }, "Even Keel"), h("span", {}, "Bench slip")),
     h("p", { class: "fc-receipt__sub" }, "What each number on this page is"),
     h("ul", { class: "fc-receipt__rows" },
-      row("Pacer fit", "TESTED FN"),
+      row("Pacer fit", "TESTED (one public study)"),
       row("  on this wrist", "NOT TESTED"),
       row("Pulse size", "ROUGH, NEW"),
       row("Stress reference", "NONE"),
@@ -374,12 +376,19 @@ jumpBtn.addEventListener("click", () => {
 
 // ---------- live ----------
 let es = null;
-const live = { beats: [], ppg: [], t0: null, pace: null };
+const live = { beats: [], ppg: [], t0: null, pace: null, sim: false };
+// a stand-in phone (tools/fake_phone.py, ek-sim- sessions) is never the band: the relay marks it simulated
+const isSim = d => !!(d && (d.simulated === true || /^(fake|ek-sim)-/.test(String(d.session || ""))));
+function markSim(d) {
+  if (live.sim || !isSim(d)) return;
+  live.sim = true; srcChip.textContent = "Simulated stand-in";
+}
+const simPre = () => (live.sim ? "SIMULATED. A stand-in phone is sending made-up beats; no band is connected. " : "");
 function stopLive() { if (es) { es.close(); es = null; } }
 function pickLive() {
   stopLive(); cancelAnimationFrame(raf); raf = 0;
   source = "live"; playing = false; setQuery({ source: "live", rec: null, t: null });
-  live.beats = []; live.ppg = []; live.t0 = null;
+  live.beats = []; live.ppg = []; live.t0 = null; live.sim = false;
   srcChip.textContent = "Live stream";
   playBtn.hidden = true; jumpBtn.hidden = true; scrub.disabled = true; spdRow.parentElement.hidden = true;
   liveNote.hidden = false; liveNote.textContent = "Waiting for the band: start a session on the phone (or the stand-in, tools/fake_phone.py --ppg). Optical samples are optional; without them only the across axis moves.";
@@ -389,6 +398,7 @@ function pickLive() {
   try { es = new EventSource("/api/live/stream?ppg=1"); } catch { liveNote.textContent = "No live server on this page's host."; return; }
   es.addEventListener("beats", ev => {
     const m = JSON.parse(ev.data);
+    markSim(m);
     if (m.pacer_bpm) live.pace = m.pacer_bpm;
     for (const b of m.beats || []) {
       if (live.beats.some(q => q.t_ms === b.t_ms)) continue;
@@ -403,10 +413,11 @@ function pickLive() {
   });
   es.addEventListener("status", ev => {
     const st = JSON.parse(ev.data);
+    markSim(st);
     if (!st.session) liveNote.textContent = "Waiting for the band: no session yet.";
-    else if (st.connected) liveNote.textContent = `Live. ${live.beats.length} beats so far${live.ppg.length ? ", with optical samples" : ", no optical samples in the stream"}.`;
-    else if (st.stopped) liveNote.textContent = "Session finished.";
-    else liveNote.textContent = "Stalled: no push from the phone for 5 s.";
+    else if (st.connected) liveNote.textContent = `${simPre()}${live.sim ? "" : "Live. "}${live.beats.length} beats so far${live.ppg.length ? ", with optical samples" : ", no optical samples in the stream"}.`;
+    else if (st.stopped) liveNote.textContent = `${simPre()}Session finished.`;
+    else liveNote.textContent = `${simPre()}Stalled: no push from the phone for 5 s.`;
   });
   es.onerror = () => { if (!live.beats.length) liveNote.textContent = "No live stream reachable. Start the server and the phone or tools/fake_phone.py --ppg."; };
 }
@@ -445,7 +456,8 @@ drawSegs();
 if (source === "live") pickLive();
 else {
   pickRec(recIdx);
-  if (Q.t === "red") { jumpBtn.click(); }
+  // a bare open lands on the moment the page is about (the red corner), paused; Play runs the whole recording
+  if (Q.t === "red" || (!Q.t && !Q.rec)) { jumpBtn.click(); }
   else if (Q.t) { playing = false; playBtn.textContent = "Play"; T = cur.t0 + Number(Q.t); setQuery({ t: Q.t }); render(); }
 }
 if (Q.scroll === "bench") document.getElementById("bench").scrollIntoView({ block: "start" });

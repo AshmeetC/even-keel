@@ -20,6 +20,14 @@ export const fmt = {
   dayShort(str) { return fmt.day(str, { day: "numeric", month: "short" }); },
   /** epoch ms -> "Fri, Dec 4, 8:11 PM" in the viewer's time zone */
   stamp(ms) { return new Date(ms).toLocaleString("en-US", { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }); },
+  /** a clock time in one style everywhere: "06:04" | "22:39" | minutes after midnight (364) -> "6:04 AM" | "10:39 PM" */
+  clock(v) {
+    let m = typeof v === "number" ? Math.round(v) : (([hh, mm]) => Number(hh) * 60 + Number(mm))(String(v).split(":"));
+    if (!Number.isFinite(m)) return String(v);
+    m = ((m % 1440) + 1440) % 1440;
+    const hr = Math.floor(m / 60), mi = m % 60;
+    return `${hr % 12 || 12}:${String(mi).padStart(2, "0")} ${hr < 12 ? "AM" : "PM"}`;
+  },
   dateOf(ms) { return new Date(ms).toLocaleDateString("en-US", { month: "short", day: "numeric" }); },
   /** age in plain words: "2 days ago", "3 hours ago", "just now" */
   ago(ms, now = Date.now()) {

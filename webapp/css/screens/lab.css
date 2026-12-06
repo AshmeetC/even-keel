@@ -248,7 +248,11 @@ html[data-motion="reduce"] .lab-units .lab-track__units .lab-unit { opacity: 1; 
 .lab-rules { display: grid; gap: var(--s5); margin-top: var(--s7); }
 .lab-rules h3 { font-size: clamp(2rem, 1.4rem + 2.6vw, 3.5rem); font-stretch: 68%; font-weight: 900; }
 .lab-rules ol { display: grid; counter-reset: rule; border-top: 3px solid var(--ink); }
-.lab-rules li { counter-increment: rule; display: grid; grid-template-columns: 1.6em minmax(0, 1fr); gap: var(--s3); align-items: start; padding: var(--s4) 0; border-bottom: 3px solid var(--ink); font: 800 clamp(1.1875rem, 1rem + 0.7vw, 1.5625rem)/1.1 var(--font-display); font-stretch: 75%; text-transform: uppercase; letter-spacing: 0.005em; }
+.lab-rules li { counter-increment: rule; display: grid; grid-template-columns: 1.6em minmax(0, 1fr); gap: var(--s3); align-items: start; padding: var(--s4) 0; border-bottom: 3px solid var(--ink); font: 400 var(--fs-3)/1.45 var(--font-text); }
+/* each rule: a short poster lead in the display face, then the sentence in the text face (long caps lines are slow on a projector) */
+.lab-rules li > div { display: grid; gap: 8px; align-content: start; }
+.lab-rules__lead { display: block; font: 900 clamp(1.5rem, 1.1rem + 1.3vw, 2.25rem)/0.95 var(--font-display); font-stretch: 68%; text-transform: uppercase; letter-spacing: -0.01em; word-spacing: var(--ws-display); }
+.lab-rules__say { max-width: 40ch; }
 .lab-rules li::before { content: counter(rule); font: 900 2.4em/0.78 var(--font-display); font-stretch: 62%; }
 @media (min-width: 1024px) {
   .lab-method__grid { grid-template-columns: minmax(340px, 0.72fr) minmax(0, 1.6fr); gap: var(--s7); margin-top: var(--s7); align-items: stretch; }
@@ -393,7 +397,7 @@ html[data-motion="reduce"] .lab-sig__disc { clip-path: none; transition: none; }
 .lab-lead__coin { display: inline-block; justify-self: start; padding: 6px 10px 5px; font: 800 0.9375rem/1.2 var(--font-mono); letter-spacing: 0.04em; text-transform: uppercase; background: var(--heat-yellow); box-shadow: inset 0 0 0 2px var(--ink); }
 .lab-lead__words { display: grid; gap: var(--s4); align-content: start; }
 .lab-lead__who { font-size: 0.9375rem; color: var(--ink-2); }
-.lab-lead__cost { padding: 14px 16px; font: 900 clamp(1.375rem, 1rem + 1.1vw, 2rem)/1.08 var(--font-display); font-stretch: 70%; word-spacing: var(--ws-display); text-transform: uppercase; background: var(--ink); color: var(--on-ink); }
+.lab-lead__cost { padding: 14px 16px; font: 700 clamp(1.125rem, 0.95rem + 0.5vw, 1.375rem)/1.35 var(--font-text); background: var(--ink); color: var(--on-ink); }
 .lab-lead__rule { font-size: 0.9375rem; }
 .lab-lead__foot { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
 .lab-lead__foot .micro { color: var(--ink-3); }

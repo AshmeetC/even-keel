@@ -3,26 +3,14 @@
 // Plain HTML and CSS (percent positions), so it stays sharp at any width and needs no resize code.
 import { h } from "../../ui/dom.js";
 import { fmt } from "../../ui/format.js";
+import { plainMetric } from "../../ui/receipt.js";
 
 export const has = v => v !== null && v !== undefined && !Number.isNaN(v);
 /** a sealed result with a number in it ({value, ci95, n_...}); strings such as "final pending" are not */
 export const isResult = r => !!r && typeof r === "object" && has(r.value);
 export const headcount = r => (isResult(r) ? (r.n_subjects ?? r.n_people_split ?? null) : null);
-// plain names for the wall's metric keys; an unknown key prints as itself (underscores as spaces)
-const PLAIN = {
-  "sensitivity_w30": "paced breathing recognized, 30 s windows",
-  "sensitivity_w20": "paced breathing recognized, 20 s windows",
-  "wrong_rate_flag_fraction_w30": "wrong pace taken for the right one",
-  "slow_rhythm_flag_fraction_w30": "natural slow rhythm taken for pacing",
-  "mae_slow (breaths/min, reference <= 9)": "error at slow breathing, 9 a minute or slower",
-  "mae_all (breaths/min)": "error at every breathing rate",
-  "temporal AUROC stress vs rest": "stressful stretch told from rest (AUROC)",
-  "learned: AF bursts flagged at 1-in-2000 band budget": "AF-like bursts flagged, at the 1-in-2,000 budget",
-  "learned: normal-rhythm bursts flagged": "steady-rhythm bursts flagged by mistake",
-  "skill vs own average (all three)": "skill over the person's own average",
-  "skill_sleep_score": "skill on sleep score",
-};
-export const pretty = metric => PLAIN[metric] || String(metric).replace(/_/g, " ");
+// plain names for the metric keys live with the receipts (js/ui/receipt.js), so the wall, the receipts and the cards say the same
+export const pretty = plainMetric;
 
 /** What kind of number a metric is, read from its name. Unknown names get a plain 0 to 1 axis and no hints. */
 export function metricInfo(metric) {

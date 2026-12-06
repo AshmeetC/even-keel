@@ -16,6 +16,7 @@
 .rh-hero__kicker .rh-sim { margin-left: 12px; vertical-align: 4px; }
 .rh-hero__kicker::after { content: ""; display: block; width: 64px; border-top: 6px solid var(--ink); margin-top: 10px; }
 .rh-hero h1 { font-size: clamp(3.1rem, 0.9rem + 9.6vw, 6.5rem); line-height: 0.84; letter-spacing: -0.024em; word-spacing: 0.1em; max-width: 12ch; text-wrap: balance; animation: rh-rise 700ms var(--ease-out) backwards; }
+.rh-hero__count { font: 900 clamp(1.5rem, 1.1rem + 1.2vw, 2rem)/1.02 var(--font-display); font-stretch: 68%; text-transform: uppercase; letter-spacing: 0; word-spacing: 0.1em; max-width: 26ch; text-wrap: balance; }
 .rh-hero__not { font: 700 var(--fs-4)/1.35 var(--font-mono); max-width: 44ch; }
 .rh-hero__words { display: grid; gap: var(--s3); align-content: start; min-width: 0; }
 .rh-hero__lede { font-size: 1.125rem; max-width: 46ch; }
@@ -93,9 +94,9 @@ html[data-motion="reduce"] .rh-stamp-back { animation: none; }
 html[data-motion="reduce"] .rh-field__layer.is-arriving .rh-flag, html[data-motion="reduce"] .rh-field__layer.is-arriving .rh-flag__dot, html[data-motion="reduce"] .rh-field__layer.is-arriving .rh-flag__stem { animation: none; }
 
 .rh-field__foot { display: grid; gap: var(--s2); }
-.rh-key { display: flex; flex-wrap: wrap; gap: 8px 22px; color: var(--ink); }
-.rh-key li { display: flex; align-items: center; gap: 8px; }
-.rh-key i { flex: none; width: 22px; height: 22px; background: var(--heat-blue); box-shadow: inset 0 0 0 2px var(--ink); position: relative; }
+.rh-key { display: flex; flex-wrap: wrap; gap: 6px 20px; color: var(--ink); font-weight: 700; }
+.rh-key li { display: flex; align-items: center; gap: 7px; }
+.rh-key i { flex: none; width: 20px; height: 20px; background: var(--heat-blue); box-shadow: inset 0 0 0 2px var(--ink); position: relative; }
 .rh-key i::after { content: ""; position: absolute; left: 50%; top: 50%; width: 9px; height: 9px; margin: -4.5px; border-radius: 50%; }
 .rh-key__dot::after { background: var(--paper-hi); }
 .rh-key__ring::after { box-shadow: inset 0 0 0 2px var(--heat-yellow); }
@@ -113,7 +114,10 @@ html[data-motion="reduce"] .rh-field__layer.is-arriving .rh-flag, html[data-moti
   .rh-hero__say { order: 1; }
   .rh-field { order: 2; }
   .rh-slip { order: 3; }
-  .rh-hero__words { order: 4; }
+  /* the "not an all-clear" words stay with the verdict, above the field; the rest of the words follow the slip */
+  .rh-hero__words { display: contents; }
+  .rh-hero__words > * { order: 4; }
+  .rh-hero__words > .rh-hero__not { order: 1; margin-top: calc(-1 * var(--s2)); }
 }
 @media (min-width: 1024px) {
   .rh-hero { gap: var(--s4); padding-top: var(--s5); }
@@ -124,8 +128,8 @@ html[data-motion="reduce"] .rh-field__layer.is-arriving .rh-flag, html[data-moti
   .rh-hero__top { position: relative; }
   .rh-slip.is-held { position: absolute; right: 0; top: 0; margin-top: 4px; width: 340px; }
   .rh-field__box { min-height: 420px; }
-  .rh-field__foot { grid-template-columns: auto minmax(0, 1fr); column-gap: var(--s6); align-items: center; }
-  .rh-field__axis { grid-column: 1 / -1; }
+  .rh-field { gap: var(--s2); }
+  .rh-key { justify-content: flex-end; }
 }
 
 /* short laptop screens (1280x720, 1536x864): the field gives up its floor so it still fits the first screen */
@@ -133,6 +137,10 @@ html[data-motion="reduce"] .rh-field__layer.is-arriving .rh-flag, html[data-moti
   .rh-field__box { min-height: 0; }
   .rh-hero { padding-top: var(--s4); }
   .rh-hero h1 { font-size: clamp(3.6rem, 0.4rem + 4.6vw, 5.2rem); }
+  /* the middle column sets the height here: tighter words, and the watch line (the hatched "waiting" column says it too) steps aside */
+  .rh-hero__lede { font-size: 1rem; line-height: 1.4; }
+  .rh-hero__not { font-size: 0.875rem; }
+  .rh-hero__watch { display: none; }
 }
 
 /* ---------- THE COUNT: three numerals, the first one in a red block ---------- */

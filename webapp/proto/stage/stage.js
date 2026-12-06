@@ -3,14 +3,14 @@
 //
 // URL: proto/stage/?source=live|replay|sim  &follow=0|1 (sim)  &rec=<i> (replay)  &speed=1|10  &rate=5|6|10
 //      &state=idle|running|locked|broken|done  &at=<seconds>  &rehearse=1  &motion=reduce
-// Keys: Space start / pause / resume, R restart, F full screen.
+// Keys: Space start / pause / resume, R restart, F full screen, Esc back to Breathe.
 //       Hidden for the presenter: 1 live, 2 replay, 3 simulated follows, 4 simulated off-pace, X fast mode.
 import { h } from "../../js/ui/dom.js";
 import { fmt } from "../../js/ui/format.js";
 import { heatFromRR } from "../../js/ui/heat.js";
 import { initReceipts, buildReceipt } from "../../js/ui/receipt.js";
 import { pacer_session } from "../../js/sb/index.js";
-import { createSession, createReplay, createSim, RR_MIN, RR_MAX } from "../../js/screens/breathe/engine.js";
+import { createSession, createReplay, createSim, RR_MIN, RR_MAX, THIN_BEATS, THIN_WINDOWS } from "../../js/screens/breathe/engine.js";
 import { createLive } from "../../js/screens/breathe/live.js";
 
 const root = document.getElementById("stage");
@@ -47,7 +47,7 @@ async function boot() {
     source: ["live", "replay", "sim"].includes(query.source) && (query.source !== "replay" || recs.length) ? query.source : "sim",
     rec: recs[Number(query.rec)] && query.rec !== "" && query.rec !== undefined ? Number(query.rec) : fullest ? fullest[0] : 0,
     rate: [5, 6, 10].includes(Number(query.rate)) ? Number(query.rate) : 6,
-    speed: Number(query.speed) === 10 ? 10 : 1,
+    speed: query.source !== "live" && Number(query.speed) === 10 ? 10 : 1,      // a live clock never runs fast
     follow: query.follow !== "0", seed: Number(query.seed) || 18, script: null,
   };
   let userChose = !!query.source;
@@ -125,7 +125,7 @@ async function boot() {
     return { fill, wd, sc, el: h("li", { class: "st-win", dataset: { s: "open" } }, fill, h("b", { class: "num" }, String(k + 1)), wd, sc) };
   });
   const proto = () => h("div", { class: "st-proto" }, h("span", { class: "stamp st-proto__stamp" }, "Prototype"), h("p", {}, "Not yet tested on people it has never seen."));
-  const keys = h("p", { class: "st-keys" }, h("kbd", {}, "Space"), " start, pause  ", h("kbd", {}, "R"), " restart  ", h("kbd", {}, "F"), " full screen");
+  const keys = h("p", { class: "st-keys" }, h("kbd", {}, "Space"), " start, pause  ", h("kbd", {}, "R"), " restart  ", h("kbd", {}, "F"), " full screen  ", h("kbd", {}, "Esc"), " back");
   const side = h("div", { class: "st-side" },
     h("div", { class: "st-top" }, h("div", { class: "st-top__l" }, connEl, sayEl, subEl), h("p", { class: "st-clock" }, clockEl, h("span", {}, `of ${mmss(TOTAL)}`))),
     trace,
@@ -144,17 +144,67 @@ async function boot() {
   /* =====================================================================================
      LIVE
      ===================================================================================== */
-  const live = createLive({ onBeats: beats => onPush(beats), onChange: onLiveChange });
+  const AUTO = ["breathe", "fake", "sim", "replay"];                     // relay sessions that carry a pacer and start by themselves
+  const live = createLive({ backfill: true, onBeats: (beats, st, meta) => onPush(beats, meta), onChange: onLiveChange, onEvent: onLiveEvent });
   const flowing = () => live.state.available === true && live.state.lastBeatAt > 0 && performance.now() - live.state.lastBeatAt < 4000;
-  function onPush(beats) {
-    if (S.source !== "live" || !running || !beats.length) return;
-    if (anchor === null) anchor = beats[beats.length - 1].t_ms - clockNow() * 1000;    // the newest beat of the first batch is "now"
-    for (const b of beats) session.add((b.t_ms - anchor) / 1000, b.rr_ms);
+  /** The server marked the relay session as made up (the stand-in phone), or its id says so: label it SIMULATED everywhere. */
+  const relaySim = () => live.state.simulated || ["fake", "sim"].includes(live.state.kind);
+  const simLive = () => S.source === "live" && relaySim();
+  const replayLive = () => S.source === "live" && !relaySim() && live.state.kind === "replay";
+  let buf = [];                                                          // the current relay session's beats, for joining mid-session
+  /** Window 1 starts where the phone's session started: just after the beat before its first one (as on the Breathe screen). */
+  const pinned = () => AUTO.includes(live.state.kind);
+  function pin(beats) {
+    if (anchor !== null) return true;
+    const f = live.state.firstBeat;
+    if (pinned() && f) { anchor = f.t_ms - f.rr_ms; return true; }
+    // a stream with no session start to pin to (started by hand): the newest beat of the first batch is "now"
+    if (!pinned() && beats && beats.length) { anchor = beats[beats.length - 1].t_ms - clockNow() * 1000; return true; }
+    return false;
   }
-  let autoLive = false;
+  function onPush(beats, meta) {
+    if (meta && meta.session !== undefined && buf.session !== meta.session) buf = Object.assign([], { session: meta.session });
+    buf.push(...beats);
+    if (S.source !== "live" || !running || !beats.length) return;
+    if (!pin(beats)) return;
+    for (const b of beats) session.add((b.t_ms - anchor) / 1000, b.rr_ms);
+    if (!pinned()) return;
+    // keep the clock just behind the newest beat, so a window is scored once its beats are in
+    const lead = (live.state.newestMs - anchor) / 1000 + 0.8;
+    if (lead > clockNow() + 0.3) { clock0 = lead; perf0 = performance.now(); clock = lead; }
+  }
+  function adoptPacer() {
+    const p = Number(live.state.pacerBpm);
+    if (p > 0 && p <= 60) { S.rate = p; water.querySelector(".st-rate b").textContent = fmt.num(p, p % 1 ? 1 : 0); }
+  }
+  /** Start pinned to the relay session under way (from its start push, or joined part way through). */
+  function beginLive() {
+    adoptPacer(); fresh(); hideVerdict(); liveNote = "";
+    running = true; clock0 = 0; perf0 = performance.now(); held = false;
+    pin();
+    if (buf.session === live.state.session && buf.length) {
+      for (const b of buf) session.add((b.t_ms - anchor) / 1000, b.rr_ms);
+      const lead = (live.state.newestMs - anchor) / 1000 + 0.8;
+      if (lead > 0) { clock0 = lead; clock = lead; }
+    }
+    setQuery({ state: null, at: null });
+    paintAll();
+  }
+  function onLiveEvent(type, st) {
+    if (type === "start" && S.source === "live" && AUTO.includes(st.kind)) beginLive();
+    else if (type === "backfill" && S.source === "live" && !running && !finished && AUTO.includes(st.kind) && !st.stopped && st.firstBeat
+      && (st.newestMs - (st.firstBeat.t_ms - st.firstBeat.rr_ms)) / 1000 + 0.8 < TOTAL) beginLive();
+    else if (type === "stop" && running && S.source === "live" && clockNow() < TOTAL) {
+      const at = clockNow(); restart();
+      liveNote = `The phone ended the session at ${mmss(at)}, before the ${word(N)} windows were done, so there is no verdict.`;
+      paintWords();
+    }
+  }
+  let autoLive = false, liveNote = "";
   function onLiveChange(st) {
     if (autoLive && S.source === "live" && !running && flowing()) { autoLive = false; start(); return; }
-    if (!userChose && S.source !== "live" && !running && clock === 0 && st.available && st.lastBeatAt > 0 && performance.now() - st.lastBeatAt < 4000) setSource("live", false);
+    // beats from the phone switch an untouched screen to live by themselves, but never beats the server marks as made up
+    if (!userChose && S.source !== "live" && !running && clock === 0 && !relaySim() && st.available && st.lastBeatAt > 0 && performance.now() - st.lastBeatAt < 4000) setSource("live", false);
   }
   function connText() {
     const st = live.state, quiet = st.lastBeatAt ? (performance.now() - st.lastBeatAt) / 1000 : null;
@@ -162,7 +212,11 @@ async function boot() {
     if (S.source === "replay") { const r = recs[S.rec]; return ["sim", `Replay of a real band recording, ${r ? fmt.stamp(r.t_ms) : ""}${r && !has(r.paced_bpm) ? ", not paced" : ""}${S.speed > 1 ? `. ${S.speed}× speed` : ""}`]; }
     if (st.available === null) return ["wait", "Looking for the live relay"];
     if (st.available === false) return ["off", "No live relay on this server"];
-    if (quiet !== null && quiet < 4) return ["live", `Live from the band. Last beat ${fmt.num(quiet, 1)} s ago`];
+    if (relaySim() && live.state.session) {
+      if (quiet !== null && quiet >= 4 && running) return ["stall", `Stalled. No beat for ${Math.round(quiet)} s`];
+      return ["sim", "Simulated. A stand-in phone is sending made-up beats; no band is connected"];
+    }
+    if (quiet !== null && quiet < 4) return ["live", `${replayLive() ? "Replay sent by the phone" : "Live from the band"}. Last beat ${fmt.num(quiet, 1)} s ago`];
     if (quiet !== null) return ["stall", `Stalled. No beat for ${Math.round(quiet)} s`];
     if (st.connected) return ["wait", "Phone connected. Waiting for beats"];
     return ["wait", "Waiting for the phone"];
@@ -171,8 +225,8 @@ async function boot() {
   function paintConn() {
     const [k, t] = connText();
     if (t !== shownConn) { shownConn = t; connEl.textContent = t; connEl.dataset.s = k; }
-    srcChip.textContent = S.source === "sim" ? "Simulated" : S.source === "replay" ? "Replay" : "Band, live";
-    srcChip.className = "chip st-src" + (S.source === "live" ? "" : " chip--sim");
+    srcChip.textContent = S.source === "sim" || simLive() ? "Simulated" : S.source === "replay" || replayLive() ? "Replay" : "Band, live";
+    srcChip.className = "chip st-src" + (S.source === "live" && !simLive() && !replayLive() ? "" : " chip--sim");
   }
   function paintRehearse() {
     if (!rehearse) return;
@@ -196,13 +250,15 @@ async function boot() {
      ===================================================================================== */
   function phaseWords() {
     const sm = session.summary();
-    if (finished || sm.complete) return [sm.following ? "Followed." : "Not this time.", ""];
+    if (finished || sm.complete) return sm.verdict === "no_signal" ? ["Not enough signal.", ""] : [sm.following ? "Followed." : "Not this time.", ""];
+    if (running && S.source === "live" && !flowing()) return ["Stalled.", "No beats are arriving from the phone. A window without beats will not count."];
     if (!running && !held && clock === 0) {
-      if (S.source === "live" && !flowing()) return ["Waiting for the band.", "Start the live stream on the phone. Space starts once beats arrive."];
+      if (liveNote) return ["No verdict.", liveNote];
+      if (S.source === "live" && !flowing()) return ["Waiting for the band.", "Start a Breathe session on the phone and this screen starts with it."];
       return [`${cap(word(N))} windows. ${cap(word(MIN))} must follow.`, "Breathe with the water: in as it swells, out as it sinks. Space to start."];
     }
     const k = Math.min(N, sm.nDone + 1), left = Math.max(0, k * W - clock);
-    const tail = held && !running ? "Paused. Space to resume." : `Window ${k} of ${N} closes in ${mmss(Math.ceil(left))}.`;
+    const tail = held && !running ? "Paused. Space to resume." : left <= 0 ? `Window ${k} of ${N} is being scored.` : `Window ${k} of ${N} closes in ${mmss(Math.ceil(left))}.`;
     if (sm.phase === "listening") return ["Listening.", tail];
     if (sm.phase === "locked") return ["In step.", `${sm.nPass} of ${sm.nDone} followed so far. ${tail}`];
     if (sm.phase === "broken") return ["Lost the rhythm.", `${sm.nPass} of ${sm.nDone} followed so far. ${tail}`];
@@ -312,22 +368,28 @@ async function boot() {
     verdictShown = true;
     // the verdict is pacer_session's, on the same windows of beats, with the strict pass count from state.thresholds
     const wins = Array.from({ length: N }, (_, k) => session.beats.filter(b => b.t >= k * W && b.t < (k + 1) * W && b.rr >= RR_MIN && b.rr <= RR_MAX).map(b => b.rr));
-    const res = pacer_session(wins, S.rate, W, MIN), yes = res.following, rec = recs[S.rec];
-    const words = yes ? ["Your heartbeat", "followed", "the pacer."] : ["Not", "this time."];
-    const srcLine = S.source === "sim" ? "Simulated heart rhythm. Not a person." : S.source === "replay" ? "Replay of a real band recording." : "Live from the band.";
-    const calmLine = S.source === "live"
-      ? "Live from the band, just now. One session on one person is a demonstration, not a test."
+    const res = pacer_session(wins, S.rate, W, MIN), rec = recs[S.rec];
+    // the phone app's rule: 3 or more windows with fewer than 15 clean beats is not enough signal, never a "not this time"
+    const thin = wins.filter(w => w.length < THIN_BEATS).length, noSig = thin >= THIN_WINDOWS, yes = res.following && !noSig;
+    const sim = S.source === "sim" || simLive(), replay = S.source === "replay" || replayLive();
+    const who = sim ? "The simulated heartbeat" : replay ? "The recorded heartbeat" : "Your heartbeat";
+    const words = noSig ? ["Not enough", "signal."] : !yes ? ["Not", "this time."]
+      : who === "Your heartbeat" ? [who, "followed", "the pacer."] : [who.replace(/ heartbeat$/, ""), "heartbeat followed", "the pacer."];
+    const srcLine = S.source === "sim" ? "Simulated heart rhythm. Not a person." : simLive() ? "Simulated stand-in. Not a person." : S.source === "replay" ? "Replay of a real band recording." : replayLive() ? "A recording the phone sent again." : "Live from the band.";
+    const calmLine = noSig ? `${cap(word(thin))} of ${N} windows had fewer than ${THIN_BEATS} clean beats, so there is nothing fair to judge. The phone app uses the same rule.`
+      : simLive() ? "Simulated beats from a stand-in phone, not a person. The scoring is the real check."
+      : S.source === "live" && !replayLive() ? "Live from the band, just now. One session on one person is a demonstration, not a test."
       : "This check has not yet been tried on a paced session recorded with this band.";
-    const extra = S.source === "replay" && rec && !has(rec.paced_bpm) ? "Nobody was following a pacer in this recording, so this is the expected answer." : S.source === "sim" ? "The beats were generated in the browser; the scoring is the real check." : "";
+    const extra = noSig ? "" : S.source === "replay" && rec && !has(rec.paced_bpm) ? "Nobody was following a pacer in this recording, so this is the expected answer." : S.source === "sim" ? "The beats were generated in the browser; the scoring is the real check." : "";
     const receipt = buildReceipt("pacer");
     if (receipt) { receipt.classList.add("sv-receipt"); receipt.querySelector(".receipt__close")?.remove(); }
-    verdict.dataset.tone = yes ? "yes" : "no";
+    verdict.dataset.tone = yes ? "yes" : "no"; verdict.dataset.sig = noSig ? "0" : "1";
     verdict.replaceChildren(
       h("div", { class: "sv-main" },
-        h("p", { class: "sv-kicker" }, h("span", { class: "chip" + (S.source === "live" ? "" : " chip--sim") }, srcLine),
+        h("p", { class: "sv-kicker" }, h("span", { class: "chip" + (S.source === "live" && !simLive() && !replayLive() ? "" : " chip--sim") }, srcLine),
           h("span", {}, `${cap(word(N))} windows of ${W} seconds. ${cap(word(MIN))} must follow.`)),
         h("div", { class: "sv-count" }, h("b", { class: "num" }, String(res.n_pass)), h("span", {}, `of ${N} windows`, h("br"), "rose and fell", h("br"), `at ${S.rate} a minute`)),
-        h("h1", { class: "sv-stamp", "aria-label": words.join(" ") }, words.map(w => h("span", {}, w))),
+        h("h1", { class: "sv-stamp", "aria-label": words.join(" "), style: { "--len": Math.max(...words.map(w => w.length)) } }, words.map(w => h("span", {}, w))),
         h("ol", { class: "sv-wins", "aria-hidden": "true" }, res.passed.map((p, k) => h("li", { dataset: { s: p ? "pass" : "miss" } }, h("b", { class: "num" }, String(k + 1)), h("span", {}, wins[k].length < 6 ? "few beats" : fmt.num(res.scores[k], 2))))),
         h("p", { class: "sv-calm" }, calmLine, extra && h("span", {}, " " + extra)),
         h("div", { class: "sv-foot" }, proto(), h("p", { class: "st-keys" }, h("kbd", {}, "R"), " run again"))),
@@ -346,12 +408,13 @@ async function boot() {
     setQuery({ source: v, state: null, at: null, speed: S.speed === 1 ? null : S.speed, follow: v === "sim" && !S.follow ? "0" : null });
     restart();
   }
-  function restart() { fresh(); hideVerdict(); idle0 = performance.now(); paintAll(); }
+  function restart() { fresh(); hideVerdict(); liveNote = ""; idle0 = performance.now(); paintAll(); }
   function start() {
     if (running) return;
     if (finished) { fresh(); hideVerdict(); }
+    if (S.source === "live" && AUTO.includes(live.state.kind) && !live.state.stopped && live.state.firstBeat && flowing()) { beginLive(); return; }
     if (S.source === "live" && !flowing()) { connEl.animate?.([{ transform: "translateX(-8px)" }, { transform: "translateX(8px)" }, { transform: "none" }], { duration: 240 }); return; }
-    held = false; running = true; clock0 = clock; perf0 = performance.now(); anchor = null;
+    held = false; running = true; clock0 = clock; perf0 = performance.now(); anchor = null; liveNote = "";
     setQuery({ state: null, at: null });
     paintAll();
   }
@@ -364,6 +427,7 @@ async function boot() {
     const k = e.key.toLowerCase();
     if (k === " ") { e.preventDefault(); running ? pause() : start(); }
     else if (k === "r") { setQuery({ state: null, at: null }); restart(); }
+    else if (k === "escape" && !document.fullscreenElement) location.href = "./#/breathe";
     else if (k === "f") { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.().catch(() => {}); }
     else if (k === "1") setSource("live");
     else if (k === "2" && recs.length) setSource("replay");
@@ -388,9 +452,11 @@ async function boot() {
     } else {
       const t = held || finished ? clock : (now - idle0) / 1000;
       paintPacer(held ? clock : t);
-      drawTrace(held || finished ? clock : 0);
+      const key = `${cw}x${ch}|${held || finished ? clock : 0}|${session.rev}|${verdictShown}`;
+      if (key !== drawnKey) { drawnKey = key; drawTrace(held || finished ? clock : 0); paintBlocks(); }       // nothing moves on the tape at rest
     }
   }
+  let drawnKey = "";
   setInterval(() => { paintConn(); paintRehearse(); if (!running) paintWords(); }, 500);
 
   const ro = new ResizeObserver(() => { sizeCanvas(); drawTrace(clock); });

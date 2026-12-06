@@ -68,7 +68,8 @@ export function createSession({ rate, windowS, nWindows, threshold, minPass, gra
       // the last full window's worth of beats, rescored about once a second: the same score, the same threshold, a sliding view
       if (clock >= windowS && nDone < nWindows && Math.abs(clock - rollAt) >= 1) {
         const rr = rrBetween(clock - windowS, clock), score = pacer_score(rr, rate);
-        rolling = { score, passed: score > threshold, n: rr.length, at: clock }; rollAt = clock; rev++;
+        // too few beats in the last window (a stall, a gap): no running score rather than one judged on stale beats
+        rolling = rr.length >= THIN_BEATS ? { score, passed: score > threshold, n: rr.length, at: clock } : null; rollAt = clock; rev++;
       }
       return fresh;
     },

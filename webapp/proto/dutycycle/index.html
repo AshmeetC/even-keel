@@ -17,13 +17,14 @@
 </head>
 <body>
 <a class="skip" href="#main">Skip to the study</a>
-<header class="dc-bar">
-  <a class="dc-bar__brand" href="../../#/lab">
-    <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" fill="#0C0A08"/><path d="M6 13h20" stroke="#F2E8D3" stroke-width="2.5" stroke-linecap="round"/><path d="M9 18c2 5 12 5 14 0" fill="none" stroke="#FF3D2E" stroke-width="2.5" stroke-linecap="round"/></svg>
-    <b>Even Keel</b><span>Lab · firmware prototype</span>
+<header class="bar pbar">
+  <a class="brand" href="../../#/" aria-label="Even Keel, main app">
+    <svg class="brand__mark" viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><rect width="32" height="32" fill="currentColor"/><path d="M6 13h20" stroke="var(--paper)" stroke-width="2.5" stroke-linecap="round"/><path d="M9 18c2 5 12 5 14 0" fill="none" stroke="var(--heat-red)" stroke-width="2.5" stroke-linecap="round"/></svg>
+    <span class="brand__name">Even Keel</span>
   </a>
-  <span class="dc-bar__proto">PROTOTYPE · Not yet tested on people it has never seen</span>
-  <a class="dc-bar__back" href="../../#/lab">Back to the app</a>
+  <span class="pbar__where"><b>Bench</b> · A shorter flash</span>
+  <span class="pbar__chip"><b>Prototype</b> not yet tested</span>
+  <a class="pbar__back" href="../../#/bench?open=dutycycle"><span class="pbar__long">Back to the&nbsp;</span>Bench</a>
 </header>
 <main id="main"><p class="boot">Loading the study…</p></main>
 <script type="module" src="./dc.js"></script>

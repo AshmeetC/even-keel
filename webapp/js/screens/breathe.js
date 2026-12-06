@@ -66,6 +66,7 @@ export default {
     S.rate = RATES.includes(Number(query.rate)) ? Number(query.rate) : pacedRate() || 6;
     let userChose = !!query.source;
     const push = () => S.source === "live" || S.source === "ble";
+    if (push()) S.speed = 1;                                             // a live clock never runs fast, whatever the URL says
     let phoneSeen = false;
     try { phoneSeen = localStorage.getItem(PHONE_SEEN) === "1"; } catch { phoneSeen = false; }
 
@@ -103,11 +104,14 @@ export default {
 
     /* ---------- who the beats come from: every label on the screen reads from here ---------- */
     const relayKind = () => (S.source === "live" ? (liveRun ? liveRun.kind : live.state.kind) : null);
+    /** The server marked this relay session as made up (the stand-in phone, whatever id it was given), or its id says so. */
+    const relaySim = () => S.source === "live" && (live.state.simulated || !!(liveRun && liveRun.simulated) || ["fake", "sim"].includes(relayKind()));
     function srcInfo() {
       if (S.source === "sim") return { chip: "Simulated", stripe: true, tag: true, who: "The simulated heartbeat", from: "the simulated rhythm" };
       if (S.source === "replay") return { chip: "Replay", stripe: true, tag: true, who: "The recorded heartbeat", from: "the replayed recording" };
       if (S.source === "ble") return { chip: "Chest strap, experimental", stripe: false, tag: true, who: "The heartbeat", from: "the chest strap (experimental)" };
       const k = relayKind();
+      if (live.state.simulated || (liveRun && liveRun.simulated)) return { chip: "Simulated", stripe: true, tag: true, who: "The simulated heartbeat", from: "made-up beats from a stand-in" };
       if (k === "fake") return { chip: "Simulated", stripe: true, tag: true, who: "The simulated heartbeat", from: "the stand-in phone's made-up beats" };
       if (k === "sim") return { chip: "Simulated", stripe: true, tag: true, who: "The simulated heartbeat", from: "the phone's simulated beats" };
       if (k === "replay") return { chip: "Replay", stripe: true, tag: true, who: "The recorded heartbeat", from: "a recording the phone sent again" };
@@ -230,7 +234,7 @@ export default {
       const sm = session.summary(), roll = session.rolling;
       trace.setAttribute("aria-label", `Beat-to-beat intervals across a session of ${N} windows of ${W} seconds, with the pacer's rhythm behind. ${fmt.plural(session.beats.length, "beat")} so far. ${sm.nPass} of ${sm.nDone} finished windows followed the pacer.`);
       tapeNote.textContent = `A window counts as followed when its score is above ${sc(CUT)}.` + (roll && !finished && clock > 0 ? ` Last ${W} seconds: ${sc(roll.score)}.`
-        : ` ${cap(word(MIN))} of ${N} must follow here; the tested rule allows ${word(TESTED_MIN_PASS)}, and only single windows were tested.`);
+        : ` ${cap(word(MIN))} of ${N} must follow here; the research protocol's rule is ${word(TESTED_MIN_PASS)}. Only single ${W}-second windows were scored on people it had never seen.`);
     }
 
     /* =====================================================================================
@@ -252,7 +256,7 @@ export default {
         text = `${cap(word(N))} windows. ${cap(word(MIN))} must follow.`;
         line = S.source === "sim" ? "A simulated heart rhythm, not a person. Start it, then switch between following and off-pace and watch the check answer."
           : S.source === "replay" ? (has(rec?.paced_bpm) ? `A real session from the band, paced at ${rateTxt(rec.paced_bpm)} breaths a minute.` : "A real recording from the band. No pacer rate was recorded with it, so nobody knows whether the wearer was pacing.")
-          : S.source === "live" ? (relayKind() === "fake" ? "SIMULATED. A stand-in phone is sending made-up beats; no band is connected." : "The band's beats, relayed by the Even Keel phone app. It starts here when a Breathe session starts on the phone. Not yet tried end to end.")
+          : S.source === "live" ? (relaySim() ? "SIMULATED. A stand-in phone is sending made-up beats; no band is connected." : "The band's beats, relayed by the Even Keel phone app. It starts here when a Breathe session starts on the phone. Not yet tried end to end.")
           : "Experimental, never tried with a strap. Connect one, start, then breathe with the water.";
       } else if (sm.complete || finished) {
         const v = sm.verdict || (sm.following ? "following" : "not_following");
@@ -272,6 +276,13 @@ export default {
         else { tone = "no"; text = "Not following yet."; line = `No window has followed the pacer so far. Window ${openNo} of ${N} is open.`; }
         if (held) line += " Held here for a look: press resume.";
       }
+      const stall = running && push() && !flowing();
+      if (stall && !(sm.complete || finished)) {
+        const src = S.source === "live" ? live.state : strap ? strap.state : null, gap = src && src.lastBeatAt ? Math.round((performance.now() - src.lastBeatAt) / 1000) : null;
+        tone = "idle"; text = "Stalled.";
+        line = `${gap !== null ? `No beats for ${fmt.plural(gap, "second")}.` : "No beats yet."} A window without beats will not count.`;
+      }
+      water.dataset.stall = stall ? "1" : "0";
       const done = started && (sm.complete || finished);
       vNum.textContent = fmt.int(sm.nPass);
       vOf.textContent = `of ${N} windows followed`;
@@ -308,7 +319,7 @@ export default {
         session.windows.map((r, k) => row(`window ${k + 1}  ${mmss(k * W)}`, r ? (r.n < 6 ? "few beats" : `${r.passed ? "followed" : "missed"} ${sc(r.score)}`) : "not scored")),
         row("pass line", sc(CUT)),
         row("this screen asks for", `${MIN} of ${N}`),
-        row("tested rule", `${TESTED_MIN_PASS} of ${N}; single windows only`),
+        row("protocol rule", `${TESTED_MIN_PASS} of ${N}, untested`),
         row("followed", `${sm.nPass} of ${N}`),
         h("span", { class: "br-ticket__stamp", dataset: { v } }, VERDICT_WORD[v].replace(/\.$/, "")),
         h("div", { class: "br-ticket__foot" },
@@ -401,7 +412,7 @@ export default {
       const st = live.state;
       if (!buf || buf.session !== st.session) buf = { session: st.session, beats: [] };
       buf.beats.push(...beats);
-      if (st.kind === "breathe" && !phoneSeen) { phoneSeen = true; try { localStorage.setItem(PHONE_SEEN, "1"); } catch { /* private mode */ } }
+      if (st.kind === "breathe" && !st.simulated && !phoneSeen) { phoneSeen = true; try { localStorage.setItem(PHONE_SEEN, "1"); } catch { /* private mode */ } }
       if (S.source !== "live" || !running) return;
       if (liveRun) { if (liveRun.session === st.session) place(beats); return; }
       // started by hand on a stream with no session start to pin to: the newest beat of the first batch is "now"
@@ -416,7 +427,7 @@ export default {
     /** A Breathe session has just started on the phone: start here too, pinned to it. */
     function beginLive() {
       adoptPacer(); fresh();
-      liveRun = { session: live.state.session, kind: live.state.kind, anchor: null };
+      liveRun = { session: live.state.session, kind: live.state.kind, simulated: live.state.simulated, anchor: null };
       watched = true; running = true; clock0 = 0; perf0 = performance.now(); idle0 = null; liveNote = "";
       if (buf && buf.session === liveRun.session && buf.beats.length) place(buf.beats);
       ctx.setQuery({ state: null, at: null, hold: null });
@@ -429,7 +440,7 @@ export default {
       const a = st.firstBeat.t_ms - st.firstBeat.rr_ms, lead = (st.newestMs - a) / 1000;
       if (lead + 0.8 >= TOTAL) return false;                                       // too late to join: its six windows are nearly over
       adoptPacer(); fresh();
-      liveRun = { session: st.session, kind: st.kind, anchor: a };
+      liveRun = { session: st.session, kind: st.kind, simulated: st.simulated, anchor: a };
       watched = true; running = true; clock0 = 0; perf0 = performance.now(); idle0 = null; liveNote = "";
       place(buf.beats);
       ctx.setQuery({ state: null, at: null, hold: null });
@@ -447,6 +458,11 @@ export default {
         beginLive();
       } else if (type === "backfill" && S.source === "live" && !running && !held && AUTO.has(st.kind)) {
         joinLive();
+      } else if ((type === "backfill" || type === "session") && S.source !== "live" && !userChose && !running && !held && st.kind === "breathe" && !st.stopped && st.firstBeat) {
+        // the page connected after the phone's start push (or was re-rendered by the nav): join the session already under way
+        S.source = "live"; sourceSeg.set("live"); if (S.speed !== 1) { S.speed = 1; speedSeg.set(1); }
+        ctx.setQuery({ source: "live", state: null, at: null, speed: null });
+        restart(); if (!joinLive()) paintAll();
       } else if (type === "stop" && running && liveRun && liveRun.session === st.session && clockNow() < TOTAL) {
         const at = clockNow();
         restart();
@@ -455,7 +471,7 @@ export default {
       }
     }
     function onLiveChange(st) {
-      if (S.source === "live") { paintSource(); paintGo(); paintTag(); }
+      if (S.source === "live") { paintSource(); paintGo(); paintTag(); if (!running) paintVerdict(); }
     }
     function paintSource() {
       const kids = [];
@@ -466,14 +482,15 @@ export default {
         else if (st.available === false) text = "The live relay is not running on this server, so the phone cannot be heard here. The simulated rhythm and the recordings still work.";
         else if (!st.session) text = "Waiting for the phone. Start a Breathe session in the Even Keel phone app and this screen starts with it. The phone route has not yet been tried end to end.";
         else {
-          text = k === "fake" ? "SIMULATED. A stand-in phone is sending made-up beats; no band is connected."
+          text = st.simulated && k !== "sim" ? "SIMULATED. Made-up beats from a stand-in phone; no band is connected."
+            : k === "fake" ? "SIMULATED. A stand-in phone is sending made-up beats; no band is connected."
             : k === "sim" ? "SIMULATED. The phone app is sending simulated beats; no band is connected."
             : k === "replay" ? "REPLAY. The phone is sending a saved band recording again, not live beats."
             : k === "unknown" ? "Beats from a sender that is not the Even Keel phone app. Nothing from it is counted."
             : k === "stream" ? "The phone is streaming the band, but not a Breathe session."
             : "Live from the band, through the phone app.";
           text += st.stopped && !running ? (liveNote ? "" : " The phone has ended that session.")
-            : quiet !== null && quiet < 4 ? ` Beats are arriving${has(st.hr) && k !== "fake" && k !== "sim" ? `, near ${fmt.num(st.hr)} beats a minute` : ""}.${st.worn === false ? " The band reports it is not on the wrist." : ""}`
+            : quiet !== null && quiet < 4 ? ` Beats are arriving${has(st.hr) && !relaySim() ? `, near ${fmt.num(st.hr)} beats a minute` : ""}.${st.worn === false ? " The band reports it is not on the wrist." : ""}`
             : quiet !== null ? ` Stalled for ${fmt.plural(quiet, "second")}; the line leaves a gap.` : " Waiting for its first beats.";
           if (has(st.pacerBpm)) text += ` Pacer ${rateTxt(st.pacerBpm)} a minute, set by the phone.`;
           else if (k === "stream" && !running) text += ` Press Start to check it against ${rateTxt(S.rate)} a minute.`;
@@ -503,16 +520,18 @@ export default {
     }
     function paintTag() {
       const info = srcInfo();
-      tag.textContent = info.chip; tag.className = "chip" + (info.stripe ? " chip--sim" : "");
+      tag.textContent = info.chip + (water.dataset.stall === "1" ? ", stalled" : ""); tag.className = "chip" + (info.stripe ? " chip--sim" : "");
     }
     function paintGo() {
       let label = "Start", disabled = false;
       if (running) label = "Stop";
+      else if (finished && S.source === "live") { label = "Done. Start again on the phone"; disabled = true; }
       else if (push() && !flowing()) { label = S.source === "live" ? "Waiting for the phone" : "Connect first"; disabled = true; }
       else if (finished) label = "Again";
       else if (held) label = "Resume";
       else if (S.source === "replay" && !recs[S.rec]) { label = "No recording"; disabled = true; }
       go.textContent = label; go.disabled = disabled; go.dataset.act = running ? "stop" : "start";
+      water.dataset.run = running ? "1" : held ? "held" : finished ? "done" : "0";
       paintTag(); paintLinks(); syncSound();
     }
     function paintAll(sealed = []) { shownRev = session.rev; paintTrace(); paintWins(sealed); paintVerdict(landing); paintCursor(); paintClock(); paintGo(); paintSource(); paintBreath(); paintTicket(); }
@@ -540,7 +559,7 @@ export default {
       running = false; finished = true; clock = TOTAL;
       const sm = session.summary(), v = sm.verdict || (sm.following ? "following" : "not_following"), k = relayKind();
       if (watched) {
-        const simulated = S.source === "sim" || k === "fake" || k === "sim";
+        const simulated = S.source === "sim" || (S.source === "live" && relaySim());
         const source = S.source === "live" && k === "replay" ? "replay" : S.source;
         const saved = saveSession({ when: Date.now(), source, simulated, relay: S.source === "live" ? k : null, session: liveRun ? liveRun.session : null,
           rate: S.rate, passed: sm.nPass, windows: N, min_pass: MIN, following: v === "following", verdict: v, speed: S.speed, rec_t_ms: S.source === "replay" && recs[S.rec] ? recs[S.rec].t_ms : null });
@@ -571,7 +590,7 @@ export default {
         paintPacer((now - idle0) / 1000);        // at rest the water keeps breathing, so anyone can settle into the rhythm before starting
       }
     }
-    const beat = setInterval(() => { if (push()) { paintSource(); paintGo(); } }, 1000);       // "stalled for n seconds" has to count
+    const beat = setInterval(() => { if (push()) { paintSource(); paintGo(); if (running) paintVerdict(); } }, 1000);       // "stalled for n seconds" has to count
     off.push(() => { cancelAnimationFrame(raf); clearInterval(beat); });
 
     /* =====================================================================================
@@ -601,7 +620,7 @@ export default {
           fw && row("off-pace, passed anyway", fmt.interval(fw.value, fw.ci95[0], fw.ci95[1])),
           fl && row("natural slow rhythm, passed", fmt.interval(fl.value, fl.ci95[0], fl.ci95[1])),
           row("window, pass line", `${W} s, ${sc(CUT)}`),
-          row("session rule here", `${MIN} of ${N} (tested rule ${TESTED_MIN_PASS})`),
+          row("session rule here", `${MIN} of ${N} (protocol rule ${TESTED_MIN_PASS}, untested)`),
           ownN > 0 && row("band recordings, passed at 6", `${ownPass} of ${ownN} windows`),
           row("on this band, paced", "not yet tried"),
           h("span", { class: "br-slip__foot" }, held, h("span", {}, "One-time final test. Value [95% interval over people]."))));
@@ -615,7 +634,7 @@ export default {
             h("h3", {}, "Not yet tried on a paced session recorded with this band."),
             h("p", {}, fl ? `Every paced example so far comes from one public study. It also passes about ${pct(fl.value)}% of people whose heart rhythm naturally rises and falls near six times a minute, and it cannot grade half-hearted following.` : (e ? e.caveat : "")),
             ownN > 0 && h("p", {}, `On this band's own ${fmt.plural(own.length, "recording")}${ownUnpaced ? ", with no pacer rate on file" : ""}, ${ownPass} of ${ownN} windows passed at 6 a minute. Nobody knows whether the wearer was pacing in them, so that is neither a hit rate nor a false-alarm rate.`),
-            h("p", {}, `This screen uses the stricter session call, ${MIN} of ${N}; the tested rule allows ${TESTED_MIN_PASS}. The session rule itself has not been tested, only single windows have.`),
+            h("p", {}, `This screen uses the stricter session call, ${MIN} of ${N}; the research protocol's rule is ${TESTED_MIN_PASS}. Neither session rule has been tested; only single ${W}-second windows were scored on people it had never seen.`),
             h("div", { class: "claim" }, h("p", { class: "small" }, "The full receipt has every number and what the check never claims."), receiptTab("pacer")))));
     }
 
@@ -687,7 +706,7 @@ export default {
       h("div", { class: "br-head" },
         h("h2", {}, "Breathing rate from heartbeat alone"),
         h("p", { class: "section__lede" }, bs && ba
-          ? `No microphone, no chest strap. Every ${BREATH_S} seconds of beats gives one reading. At slow rates (9 a minute or fewer) it was off by about ${fmt.num(bs.value, 1)} breaths a minute on public recordings; 10 a minute is above that range, and across all rates it was off by about ${fmt.num(ba.value, 1)}.`
+          ? `No microphone, no chest strap. Every ${BREATH_S} seconds of beats gives one reading. At 9 breaths a minute or slower it was off by about ${fmt.num(bs.value, 1)} breaths a minute on public recordings; across all rates, about ${fmt.num(ba.value, 1)}. The 10-a-minute pacer sits above its best range.`
           : `No microphone, no chest strap. Every ${BREATH_S} seconds of beats gives one reading.`)),
       h("div", { class: "br-breath__row" }, h("div", { class: "br-breath__read" }, h("div", { class: "br-breath__top" }, bNum, bChip), bSay), bStrip),
       h("div", { class: "claim br-breath__claim" },

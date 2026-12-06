@@ -17,18 +17,22 @@
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="tc-bar">
-  <a class="tc-bar__brand" href="../../#/" aria-label="Even Keel, main app">
-    <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><rect width="32" height="32" fill="#FBF5E6"/><path d="M6 13h20" stroke="#0C0A08" stroke-width="2.5" stroke-linecap="round"/><path d="M9 18c2 5 12 5 14 0" fill="none" stroke="#FF3D2E" stroke-width="2.5" stroke-linecap="round"/></svg>
-    <span>Even Keel</span>
+<header class="bar pbar">
+  <a class="brand" href="../../#/" aria-label="Even Keel, main app">
+    <svg class="brand__mark" viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><rect width="32" height="32" fill="currentColor"/><path d="M6 13h20" stroke="var(--paper)" stroke-width="2.5" stroke-linecap="round"/><path d="M9 18c2 5 12 5 14 0" fill="none" stroke="var(--heat-red)" stroke-width="2.5" stroke-linecap="round"/></svg>
+    <span class="brand__name">Even Keel</span>
   </a>
-  <span class="tc-bar__where">Prototype · Trust card</span>
+  <span class="pbar__where"><b>Bench</b> · Trust card</span>
+  <span class="pbar__chip"><b>Prototype</b> not yet tested</span>
+  <a class="pbar__back" href="../../#/bench?open=trustcard"><span class="pbar__long">Back to the&nbsp;</span>Bench</a>
+</header>
+<div class="tc-bar">
   <nav class="tc-bar__views" aria-label="Which side of the card">
     <a data-view="send" href="?view=send">1 · You send</a>
     <a data-view="get" href="?view=get">2 · They get</a>
   </nav>
   <a class="tc-bar__sim" data-sim href="?demo=off">Simulate an off week</a>
-</header>
+</div>
 <main id="main" class="tc-main"><p class="boot">Reading the wearer's nights.</p></main>
 <script type="module" src="./trustcard.js"></script>
 </body>

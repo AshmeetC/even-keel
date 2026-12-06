@@ -118,7 +118,7 @@ are refused with 411), and `X-EK-Token: <token>` when the server has one. Body:
 |---|---|---|
 | `hello` | `{"server_ms":n}` | first, on every (re)connection |
 | `status` | `{"connected":bool,"session":id\|null,"last_push_ms":n\|null,"stopped":bool,"simulated":bool,"kind":k\|null}` | right after hello, on every change of connected/session/stopped, and every 5 s |
-| `beats` | `{"session","seq","beats":[{"t_ms","rr_ms"}],"hr","snr","worn","pacer_bpm","event","server_ms","simulated"}` (+`"ppg"` with `?ppg=1`) | each accepted push of the current session |
+| `beats` | `{"session","seq","t_ms","beats":[{"t_ms","rr_ms"}],"hr","snr","worn","pacer_bpm","event","server_ms","simulated"}` (+`"ppg"` with `?ppg=1`) | each accepted push of the current session |
 
 A `: keep-alive` comment comes every 5 s. Additions to the agreed contract: `stopped` in `status` (a `"stop"` push
 arrived), `kind`, `event` and `server_ms` (arrival, server clock) are safe to ignore; `simulated` is not (see above).
@@ -129,7 +129,7 @@ arrived), `kind`, `event` and `server_ms` (arrival, server clock) are safe to ig
 - `beats` inside one event are in time order and never repeat a beat sent before, but an event that was late on
   the network can carry beats older than the previous event's. **Insert by `t_ms`; do not just append.**
 - `beats` may be `[]` (the start push, a re-sent push, a second with no beat).
-- Beat and push `t_ms` are the **phone's** clock; `server_ms` is the laptop's. Draw the beats on their own clock
+- Beat and push `t_ms` are the **phone's** clock (the `beats` event carries the push's own `t_ms`, so a session can be pinned before its first beat); `server_ms` is the laptop's. Draw the beats on their own clock
   (e.g. relative to the session's first beat) and never compare them to the browser's `Date.now()`.
 - Beats reach the page in 1-second batches, about 1 to 1.5 s after they happen. To animate smoothly, draw about
   2 s behind the newest beat.

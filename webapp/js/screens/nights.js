@@ -1,5 +1,5 @@
 // NIGHTS: what a wearer does about sleep, in four posters.
-//   last     LAST NIGHT AGAINST YOUR USUAL: the fixed-window heart rate beside the band's resting figure, skin temperature,
+//   last     <NEWEST NIGHT> AGAINST YOUR USUAL ("Last night" only when the newest night ended today): the fixed-window heart rate beside the band's resting figure, skin temperature,
 //            and the five night measures set against the wearer's own earlier nights
 //   ledger   YOUR SLEEP LEDGER: sleep debt as a till tab, regularity, mid-sleep, weekday against weekend
 //   longview THE LONG VIEW: the wearer's sleep habits beside published study points, one curve at a time
@@ -14,13 +14,13 @@ import { screenHead } from "../ui/screenhead.js";
 import { reveal } from "../ui/reveal.js";
 import { autosize, scaleLinear } from "../ui/chart.js";
 import { motion, animate } from "../ui/motion.js";
-import { has, clock, clockWord, buildNights, pickNight, debtWindow, CHANNELS, parseClock, medianStart } from "./nights/model.js";
+import { has, clock, clockWord, buildNights, pickNight, debtWindow, CHANNELS, parseClock, medianStart, dateMs } from "./nights/model.js";
 import { nightlyReceipt, curveReceipt, wordStamp, openPaper } from "./nights/receipts.js";
 import { drawCurve, describeCurve, SLEEP_METRICS, HABIT_WORD, youLabel } from "./nights/longview.js";
 import * as X from "./nights/experiment.js";
 
 const SECTIONS = [
-  { id: "last", label: "Last night" },
+  { id: "last", label: "Newest night" },     // relabelled "Last night" in render() only when the newest night ended today
   { id: "ledger", label: "Ledger" },
   { id: "longview", label: "Long view" },
   { id: "test", label: "Your test" },
@@ -33,6 +33,8 @@ const loadFiles = () => (filesP ||= Promise.all(Object.values(FILES).map(u => fe
 
 const day = d => fmt.day(d, { weekday: "short", month: "short", day: "numeric" });
 const signed = (v, d = 1) => (v > 0 ? "+" : "") + fmt.num(v, d);
+/** whole days between a night's date (its wake date) and today's local date; 0 = woke today */
+const daysOld = date => Math.max(0, Math.round((dateMs(new Date().toLocaleDateString("en-CA")) - dateMs(date)) / 86400000));
 const why = (reason, fallback = "Not available.") => h("p", { class: "ni-why" }, reason ? `Not available: ${reason}.` : fallback);
 
 /** the torn receipt tab, opening one of this screen's own receipts */
@@ -64,7 +66,7 @@ export default {
     root.append(screenHead({
       title: "Nights",
       kicker: newest ? `${fmt.plural(rows.length, "night")} on file` : "No nights yet",
-      lede: "What to do about sleep: read last night against your own usual, keep a tab on the hours, see where your habits sit in large studies, and test one change yourself.",
+      lede: `Four ways to look at your sleep: ${newest && daysOld(newest.date) === 0 ? "last night" : "your newest night"} against your own usual, a tab on the hours, where your habits sit in large studies, and a test you run yourself.`,
       stat: newest && has(newest.hours) ? { value: fmt.num(newest.hours, 1), unit: "h", label: `asleep, night of ${day(newest.date)}`, tone: "blue" } : undefined,
     }));
     const index = h("nav", { class: "ni-index", "aria-label": "Parts of Nights" });
@@ -100,8 +102,9 @@ export default {
       if (smooth) { ctx.setQuery({ section: id }); const hd = el.querySelector("h2"); if (hd) { hd.setAttribute("tabindex", "-1"); hd.focus({ preventScroll: true }); } }
       return true;
     };
+    const label = sct => (sct.id === "last" && daysOld(newest.date) === 0 ? "Last night" : sct.label);
     index.append(...SECTIONS.map((sct, i) => h("a", { class: "ni-index__item", href: `#${ctx.path}?section=${sct.id}`, dataset: { to: sct.id },
-      onclick: e => { e.preventDefault(); jump(sct.id, true); } }, h("span", { class: "ni-index__n" }, String(i + 1)), h("span", {}, sct.label))));
+      onclick: e => { e.preventDefault(); jump(sct.id, true); } }, h("span", { class: "ni-index__n" }, String(i + 1)), h("span", {}, label(sct)))));
     const target = () => { if (ctx.query.section) jump(ctx.query.section, false); };
     const timers = [setTimeout(target, 0), setTimeout(target, 500)];
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (root.isConnected) target(); });
@@ -115,7 +118,7 @@ export default {
    ===================================================================================== */
 function lastNight(ctx, rows, night, files, openProof, off) {
   const { state } = ctx, nn = night.n.nightly || {}, x = night.x;
-  const isNewest = night === rows[rows.length - 1];
+  const isNewest = night === rows[rows.length - 1], age = daysOld(night.date);
   const newNights = new Set(ctx.sync?.newNights || []);
   const scored = rows.filter(r => has(r.n.nightly?.matched_hr_bpm) && has(r.n.resting_hr));
   const above = scored.filter(r => r.n.nightly.matched_hr_bpm > r.n.resting_hr).length;
@@ -211,8 +214,8 @@ function lastNight(ctx, rows, night, files, openProof, off) {
   const el = h("section", { class: "section ni-last", id: "ni-last", dataset: { part: "last" } },
     h("div", { class: "ni-head" },
       h("div", {},
-        h("p", { class: "ni-kicker" }, isNewest ? `Newest night on file: ${day(night.date)}` : `Night of ${day(night.date)}`),
-        h("h2", {}, "Last night against your usual")),
+        h("p", { class: "ni-kicker" }, isNewest ? `Newest night on file. ${age === 0 ? "Woke today" : age === 1 ? "Woke yesterday" : `Woke ${fmt.plural(age, "day")} ago`}` : "An earlier night on file"),
+        h("h2", {}, `${isNewest && age === 0 ? "Last night" : day(night.date)} against your usual`)),
       h("p", { class: "section__lede" }, `${has(night.hours) ? fmt.hours(night.hours) + " asleep. " : ""}Two heart rates measured two ways, then five measures set against your own earlier nights.${isNewest ? "" : " "}`,
         !isNewest && h("a", { class: "ni-link", href: `#${ctx.path}?section=last`, onclick: e => { e.preventDefault(); ctx.setQuery({ night: null }); rerender(ctx, null); } }, "Back to the newest night"))),
     h("div", { class: "ni-last__grid" }, win, h("div", { class: "ni-last__side" }, two, tabHolder)),
@@ -310,13 +313,16 @@ function ledger(ctx, rows, off) {
 /* =====================================================================================
    3. THE LONG VIEW
    ===================================================================================== */
+const MORTAL = c => (/mortality/i.test(c.st.outcome) ? 1 : 0);
 function longView(ctx, files, openProof, off) {
   const hb = ctx.state.habits || {}, positions = hb.positions || [];
+  const reg = ctx.state.nightly?.summary?.regularity || {};
   const body = h("div", { class: "lv-body" }, h("p", { class: "ni-why" }, "Loading the published curves."));
   let curves = [], cur = null, stopChart = null, chartBox = null;
 
   const pick = (id, user) => {
-    const c = curves.find(k => k.st.id === id) || curves[0];
+    // with no ?curve, open on a disease-incidence curve rather than a mortality one
+    const c = curves.find(k => k.st.id === id) || curves.find(k => /^incident cardiovascular disease$/i.test(k.st.outcome)) || curves.find(k => !MORTAL(k)) || curves[0];
     if (!c) return;
     cur = c;
     if (user) ctx.setQuery({ curve: c.st.id, section: "longview" });
@@ -339,7 +345,8 @@ function longView(ctx, files, openProof, off) {
     const nTxt = typeof st.n === "number" ? `${fmt.int(st.n)} people` : String(st.n || "");
     const chart = h("figure", { class: "lv-chart" },
       h("div", { class: "lv-chart__top" },
-        h("div", {}, h("p", { class: "ni-k" }, `${HABIT_WORD[st.wearer_metric]} and`), h("h3", { class: "lv-chart__title", title: st.outcome }, String(st.outcome).replace(/\s*\(.*\)\s*$/, ""))),
+        h("div", {}, h("h3", { class: "lv-chart__title" }, `${HABIT_WORD[st.wearer_metric]} in large studies`),
+          h("p", { class: "lv-chart__outcome", title: st.outcome }, h("span", {}, "Outcome the study followed: "), String(st.outcome).replace(/\s*\(.*\)\s*$/, "").toLowerCase())),
         wordStamp("Provisional", { cls: "lv-prov" })),
       holder,
       h("figcaption", { class: "lv-chart__cap" },
@@ -357,7 +364,8 @@ function longView(ctx, files, openProof, off) {
     if (hb.error || !L) { body.replaceChildren(h("p", { class: "ni-why" }, hb.error ? `The habit positions did not run in this build: ${hb.error}.` : "The published curves did not load.")); return; }
     const byId = new Map((L.studies || []).map(st => [st.id, st]));
     curves = positions.filter(p => SLEEP_METRICS.includes(p.habit) && byId.get(p.curve_id)?.place_wearer && hb.habits?.[p.habit]?.enough !== false)
-      .map(p => ({ st: byId.get(p.curve_id), pos: p, habit: hb.habits[p.habit] }));
+      .map(p => ({ st: byId.get(p.curve_id), pos: p, habit: hb.habits[p.habit] }))
+      .sort((a, b) => MORTAL(a) - MORTAL(b));     // stable: within each habit, disease curves first, mortality curves after
     const notPlaced = (L.studies || []).filter(st => SLEEP_METRICS.includes(st.wearer_metric) && !st.place_wearer);
     if (!curves.length) { body.replaceChildren(h("p", { class: "ni-why" }, "No sleep habit has enough nights to be placed yet.")); return; }
     chartBox = h("div", { class: "lv-chartbox" });
@@ -371,6 +379,10 @@ function longView(ctx, files, openProof, off) {
           g.list.map(c => h("button", { class: "lv-pick", type: "button", dataset: { id: c.st.id }, "aria-pressed": "false", onclick: () => pick(c.st.id, true) },
             h("span", {}, String(c.st.outcome).replace(/\s*\(.*\)\s*$/, "")), h("small", {}, `${c.st.citation.split(" ")[0]} ${(c.st.citation.match(/(19|20)\d\d/) || [""])[0]}`))));
       }));
+    // the long view's habit figures come from their own module; say so where they differ from the ledger's
+    const sriHere = hb.habits?.sleep_regularity_index?.value, sriLedger = reg.sri?.value;
+    picker.append(h("p", { class: "micro lv-source" }, "These figures are worked out separately for the long view, so they can differ slightly from the ledger above",
+      has(sriHere) && has(sriLedger) && Math.abs(sriHere - sriLedger) >= 0.05 ? ` (regularity ${fmt.num(sriHere, 1)} here, ${fmt.num(sriLedger, 1)} there).` : "."));
     body.replaceChildren(h("div", { class: "lv-grid" }, picker, chartBox),
       h("div", { class: "lv-not" },
         h("h3", {}, "Not placed, on purpose"),
@@ -405,7 +417,7 @@ function yourTest(ctx, rows, off) {
     if (mode === "mine" || (!mode && mine)) { if (mine) return box.replaceChildren(...board({ exp: mine, rows }, false)); }
     box.replaceChildren(builder(mine));
   };
-  const go = (mode, extra = {}) => { ctx.setQuery({ experiment: mode, section: "test", ...extra }); show(mode); box.scrollIntoView({ block: "nearest", behavior: motion.reduced ? "instant" : "smooth" }); };
+  const go = (mode, extra = {}) => { ctx.setQuery({ experiment: mode, section: "test", ...extra }); show(mode); box.scrollIntoView({ block: "start", behavior: motion.reduced ? "instant" : "smooth" }); };
 
   /* --- the builder: one habit, one outcome, written down before any result --- */
   function builder(mine) {
@@ -414,7 +426,7 @@ function yourTest(ctx, rows, off) {
     const timeIn = h("input", { class: "xt-time", type: "time", step: 900, value: clock(draft.at), "aria-label": "The time",
       onchange: e => { const v = parseClock(e.target.value); if (has(v)) { draft.at = v; ctx.setQuery({ at: enc(v) }); paintRule(); } } });
     const timeRow = h("p", { class: "xt-timerow" }, h("span", {}, "The time"), timeIn,
-      has(usual) && h("span", { class: "micro" }, `Your usual bedtime: ${clock(usual)}. Your usual wake time: ${clock(medianOf(rows.map(r => r.end)))}.`));
+      has(usual) && h("span", { class: "micro" }, `Your usual bedtime (when the band's sleep session starts): ${clock(usual)}. Your usual wake time: ${clock(medianOf(rows.map(r => r.end)))}.`));
     const rule = h("div", { class: "xt-preview" });
     const paintRule = () => {
       timeRow.hidden = !X.HABITS[draft.habit].needsTime;
@@ -434,7 +446,7 @@ function yourTest(ctx, rows, off) {
           () => { draft.outcome = k; ctx.setQuery({ outcome: k }); paintRule(); }))),
       h("div", { class: "xt-go" },
         h("button", { class: "btn xt-btn", type: "submit" }, mine ? "Replace my test with this one" : "Write it down and start"),
-        h("p", { class: "micro" }, X.isPersistent() ? `Kept in this browser only (${X.KEY}). Nothing leaves the device.` : "This browser refuses storage, so the test lasts for this visit only.")));
+        h("p", { class: "micro" }, X.isPersistent() ? "Saved in this browser only; this test is never sent anywhere." : "This browser refuses storage, so the test lasts for this visit only.")));
     paintRule();
     return h("div", { class: "xt-build" }, form, h("div", { class: "xt-side" }, h("p", { class: "ni-k" }, "The rule, as it will be printed"), rule,
       mine && h("button", { class: "btn btn--quiet", type: "button", onclick: () => go("mine") }, "Back to my running test")));

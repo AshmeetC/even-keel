@@ -134,8 +134,8 @@ export function drawCurve(W, st, pos, habit, { phone = false } = {}) {
       s("path", { class: "lv-you__pin", d: `M${cx - 11} ${top + plotH + 22} L${cx + 11} ${top + plotH + 22} L${cx} ${top + plotH + 6} Z` }));
     const days = habit.n_day_pairs ?? habit.n_nights ?? habit.n_days;
     const unit = habit.n_day_pairs !== undefined ? "day pairs" : "nights";
-    const line1 = `YOU ${youLabel(metric, you, habit.clock)}`, line2 = `${days} ${unit}. PROVISIONAL`;
-    const tw = Math.max(line1.length * (phone ? 10.5 : 12.5), line2.length * (phone ? 7.6 : 8.6)) + 22;
+    const line1 = `Your ${youLabel(metric, you, habit.clock)} (${days} ${unit})`, line2 = "PROVISIONAL";
+    const tw = Math.max(line1.length * (phone ? 9 : 10), line2.length * (phone ? 7.6 : 8.6)) + 22;
     const right = cx + tw > W - 4;
     const tx = right ? cx - tw : cx;
     g.append(s("rect", { class: "lv-you__tag", x: tx, y: top - 64, width: tw, height: phone ? 48 : 54 }),

@@ -63,7 +63,7 @@ export function signalPath(ctx) {
       h("dl", { class: "lab-node__counts" },
         [[c.nights, "nights"], [c.days, "days"], [c.recordings, "recordings"]].filter(([v]) => has(v)).map(([v, k]) => h("div", {}, h("dd", { class: "num" }, fmt.int(v)), h("dt", {}, k)))),
       h("p", { class: "lab-node__sync" },
-        fresh.heardLabel ? [h("b", {}, "Last reading "), `${fresh.heardLabel}, ${fresh.ago}.`] : h("b", {}, "No readings yet."),
+        fresh.heardLabel ? [h("b", {}, "Newest reading "), `${fresh.heardShort || fresh.heardLabel}.`] : h("b", {}, "No readings yet."),
         built ? ` Snapshot built ${built}.` : ""),
       h("p", { class: "lab-node__note" }, "Nights move on the next sync. Days and recordings move when a new raw export is loaded."))));
 }

@@ -152,3 +152,25 @@ html[data-motion="reduce"] .tc-card__stamp { animation: none; }
 .tc-split, .tc-why { scroll-margin-top: 56px; }
 .tc-picwrap { position: fixed; inset: 56px 0 0; z-index: 90; display: grid; place-items: center; background: rgba(12, 10, 8, 0.75); overflow: auto; padding: 20px; }
 .tc-pic { width: 400px; max-width: 100%; }
+
+/* ---------- the shared prototype bar: the same block in every Bench prototype (falsecalm, dutycycle, alertness,
+   trustcard, twosensors). Bone .bar from base.css, brand mark, "Bench · title", one PROTOTYPE chip, one way back. ---------- */
+.bar.pbar { height: 56px; gap: var(--s4); }
+.pbar .brand { color: var(--ink); }
+.pbar__where { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 var(--fs-5)/1 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); }
+.pbar__where b { color: var(--ink); font-weight: 800; }
+.pbar__chip { flex: none; display: inline-flex; align-items: baseline; gap: 8px; padding: 7px 10px 6px; background: var(--ink); color: var(--paper); font: 700 var(--fs-5)/1 var(--font-mono); white-space: nowrap; }
+.pbar__chip b { color: var(--heat-yellow); font: 800 1rem/1 var(--font-display); font-stretch: 75%; letter-spacing: 0.08em; text-transform: uppercase; }
+.pbar__back { margin-left: auto; flex: none; display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; white-space: nowrap; color: var(--ink); font: 800 1rem/1 var(--font-display); font-stretch: 75%; letter-spacing: 0.04em; text-transform: uppercase; text-decoration: none; box-shadow: inset 0 0 0 2.5px var(--ink); }
+.pbar__back:active { transform: translate(2px, 2px); }
+@media (hover: hover) and (pointer: fine) { .pbar__back:hover { background: var(--heat-yellow); } }
+@media (max-width: 899px) { .pbar__where { display: none; } }
+@media (max-width: 559px) {
+  .bar.pbar { gap: var(--s2); }
+  .pbar .brand__name, .pbar__long { display: none; }
+  .pbar__chip { font-size: 0.75rem; }
+  .pbar__back { padding: 0 12px; }
+}
+/* the side switcher sits under the shared bar now, not in it */
+.tc-bar { position: static; height: auto; min-height: 48px; }
+.tc-card__caveat { grid-column: 1 / -1; margin: 0; font-weight: 800; max-width: none; }

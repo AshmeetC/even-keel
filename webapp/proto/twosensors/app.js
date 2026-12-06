@@ -62,13 +62,13 @@ clear(root);
 const chip = (txt, sim) => h("span", { class: "chip" + (sim ? " chip--sim" : "") }, txt);
 
 const head = h("header", { class: "ts-head" },
-  h("p", { class: "ts-kicker" }, "Lab bench · Proof of concept"),
+  h("p", { class: "ts-kicker" }, "Bench · Prototype"),
   h("h1", {}, h("span", {}, "Two sensors."), " ", h("span", {}, "One heart.")),
   h("div", { class: "ts-head__side" }, h("div", { class: "ts-proto" },
     h("span", { class: "stamp stamp--xl ts-proto__stamp", dataset: { grade: "none" } }, "Prototype"),
     h("p", { class: "ts-proto__line" }, "Not yet tested on people it has never seen.")),
   h("p", { class: "ts-lede" }, "A fingertip on a camera lens shows the pulse as a tiny change in brightness. The band feels the same pulse at the wrist. ",
-    "Line the two rows of beat-to-beat intervals up for 15 seconds: if they rise and fall together, it is the same heart.")));
+    "Line the two rows of beat-to-beat intervals up for 15 seconds: if they rise and fall together, the page calls it the same heart.")));
 
 const seg = (label, items, cur) => h("div", { class: "ts-seg", role: "group", "aria-label": label },
   h("span", { class: "ts-seg__k" }, label),
@@ -309,6 +309,8 @@ function bandReplayTick() {
   while (S.bandIv.length && S.bandIv[0].t < t - 40) S.bandIv.shift();
 }
 let offsetMs = null, es = null, lastBeatMs = 0;
+// a stand-in phone (fake_phone.py, ek-sim- debug sessions) is never "the band": the relay marks it simulated
+const isSim = d => !!(d && (d.simulated === true || /^(fake|ek-sim)-/.test(String(d.session || ""))));
 function bandLive() {
   if (typeof EventSource === "undefined") { S.bandState = "norelay"; return; }
   es = new EventSource("../../api/live/stream");
@@ -319,9 +321,10 @@ function bandLive() {
   });
   es.addEventListener("status", e => {
     const st = JSON.parse(e.data);
+    S.bandSim = isSim(st);
     S.bandState = st.stopped ? "finished" : st.connected ? "live" : st.session ? "stalled" : "waiting";
   });
-  es.addEventListener("beats", e => { const d = JSON.parse(e.data); take(d.beats || []); });
+  es.addEventListener("beats", e => { const d = JSON.parse(e.data); if (d.simulated !== undefined || d.session) S.bandSim = S.bandSim || isSim(d); take(d.beats || []); });
   es.onerror = () => { if (es.readyState === 2) S.bandState = "norelay"; };
   function take(beats) {
     if (!beats.length) return;
@@ -510,11 +513,13 @@ function render() {
   /* band */
   const bandLabel = BAND === "replay"
     ? [chip("Replayed", true), rec ? h("span", { class: "ts-block__when" }, `Your recording, ${fmt.dateOf(rec.t_ms)}`) : null]
+    : S.bandSim ? [chip("Simulated", true), h("span", { class: "ts-block__when" }, "stand-in phone, no band")]
     : [chip({ live: "Live", waiting: "Waiting", stalled: "Stalled", finished: "Finished", norelay: "No relay" }[S.bandState] || "Live", false)];
-  if (bandChip.dataset.k !== BAND + S.bandState) { bandChip.dataset.k = BAND + S.bandState; bandChip.replaceChildren(...bandLabel.filter(Boolean)); }
+  if (bandChip.dataset.k !== BAND + S.bandState + (S.bandSim ? "s" : "")) { bandChip.dataset.k = BAND + S.bandState + (S.bandSim ? "s" : ""); bandChip.replaceChildren(...bandLabel.filter(Boolean)); }
   put(bandHR, cm?.hrBand ? fmt.int(cm.hrBand) : "--");
   put(bandNote, BAND === "replay"
     ? (rec ? "The band's real beat-to-beat intervals from one of your recordings, played back in order, one batch a second as the phone would send them." : "No recording on file: a made-up beat series stands in. SIMULATED.")
+    : S.bandSim && S.bandState !== "norelay" ? "SIMULATED. A stand-in phone is sending made-up beats; no band is connected."
     : { live: "Beats from the band through the phone, about a second behind.", waiting: "Start a recording in the phone app. Beats arrive here once a second.", stalled: "The phone stopped sending. Check it is still recording.", finished: "The recording on the phone has stopped.", norelay: "No live relay on this address: start server.py, or use the replayed recording." }[S.bandState]);
   bandBlock.dataset.state = S.bandState;
 
@@ -531,7 +536,13 @@ function render() {
   else if (V === "steady") { put(vWord, "Too steady to tell"); put(vSub, "Both rhythms are almost metronome-even, so there is nothing to line up. Breathe slowly for a few seconds."); }
   else {
     put(vWord, "Listening");
-    put(vSub, !S.finger ? "Waiting for a fingertip on the lens." : (cm?.nBand ?? 0) < 8 ? "Waiting for beats from the band." : (cm?.nCam ?? 0) < 8 ? "Finding beats under the fingertip." : `Lining the beats up: ${fmt.int(listened)} of 8 seconds before a first call.`);
+    // count what is already here, so the panel never says "waiting" while the band block shows beats
+    const tEnd = t - LATENCY, span = a => { const w = a.filter(x => x.t <= tEnd && x.t > tEnd - WINDOW_S); return w.length > 1 ? w[w.length - 1].t - w[0].t : 0; };
+    const have = Math.min(WINDOW_S, span(S.camIv), span(S.bandIv));
+    put(vSub, !S.finger ? "Waiting for a fingertip on the lens."
+      : !S.bandIv.length ? "Waiting for beats from the band."
+      : (cm?.nBand ?? 0) < 8 || (cm?.nCam ?? 0) < 8 ? `Lining up beats: ${fmt.int(have)} of ${fmt.int(WINDOW_S)} s from both rows.`
+      : `Both rows are in: ${fmt.int(listened)} of 8 seconds before a first call.`);
   }
   const rows = [
     ["Camera rate", camHRv && S.finger ? `${fmt.int(camHRv)} bpm` : "--"],

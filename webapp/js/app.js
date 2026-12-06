@@ -23,7 +23,9 @@ const data = { state: null, evidence: null, program: null };
 // The sync state every screen can read as ctx.sync (ctx.api is the same object). It changes in place; listen for "sync:change" on document.
 //   phase: "idle" | "busy" | "ok" | "fail"     last: null | {ok, took_s, new_readings, new_nights, error, at_ms, simulated}
 //   newNights: dates ("2026-12-05") the last sync added; screens mark those nights as new      run(): start a sync
-const api = { available: false, busy: false, phase: "idle", startedMs: 0, simulated: false, last: null, newNights: [], message: "", run: () => runSync() };
+const api = { available: false, busy: false, phase: "idle", startedMs: 0, simulated: false, last: null, newNights: [], message: "", run: () => runSync({ preview: previewKind() }) };
+/** "busy" | "ok" | "new" | "fail" while the URL is a rehearsal link (#/?sync=preview-new), else null */
+function previewKind() { const m = /^preview-(busy|ok|new|fail)$/.exec(parseHash().query.sync || ""); return m ? m[1] : null; }
 let cleanup = null, renderToken = 0, firstRender = true, openSheetRef = null, previewRan = null, ticker = 0;
 
 /* ---------- URL: #/path?key=value ---------- */
@@ -67,7 +69,7 @@ function newestHour() {
       const [y, mo, da] = g.days[d].split("-").map(Number), hr = (g.hours || [])[i] ?? i;
       const ms = new Date(y, mo - 1, da, hr).getTime();
       const day = new Date(ms).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
-      return { ms, label: `${day}, ${hr % 12 || 12} ${hr < 12 ? "AM" : "PM"} hour` };
+      return { ms, label: `${day}, ${hr % 12 || 12} ${hr < 12 ? "AM" : "PM"} hour`, short: `${day.replace(",", "")}, ${hr % 12 || 12} ${hr < 12 ? "AM" : "PM"}` };
     }
   }
   return null;
@@ -80,6 +82,8 @@ function freshness() {
   // lastMs: the newest scored reading (exact minute). heard: the newest hour with any reading at all (what the bar prints).
   return { lastMs, ageMs: age, stale: !heardMs || age > 6 * 3600000, ago: heardMs ? fmt.ago(heardMs) : "never",
     heardMs, heardLabel: hour && hour.ms > lastMs ? hour.label : lastMs ? fmt.stamp(lastMs) : null,
+    // the bar's one line: a date, never an age ("Fri Dec 4, 8 PM"); the age is said once, in the Now sync band
+    heardShort: hour && hour.ms > lastMs ? hour.short : lastMs ? fmt.stamp(lastMs).replace(/^(\w+),/, "$1") : null,
     built: m.generated_ms ? fmt.stamp(m.generated_ms) : m.generated_local || null,
     lastNight: nights.length ? nights[nights.length - 1].date : null };
 }
@@ -95,14 +99,15 @@ async function detectApi() {
 }
 const ICON_SYNC = () => { const t = document.createElement("template"); t.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 0 1-13.7 5.6M4 12a8 8 0 0 1 13.7-5.6"/><path d="M18 2.5v4h-4M6 21.5v-4h4"/></svg>'; return t.content.firstChild; };
 const elapsedS = () => Math.max(0, Math.round((performance.now() - api.startedMs) / 1000));
-/** One sentence for the outcome of the last sync. A failure is the server's own sentence, word for word. */
-export function syncSentence(last = api.last) {
+/** One sentence for the outcome of the last sync. A failure is the server's own sentence, word for word.
+ *  short: the bar's version, which must fit one line beside the button (the Now sync band prints the full one). */
+export function syncSentence(last = api.last, { short = false } = {}) {
   if (!last) return "";
   if (!last.ok) return last.error;
   const took = `Synced in ${fmt.num(last.took_s, 0)} s`;
   return last.new_readings || last.new_nights
     ? `${took}: ${fmt.plural(last.new_readings || 0, "new reading")}, ${fmt.plural(last.new_nights || 0, "new night")}.`
-    : `${took}. Nothing new has reached Sensor Bio from the band yet.`;
+    : short ? `${took}. Nothing new from the band yet.` : `${took}. Nothing new has reached Sensor Bio from the band yet.`;
 }
 function emitSync() {
   api.message = api.busy ? "Asking the Sensor Bio API for new data." : syncSentence();
@@ -118,11 +123,11 @@ function renderSync() {
   const sim = api.busy ? api.simulated : !!(api.last && api.last.simulated);       // a preview sync is labelled wherever it shows
   if (api.busy) { head = sim ? "Simulated sync" : "Syncing"; detail = h("span", { "data-sync-elapsed": "" }, `${elapsedS()} s`); more = sim ? "A stand-in answer. No request is made." : "Asking the Sensor Bio API for new data."; }
   else if (api.last && !api.last.ok) { head = sim ? "Simulated sync" : "Sync failed"; detail = sim ? "failed" : "last snapshot shown"; more = "The last snapshot is still shown."; }
-  else if (api.last) { head = sim ? "Simulated sync" : "Synced"; detail = api.last.new_nights ? fmt.plural(api.last.new_nights, "new night") : api.last.new_readings ? fmt.plural(api.last.new_readings, "new reading") : "nothing new"; more = sim ? "A stand-in answer, not the band." : syncSentence(); }
-  else { head = f.heardMs ? "Last reading" : "No readings yet"; detail = f.heardMs ? f.ago : ""; more = [f.heardLabel ? f.heardLabel + ". " : "", f.built ? h("span", { class: "syncbox__built" }, `Snapshot built ${f.built}.`) : ""]; }
-  const kids = [h("div", { class: "syncbox__when" }, h("b", {}, h("span", {}, head, " "), h("span", {}, detail)), h("span", { class: "syncbox__more" }, more))];
+  else if (api.last) { head = sim ? "Simulated sync" : "Synced"; detail = api.last.new_nights ? fmt.plural(api.last.new_nights, "new night") : api.last.new_readings ? fmt.plural(api.last.new_readings, "new reading") : "nothing new"; more = sim ? "A stand-in answer, not the band." : syncSentence(api.last, { short: true }); }
+  else { head = f.heardMs ? "Newest reading" : "No readings yet"; detail = f.heardShort || ""; more = null; }   // one line: the snapshot time is on the Lab tally and Now's sync band
+  const kids = [h("div", { class: "syncbox__when" }, h("b", {}, h("span", {}, head, " "), h("span", {}, detail)), more ? h("span", { class: "syncbox__more" }, more) : null)];
   if (sim) kids.unshift(h("span", { class: "chip chip--sim syncbox__sim" }, "Simulated"));
-  if (canSync) kids.push(h("button", { class: "btn btn--quiet syncbox__btn" + (api.busy ? " is-busy" : ""), type: "button", disabled: api.busy, onclick: () => runSync(),
+  if (canSync) kids.push(h("button", { class: "btn btn--quiet syncbox__btn" + (api.busy ? " is-busy" : ""), type: "button", disabled: api.busy, onclick: () => api.run(),
     "aria-label": api.busy ? "Syncing the band" : "Sync band: pull the newest nights and readings from Sensor Bio" },
     ICON_SYNC(), h("span", { class: "syncbox__label" }, api.busy ? "Syncing" : api.last && !api.last.ok ? "Try again" : "Sync band")));
   syncbox.dataset.phase = api.phase;
@@ -211,7 +216,7 @@ async function render({ keepScroll = false } = {}) {
   catch (err) { console.error(err); showError("This screen hit a problem", String(err.message || err)); }
   renderSync();
   if (!firstRender && !keepScroll) {
-    window.scrollTo(0, 0);
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });   // not the root's smooth scroll: a glide up would replay every entrance
     (root.querySelector("h1") || main).focus({ preventScroll: true });
   }
   firstRender = false;

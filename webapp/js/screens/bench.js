@@ -10,7 +10,7 @@ import { fmt } from "../ui/format.js";
 
 const ROOT = new URL("../../", import.meta.url);                       // the app root, wherever the screen is mounted from
 const at = u => new URL(String(u).replace(/^\//, ""), ROOT).href;
-const NEEDS = { "live band": "The live band", recording: "A recording", nothing: "Nothing but this laptop" };
+const NEEDS = { "live band": "The phone app streaming the band (not yet run)", recording: "A recording", nothing: "Nothing but this laptop" };
 const STAMP_LINE = { PROTOTYPE: "Not yet tested on people it has never seen", STUDY: "A design study. Not a claim about anyone's body." };
 const pad2 = n => String(n).padStart(2, "0");
 
@@ -70,7 +70,7 @@ export default {
           h("div", { class: "bn-head__row" },
             h("div", { class: "bn-zero" },
               h("span", { class: "num" }, "0", h("span", { class: "unit" }, `of ${fmt.int(onBench)}`)),
-              h("p", {}, "tested on people they have never seen. Counted from the list below, not typed in.")),
+              h("p", {}, "tested on people they have never seen.")),
             h("p", { class: "bn-lede" }, "The Lab shows what we tested on strangers, and what failed. This wall is what we are still trying: built, working, honest about it. Every tile wears its stamp and says what a real test would take before it could leave the bench."))),
         tally);
 

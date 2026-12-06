@@ -7,12 +7,13 @@
 .br-side { display: contents; }
 .br-side > * { padding-inline: var(--gutter); min-width: 0; }
 .br-side h1 { order: 1; padding-top: var(--s4); padding-bottom: var(--s3); font-size: clamp(2.25rem, 1rem + 5.6vw, 4.25rem); line-height: 0.86; letter-spacing: -0.02em; }
+/* phone: the choices sit right under the pacer, before the result they produce */
 .br-water { order: 2; }
-.br-tape { order: 3; }
-.br-verdict { order: 4; }
-.br-lede { order: 5; padding-top: var(--s5); font-size: 1.0625rem; max-width: none; }
-.br-controls { order: 6; }
-.br-src { order: 7; padding-bottom: var(--s6); }
+.br-controls { order: 3; }
+.br-src { order: 4; padding-bottom: var(--s3); }
+.br-tape { order: 5; }
+.br-verdict { order: 6; }
+.br-lede { order: 7; padding-top: var(--s5); padding-bottom: var(--s6); font-size: 1.0625rem; max-width: none; }
 
 /* the water: a square-cut field of blue, still contour rings printed on it, cream ripples crossing it, one disc that breathes */
 .br-water {
@@ -294,7 +295,7 @@
 .br-verdict[data-done="1"] .br-verdict__say { display: grid; }
 
 /* the session receipt: printed when the six windows are done, a stamp landing on it */
-.br-ticket { order: 4; position: relative; z-index: 2; padding: var(--s5) var(--gutter) var(--s6); background: var(--heat-blue); }
+.br-ticket { order: 6; position: relative; z-index: 2; padding: var(--s5) var(--gutter) var(--s6); background: var(--heat-blue); }
 .br-ticket[hidden] { display: none; }
 .br-ticket .br-slip__paper { width: min(100%, 420px); margin-inline: auto; gap: 2px; padding: 18px 18px 22px; font-size: 0.875rem; transform: rotate(-1.2deg); filter: drop-shadow(6px 8px 0 rgba(12, 10, 8, 0.9)); }
 .br-ticket .br-slip__row--head { margin-bottom: 4px; padding-bottom: 6px; }
@@ -344,11 +345,15 @@
 .br-log__run { font: 700 var(--fs-4)/1.35 var(--font-mono) !important; max-width: 30ch; }
 
 /* a short laptop screen (1280x720 and the like): keep the verdict in the first view */
-@media (min-width: 1024px) and (max-height: 800px) {
+@media (min-width: 1024px) and (max-height: 820px) {
+  .br-hero { min-height: 0; }
+  .br-water { min-height: 340px; }
+  .br-trace { min-height: 110px; }
+  .br-tape { grid-template-rows: minmax(110px, 1fr) auto auto; }
   .br-verdict { padding-block: var(--s3); min-height: 0; }
   .br-verdict__num { font-size: 7rem; }
   .br-verdict__word { font-size: clamp(2.5rem, 1rem + 3.4vw, 4rem); }
-  .br-ticket { margin-top: 50px; }
+  .br-ticket { margin-top: 72px; }
   .br-ticket .br-slip__paper { font-size: 0.75rem; line-height: 1.15; padding: 10px 14px 14px; }
   .br-ticket__foot span:first-child { display: none; }
 }
@@ -359,3 +364,12 @@
   .br-sound { min-width: 56px; padding-inline: 10px; }
   .br-win__word { font-size: 0.8125rem; letter-spacing: 0.01em; }
 }
+
+/* before Start the water keeps breathing for anyone settling in, but the cue is dimmed so it does not read as a session running */
+.br-water[data-run="0"] .br-cue { opacity: 0.42; }
+.br-water[data-run="0"] .br-cue__count { display: none; }
+/* a live stream that stops arriving mid-session: the source chip turns red */
+.br-water[data-stall="1"] .br-water__top .chip { background: var(--heat-red); }
+/* stage mode is built for a projector and a keyboard: not offered on a phone */
+@media (max-width: 1023px) { .br-poster--stage { display: none; } }
+@media (max-width: 1023px) and (min-width: 720px) { .br-more { grid-template-columns: minmax(0, 1fr); } }

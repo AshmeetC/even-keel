@@ -108,7 +108,7 @@ function rhythm(out, o, sim, A) {
       h("div", { class: "claim" }, receiptTab("rhythm")));
   }
   const n = A.scored.length, nx = A.crossed.length;
-  const verdict = A.persistent ? "Worth a second look." : "Nothing that needs a second look.";
+  const verdict = A.persistent ? "Worth a second look." : nx ? "No repeat above the line." : "Nothing above the line.";      // the Rhythm screen's own words
   return h("section", { class: "section bd-rhythm" },
     h("div", { class: "bd-rhythm__top" },
       h("div", {},
@@ -210,7 +210,7 @@ function recordings(out, o, sim) {
   return h("section", { class: "section bd-recs" },
     headOf(recs.length === 1 ? "One continuous recording" : `${fmt.int(recs.length)} continuous recordings`, "A stretch of 150 seconds or more with no break in the beats. Here the beat-to-beat rhythm can be read minute by minute.", sim, pick),
     wrap,
-    h("div", { class: "claim bd-claim" }, h("p", { class: "small" }, "On held-out data from one public study, a 30-second window recognized breathing at the pacer rate in about 9 of 10 cases on validation, while flagging about 5% of people who were breathing freely or 1 a minute off the pacer. The final test came back lower; the receipt has both. It has never been checked on the band."), receiptTab("pacer")));
+    h("div", { class: "claim bd-claim" }, h("p", { class: "small" }, "On held-out data from one public study, a 30-second window recognized paced breathing in 86% of cases on the one-time final test (95% interval 73 to 99%, 8 paced people; 93% on validation), while passing about 3% of windows breathed 1 a minute off the pacer. It has never been checked on the band."), receiptTab("pacer")));
 }
 
 /* ---------- 6. heart-rate steps: counted, never called moments of anything ---------- */
@@ -282,17 +282,22 @@ function proof(out, o, sim) {
 /* ---------- the Export Lab receipt, from data/exportlab.json ---------- */
 export function labReceipt(lab, { inline = false } = {}) {
   if (!lab || !lab.parity) return null;
-  const p = lab.parity, br = p.columns?.breath || {}, empty = br.js_gave_no_value_where_python_has_one || 0;
+  const p = lab.parity, cols = Object.values(p.columns || {});
+  const empty = cols.reduce((a, c) => a + (c.js_gave_no_value_where_python_has_one || 0), 0), outside = cols.reduce((a, c) => a + (c.outside_tolerance || 0), 0);
+  const worst = Math.max(0, ...cols.map(c => c.largest_difference || 0));
   const row = (k, v) => h("dd", { class: "receipt__row" }, h("span", {}, k), h("span", {}, v));
   const body = [
     h("section", {}, h("h3", {}, "Safe to say"), h("p", { class: "receipt__quote" },
-      `Your export is read and scored in this browser and is not uploaded; on our own wearer's ${fmt.int(p.readings)} readings the same code matched our Python pipeline on every value except ${fmt.plural(empty, "breathing rate")}, which ${empty === 1 ? "is" : "are"} left empty.`)),
+      `Your export is read and scored in this browser and is not uploaded; on our own wearer's ${fmt.int(p.readings)} readings the same code matched our Python pipeline `,
+      empty === 0 && outside === 0
+        ? `within tolerance on every value compared (largest difference ${worst.toExponential(1)}). Matching is agreement, not accuracy.`
+        : `on every value except ${fmt.plural(empty + outside, "value")} (${fmt.int(empty)} left empty, ${fmt.int(outside)} outside tolerance). Matching is agreement, not accuracy.`)),
     h("hr", { class: "receipt__cut" }),
     h("dl", {},
       h("div", { class: "receipt__item" }, h("dt", {}, "Checked against the Python pipeline"),
         row("files", fmt.int(p.files)), row("readings", fmt.int(p.readings)),
         ...["hr", "rhythm", "rhythm_learned", "breath"].filter(k => p.columns?.[k]).map(k => row(`${({ hr: "heart rate", rhythm: "rhythm score", rhythm_learned: "learned rhythm score", breath: "breathing rate" })[k]}, outside tolerance`, `${fmt.int(p.columns[k].outside_tolerance)} of ${fmt.int(p.columns[k].compared)}`)),
-        row("breathing rates left empty", fmt.int(empty))),
+        row("values left empty", fmt.int(empty))),
       lab.independent_check?.hostile_files_through_the_worker && h("div", { class: "receipt__item" }, h("dt", {}, "Wrong files fed to it"),
         row("ended in a plain error", fmt.int(lab.independent_check.hostile_files_through_the_worker.plain_error_message?.length || 0)),
         row("ended with no readings and a warning", fmt.int(lab.independent_check.hostile_files_through_the_worker.result_with_no_readings_and_a_warning?.length || 0))),
