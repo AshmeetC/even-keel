@@ -366,7 +366,7 @@ function usual(ctx, off) {
     h("div", { class: "now-usual__bars" }, bars),
     h("div", { class: "claim now-usual__claim" },
       h("p", { class: "small" }, v
-        ? `On sealed validation, with ${fmt.int(v.n_subjects)} people it had never seen over ${fmt.int(v.n_nights)} nights, ${fmt.num(v.value * 100)}% of forecasts landed inside the range (95% interval ${fmt.num(v.ci95[0] * 100)} to ${fmt.num(v.ci95[1] * 100)}%).${pending ? " The one-time final test has not been run yet." : ""}`
+        ? `On sealed validation, ${fmt.int(v.n_subjects)} people it had never seen over ${fmt.int(v.n_nights)} nights: ${fmt.num(v.value * 100)}% of held-back nightly readings landed inside their 8-in-10 range (95% interval ${fmt.num(v.ci95[0] * 100)} to ${fmt.num(v.ci95[1] * 100)}%).${pending ? " The one-time final test has not been run yet." : ""}`
         : "The range comes from your own running average."),
       receiptTab("baseline")));
 }

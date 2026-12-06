@@ -245,7 +245,9 @@ function ledger(ctx, rows, off) {
   const win = target !== null ? debtWindow(rows, last, debt.window_days || 7) : [];
   let mainShort = 0;
   const items = win.map(r => { const d = has(r.hours) ? target - r.hours : null; if (has(d)) mainShort += d; return { r, d }; });
-  const other = has(debt.value_h) ? (debt.value_h > 0 ? mainShort - debt.value_h : null) : null;
+  const mainHrs = win.filter(r => has(r.hours)).map(r => r.hours);
+  const mainMean = mainHrs.length ? mainHrs.reduce((a, b) => a + b, 0) / mainHrs.length : null;
+  const other = has(debt.value_h) ?(debt.value_h > 0 ? mainShort - debt.value_h : null) : null;
 
   /* --- the tab: one till receipt --- */
   const line = (k, v, cls = "") => h("p", { class: "ni-tab__row " + cls }, h("span", {}, k), h("span", {}, v));
@@ -259,7 +261,7 @@ function ledger(ctx, rows, off) {
       has(other) && Math.abs(other) >= 0.05 && line("other sleep in those days", `${other > 0 ? "covers" : "adds"} ${fmt.num(Math.abs(other), 1)}`),
       has(debt.value_h) && debt.value_h === 0 && mainShort > 0 && line("other sleep in those days", `covers ${fmt.num(mainShort, 1)} or more`),
       h("p", { class: "ni-tab__total" }, h("span", {}, "Short of the line"), h("b", {}, has(debt.value_h) ? `${fmt.num(debt.value_h, 1)} h` : "not available")),
-      h("p", { class: "ni-tab__foot" }, has(debt.value_h) ? `From ${fmt.plural(debt.nights, "recorded night")}, averaging ${fmt.num(debt.mean_asleep_h, 1)} h. Missing nights are not filled in.` : (debt.reason || last.n.nightly?.debt_reason || "Not enough nights yet."))));
+      h("p", { class: "ni-tab__foot" }, has(debt.value_h) ? `From ${fmt.plural(debt.nights, "recorded night")}: ${mainMean !== null ? `main sleeps average ${fmt.num(mainMean, 1)} h, ` : ""}${fmt.num(debt.mean_asleep_h, 1)} h with other sleep counted. Missing nights are not filled in.` : (debt.reason || last.n.nightly?.debt_reason || "Not enough nights yet."))));
 
   const block = h("div", { class: "ni-debt reveal" },
     h("p", { class: "ni-k" }, "Sleep debt, last 7 days"),

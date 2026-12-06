@@ -90,7 +90,8 @@ b, strong { font-weight: 700; }
 .syncbox { margin-left: auto; display: flex; align-items: center; gap: var(--s3); min-width: 0; font: 600 var(--fs-5)/1.25 var(--font-mono); text-align: right; }
 .syncbox__when { min-width: 0; display: flex; flex-direction: column; }
 .syncbox__when b { font-weight: 800; white-space: nowrap; }
-.syncbox__more { color: var(--ink-3); max-width: 46ch; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }   /* the outcome may wrap to two lines; never cut mid-sentence */
+.syncbox__more { color: var(--ink-3); max-width: 46ch; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; text-wrap: balance; }   /* the outcome may wrap to two lines; never cut mid-sentence */
+.syncbox__date { white-space: nowrap; }
 
 .stage { flex: 1 1 auto; min-width: 0; outline: none; padding-bottom: calc(var(--tab-h) + env(safe-area-inset-bottom, 0px)); }
 .screen { min-width: 0; }

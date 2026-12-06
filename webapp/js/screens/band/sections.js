@@ -73,7 +73,7 @@ function hours(out, o, sim) {
       map = thermalMap({ grid: g.bpm, transpose: tall.matches, step: 5, intro: !played, gapLabel: "no readings",
         rowLabel: r => fmt.dayShort(days[r]), colLabel: c => fmt.hourOfDay(c),
         rowTicks: days.map((_, i) => i).filter(i => i % every === 0), colTicks: [0, 3, 6, 9, 12, 15, 18, 21],
-        label: "Heart rate from your file by day and hour. Arrow keys move through the hours; the reading is announced.",
+        label: `Heart rate from ${o.file?.sample ? "the synthetic sample" : "your file"} by day and hour. Arrow keys move through the hours; the reading is announced.`,
         describe: (r, c, v) => ({ title: v === null ? "No reading" : `${fmt.num(v)} bpm`, line: `${fmt.day(days[r])}, ${fmt.hourOfDay(c)} to ${fmt.hourOfDay(c + 1)}`, say: `${fmt.day(days[r])}, ${fmt.hourOfDay(c)}: ${v === null ? "no reading" : fmt.num(v) + " beats a minute"}.` }) });
       played = true;
       vis.replaceChildren(map.el);
@@ -93,7 +93,7 @@ function hours(out, o, sim) {
       }));
   }
   return h("section", { class: "section bd-hours" },
-    headOf("Your heart rate, hour by hour", lede, sim),
+    headOf(o.file?.sample ? "The sample's heart rate, hour by hour" : "Your heart rate, hour by hour", lede, sim),
     vis,
     h("div", { class: "bd-hours__foot" }, legend,
       h("p", { class: "small" }, "Paper means no worn reading in that hour. This map is made from the file's 45-second readings; the app's own map uses the band's 5-minute readings, so the two will not match exactly.")));
@@ -297,14 +297,15 @@ export function labReceipt(lab, { inline = false } = {}) {
         : `on every value except ${fmt.plural(empty + outside, "value")} (${fmt.int(empty)} left empty, ${fmt.int(outside)} outside tolerance). Matching is agreement, not accuracy.`)),
     h("hr", { class: "receipt__cut" }),
     h("dl", {},
-      h("div", { class: "receipt__item" }, h("dt", {}, "Checked against the Python pipeline"),
-        row("files", fmt.int(p.files)), row("readings", fmt.int(p.readings)),
-        ...["hr", "rhythm", "rhythm_learned", "breath"].filter(k => p.columns?.[k]).map(k => row(`${({ hr: "heart rate", rhythm: "rhythm score", rhythm_learned: "learned rhythm score", breath: "breathing rate" })[k]}, outside tolerance`, `${fmt.int(p.columns[k].outside_tolerance)} of ${fmt.int(p.columns[k].compared)}`)),
+      h("div", { class: "receipt__item" }, h("dt", {}, "Checked against the Python pipeline, run under Node on our laptop"),
+        row("files", fmt.int(p.files)), row("readings", fmt.int(p.readings))),
+      h("div", { class: "receipt__item" }, h("dt", {}, "Outside tolerance"),
+        ...["hr", "rhythm", "rhythm_learned", "breath"].filter(k => p.columns?.[k]).map(k => row(({ hr: "heart rate", rhythm: "rhythm score", rhythm_learned: "learned rhythm score", breath: "breathing rate" })[k], `${fmt.int(p.columns[k].outside_tolerance)} of ${fmt.int(p.columns[k].compared)}`)),
         row("values left empty", fmt.int(empty))),
       lab.independent_check?.hostile_files_through_the_worker && h("div", { class: "receipt__item" }, h("dt", {}, "Unusable files fed to it"),
         row("ended with a clear message", fmt.int(lab.independent_check.hostile_files_through_the_worker.plain_error_message?.length || 0)),
         row("ended with no readings and a warning", fmt.int(lab.independent_check.hostile_files_through_the_worker.result_with_no_readings_and_a_warning?.length || 0))),
-      lab.browser_check && h("div", { class: "receipt__item" }, h("dt", {}, "Browser it ran in"), h("dd", { class: "who" }, lab.browser_check.browser))),
+      lab.browser_check && h("div", { class: "receipt__item" }, h("dt", {}, "The synthetic sample, run once in a browser"), h("dd", { class: "who" }, lab.browser_check.browser))),
     h("hr", { class: "receipt__cut" }),
     h("section", {}, h("h3", {}, "What it cannot tell you"),
       h("p", {}, "Matching is agreement between two copies of the same method, not accuracy: no score has been checked against a reference on the band. Only the team's own wearer's files and synthetic files have been run, so other firmware may read differently. An export cut short is not caught automatically.")),

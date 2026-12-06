@@ -152,7 +152,7 @@ function render() {
     // TODAY
     h("section", { class: "section al-sec", id: "today" },
       h("div", { class: "al-sechead" },
-        h("div", {}, h("h2", {}, "Today, hour by hour"),
+        h("div", {}, h("h2", {}, `${todayLabel}, hour by hour`),
           h("p", { class: "section__lede" }, `${todayLabel} is the day after your newest night on file. You woke at ${clockStr(M.wake)} after ${fmt.hours(newest.sessionH)} in bed (${fmt.hours(newest.hoursAsleep)} asleep). The day runs to your usual bedtime, ${clockStr(bedClock)} (median of ${sess.length} nights).`)),
         clockSwitch()),
       h("div", { class: "chart al-chart reveal", id: "chart-today" }),

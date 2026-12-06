@@ -65,8 +65,11 @@ Commands run from `C:\Users\DarkerCyan\sensorbio` unless stated.
       Without this sync the header reads "Newest reading Fri Dec 4", the card says "7 NIGHTS AGO" and Nights says
       "Newest night" instead of "Last night". Rhythm and recordings come from the raw export and do not change with a
       sync.
-- [ ] Bookmarks bar on the pitch browser, in order: `#/lab?section=failed`, `#/lab?section=cards`, `#/bench`,
-      `/proto/dutycycle/?focus=code` (all on `http://127.0.0.1:8770`).
+- [ ] Pitch tabs, not bookmarks: full screen (F11) hides the bookmarks bar. Seven tabs in one window, in order,
+      each loaded while it is in front: `#/`, `#/breathe?source=live&rate=6`, `#/lab?section=failed`,
+      `#/lab?section=cards`, `#/bench`, `/proto/dutycycle/?focus=code`, `#/bench?close=1` (all on
+      `http://127.0.0.1:8770`; the list is at the top of `pitch.md`). Every move on stage is `Ctrl+1` to `Ctrl+7`.
+      F11 last. Rehearse at least once in F11.
 - [ ] Charge the band at 5:15 (MAC_DAY), on the wrist 10 minutes before the pitch.
 
 ### The phone app (Mac build)
@@ -90,6 +93,6 @@ Commands run from `C:\Users\DarkerCyan\sensorbio` unless stated.
 - [ ] Rehearse the receipt moment: tap a digit, see VOID, press Restore the digit.
 - [ ] Before walking on: Ctrl+C, then start again **without** `-Rehearse`
       (`powershell -ExecutionPolicy Bypass -File webapp\run_demo.ps1`), type the new address and token into the phone,
-      open Tab 1 and Tab 2 as at the top of `pitch.md`, browser zoom 100%, Do Not Disturb on laptop and phone.
+      open the seven tabs in order as at the top of `pitch.md`, browser zoom 100%, Ctrl+1, then F11. Do Not Disturb on laptop and phone.
 - [ ] Have `SUBMISSION/qa.md` on paper. Question 13 has a blank to fill in with what the phone app actually did today.
 - [ ] After the pitch: Ctrl+C stops the server (while it runs, anyone on that wifi can read the app).

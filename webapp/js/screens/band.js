@@ -12,9 +12,10 @@ import { screenHead } from "../ui/screenhead.js";
 import { netWatch } from "./band/net.js";
 import { results, labReceipt, openLabReceipt } from "./band/sections.js";
 
-const SAMPLE_URL = new URL("../../data/exportlab_sample.csv", import.meta.url);
-// a byte-identical copy rides along as .txt, tried if the .csv cannot be fetched
-const SAMPLE_COPY = new URL("./band/exportlab_sample.csv.txt", import.meta.url);
+// the synthetic sample this screen scores: data/exportlab_sample.csv with every time moved 6 hours later (dates
+// recomputed), so its low-heart-rate night block falls at night on a US clock. Tried first; data/ is the fallback.
+const SAMPLE_URL = new URL("./band/exportlab_sample.csv.txt", import.meta.url);
+const SAMPLE_COPY = new URL("../../data/exportlab_sample.csv", import.meta.url);
 const LAB_URL = new URL("../../data/exportlab.json", import.meta.url);
 const MAX_BYTES = 300 * 1024 * 1024;      // this page's own limit: past this a browser tab can run out of memory. Not a property of the engine.
 const WRONG_FILE = "name,score\nnot a band export,1\n";   // state=error: a deliberately wrong file, labelled as such on screen
@@ -212,7 +213,7 @@ export default {
         mem.file = { sample: true };
         net.start();
         run([new File([blob], "exportlab_sample.csv", { type: "text/csv" })], { label: "exportlab_sample.csv (synthetic, no person's data)", sample: true, started: true });
-      } catch (err) { fail({ title: "The sample did not load.", lines: [`data/exportlab_sample.csv could not be read from this app's folder (${err.message}). Your own file still works: drop it on the block.`] }); }
+      } catch (err) { fail({ title: "The sample did not load.", lines: [`The synthetic sample could not be read from this app's folder (${err.message}). Your own file still works: drop it on the block.`] }); }
     }
     function fail(e) {
       clearInterval(tick);

@@ -153,6 +153,13 @@ async function boot() {
   const AUTO = ["breathe", "fake", "sim", "replay"];                     // relay sessions that carry a pacer and start by themselves
   const live = createLive({ backfill: true, onBeats: (beats, st, meta) => onPush(beats, meta), onChange: onLiveChange, onEvent: onLiveEvent });
   const flowing = () => live.state.available === true && live.state.lastBeatAt > 0 && performance.now() - live.state.lastBeatAt < 4000;
+  /** Where windows may be sealed up to. During a stall the windows wait at the newest beat plus the grace, so a window is never
+   *  scored on the beats that happened to arrive before the stall; the beats the phone sends after it fill the window first. */
+  const sealAt = t => {
+    if (!push() || flowing() || live.state.stopped) return t;
+    const bs = session.beats;
+    return Math.min(t, (bs.length ? bs[bs.length - 1].t : 0) + 0.8 + session.grace);
+  };
   /** The server marked the relay session as made up (the stand-in phone), or its id says so: label it SIMULATED everywhere. */
   const relaySim = () => live.state.simulated || ["fake", "sim"].includes(live.state.kind);
   const simLive = () => S.source === "live" && relaySim();
@@ -257,7 +264,7 @@ async function boot() {
   function phaseWords() {
     const sm = session.summary();
     if (finished || sm.complete) return sm.verdict === "no_signal" ? ["Not enough signal.", ""] : [sm.following ? "Followed." : "Not this time.", ""];
-    if (running && S.source === "live" && !flowing()) return ["Signal paused.", "Nothing is arriving from the phone. A window without beats will not count; check that the band is snug."];
+    if (running && S.source === "live" && !flowing()) return ["Signal paused.", "Nothing is arriving from the phone. The windows wait for its beats; check that the band is snug."];
     if (!running && !held && clock === 0) {
       if (liveNote) return ["No verdict.", liveNote];
       if (S.source === "live" && !flowing()) return ["Waiting for the band.", "Start a Breathe session on the phone and this screen starts with it."];
@@ -287,7 +294,7 @@ async function boot() {
     blocks.forEach((b, k) => {
       const r = session.windows[k], st = r ? (r.passed ? "pass" : "miss") : started && k === open ? "live" : "open";
       b.el.dataset.s = st;
-      b.wd.textContent = st === "pass" ? "In step" : st === "miss" ? "Not picked up" : st === "live" ? "Listening" : "";
+      b.wd.textContent = st === "pass" ? "In step" : st === "miss" ? "Not picked up" : st === "live" ? "Listening" : started && k < open ? "Waiting for beats" : "";
       b.sc.textContent = r ? (r.n < 6 ? "few beats" : `score ${fmt.num(r.score, 2)}`) : st === "live" && session.rolling ? `now ${fmt.num(session.rolling.score, 2)}` : "";
       if (st === "live") b.fill.style.transform = `scaleY(${((Math.min(clock, TOTAL) - k * W) / W).toFixed(4)})`;
       else b.fill.style.transform = "";
@@ -451,11 +458,11 @@ async function boot() {
     if (running) {
       clock = clockNow();
       if (feed) for (const b of feed.pull(clock)) session.add(b.t, b.rr);
-      const sealed = session.advance(clock);
+      const sealed = session.advance(sealAt(clock));
       if (session.rev !== shownRev || sealed.length) { shownRev = session.rev; paintBlocks(sealed); }
       else paintBlocks();
       paintWords(); paintPacer(clock); drawTrace(clock);
-      if (clock >= session.total + session.grace) finish();
+      if (clock >= session.total + session.grace && session.summary().complete) finish();
     } else {
       const t = held || finished ? clock : (now - idle0) / 1000;
       paintPacer(held ? clock : t);

@@ -251,7 +251,7 @@
 .br-log__row:last-child { border-bottom: 0; }
 .br-log__when { font-weight: 800; }
 .br-log__what { grid-column: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; color: var(--ink-2); }
-.br-log__verdict { grid-column: 2; grid-row: 1 / span 2; padding: 6px 8px 4px; font: 900 1.125rem/1 var(--font-display); font-stretch: 70%; text-transform: uppercase; letter-spacing: 0.03em; white-space: nowrap; background: var(--ink); color: var(--receipt); }
+.br-log__verdict { grid-column: 2; grid-row: 1 / span 2; padding: 6px 8px 4px; font: 900 1.125rem/1 var(--font-display); font-stretch: 70%; text-transform: uppercase; letter-spacing: 0.03em; word-spacing: var(--ws-display); white-space: nowrap; background: var(--ink); color: var(--receipt); }
 .br-log__row[data-yes="1"] .br-log__verdict { background: var(--heat-yellow); color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); }
 .br-log__empty { padding: 14px 0 4px; color: var(--ink-2); }
 .br-log__note { max-width: 62ch; }

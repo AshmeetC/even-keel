@@ -72,7 +72,10 @@ In the laptop browser, at 1440x900: **Now, Breathe, Rhythm, Nights, Your band, L
 without "This screen didn't open", the big type fits, and nothing reads as an error. Then put the browser back on
 the first screen of the pitch.
 
-- Press **F11** for full screen before the pitch. On Stage mode (`/proto/stage/`), press **F**.
+- Open the seven pitch tabs listed at the top of `SUBMISSION/pitch.md`, each loaded while it is in front, then press
+  **F11** last. Full screen hides the tab strip and the bookmarks bar, so every move on stage is `Ctrl+1` to `Ctrl+7`;
+  without F11 the page is only about 760 px tall and the script's positions (the 0.58, the VOID stamp, the C
+  header's last lines) fall below the fold. Rehearse once in F11. On Stage mode (`/proto/stage/`), press **F**.
 - Reload the pitch tab while it is in front, and do not alt-tab away in its first seconds: the entrances run once.
 - On Breathe, press **Clear the log** if any stand-in session is listed (or clear the localStorage keys
   `evenkeel.sessions.v1` and `evenkeel.phone.seen`).
@@ -103,8 +106,9 @@ Ctrl+C, then start again **without** `-Rehearse`:
 powershell -ExecutionPolicy Bypass -File webapp\run_demo.ps1
 ```
 
-This clears the stand-in's session from memory and makes a fresh token: type it into the phone. **Reload the pitch
-tab after the restart**, or an open live page keeps a red "Stalled" chip from the old server. Leave the window
+This clears the stand-in's session from memory and makes a fresh token: type it into the phone. **Reload every pitch
+tab after the restart** (each while it is in front, before the wearer presses BEGIN, then F11), or an open live page
+keeps a red "Stalled" chip from the old server. Leave the window
 open; Ctrl+C after the pitch stops the server. While it runs, anyone on the wifi can read the app (not change it):
 stop it when the pitch is over.
 

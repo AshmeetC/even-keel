@@ -1,14 +1,26 @@
 # Even Keel: the 3-minute pitch
 
 Laptop on the projector at 1440x900, browser zoom 100%, Chrome or Edge, started with `webapp\run_demo.ps1` (not
-`-Rehearse`). Two tabs, both opened before walking on:
+`-Rehearse`). Seven tabs, opened in this order before walking on, in one window. Load each one while it is in front
+(type the address, press Enter, wait until it has drawn), so its entrance has run and it sits at its top:
 
 - **Tab 1** (`Ctrl+1`): `http://127.0.0.1:8770/#/` (Now: the night card, its receipt and the heart-rate map on one
   screen)
 - **Tab 2** (`Ctrl+2`): `http://127.0.0.1:8770/#/breathe?source=live&rate=6`, waiting for the phone
+- **Tab 3** (`Ctrl+3`): `http://127.0.0.1:8770/#/lab?section=failed`
+- **Tab 4** (`Ctrl+4`): `http://127.0.0.1:8770/#/lab?section=cards`
+- **Tab 5** (`Ctrl+5`): `http://127.0.0.1:8770/#/bench`
+- **Tab 6** (`Ctrl+6`): `http://127.0.0.1:8770/proto/dutycycle/?focus=code`
+- **Tab 7** (`Ctrl+7`): `http://127.0.0.1:8770/#/bench?close=1` (the close: a "0 OF 14 TESTED" stamp lands on the
+  tally's black close line)
+- **F11 last**, with Tab 1 in front. Full screen hides the tab strip, the address bar and the bookmarks bar; only
+  full screen gives the 1440x900 page every position in this script was timed at (without it about 760 px are
+  left, and the 0.58, the VOID stamp and the header's last line fall below the fold). Every move below is a
+  `Ctrl+number` key, which works in full screen. Rehearse once in F11.
 
-Switch with `Ctrl+1` / `Ctrl+2`. Never reload Tab 2: it holds the live session. "The wearer" is the team member
-wearing the band and holding the phone, arm resting on the table. "The operator" drives the laptop.
+Never reload Tab 2: it holds the live session. If a rehearsal scrolled Tabs 3 to 7, reload each while it is in front
+(`Ctrl+3`, F5, and so on) before F11. "The wearer" is the team member wearing the band and holding the phone, arm
+resting on the table. "The operator" drives the laptop.
 
 **Cue at -1:00 (the setup minute, as in `app/ios/SPEC/MAC_DAY.md`):** while the laptop is connected to the projector,
 the wearer presses BEGIN on the phone app's Breathe screen and starts breathing with the pacer. Tab 2 joins that
@@ -23,15 +35,12 @@ read whatever window has just sealed, and read the verdict in the first question
 |---|---|---|
 | 0:00 to 0:22 | A real night, read back, over the heart-rate map | `http://127.0.0.1:8770/#/` (Tab 1) |
 | 0:22 to 0:55 | Live breathing check, windows sealing | `http://127.0.0.1:8770/#/breathe?source=live&rate=6` (Tab 2) |
-| 0:55 to 1:25 | The feature we killed | `http://127.0.0.1:8770/#/lab?section=failed` (Tab 1; one Page Down at 1:03) |
-| 1:25 to 1:58 | The receipt that voids itself | `http://127.0.0.1:8770/#/lab?section=cards` (Tab 1) |
-| 1:58 to 2:15 | The live verdict lands | `http://127.0.0.1:8770/#/breathe?source=live&rate=6` (Tab 2) |
-| 2:15 to 2:28 | The bench | `http://127.0.0.1:8770/#/bench` (Tab 1) |
-| 2:28 to 2:40 | The rule, as firmware (a C header) | `http://127.0.0.1:8770/proto/dutycycle/?focus=code` (Tab 1) |
-| 2:40 to 3:00 | The close, on the bench tally | `http://127.0.0.1:8770/#/bench` (Tab 1, the Bench bookmark again) |
-
-Put the four Tab 1 URLs on the bookmarks bar in this order, so each move on Tab 1 is one click: Lab failed, Lab
-cards, Bench, C header (`/proto/dutycycle/?focus=code`).
+| 0:55 to 1:25 | The feature we killed | `http://127.0.0.1:8770/#/lab?section=failed` (Tab 3, `Ctrl+3`; one Page Down at 1:03) |
+| 1:25 to 1:58 | The receipt that voids itself | `http://127.0.0.1:8770/#/lab?section=cards` (Tab 4, `Ctrl+4`) |
+| 1:58 to 2:15 | The live verdict lands | `http://127.0.0.1:8770/#/breathe?source=live&rate=6` (Tab 2, `Ctrl+2`) |
+| 2:15 to 2:28 | The bench | `http://127.0.0.1:8770/#/bench` (Tab 5, `Ctrl+5`) |
+| 2:28 to 2:40 | The rule, as firmware (a C header) | `http://127.0.0.1:8770/proto/dutycycle/?focus=code` (Tab 6, `Ctrl+6`) |
+| 2:40 to 3:00 | The close, on the bench tally | `http://127.0.0.1:8770/#/bench?close=1` (Tab 7, `Ctrl+7`, then F5) |
 
 ## The script
 
@@ -42,13 +51,14 @@ cards, Bench, C header (`/proto/dutycycle/?focus=code`).
 > Bio API, heartbeats from the raw export. Slept four hours six minutes. None of five night measures moved far enough
 > to flag, and that is all this check is allowed to say."
 > (about 0:14, hand toward the map) "Behind it, every hour of this heart rate since November nineteenth, drawn as land:
-> blue valleys are the slow hours of sleep, stripes are days with no readings."
+> blue valleys are mostly sleep, stripes are days with no readings."
 
 Say it at an even pace; it is about 75 words. The screen's own words under NO NIGHT FLAG are "Not flagged: 0 of 5
 night measures moved 1.5 spreads or more past your usual". If a judge compares this with the "8-in-10 range" further
 down the page: that range is narrower (about 1.28 spreads either side), so a night can sit outside it without being
 flagged. The card's eyebrow reads "7 NIGHTS AGO": "last Sunday" owns that age
-out loud, and the striped NOV 30 TO DEC 3 NO READINGS band on the map shows the gap (if asked, Q&A 18). The night in
+out loud, and the striped "NOV 30, 3 AM TO DEC 3, 4 PM / NO READINGS" band on the map shows the gap (if asked, Q&A
+18; the deep-blue spot at the map's bottom right and the LATEST pin beside it, Q&A 20). The night in
 these words is the card as it was built on Sunday Dec 6 at 7:36 AM. If the pre-show sync (checklist, before 6 PM)
 brought a newer night, read the card's own words instead: its date ("last night" or the weekday), hours asleep,
 stamp, and the black bar, and drop "last Sunday".
@@ -65,6 +75,10 @@ sentence: NO NIGHT FLAG sits about a screen and a half further down on that page
 
 > (0:22) "That band is streaming right now, beat by beat, through our phone app on Sensor Bio's SDK. Six breaths a
 > minute. Every thirty seconds a window seals."
+
+If the chip on the water reads **BAND, LIVE · [N] BEATS**, point at it and add "[N, rounded down to the tens] beats
+in so far." That chip appears only for beats the real phone app relays, never for SIMULATED or REPLAY; if it reads
+anything else, say nothing about a count.
 
 > (about 0:31, a window seals: read whatever it says)
 > IN STEP SO FAR or IN STEP AGAIN: "That one: in step." / DRIFTED OFF THE PACE: "That one drifted off the pace. It
@@ -88,7 +102,7 @@ picked up, and it is allowed to say no." Then switch to the no-phone version bel
 in." Go on.
 
 ### 0:55 to 1:25. The feature we killed
-**Screen:** `Ctrl+1`, `http://127.0.0.1:8770/#/lab?section=failed` (it settles on "WE TESTED THIS. IT MISSED ITS OWN
+**Screen:** `Ctrl+3`, Tab 3, `http://127.0.0.1:8770/#/lab?section=failed` (it settles on "WE TESTED THIS. IT MISSED ITS OWN
 RULE. SO THE APP DOES NOT SHOW IT." with the STOPPED stamp); at 1:03 press **Page Down once** (not the mouse wheel).
 That brings the yellow "WE WANTED THIS ONE TO WORK." into the top third with the big red 0.58 under it. The
 coin-flip bar ("The range includes a coin flip") is about 200 px under the fold; two wheel notches show it if needed.
@@ -108,10 +122,12 @@ optical signal (`webapp/data/beats_stopped.json`).
 yellow headline.
 
 ### 1:25 to 1:58. The receipt that voids itself
-**Screen:** `http://127.0.0.1:8770/#/lab?section=cards`
+**Screen:** `Ctrl+4`, Tab 4, `http://127.0.0.1:8770/#/lab?section=cards`
 
-> (1:25) "Every test result you just heard is on a receipt, signed with our key straight from the research record. This
-> browser just checked all twenty-one. Pick a digit. Make us look better."
+> (1:25) "Both test results you just heard, 0.863 and 0.58, are on receipts signed with our key straight from the
+> research record. This browser just checked all twenty-one. Pick a digit. Make us look better."
+
+Say "both", never "every": the packets-of-five result and the night read at 0:00 are not on any signed card.
 
 (1:37) A judge points to a digit; tap it. If nobody answers within three seconds, press **Edit this receipt**.
 The receipt is stamped VOID.
@@ -127,7 +143,8 @@ Q&A 16.
 
 **Fallback:** if the panel says the browser cannot verify, the address is not `127.0.0.1`. Say "This browser cannot
 check the signature, so it refuses to show a tick," and move on. A card with one digit already edited:
-`http://127.0.0.1:8770/#/lab?section=cards&tamper=1`.
+`http://127.0.0.1:8770/#/lab?section=cards&tamper=1` (to type it in full screen, press `Ctrl+L` first: the
+address bar drops down).
 
 ### 1:58 to 2:15. The live verdict lands
 **Screen:** `Ctrl+2`, Tab 2, `http://127.0.0.1:8770/#/breathe?source=live&rate=6`
@@ -138,33 +155,37 @@ check the signature, so it refuses to show a tick," and move on. A card with one
 > NOT ENOUGH SIGNAL: "[N] of six windows had too few clean beats, so it refuses to judge rather than guess." (N is
 > the number in the line under the stamp, "[N] of 6 windows had fewer than ... usable beats".)
 
+If there is a second, point at the receipt's source line, "Band, live: Even Keel phone app on SensorBioSDK 7.0.0,
+session ek-breathe-..., [N] beats relayed", and say "Sensor Bio's SDK, [N] beats, on the receipt." It prints only for
+a session the real phone relayed.
+
 **Fallback, the verdict is not there by 2:10:** "It is still checking. It will land during your questions, and
 we'll read it out." **Session ended early:** read the line the screen prints ("The phone ended this session at ...,
 so there is no verdict").
 
 ### 2:15 to 3:00. The bench, and the close
-**Screen:** `Ctrl+1`, `http://127.0.0.1:8770/#/bench`
+**Screen:** `Ctrl+5`, Tab 5, `http://127.0.0.1:8770/#/bench`
 
 > (2:15) "And everything we built but have not tested lives here, on the bench. Seven prototypes and seven studies,
 > and zero of the fourteen tested on people they have never seen. Each one is stamped, and says what a real test would
 > take. A shorter flash, for one, turns a stop-early rule for the band's 45-second readings into a C header for the
 > firmware."
 
-(about 2:28, on "C header": click the fourth bookmark, `http://127.0.0.1:8770/proto/dutycycle/?focus=code`. It opens
+(about 2:28, on "C header": `Ctrl+6`, Tab 6, `http://127.0.0.1:8770/proto/dutycycle/?focus=code`. It shows
 on "THE RULE, AS FIRMWARE." with `sensorbio_duty_policy.h`, its `SB_DUTY_*` defines, the PROTOTYPE not yet tested stamp,
 and "Not yet compiled for, or flashed to, a band." Hold it 8 to 10 seconds.)
 
 > (2:32) "Generated from the analysis, not typed. It has been tried on one wearer's saved readings and never on a
 > band."
 
-(by 2:42, click the **Bench bookmark**, not the page's BACK TO THE BENCH button: that button returns to the shorter
-flash tile, scrolled away from the tally. The bookmark lands on the tally receipt, whose black bar reads the closing
-line.)
+(by 2:42, `Ctrl+7`, Tab 7, `http://127.0.0.1:8770/#/bench?close=1`, then **F5 once**: the bench redraws and, 0.6
+seconds in, a "0 OF 14 TESTED" stamp slams onto the tally's black bar, which reads "Three true things, not ten
+comforting ones. Even Keel." If F5 is missed, the stamp is already sitting there from setup.)
 
 > (2:48, slowly) "We would rather tell you three true things than ten comforting ones. Even Keel."
 
 **Fallback:** static pages; if a tile misbehaves, stay on the tally receipt at the right. If the clock is past 2:35
-at "C header", skip the bookmark and go straight to the close.
+at "C header", skip `Ctrl+6` and go straight to `Ctrl+7` and the close.
 
 ---
 
@@ -180,10 +201,10 @@ the first recording in the list) and check that it says REPLAY.
 |---|---|---|
 | 0:00 to 0:22 | A real night | `http://127.0.0.1:8770/#/` (Tab 1) |
 | 0:22 to 0:55 | A real band recording, replayed through the check | `http://127.0.0.1:8770/#/breathe?source=replay&rate=6&speed=10` (Tab 2) |
-| 0:55 to 1:25 | The feature we killed | `http://127.0.0.1:8770/#/lab?section=failed` (Tab 1) |
-| 1:25 to 1:58 | The receipt that voids itself | `http://127.0.0.1:8770/#/lab?section=cards` (Tab 1) |
+| 0:55 to 1:25 | The feature we killed | `http://127.0.0.1:8770/#/lab?section=failed` (Tab 3, `Ctrl+3`) |
+| 1:25 to 1:58 | The receipt that voids itself | `http://127.0.0.1:8770/#/lab?section=cards` (Tab 4, `Ctrl+4`) |
 | 1:58 to 2:20 | Simulated beats that follow the pacer | Tab 2, SIMULATED button, 10x (`#/breathe?source=sim&rate=6&speed=10&follow=1`) |
-| 2:20 to 3:00 | The bench, and the close | `http://127.0.0.1:8770/#/bench` (Tab 1) |
+| 2:20 to 3:00 | The bench, and the close | `http://127.0.0.1:8770/#/bench` (Tab 5, `Ctrl+5`), then `#/bench?close=1` (Tab 7, `Ctrl+7`, F5) |
 
 **0:00 to 0:22:** same words as the main script.
 
@@ -204,18 +225,20 @@ the first recording in the list) and check that it says REPLAY.
 > (about 2:17, read the stamp) "[FOLLOWING / NOT PICKED UP]." If it reads NOT ENOUGH SIGNAL: "[N] of six windows
 > had too few clean beats, so it refuses to judge rather than guess."
 
-**2:20 to 3:00:** the bench words, with the C header bookmark only if it is not yet 2:35 (otherwise trim the
-shorter-flash sentences), then the Bench bookmark and the closing line at 2:50.
+**2:20 to 3:00:** the bench words, with the C header (`Ctrl+6`) only if it is not yet 2:35 (otherwise trim the
+shorter-flash sentences), then `Ctrl+7`, F5, and the closing line at 2:50.
 
 ---
 
 ## If the wearer does not agree to show their nights
 
-Open on `http://127.0.0.1:8770/#/lab?section=failed` and use these words for 0:00 to 0:22: "Even Keel is the health app
+Open the same seven tabs, except that Tab 1 also loads `http://127.0.0.1:8770/#/lab?section=failed` instead of Now
+(so the tab numbers below stay the same), press F11 with Tab 1 in front, and use these words for 0:00 to 0:22: "Even Keel is the health app
 that shows its receipts, and we start with what failed. This is the feature we came to build..." Run the killed
 feature from 0:00 to 0:30, then the breathing check from 0:30 to 0:55 (the 0:22 and 0:35 lines, shortened). From
-0:55, run the receipt beat (to 1:25), then hold 1:25 to 1:58 on the bench, come back to the verdict at 1:58, and
-close on the bench. Do not open Now, Nights or Rhythm on the projector.
+0:55, run the receipt beat (`Ctrl+4`, to 1:25), then hold 1:25 to 1:58 on the bench (`Ctrl+5`), come back to the
+verdict at 1:58 (`Ctrl+2`), and close on the bench (`Ctrl+7`, F5). Do not open Now, Nights or Rhythm on the
+projector.
 
 ## Numbers in this script and where they come from
 
@@ -230,6 +253,7 @@ close on the bench. Do not open Now, Nights or Rhythm on the projector.
 | the C header (`SB_DUTY_*`), not compiled for or flashed to a band | `/proto/dutycycle/?focus=code`, `webapp/data/dutycycle.json` |
 | 7 prototypes, 7 studies, 0 of 14 tested | `webapp/proto/manifest.json` (Bench tally; the 3 that left the bench are not counted) |
 | the night (date, hours asleep, 0 of 5 moved) | the wearer's own `state.json` on stage; read from the card (not on any signed card) |
-| the map's dates (from Nov 19; no readings Nov 30 to Dec 3) | the wearer's own `state.json`; read from the map |
+| the map's dates (from Nov 19; no readings Nov 30, 3 AM to Dec 3, 4 PM) | the wearer's own `state.json`; read from the map |
+| the map's last hour (Fri Dec 4, 8 PM, median 37.6 bpm, heart-rate-only) and the LATEST pin (Thu Dec 3, 7:05 PM, 78 bpm) | `state.json` `hr_grid` (median of the band's 5-minute REST heart rate per hour, `webapp/data/SCHEMA.md`) and `latest`; Q&A 20 |
 | packets of five; about 1.4 ms asleep (2.0 ms awake) from the band's own optical pulse onsets, against about 35 ms as delivered | `webapp/data/beats_stopped.json`, `what_we_learned_about_the_band` (450 of 764 open-half readings) |
 | 1.5 spreads (the night flag) against about 1.28 (the 8-in-10 range) | the Now card's own line; `webapp/js/screens/now.js` |

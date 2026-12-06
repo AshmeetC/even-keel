@@ -10,7 +10,13 @@ import { fmt } from "../ui/format.js";
 
 const ROOT = new URL("../../", import.meta.url);                       // the app root, wherever the screen is mounted from
 const at = u => new URL(String(u).replace(/^\//, ""), ROOT).href;
-const NEEDS = { "live band": "The phone app streaming the band (not yet run)", recording: "A recording", nothing: "Nothing but this laptop" };
+// set by Breathe (js/screens/breathe.js) the first time a real, non-simulated phone session reaches this browser; the Lab's
+// signal path reads the same flag, so the Bench never says "not yet run" after the phone has streamed
+const phoneSeen = () => { try { return localStorage.getItem("evenkeel.phone.seen") === "1"; } catch { return false; } };
+const SEEN = phoneSeen();
+const NEEDS = { "live band": SEEN ? "The phone app streaming the band (first run on demo day: a Breathe session reached this laptop)" : "The phone app streaming the band (not yet run)", recording: "A recording", nothing: "Nothing but this laptop" };
+// a jump label or presenter line that says a live route has not run: once the phone link has run, say only what ran
+const liveSaid = t => !SEEN || !t ? t : String(t).replace(/\s*\(not yet run\)/, " (phone link first run on demo day)").replace(/a route we have not run yet/, "a link first run on demo day with a Breathe session");
 const STAMP_LINE = { PROTOTYPE: "Not yet tested on people it has never seen", STUDY: "A design study. Not a claim about anyone's body." };
 const pad2 = n => String(n).padStart(2, "0");
 
@@ -97,10 +103,10 @@ export default {
             h("dl", { class: "bn-tile__facts" },
               h("div", { class: "bn-fact bn-fact--needs" }, h("dt", {}, "Needs"), h("dd", {}, NEEDS[e.needs] || e.needs || "Nothing", e.needs_note ? h("span", {}, `: ${e.needs_note}`) : null)),
               h("div", { class: "bn-fact" }, h("dt", {}, st === "PROTOTYPE" ? "A real test would take" : st === "STUDY" ? "To learn anything it would take" : "Where it went"), h("dd", {}, e.would_take_to_test))),
-            e.pitch_line ? h("p", { class: "bn-tile__say" }, h("b", {}, "Say "), `“${e.pitch_line}”`) : null,
+            e.pitch_line ? h("p", { class: "bn-tile__say" }, h("b", {}, "Say "), `“${liveSaid(e.pitch_line)}”`) : null,
             h("div", { class: "bn-tile__go" },
               h("a", { class: "bn-open", href: url }, st === "IN THE LAB" ? "See the design" : "Open it", h("span", { "aria-hidden": "true" }, " →")),
-              jumps.length ? h("ul", { class: "bn-jumps", "aria-label": `Jump into ${e.title}` }, jumps.map(j => h("li", {}, h("a", { href: at(j.url) }, j.label)))) : null)));
+              jumps.length ? h("ul", { class: "bn-jumps", "aria-label": `Jump into ${e.title}` }, jumps.map(j => h("li", {}, h("a", { href: at(j.url) }, liveSaid(j.label))))) : null)));
         el.addEventListener("click", ev => { if (!ev.target.closest("a")) select(e.folder, false); });
         tiles.set(e.folder, el);
         return el;
@@ -109,7 +115,7 @@ export default {
       const wallProtos = h("section", { class: "bn-wall bn-wall--protos", "aria-labelledby": "bn-h-protos" },
         h("div", { class: "bn-wall__head" },
           h("h2", { id: "bn-h-protos" }, "Prototypes"),
-          h("p", { class: "section__lede" }, "Working features, run on the wearer's own data, a replayed band recording or a labelled simulation; the live-band routes are built but not yet run. Each one is stamped, because none has met a stranger yet.")),
+          h("p", { class: "section__lede" }, SEEN ? "Working features, run on the wearer's own data, a replayed band recording or a labelled simulation. The phone link first ran on demo day, streaming a Breathe session to this laptop. Each one is stamped, because none has met a stranger yet." : "Working features, run on the wearer's own data, a replayed band recording or a labelled simulation; the live-band routes are built but not yet run. Each one is stamped, because none has met a stranger yet.")),
         h("div", { class: "bn-grid" }, protos.map((e, i) => tile(e, protoSize(i, protos.length)))));
       const wallStudies = studies.length ? h("section", { class: "bn-wall bn-wall--studies", "aria-labelledby": "bn-h-studies" },
         h("div", { class: "bn-wall__head" },

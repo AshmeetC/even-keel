@@ -252,6 +252,7 @@ function code(d, text) {
   return h("section", { class: "dc-code", id: "code" },
     h("div", { class: "dc-code__side" },
       h("h2", {}, "The rule,", h("br"), "as firmware."),
+      h("p", { class: "dc-code__warn" }, "Not yet compiled for, or flashed to, a band."),
       h("div", { class: "dc-code__pay" },
         h("div", { class: "dc-code__payrow" },
           h("span", { class: "num dc-code__paynum" }, `−${fmt.num(op.led_saved_share * 100, 0)}`, h("span", { class: "unit" }, "%")),
@@ -259,8 +260,7 @@ function code(d, text) {
         h("p", {}, `Heart rate within 1 bpm on ${pct(op.hr_agree, 1)} of readings, breathing within 1 a minute on ${pct(op.breath_agree, 1)}. One wearer, simulated.`)),
       h("p", {}, "Generated from the analysis, not typed: the constants are the thresholds the simulation used, and the comment says exactly what data they came from. Integer only, no state, no allocation."),
       h("dl", { class: "dc-defs" }, defs.map(([, k, v]) => h("div", {}, h("dt", {}, k.replace("SB_DUTY_", "")), h("dd", { class: "num" }, v)))),
-      h("a", { class: "btn dc-dl", href: "./sensorbio_duty_policy.h.txt", download: "sensorbio_duty_policy.h" }, "Download the header"),
-      h("p", { class: "dc-code__warn" }, "Not yet compiled for, or flashed to, a band.")),
+      h("a", { class: "btn dc-dl", href: "./sensorbio_duty_policy.h.txt", download: "sensorbio_duty_policy.h" }, "Download the header")),
     h("div", { class: "dc-code__sheet" }, pre));
 }
 

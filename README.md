@@ -43,7 +43,7 @@ All four are on the app's Lab screen (`#/lab?section=failed`), stamped STOPPED.
 1. Six research tracks and 54 candidate methods, written by about 70 AI worker agents under one harness (`research/sbr`). Every method was frozen before it met sealed data.
 2. Splits are by person. 49 sealed validation runs, then 13 one-time final runs on people never seen in development. Every step went into a ledger of 965 entries.
 3. Stop rules were written down before results existed, and one whole line of work was stopped by its own rule.
-4. An independent verifier tried to break every finalist before its final test.
+4. A separate verifier agent, which did not build the method, tried to break every finalist before its final test.
 5. The winners are packaged in `features/` (Python and plain JavaScript, with parity tests). Their numbers are on 21 cards signed with the team's own Ed25519 key (`00435a6f8c8f74bb`), which the browser checks. It is the team's receipt that nothing was edited after signing: the team holds the key and there is no trusted clock, so it is not an outside audit.
 
 ## Repository map

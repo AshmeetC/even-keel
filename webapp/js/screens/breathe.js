@@ -19,7 +19,7 @@ import { receiptTab, findReceipt } from "../ui/receipt.js";
 import { stamp } from "../ui/grades.js";
 import { createSession, createReplay, createSim, RR_MIN, RR_MAX, BREATH_S, BREATH_MIN_N, THIN_BEATS, TESTED_MIN_PASS, INHALE, breathPos } from "./breathe/engine.js";
 import { createLive, createStrap } from "./breathe/live.js";
-import { loadLog, saveSession, clearLog, streak, counts } from "./breathe/log.js";
+import { loadLog, saveSession, clearLog, streak, counts, testSender } from "./breathe/log.js";
 import { createPacerSound } from "./breathe/sound.js";
 
 const RATES = [5, 6, 10], SPEEDS = [1, 10];
@@ -254,7 +254,7 @@ export default {
       wins.forEach((w, k) => {
         const r = session.windows[k], st = r ? (r.passed ? "pass" : "miss") : started && k === open ? "live" : "open";
         w.el.dataset.s = st;
-        w.wordEl.textContent = st === "pass" ? "In step" : st === "miss" ? "Not picked up" : st === "live" ? "Listening" : "";
+        w.wordEl.textContent = st === "pass" ? "In step" : st === "miss" ? "Not picked up" : st === "live" ? "Listening" : started && k < open ? "Waiting for beats" : "";
         w.score.textContent = r ? (r.n < 6 ? "few beats" : sc(r.score)) : "";
         w.el.setAttribute("aria-label", `Window ${k + 1}: ${r ? (r.passed ? "in step" : "not picked up") + (r.n < 6 ? ", too few beats to score" : `, score ${sc(r.score)}`) : st === "live" ? "open now" : "not reached"}.`);
         if (st !== "live") w.fill.style.transform = "";
@@ -316,7 +316,7 @@ export default {
         const src = S.source === "live" ? live.state : strap ? strap.state : null, gap = src && src.lastBeatAt ? Math.round((performance.now() - src.lastBeatAt) / 1000) : null;
         tone = "idle"; text = "Signal paused.";
         const from = S.source === "live" ? "the phone" : "the strap";
-        line = `${gap !== null ? `Nothing has arrived from ${from} for ${fmt.plural(gap, "second")}.` : `Nothing has arrived from ${from} yet.`} A window without beats will not count; check that the band is snug.`;
+        line = `${gap !== null ? `Nothing has arrived from ${from} for ${fmt.plural(gap, "second")}.` : `Nothing has arrived from ${from} yet.`} The windows wait for its beats; check that the band is snug.`;
       }
       water.dataset.stall = stall ? "1" : "0";
       const done = started && (sm.complete || finished);
@@ -434,6 +434,13 @@ export default {
     off.push(() => live.stop(), () => strap && strap.stop());
     const flowing = () => (S.source === "live" ? live.state.available === true && live.state.lastBeatAt > 0 && performance.now() - live.state.lastBeatAt < 4000
       : S.source === "ble" ? !!strap && strap.state.status === "live" && strap.state.lastBeatAt > 0 && performance.now() - strap.state.lastBeatAt < 4000 : true);
+    /** Where windows may be sealed up to. During a stall the windows wait at the newest beat plus the grace, so a window is never
+     *  scored on the beats that happened to arrive before the stall; the beats the phone sends after it fill the window first. */
+    const sealAt = t => {
+      if (!push() || flowing() || (S.source === "live" && live.state.stopped)) return t;
+      const bs = session.beats;
+      return Math.min(t, (bs.length ? bs[bs.length - 1].t : 0) + 0.8 + session.grace);
+    };
 
     function adoptPacer() {
       const p = Number(live.state.pacerBpm);
@@ -628,17 +635,17 @@ export default {
       if (running) {
         clock = clockNow();
         if (feed) for (const b of feed.pull(clock)) session.add(b.t, b.rr);
-        const sealed = session.advance(clock);
+        const sealed = session.advance(sealAt(clock));
         if (sealed.length && sound && soundOn && S.speed === 1 && clock < session.total) sound.mark("window");
         if (session.rev !== shownRev) { shownRev = session.rev; paintTrace(); paintWins(sealed); paintVerdict(sealed.length > 0); paintBreath(); if (S.source === "sim") followSeg.set(feed.follow ? 1 : 0); }
         paintPacer(clock); paintCursor(); paintClock();
-        if (clock >= session.total + session.grace) finish();
+        if (clock >= session.total + session.grace && session.summary().complete) finish();
       } else {
         if (idle0 === null) idle0 = now;
         paintPacer((now - idle0) / 1000);        // at rest the water keeps breathing, so anyone can settle into the rhythm before starting
       }
     }
-    const beat = setInterval(() => { if (push()) { paintSource(); paintGo(); if (running) paintVerdict(); } }, 1000);       // "stalled for n seconds" has to count
+    const beat = setInterval(() => { if (push()) { paintSource(); paintGo(); if (running) { paintWins(); paintVerdict(); } } }, 1000);       // "stalled for n seconds" has to count
     off.push(() => { cancelAnimationFrame(raf); clearInterval(beat); });
 
     /* =====================================================================================
@@ -779,22 +786,23 @@ export default {
     });
     off.push(() => clearTimeout(armed));
     const rowChip = e => e.simulated ? h("span", { class: "chip chip--sim" }, "Simulated")
+      : testSender(e) ? h("span", { class: "chip chip--sim" }, "Test sender")
       : e.source === "replay" ? h("span", { class: "chip chip--sim" }, "Replay")
       : e.source === "ble" ? h("span", { class: "chip" }, "Strap, experimental")
       : e.relay === "unknown" ? h("span", { class: "chip chip--sim" }, "Live, unknown sender")
       : h("span", { class: "chip" }, "Band, live");
     const rowVerdict = e => (e.verdict === "no_signal" ? "Not enough signal" : (e.verdict ? e.verdict === "following" : e.following) ? "Following" : "Not picked up");
     function paintLog() {
-      const log = loadLog(), n = streak(log), liveN = log.filter(counts).length, simN = log.filter(e => e.simulated || e.source === "replay").length, otherN = log.length - liveN - simN, SHOW = 10;
+      const log = loadLog(), n = streak(log), liveN = log.filter(counts).length, simN = log.filter(e => e.simulated || e.source === "replay" || testSender(e)).length, otherN = log.length - liveN - simN, SHOW = 10;
       lNum.textContent = fmt.int(log.length);
-      lSay.textContent = `${log.length === 1 ? "session" : "sessions"} in the log: ${fmt.int(liveN)} live, ${fmt.int(simN)} simulated or replayed${otherN > 0 ? `, ${fmt.int(otherN)} from an untried source` : ""}.`;
+      lSay.textContent = `${log.length === 1 ? "session" : "sessions"} in the log: ${fmt.int(liveN)} live, ${fmt.int(simN)} simulated, replayed or from a test sender${otherN > 0 ? `, ${fmt.int(otherN)} from an untried source` : ""}.`;
       lRun.textContent = `Live sessions in a row in step with the pacer: ${fmt.int(n)}.`;
       lRoll.replaceChildren(...(log.length ? log.slice(-SHOW).reverse().map(e => h("li", { class: "br-log__row", dataset: { yes: rowVerdict(e) === "Following" ? "1" : "0" } },
         h("span", { class: "br-log__when" }, fmt.stamp(e.when)),
         h("span", { class: "br-log__what" }, rowChip(e), ` ${rateTxt(e.rate)} a minute, ${fmt.int(e.passed)} of ${fmt.int(e.windows)} windows`),
         h("b", { class: "br-log__verdict" }, rowVerdict(e))))
         : [h("li", { class: "br-log__empty" }, "Nothing printed yet. Whenever you finish a session, a short line prints here.")]));
-      lNote.textContent = logNote || (log.length ? `${log.length > SHOW ? `Showing the newest ${SHOW}. ` : ""}Only sessions breathed live with the band, through the phone app, count toward the run. Replays, simulated sessions, the stand-in phone and the strap are printed but never counted.` : "Only sessions breathed live with the band, through the phone app, count toward the run. Replays and simulated sessions are printed but never counted.");
+      lNote.textContent = logNote || (log.length ? `${log.length > SHOW ? `Showing the newest ${SHOW}. ` : ""}Only sessions breathed live with the band, through the phone app, count toward the run. Replays, simulated sessions, the stand-in phone, test senders and the strap are printed but never counted.` : "Only sessions breathed live with the band, through the phone app, count toward the run. Replays and simulated sessions are printed but never counted.");
       lClear.hidden = !log.length;
     }
     const lBlock = h("div", { class: "br-log__block reveal" }, lNum, lSay, lRun);

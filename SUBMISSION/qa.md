@@ -1,4 +1,4 @@
-# Even Keel: the nineteen hardest questions
+# Even Keel: the twenty hardest questions
 
 Two sentences each, true as written. **Rests on** gives the number and where it is written down. Final-test numbers
 lead; validation numbers are the selection split, where 6 to 14 candidates were compared. Never say "detects",
@@ -98,8 +98,8 @@ the final test (`features/RESULTS.md`).
 
 **15. AI agents wrote the methods. How do you know they did not peek at the test data?**
 Every candidate was frozen before it met sealed data, and ran at Windows low integrity so that it could not read the
-sealed folders. Labels were decrypted only after all candidate runs had ended. Every step went into a ledger, and an
-independent verifier tried to break each finalist before its single final run.
+sealed folders. Labels were decrypted only after all candidate runs had ended. Every step went into a ledger. A separate verifier
+agent, which did not build the method, tried to break every finalist before its final test.
 *Rests on:* 54 candidates, 49 sealed validation runs, 13 one-time final runs, 965 ledger entries, about 70 worker
 agents (`webapp/data/program.json`; harness in `research/README.md`).
 
@@ -119,10 +119,10 @@ narrower range, where 2 of 3 sit outside it: worth a second look, and we say wha
 113, sleep score 55 as expected for 4 h 06 min; night check 0 of 5 moved (the wearer's `state.json`, not a signed card).
 
 **18. The newest night is a week old. Has the app stalled?**
-No: the map shows no readings from Nov 30 to Dec 3 (band off or not synced), and the screen letters that gap
+No: the map shows no readings from Nov 30, 3 AM to Dec 3, 4 PM (band off or not synced), and the screen letters that gap
 instead of filling it. Readings start again on Dec 3, but no newer night has come back from the Sensor Bio API yet;
 a sync brings newer nights, and the card would then lead with the newest one. (Only if the card still shows Nov 29.)
-*Rests on:* the Now map, "NOV 30 TO DEC 3, NO READINGS"; header "Newest reading Fri Dec 4, 8 PM"; newest night on
+*Rests on:* the Now map, "NOV 30, 3 AM TO DEC 3, 4 PM / NO READINGS"; header "Newest reading Fri Dec 4, 8 PM"; newest night on
 file Sun Nov 29 (the wearer's `state.json`).
 
 **19. You say the stopping rule came before any result, but the stopped card says the ledger has no freeze for it.**
@@ -132,3 +132,11 @@ it was run on open development data only, never sealed.
 *Rests on:* `research/protocol/nightbreath.json` ("registered 2026-12-05, before any data for this track was
 downloaded"); the card's provenance: `matches_file_now: true`, `in_ledger: false`, split `development`
 (`webapp/data/cards.json`).
+
+**20. Why is there a deep-blue spot at the end of the map, and why does LATEST say Thursday when the map runs to Friday?**
+The deep-blue spot at Fri Dec 4, 8 PM is the median of the band's 5-minute REST heart rate for that hour, 37.6 bpm
+(38 on screen), a heart-rate-only reading; the app shows it as the band gave it. The LATEST pin is the latest full
+reading, Thu Dec 3, 7:05 PM, 78 bpm, and the line under the big 78 says the heart-rate-only readings follow to Fri
+Dec 4, 8 PM.
+*Rests on:* `hr_grid` (Dec 4, hour 20: 37.6) and `latest` (78.125 bpm, not partial) in the wearer's `state.json`;
+`webapp/data/SCHEMA.md` (`hr_grid` is the median of the band's 5-minute REST heart rate per hour).
