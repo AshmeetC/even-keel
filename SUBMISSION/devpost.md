@@ -5,8 +5,9 @@
 ## What it is
 
 Wearable apps hand out scores without saying whether the method behind them held up. Even Keel, built for the Sensor
-Bio band, prints the test behind each number on a till receipt: the people it was tried on who were never seen during
-development, the 95% interval, the limits, and a grade stamp. Ideas that failed are shown STOPPED. Untested prototypes
+Bio band, prints the evidence behind each feature on a till receipt: where a test was run, the people it had never
+seen, the 95% interval, the limits and a grade stamp; where none was, it says so (DESCRIPTIVE, final test pending, or
+PROTOTYPE). Ideas that failed are shown STOPPED. Untested prototypes
 sit on a Bench stamped PROTOTYPE.
 
 ## What it does

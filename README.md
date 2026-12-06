@@ -1,6 +1,6 @@
 # Even Keel
 
-Even Keel is a wellness app for the Sensor Bio band that shows its receipts. Every reading carries a till receipt with the test behind it (people never seen in development, 95% interval, limits), the ideas that failed are shown STOPPED, and the untested prototypes sit on a Bench stamped PROTOTYPE.
+Even Keel is a wellness app for the Sensor Bio band that shows its receipts. Each feature carries a till receipt with the evidence behind it: where a test was run, the people it had never seen, the 95% interval and the limits; where none was, it says so (DESCRIPTIVE, final test pending, or PROTOTYPE). The ideas that failed are shown STOPPED, and the untested prototypes sit on a Bench stamped PROTOTYPE.
 
 Team 18, Hack the Waveform. A wellness tool, not a diagnosis: at most it flags a candidate episode worth a second look.
 

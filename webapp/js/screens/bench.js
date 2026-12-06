@@ -7,16 +7,19 @@
 //      &close=1 (the pitch's closing image: 600 ms in, a stamp slams onto the black close line)  &motion=reduce
 import { h } from "../ui/dom.js";
 import { fmt } from "../ui/format.js";
+import { loadLog, counts } from "./breathe/log.js";
 
 const ROOT = new URL("../../", import.meta.url);                       // the app root, wherever the screen is mounted from
 const at = u => new URL(String(u).replace(/^\//, ""), ROOT).href;
-// set by Breathe (js/screens/breathe.js) the first time a real, non-simulated phone session reaches this browser; the Lab's
-// signal path reads the same flag, so the Bench never says "not yet run" after the phone has streamed
-const phoneSeen = () => { try { return localStorage.getItem("evenkeel.phone.seen") === "1"; } catch { return false; } };
-const SEEN = phoneSeen();
-const NEEDS = { "live band": SEEN ? "The phone app streaming the band (first run on demo day: a Breathe session reached this laptop)" : "The phone app streaming the band (not yet run)", recording: "A recording", nothing: "Nothing but this laptop" };
+// the phone link counts as run only if this browser's Breathe session log holds a real session: breathed live with the band
+// through the phone app, not simulated, replayed, from a test sender or an unknown sender (counts() in breathe/log.js). The
+// storage flag "evenkeel.phone.seen" is not trusted: a test sender once set it.
+// Read on every render. Returns the day of the first real session ("on Dec 6"), or null if there is none.
+const phoneFirstRun = () => { try { const e = loadLog().find(counts); return e ? `on ${fmt.dateOf(e.when)}` : null; } catch { return null; } };
+let SEEN = null;
+const needs = () => ({ "live band": SEEN ? `The phone app streaming the band (first run ${SEEN}: a Breathe session reached this laptop)` : "The phone app streaming the band (not yet run)", recording: "A recording", nothing: "Nothing but this laptop" });
 // a jump label or presenter line that says a live route has not run: once the phone link has run, say only what ran
-const liveSaid = t => !SEEN || !t ? t : String(t).replace(/\s*\(not yet run\)/, " (phone link first run on demo day)").replace(/a route we have not run yet/, "a link first run on demo day with a Breathe session");
+const liveSaid = t => !SEEN || !t ? t : String(t).replace(/\s*\(not yet run\)/, ` (phone link first run ${SEEN})`).replace(/a route we have not run yet/, `a link first run ${SEEN} with a Breathe session`);
 const STAMP_LINE = { PROTOTYPE: "Not yet tested on people it has never seen", STUDY: "A design study. Not a claim about anyone's body." };
 const pad2 = n => String(n).padStart(2, "0");
 
@@ -28,6 +31,8 @@ export default {
     let alive = true;
     const pitch = ctx.query.pitch === "1";
     const close = ctx.query.close === "1";                               // the pitch's last image: a stamp slams onto the close line
+    SEEN = phoneFirstRun();
+    const NEEDS = needs();
     root.classList.add("bn");
     root.dataset.pitch = pitch ? "1" : "0";
     const boot = h("p", { class: "boot" }, "Reading the bench.");
@@ -115,12 +120,12 @@ export default {
       const wallProtos = h("section", { class: "bn-wall bn-wall--protos", "aria-labelledby": "bn-h-protos" },
         h("div", { class: "bn-wall__head" },
           h("h2", { id: "bn-h-protos" }, "Prototypes"),
-          h("p", { class: "section__lede" }, SEEN ? "Working features, run on the wearer's own data, a replayed band recording or a labelled simulation. The phone link first ran on demo day, streaming a Breathe session to this laptop. Each one is stamped, because none has met a stranger yet." : "Working features, run on the wearer's own data, a replayed band recording or a labelled simulation; the live-band routes are built but not yet run. Each one is stamped, because none has met a stranger yet.")),
+          h("p", { class: "section__lede" }, SEEN ? `Working features, run on the wearer's own data, a replayed band recording or a labelled simulation. The phone link first ran ${SEEN}, streaming a Breathe session to this laptop. Each one is stamped, because none has met a stranger yet.` : "Working features, run on the wearer's own data, a replayed band recording or a labelled simulation; the live-band routes are built but not yet run. Each one is stamped, because none has met a stranger yet.")),
         h("div", { class: "bn-grid" }, protos.map((e, i) => tile(e, protoSize(i, protos.length)))));
       const wallStudies = studies.length ? h("section", { class: "bn-wall bn-wall--studies", "aria-labelledby": "bn-h-studies" },
         h("div", { class: "bn-wall__head" },
           h("h2", { id: "bn-h-studies" }, "Studies"),
-          h("p", { class: "section__lede" }, "How it should look, sound and move. Design studies make no claim about anyone's body, so they carry a STUDY stamp instead.")),
+          h("p", { class: "section__lede" }, "How it should look, sound and move. Design studies make no claim about anyone's body, so their tiles carry a STUDY stamp instead.")),
         h("div", { class: "bn-grid" }, studies.map(e => tile(e, "small")))) : null;
       const left = moved.length ? h("section", { class: "bn-left", "aria-labelledby": "bn-h-left" },
         h("h2", { id: "bn-h-left" }, "Left the bench"),

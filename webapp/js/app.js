@@ -109,7 +109,7 @@ export function syncSentence(last = api.last, { short = false } = {}) {
   const since = data.state ? freshness().heardShort : null;
   return last.new_readings || last.new_nights
     ? `${took}: ${fmt.plural(last.new_readings || 0, "new reading")}, ${fmt.plural(last.new_nights || 0, "new night")}.`
-    : short ? [`${took}. Nothing new`, since ? [" since ", h("span", { class: "syncbox__date" }, since)] : "", "."]   // nodes: the date never splits across lines
+    : short ? [`${took}.`, since ? [" Newest reading ", h("span", { class: "syncbox__date" }, since), "."] : ""]   // the head already says "nothing new"; nodes: the date never splits across lines
     : `${took}. You're caught up with Sensor Bio: nothing newer has come off the band${since ? ` since ${since}` : " yet"}.`;
 }
 function emitSync() {

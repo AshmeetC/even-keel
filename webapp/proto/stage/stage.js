@@ -12,6 +12,7 @@ import { initReceipts, buildReceipt } from "../../js/ui/receipt.js";
 import { pacer_session } from "../../js/sb/index.js";
 import { createSession, createReplay, createSim, RR_MIN, RR_MAX, THIN_BEATS, THIN_WINDOWS, INHALE, breathPos } from "../../js/screens/breathe/engine.js";
 import { createLive } from "../../js/screens/breathe/live.js";
+import { testSender } from "../../js/screens/breathe/log.js";
 
 const root = document.getElementById("stage");
 const query = Object.fromEntries(new URLSearchParams(location.search));
@@ -164,6 +165,10 @@ async function boot() {
   const relaySim = () => live.state.simulated || ["fake", "sim"].includes(live.state.kind);
   const simLive = () => S.source === "live" && relaySim();
   const replayLive = () => S.source === "live" && !relaySim() && live.state.kind === "replay";
+  /** The relay session id names a test sender (mock, test, fake, sim): never the real band. */
+  const testLive = () => S.source === "live" && !relaySim() && !replayLive() && testSender({ session: live.state.session });
+  /** Live source, no run on screen, and no phone session under way (none, ended, or gone quiet): nothing is connected to speak of. */
+  const liveIdle = () => S.source === "live" && !running && !held && !finished && (!live.state.session || live.state.stopped || !flowing());
   let buf = [];                                                          // the current relay session's beats, for joining mid-session
   /** Window 1 starts where the phone's session started: just after the beat before its first one (as on the Breathe screen). */
   const pinned = () => AUTO.includes(live.state.kind);
@@ -227,9 +232,11 @@ async function boot() {
     if (st.available === false) return ["off", "No live relay on this server"];
     if (relaySim() && live.state.session) {
       if (quiet !== null && quiet >= 4 && running) return ["stall", `Stalled. No beat for ${Math.round(quiet)} s`];
+      if (st.stopped && liveIdle()) return ["wait", "Waiting for the phone. The last session was a stand-in's made-up beats; no band is connected"];
       return ["sim", "Simulated. A stand-in phone is sending made-up beats; no band is connected"];
     }
-    if (quiet !== null && quiet < 4) return ["live", `${replayLive() ? "Replay sent by the phone" : "Live from the band"}. Last beat ${fmt.num(quiet, 1)} s ago`];
+    if (st.stopped && liveIdle()) return ["wait", "Waiting for the phone"];
+    if (quiet !== null && quiet < 4) return ["live", `${replayLive() ? "Replay sent by the phone" : testLive() ? "A test sender, not the band" : "Live from the band"}. Last beat ${fmt.num(quiet, 1)} s ago`];
     if (quiet !== null) return ["stall", `Stalled. No beat for ${Math.round(quiet)} s`];
     if (st.connected) return ["wait", "Phone connected. Waiting for beats"];
     return ["wait", "Waiting for the phone"];
@@ -238,8 +245,11 @@ async function boot() {
   function paintConn() {
     const [k, t] = connText();
     if (t !== shownConn) { shownConn = t; connEl.textContent = t; connEl.dataset.s = k; }
-    srcChip.textContent = S.source === "sim" || simLive() ? "Simulated" : S.source === "replay" || replayLive() ? "Replay" : "Band, live";
-    srcChip.className = "chip st-src" + (S.source === "live" && !simLive() && !replayLive() ? "" : " chip--sim");
+    // "Band, live" only for the real band, and only while its beats arrive or a run of them is on screen
+    const idle = liveIdle(), band = S.source === "live" && !idle && !simLive() && !replayLive() && !testLive();
+    srcChip.textContent = S.source === "sim" ? "Simulated" : S.source === "replay" ? "Replay" : idle ? "Waiting for the phone"
+      : simLive() ? "Simulated" : replayLive() ? "Replay" : testLive() ? "Test sender" : "Band, live";
+    srcChip.className = "chip st-src" + (band ? "" : " chip--sim");
   }
   function paintRehearse() {
     if (!rehearse) return;
@@ -385,13 +395,14 @@ async function boot() {
     const res = pacer_session(wins, S.rate, W, MIN), rec = recs[S.rec];
     // the phone app's rule: 3 or more windows with fewer than 15 clean beats is not enough signal, never a "not this time"
     const thin = wins.filter(w => w.length < THIN_BEATS).length, noSig = thin >= THIN_WINDOWS, yes = res.following && !noSig;
-    const sim = S.source === "sim" || simLive(), replay = S.source === "replay" || replayLive();
+    const sim = S.source === "sim" || simLive() || testLive(), replay = S.source === "replay" || replayLive();
     const who = sim ? "The simulated heartbeat" : replay ? "The recorded heartbeat" : "Your heartbeat";
     const words = noSig ? ["Not enough", "signal."] : !yes ? ["Not", "this time."]
       : who === "Your heartbeat" ? [who, "followed", "the pacer."] : [who.replace(/ heartbeat$/, ""), "heartbeat followed", "the pacer."];
-    const srcLine = S.source === "sim" ? "Simulated heart rhythm. Not a person." : simLive() ? "Simulated stand-in. Not a person." : S.source === "replay" ? "Replay of a real band recording." : replayLive() ? "A recording the phone sent again." : "Live from the band.";
+    const srcLine = S.source === "sim" ? "Simulated heart rhythm. Not a person." : simLive() ? "Simulated stand-in. Not a person." : S.source === "replay" ? "Replay of a real band recording." : replayLive() ? "A recording the phone sent again." : testLive() ? "A test sender. Not the band." : "Live from the band.";
     const calmLine = noSig ? `${cap(word(thin))} of ${N} windows had fewer than ${THIN_BEATS} usable beats, so there is nothing fair to judge. The phone app uses the same rule.`
       : simLive() ? "Simulated beats from a stand-in phone, not a person. The scoring is the real check."
+      : testLive() ? "Beats from a test sender, not the band. The scoring is the real check."
       : S.source === "live" && !replayLive() ? "Live from the band, just now. One session on one person is a demonstration, not a test."
       : "This check has not yet been tried on a paced session recorded with this band.";
     const extra = noSig ? "" : S.source === "replay" && rec && !has(rec.paced_bpm) ? "No pacer rate was saved with this recording, so nobody knows whether the wearer was pacing; this is neither a hit nor a miss." : S.source === "sim" ? "The beats were generated in the browser; the scoring is the real check." : "";
@@ -400,7 +411,7 @@ async function boot() {
     verdict.dataset.tone = yes ? "yes" : "no"; verdict.dataset.sig = noSig ? "0" : "1";
     verdict.replaceChildren(
       h("div", { class: "sv-main" },
-        h("p", { class: "sv-kicker" }, h("span", { class: "chip" + (S.source === "live" && !simLive() && !replayLive() ? "" : " chip--sim") }, srcLine),
+        h("p", { class: "sv-kicker" }, h("span", { class: "chip" + (S.source === "live" && !simLive() && !replayLive() && !testLive() ? "" : " chip--sim") }, srcLine),
           h("span", {}, `${cap(word(N))} windows of ${W} seconds. ${cap(word(MIN))} in step needed.`)),
         h("div", { class: "sv-count" }, h("b", { class: "num" }, String(res.n_pass)), h("span", {}, `of ${N} windows`, h("br"), "rose and fell", h("br"), `at ${S.rate} a minute`)),
         h("h1", { class: "sv-stamp", "aria-label": words.join(" "), style: { "--len": Math.max(...words.map(w => w.length)) } }, words.map(w => h("span", {}, w))),

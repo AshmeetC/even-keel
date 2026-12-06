@@ -64,7 +64,7 @@ Commands run from `C:\Users\DarkerCyan\sensorbio` unless stated.
       first line reads those words (if the newest night is no longer Sun Nov 29, drop "last Sunday" and say its day).
       Without this sync the header reads "Newest reading Fri Dec 4", the card says "7 NIGHTS AGO" and Nights says
       "Newest night" instead of "Last night". Rhythm and recordings come from the raw export and do not change with a
-      sync.
+      sync. After the pre-show sync, reload Tab 1 so the bar goes back to "Newest reading <date>".
 - [ ] Pitch tabs, not bookmarks: full screen (F11) hides the bookmarks bar. Seven tabs in one window, in order,
       each loaded while it is in front: `#/`, `#/breathe?source=live&rate=6`, `#/lab?section=failed`,
       `#/lab?section=cards`, `#/bench`, `/proto/dutycycle/?focus=code`, `#/bench?close=1` (all on

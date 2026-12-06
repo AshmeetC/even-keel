@@ -40,3 +40,6 @@ webapp/LEAD_NOTES.txt
 # fetch them again with app/ios/SPEC/FETCH_SDK_DOCS.md
 app/ios/SPEC/sdk/
 
+
+# workflow report; its text quotes the safety-scan patterns, so the scan flags it
+webapp/proto/AUTOPILOT_REPORT.json

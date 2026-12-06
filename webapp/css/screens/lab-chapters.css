@@ -112,7 +112,7 @@ button.lc-digit:focus-visible { outline-offset: 0; }
   -webkit-mask-composite: source-in; mask-composite: intersect;
   mix-blend-mode: multiply;                 /* printed ink: the black digits and the yellow edited one read through the red */
 }
-@media (min-width: 1280px) { .lc-void { top: min(68%, 26.75rem); left: 61%; font-size: 6.75rem; } }     /* crosses the interval rows below the digits; the whole stamp inside 900 px */
+@media (min-width: 1280px) { .lc-void { top: min(66%, 25.75rem); left: 61%; font-size: 6.75rem; } }     /* crosses the interval rows below the digits; the whole stamp inside 900 px (bottom about 895 px at 1440x900) */
 .lc-slip[data-state="void"] .lc-void { opacity: 1; transform: translate(-50%, -50%) rotate(-16deg); }
 .lc-slip.is-landing .lc-void { animation: lc-void 320ms var(--ease-overshoot) both; }
 .lc-slip.is-landing { animation: lc-thud 360ms var(--ease-out) 200ms; }

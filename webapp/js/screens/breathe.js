@@ -67,8 +67,9 @@ export default {
     let userChose = !!query.source;
     const push = () => S.source === "live" || S.source === "ble";
     if (push()) S.speed = 1;                                             // a live clock never runs fast, whatever the URL says
-    let phoneSeen = false;
-    try { phoneSeen = localStorage.getItem(PHONE_SEEN) === "1"; } catch { phoneSeen = false; }
+    // the phone route counts as tried only if this browser's session log holds a real one (counts() in breathe/log.js), or the real
+    // band's beats arrive while this page is open. The storage flag alone is not trusted: a test sender once set it.
+    let phoneSeen = loadLog().some(counts);
 
     /* ---------- the session ---------- */
     let session = null, feed = null, clock = 0, running = false, finished = false, held = false, watched = false;
@@ -106,16 +107,22 @@ export default {
     const relayKind = () => (S.source === "live" ? (liveRun ? liveRun.kind : live.state.kind) : null);
     /** The server marked this relay session as made up (the stand-in phone, whatever id it was given), or its id says so. */
     const relaySim = () => S.source === "live" && (live.state.simulated || !!(liveRun && liveRun.simulated) || ["fake", "sim"].includes(relayKind()));
+    /** The relay session id names a test sender (mock, test, fake, sim): never the real band. */
+    const relayTest = () => S.source === "live" && testSender({ session: liveRun ? liveRun.session : live.state.session });
+    /** Live source, no run here, and no phone session under way (none, ended, or gone quiet): nothing is connected to speak of. */
+    const liveIdle = () => S.source === "live" && !liveRun && !running && !finished && !held && (!live.state.session || live.state.stopped || !flowing());
     function srcInfo() {
       if (S.source === "sim") return { chip: "Simulated", stripe: true, tag: true, who: "The simulated heartbeat", from: "the simulated rhythm" };
       if (S.source === "replay") return { chip: "Replay", stripe: true, tag: true, who: "The recorded heartbeat", from: "the replayed recording" };
       if (S.source === "ble") return { chip: "Chest strap, experimental", stripe: false, tag: true, who: "The heartbeat", from: "the chest strap (experimental)" };
+      if (liveIdle()) return { chip: "Waiting for the phone", stripe: true, tag: false, who: "The heartbeat", from: "the phone" };
       const k = relayKind();
       if (live.state.simulated || (liveRun && liveRun.simulated)) return { chip: "Simulated", stripe: true, tag: true, who: "The simulated heartbeat", from: "made-up beats from a stand-in" };
       if (k === "fake") return { chip: "Simulated", stripe: true, tag: true, who: "The simulated heartbeat", from: "the stand-in phone's made-up beats" };
       if (k === "sim") return { chip: "Simulated", stripe: true, tag: true, who: "The simulated heartbeat", from: "the phone's simulated beats" };
       if (k === "replay") return { chip: "Replay", stripe: true, tag: true, who: "The recorded heartbeat", from: "a recording the phone sent again" };
       if (k === "unknown") return { chip: "Live, unknown sender", stripe: true, tag: true, who: "The heartbeat", from: "an unknown sender" };
+      if (relayTest()) return { chip: "Test sender", stripe: true, tag: true, who: "The test sender's heartbeat", from: "a test sender" };
       return { chip: "Band, live", stripe: false, tag: false, who: "Your heartbeat", from: "the band, live" };
     }
     /** The real band through the real phone app: not simulated, not a replay, not a stranger. Only then do the band's own counts print. */
@@ -288,7 +295,8 @@ export default {
         text = `${cap(word(N))} windows. ${cap(word(MIN))} in step.`;
         line = S.source === "sim" ? "A simulated heart rhythm, not a person. Start it, then switch between following and off-pace and watch the check answer."
           : S.source === "replay" ? (has(rec?.paced_bpm) ? `A real session from the band, paced at ${rateTxt(rec.paced_bpm)} breaths a minute.` : "A real recording from the band. No pacer rate was recorded with it, so nobody knows whether the wearer was pacing.")
-          : S.source === "live" ? (relaySim() ? "SIMULATED. A stand-in phone is sending made-up beats; no band is connected." : "The band's beats, relayed by the Even Keel phone app. It starts here when a Breathe session starts on the phone. Not yet tried end to end.")
+          : S.source === "live" ? (liveIdle() ? (live.state.session && (relaySim() || relayTest()) ? "The last session here came from a stand-in phone, with made-up beats; no band is connected. A Breathe session on the phone starts this screen. Not yet tried end to end." : "The band's beats, relayed by the Even Keel phone app. It starts here when a Breathe session starts on the phone. Not yet tried end to end.")
+            : relaySim() ? "SIMULATED. A stand-in phone is sending made-up beats; no band is connected." : relayTest() ? "A test sender is sending beats; no band is connected." : "The band's beats, relayed by the Even Keel phone app. It starts here when a Breathe session starts on the phone. Not yet tried end to end.")
           : "Experimental, never tried with a strap. Connect one, start, then breathe with the water.";
       } else if (sm.complete || finished) {
         const v = sm.verdict || (sm.following ? "following" : "not_following");
@@ -298,7 +306,7 @@ export default {
           : `${info.who} was in step with the pacer in ${sm.nPass} of ${N} windows; this screen looks for ${MIN}.`
             + (S.source === "sim" ? (!S.follow || S.script ? " The simulated breathing was set off-pace for at least part of the session." : "")
               : " Gentler swings do not register, and a loose strap or a restless minute can hide them.")
-            + (S.source === "live" && !relaySim() || S.source === "ble" ? " It says nothing about your health or how hard you tried. Take an easy breath and try again whenever you like." : "");
+            + (S.source === "live" && !relaySim() && !relayTest() || S.source === "ble" ? " It says nothing about your health or how hard you tried. Take an easy breath and try again whenever you like." : "");
         if (unpaced) line += " No pacer rate was recorded with this one, so there is no right answer to check it against.";
       } else {
         const openNo = Math.min(N, sm.nDone + 1);
@@ -460,7 +468,8 @@ export default {
       const st = live.state;
       if (!buf || buf.session !== st.session) buf = { session: st.session, beats: [] };
       buf.beats.push(...beats);
-      if (st.kind === "breathe" && !st.simulated && !phoneSeen) {
+      // only the real band through the real phone app marks the route as tried: not simulated, not a test sender, not a stranger
+      if (st.kind === "breathe" && !st.simulated && !testSender({ session: st.session }) && !phoneSeen) {
         phoneSeen = true; try { localStorage.setItem(PHONE_SEEN, "1"); } catch { /* private mode */ }
         sourceSeg.el.querySelector('input[value="live"] + span small')?.remove();      // a real phone session has now been heard here
       }
@@ -533,13 +542,14 @@ export default {
         const st = live.state, k = relayKind(), quiet = st.lastBeatAt ? Math.round((performance.now() - st.lastBeatAt) / 1000) : null;
         if (st.available === null) text = "Looking for the live relay on this server.";
         else if (st.available === false) text = "The live relay is not running on this server, so the phone cannot be heard here. The simulated rhythm and the recordings still work.";
-        else if (!st.session) text = "Waiting for the phone. Start a Breathe session in the Even Keel phone app and this screen starts with it. The phone route has not yet been tried end to end.";
+        else if (!st.session || (st.stopped && !liveRun && !running)) text = "Waiting for the phone. Start a Breathe session in the Even Keel phone app and this screen starts with it. The phone route has not yet been tried end to end.";
         else {
           text = st.simulated && k !== "sim" ? "SIMULATED. Made-up beats from a stand-in phone; no band is connected."
             : k === "fake" ? "SIMULATED. A stand-in phone is sending made-up beats; no band is connected."
             : k === "sim" ? "SIMULATED. The phone app is sending simulated beats; no band is connected."
             : k === "replay" ? "REPLAY. The phone is sending a saved band recording again, not live beats."
             : k === "unknown" ? "Beats from a sender that is not the Even Keel phone app. Nothing from it is counted."
+            : relayTest() ? "A test sender, not the band: nothing from it is counted."
             : k === "stream" ? "The phone is streaming the band, but not a Breathe session."
             : "Live from the band, through the phone app.";
           text += st.stopped && !running ? (liveNote ? "" : " The phone has ended that session.")
@@ -645,7 +655,7 @@ export default {
         paintPacer((now - idle0) / 1000);        // at rest the water keeps breathing, so anyone can settle into the rhythm before starting
       }
     }
-    const beat = setInterval(() => { if (push()) { paintSource(); paintGo(); if (running) { paintWins(); paintVerdict(); } } }, 1000);       // "stalled for n seconds" has to count
+    const beat = setInterval(() => { if (push()) { paintSource(); paintGo(); if (running) paintWins(); paintVerdict(); } }, 1000);       // "stalled for n seconds" has to count
     off.push(() => { cancelAnimationFrame(raf); clearInterval(beat); });
 
     /* =====================================================================================

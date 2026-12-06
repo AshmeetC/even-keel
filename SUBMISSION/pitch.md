@@ -18,8 +18,10 @@ Laptop on the projector at 1440x900, browser zoom 100%, Chrome or Edge, started 
   left, and the 0.58, the VOID stamp and the header's last line fall below the fold). Every move below is a
   `Ctrl+number` key, which works in full screen. Rehearse once in F11.
 
-Never reload Tab 2: it holds the live session. If a rehearsal scrolled Tabs 3 to 7, reload each while it is in front
-(`Ctrl+3`, F5, and so on) before F11. "The wearer" is the team member wearing the band and holding the phone, arm
+Never reload Tab 2: it holds the live session. If a rehearsal touched Tabs 3 to 7, reopen each while it is in front by
+retyping its exact address from the list above (`Ctrl+3`, `Ctrl+L`, paste, Enter, and so on) before F11, never with
+F5: scrolling Tab 3 rewrites its address to a later section, and a voided Tab 4 keeps `&tamper=1`, so F5 would
+reload the wrong state. "The wearer" is the team member wearing the band and holding the phone, arm
 resting on the table. "The operator" drives the laptop.
 
 **Cue at -1:00 (the setup minute, as in `app/ios/SPEC/MAC_DAY.md`):** while the laptop is connected to the projector,
@@ -59,7 +61,7 @@ down the page: that range is narrower (about 1.28 spreads either side), so a nig
 flagged. The card's eyebrow reads "7 NIGHTS AGO": "last Sunday" owns that age
 out loud, and the striped "NOV 30, 3 AM TO DEC 3, 4 PM / NO READINGS" band on the map shows the gap (if asked, Q&A
 18; the deep-blue spot at the map's bottom right and the LATEST pin beside it, Q&A 20). The night in
-these words is the card as it was built on Sunday Dec 6 at 7:36 AM. If the pre-show sync (checklist, before 6 PM)
+these words is the card as built at the last sync (the time under "Where this comes from"). If the pre-show sync (checklist, before 6 PM)
 brought a newer night, read the card's own words instead: its date ("last night" or the weekday), hours asleep,
 stamp, and the black bar, and drop "last Sunday".
 
@@ -72,6 +74,10 @@ sentence: NO NIGHT FLAG sits about a screen and a half further down on that page
 
 ### 0:22 to 0:55. The live breathing check
 **Screen:** `Ctrl+2`, Tab 2, `http://127.0.0.1:8770/#/breathe?source=live&rate=6`
+
+Say the next line only if the chip on the water reads **BAND, LIVE** and the line under the controls begins "Live from
+the band, through the phone app." If it reads SIMULATED, REPLAY, "Live, unknown sender" or anything else, do not call
+the beats live: use the no-beats fallback below, or the no-phone version's 0:22 words.
 
 > (0:22) "That band is streaming right now, beat by beat, through our phone app on Sensor Bio's SDK. Six breaths a
 > minute. Every thirty seconds a window seals."
@@ -104,8 +110,9 @@ in." Go on.
 ### 0:55 to 1:25. The feature we killed
 **Screen:** `Ctrl+3`, Tab 3, `http://127.0.0.1:8770/#/lab?section=failed` (it settles on "WE TESTED THIS. IT MISSED ITS OWN
 RULE. SO THE APP DOES NOT SHOW IT." with the STOPPED stamp); at 1:03 press **Page Down once** (not the mouse wheel).
-That brings the yellow "WE WANTED THIS ONE TO WORK." into the top third with the big red 0.58 under it. The
-coin-flip bar ("The range includes a coin flip") is about 200 px under the fold; two wheel notches show it if needed.
+That brings the yellow "WE WANTED THIS ONE TO WORK." into the upper half with the big red 0.58 under it, ending
+just above the fold. The coin-flip bar ("The range includes a coin flip") is under the fold; three wheel notches show
+it if needed.
 
 > "This is the feature we came to build: a night breathing-events screen. Before we saw a single result, we wrote the
 > rule. It needed 0.65, where 0.5 is a coin flip. It reached 0.58, interval 0.35 to 0.81, on thirty people. So it

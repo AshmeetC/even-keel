@@ -67,8 +67,9 @@ function hero(ctx, off, slipHome, cardAbove = false) {
   const lastAt = mapLater && mapLater.ms > (fresh.lastMs || 0) ? mapEnd : fresh.lastMs ? stampShort(fresh.lastMs) : null;
 
   // the latest reading: its true value is in the markup from first paint; motion only ever dresses it
+  const latestName = latest.partial === false ? "Latest full reading" : "Latest reading";   // one name for the box and the map pin
   const latestBox = h("div", { class: "now-latest" },
-    h("p", { class: "now-latest__label" }, latest.partial === false ? "Latest full reading" : "Latest reading"),
+    h("p", { class: "now-latest__label" }, latestName),
     h("div", { class: "now-latest__clip" },
       h("span", { class: "num now-latest__num", dataset: { len: String(ok ? fmt.num(latest.bpm).length : 3) } }, ok ? fmt.num(latest.bpm) : "n/a"),
       ok && h("span", { class: "now-latest__unit" }, "bpm")),
@@ -97,7 +98,7 @@ function hero(ctx, off, slipHome, cardAbove = false) {
   if (ok && latest.t_ms) {
     const d = new Date(latest.t_ms), ymd = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`, r = days.indexOf(ymd);
     // the pin carries its own value, so a cooler hour beside it (a heart-rate-only reading) is not read as the latest
-    if (r >= 0) mark = { r, c: d.getHours(), label: `Latest · ${fmt.num(latest.bpm)} bpm` };
+    if (r >= 0) mark = { r, c: d.getHours(), label: `${latestName} · ${fmt.num(latest.bpm)} bpm` };
   }
   let sel = null;
   if (ctx.query.cell) { const [d, hr] = ctx.query.cell.split("T"), r = days.indexOf(d); if (r >= 0) sel = { r, c: Number(hr) || 0 }; }   // ?cell=2026-11-25T14

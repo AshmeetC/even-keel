@@ -3,10 +3,12 @@
 import { h, s } from "../../ui/dom.js";
 import { fmt } from "../../ui/format.js";
 import * as sb from "../../sb/index.js";
+import { loadLog, counts } from "../breathe/log.js";
 
 const has = v => v !== null && v !== undefined && !Number.isNaN(v);
-// set by Breathe (js/screens/breathe.js) the first time a real, non-simulated phone session reaches this browser
-const phoneSeen = () => { try { return localStorage.getItem("evenkeel.phone.seen") === "1"; } catch { return false; } };
+// A phone counts as seen only if this browser's Breathe log holds a finished session breathed live through the phone app
+// (breathe/log.js counts(): not simulated, not a replay, not a test sender). A bare "seen" flag in storage is not trusted.
+const phoneSeen = () => loadLog().some(counts);
 // the frozen functions, said as the features the rest of the app names (a function not listed here is only counted)
 const FEATURE_OF = [[/^pacer/, "Pacer check"], [/^breath_rate/, "Breathing rate"], [/^rhythm|^threshold_from_unseen/, "Irregular rhythm"],
   [/^arousal/, "Arousal step"], [/^personal_baseline/, "Personal baseline"], [/^cut_bursts/, "Burst cutter"]];

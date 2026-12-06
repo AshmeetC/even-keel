@@ -41,12 +41,14 @@ raw export, so they do not change.
 
 Sync here, before 6 PM, not on stage: the header's "Newest reading" and the yellow band on Now then show a recent
 time, and the night card on `#/` (the pitch's Tab 1) shows the newest night. Then re-read the card's date, hours asleep and
-stamp into the pitch's opening words (`SUBMISSION/pitch.md`, 0:00).
+stamp into the pitch's opening words (`SUBMISSION/pitch.md`, 0:00). After the sync, reload Tab 1 so the bar goes
+back to "Newest reading <date>": the sync message stays on every screen of that tab until a reload.
 
 ## 4. Live stream with the stand-in phone (3 min)
 
 `-Rehearse` already started the stand-in phone: about 3 minutes of made-up beats, following a 6/min pacer.
-Open URL 2 and press **Start**.
+Open URL 2. It joins the stand-in's session by itself (the button reads **Stop**). Press **Start** only if it still
+reads Start after 5 seconds.
 
 - Beats arrive about once a second and the six windows fill one by one; most should read IN STEP, and the verdict
   stamp should read FOLLOWING (the other verdicts are NOT PICKED UP and NOT ENOUGH SIGNAL). Between windows the black
@@ -76,9 +78,11 @@ the first screen of the pitch.
   **F11** last. Full screen hides the tab strip and the bookmarks bar, so every move on stage is `Ctrl+1` to `Ctrl+7`;
   without F11 the page is only about 760 px tall and the script's positions (the 0.58, the VOID stamp, the C
   header's last lines) fall below the fold. Rehearse once in F11. On Stage mode (`/proto/stage/`), press **F**.
-- Reload the pitch tab while it is in front, and do not alt-tab away in its first seconds: the entrances run once.
-- On Breathe, press **Clear the log** if any stand-in session is listed (or clear the localStorage keys
-  `evenkeel.sessions.v1` and `evenkeel.phone.seen`).
+- Reopen a pitch tab while it is in front by retyping its exact address (`Ctrl+L`, paste, Enter), not F5: a scrolled
+  Lab tab rewrites its own address. Do not alt-tab away in its first seconds: the entrances run once.
+- On Breathe in the presenter's browser, press **Clear the log**, always, before -1:00.
+- In the F11 rehearsal, check two moves the script relies on: `Ctrl+L` drops the address bar down in full screen
+  (the Tab 4 `&tamper=1` fallback), and F5 on Tab 7 replays the "0 OF 14 TESTED" stamp.
 - Clicking the tab of the screen you are on now scrolls to its top and does not redraw it, so a running Breathe
   session survives a stray click. A sync while Breathe is running keeps the session too; the other screens pick up
   the new data on the next tab change.
@@ -106,8 +110,9 @@ Ctrl+C, then start again **without** `-Rehearse`:
 powershell -ExecutionPolicy Bypass -File webapp\run_demo.ps1
 ```
 
-This clears the stand-in's session from memory and makes a fresh token: type it into the phone. **Reload every pitch
-tab after the restart** (each while it is in front, before the wearer presses BEGIN, then F11), or an open live page
+This clears the stand-in's session from memory and makes a fresh token: type it into the phone. **Reopen every pitch
+tab after the restart** (each while it is in front, by retyping its exact address from `pitch.md`, not F5; before
+the wearer presses BEGIN; then F11), or an open live page
 keeps a red "Stalled" chip from the old server. Leave the window
 open; Ctrl+C after the pitch stops the server. While it runs, anyone on the wifi can read the app (not change it):
 stop it when the pitch is over.
